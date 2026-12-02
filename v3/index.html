@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Expert X · 템플릿 반영 데모 (서버 없음)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+/* 템플릿(yusso724/expert-x) globals.css 색 체계를 그대로 사용 */
+:root{
+  --ink:#16181d;--ink-2:#3a3f4a;--muted:#5b6170;--line:#e3e6eb;--line-2:#cdd2da;--bg:#f5f6f8;
+  --brand:#1e46b8;--brand-dark:#163587;--brand-soft:#f3f6fd;--brand-tint:#dce4f8;--brand-mid:#9fb3e8;
+  --ok:#1c7a43;--ok-soft:#e7f5ec;--warn:#9a4a0b;--warn-soft:#fff6ec;--bad:#b42318;--bad-soft:#fce4ec;--orange:#e0761f;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:14px/1.5 "Noto Sans KR",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3{margin:0}
+.muted{color:var(--muted)}.xs{font-size:12px}.sm{font-size:13px}.b{font-weight:700}.m{font-weight:500}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.col{display:flex;flex-direction:column}
+.card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:20px}
+.pill{display:inline-flex;align-items:center;gap:4px;border-radius:999px;padding:2px 8px;font-size:11px;white-space:nowrap}
+.p-ok{background:var(--ok-soft);color:var(--ok)}.p-warn{background:var(--warn-soft);color:var(--warn)}.p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-brand{background:var(--brand-soft);color:var(--brand)}.p-gray{background:#eef0f3;color:var(--ink-2)}.p-tint{background:var(--brand-tint);color:var(--brand-dark);border-radius:4px}
+.btn{border:1px solid var(--line-2);background:#fff;border-radius:8px;padding:8px 14px;font-size:13px}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff;font-weight:500}
+.btn.pri:hover{background:var(--brand-dark)}
+.btn.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.seg{display:inline-flex;gap:4px;background:#eef0f3;border-radius:8px;padding:4px}
+.seg button,.seg a{border:0;background:transparent;border-radius:6px;padding:6px 12px;font-size:13px;color:var(--muted)}
+.seg .on{background:#fff;color:var(--ink);font-weight:500}
+.new{display:inline-block;margin-left:6px;font-size:10px;font-weight:700;letter-spacing:.04em;color:#fff;background:var(--orange);border-radius:4px;padding:0 5px;line-height:16px;vertical-align:1px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:4px}
+.kpi .v{font-size:26px;font-weight:700}
+.split{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.split>.main{flex:999 1 560px;min-width:0}
+.split>.side{flex:1 1 320px;max-width:400px}
+table{border-collapse:collapse;width:100%}
+th{font-weight:400;text-align:left}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;font-size:13.5px;z-index:50;box-shadow:0 10px 30px rgba(0,0,0,.2);max-width:calc(100% - 32px)}
+
+/* 데모 상단 바 */
+.demobar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 16px;font-size:12.5px}
+.demobar .tag{background:var(--warn-soft);color:var(--warn);border-radius:999px;padding:3px 10px}
+
+/* 관리자: 어두운 사이드바 */
+.admin{display:flex;min-height:calc(100vh - 45px)}
+.anav{width:240px;flex:none;background:var(--ink);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.anav .logo{display:flex;gap:10px;align-items:center;color:#fff;font-weight:700;padding:0 8px 20px}
+.lx{width:28px;height:28px;border-radius:6px;display:grid;place-items:center;font-weight:700;background:#fff;color:var(--ink)}
+.anav .grp{color:#8c93a1;font-size:11px;padding:16px 12px 6px}
+.anav a{display:flex;justify-content:space-between;align-items:center;border-radius:8px;padding:10px 12px;font-size:13.5px;color:#d4d8df}
+.anav a:hover{background:#22252c}.anav a.on{background:#2a2e37;color:#fff}
+.anav .cnt{background:var(--orange);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 6px}
+.anav .foot{margin-top:auto;color:#8c93a1;font-size:11px;padding:24px 12px 0}
+.amain{flex:1;min-width:0;padding:28px 32px}
+@media (max-width:820px){.admin{flex-direction:column}.anav{width:auto}.amain{padding:20px 16px}}
+
+/* 고객: 흰 상단 바 */
+.ctop{background:#fff;border-bottom:1px solid var(--line)}
+.ctop .in{max-width:1360px;margin:0 auto;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 24px}
+.ctop .logo{display:flex;gap:10px;align-items:center;font-weight:700}
+.ctop .logo .lx{background:var(--ink);color:#fff}
+.ctop nav{display:flex;flex-wrap:wrap;gap:4px}
+.ctop nav a{border-radius:8px;padding:8px 12px;font-size:13.5px;color:var(--ink-2)}
+.ctop nav a:hover{background:var(--bg)}.ctop nav a.on{background:var(--brand-soft);color:var(--brand);font-weight:500}
+.cmain{max-width:1360px;margin:0 auto;padding:28px 24px}
+
+/* 매트릭스 · 히트맵 */
+.mx{display:grid;gap:6px;min-width:760px}
+.mx .h{font-size:12px;font-weight:500;color:var(--ink-2);text-align:center;padding-bottom:4px}
+.mx .r{display:flex;align-items:center;font-size:13px;font-weight:500}
+.cell{height:44px;border-radius:6px;display:grid;place-items:center;font-size:13.5px;font-weight:500;border:1px solid transparent;background:#fff}
+.cell.c0{border:1px dashed var(--orange);color:var(--orange)}
+.cell.c1{background:var(--brand-tint)}.cell.c2{background:var(--brand-mid)}.cell.c3{background:var(--brand);color:#fff}
+.cell.sel{box-shadow:0 0 0 2px var(--ink)}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12px;color:var(--muted);margin-bottom:12px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.bars .bar{display:grid;grid-template-columns:96px 1fr 40px;gap:8px;align-items:center;font-size:12px}
+.track{height:8px;border-radius:4px;background:#eef0f3;overflow:hidden}.track span{display:block;height:100%;background:var(--brand);border-radius:4px}
+
+/* 표 공통 */
+.tbl th{font-size:12px;color:var(--muted);background:#f7f8fa;padding:10px 16px}
+.tbl td{padding:12px 16px;border-top:1px solid #eef0f3;vertical-align:top}
+.tbl tr.sel td{background:var(--brand-soft)}
+.tbl tr.sel td:first-child{box-shadow:inset 3px 0 0 var(--brand)}
+.tbl tbody tr{cursor:pointer}.tbl tbody tr:hover td{background:#fafbfc}
+.tbl tr.sel:hover td{background:var(--brand-soft)}
+.cmp th,.cmp td{padding:10px 12px;border-top:1px solid #eef0f3;vertical-align:top;font-size:13px}
+.cmp thead th{background:#f7f8fa;border-top:0}
+.cmp td:first-child,.cmp th:first-child{position:sticky;left:0;background:#fff;width:132px;color:var(--muted);font-size:12px}
+.cmp thead th:first-child{background:#f7f8fa}
+.steps{display:flex;gap:2px}.steps i{display:block;width:22px;height:6px;border-radius:3px;background:var(--line)}
+.steps i.d{background:var(--ok)}.steps i.c{background:var(--brand)}.steps i.h{background:var(--bad)}
+textarea,input[type=text]{width:100%;border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;background:#fff}
+.empty{border:1px dashed var(--line-2);background:#fff;border-radius:12px;padding:28px;color:var(--muted);font-size:14px}
+.ph{border:1px dashed var(--line-2);border-radius:12px;background:#fff;padding:32px;color:var(--muted)}
+.scrim{position:fixed;inset:0;background:rgba(16,18,22,.4);z-index:40}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(460px,calc(100% - 32px));background:#fff;border-radius:14px;z-index:41;box-shadow:0 20px 50px rgba(0,0,0,.25);padding:22px;display:flex;flex-direction:column;gap:14px}
+.reason{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:11px 13px;cursor:pointer;text-align:left;background:#fff;width:100%}
+.reason:hover{border-color:var(--brand);background:var(--brand-soft)}
+.cmp .alt{background:#fffaf2}
+.cmp thead th.alt{background:#fff1de}
+@keyframes flash{from{background:#ffe2bd}to{background:#fffaf2}}
+.cmp .alt.fresh{animation:flash 1.6s ease-out}
+@media (prefers-reduced-motion:reduce){.cmp .alt.fresh{animation:none}}
+</style>
+</head>
+<body>
+<div class="demobar">
+  <b>Expert X 데모</b>
+  <div class="seg" role="group" aria-label="화면 전환">
+    <button data-act="role" data-v="admin" id="r-admin">관리자 화면</button>
+    <button data-act="role" data-v="client" id="r-client">고객 화면</button>
+  </div>
+  <span class="tag">가상 데이터 · 서버 없이 동작</span>
+  <span class="muted"><span class="new">NEW</span> = 프로토타입에서 템플릿에 새로 넣은 화면</span>
+  <button class="btn" style="margin-left:auto;padding:5px 10px;font-size:12px" data-act="reset">처음 상태로</button>
+</div>
+<div id="app"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ───────── 데이터 (모두 가상) ───────── */
+const IND=["반도체","이차전지","화학·소재","자동차·모빌리티","바이오·헬스케어","유통·소비재","에너지·인프라","금융"];
+const FN=["구매·SCM","생산·공정","R&D·기술","영업·마케팅","전략·기획","재무·투자","인사·조직"];
+const STEPS=["추천","선택","섭외","컴플라이언스","일정 확정","인터뷰 완료","노트 공개"];
+const SURN="김이박최정강조윤장임한오서신권황안송류홍";
+let sd=11;const rnd=()=>(sd=(sd*9301+49297)%233280)/233280;
+const EXPERTS=[];
+for(let i=0;i<96;i++){
+  const ind=i<28?"이차전지":i<40?"반도체":IND[Math.floor(rnd()*IND.length)];
+  const fn=i<14?"구매·SCM":i<20?"생산·공정":FN[Math.floor(rnd()*FN.length)];
+  const lv=["임원","임원","팀장","팀장","실무"][i%5];
+  EXPERTS.push({id:i+1,name:SURN[i%SURN.length]+"O"+"준민서현우진호영"[i%9],headline:`前 가상 ${ind} 기업 · ${fn} ${lv==="임원"?"상무":lv==="팀장"?"팀장":"책임"}`,
+    ind,fn,lv,retired:2016+(i%9),years:12+(i%14),verified:i%6!==0,nda:i%5!==0,hub:i%17===0,rate:[0.6,0.75,0.9,1.2][i%4],modes:i%3?"전문가 인터뷰":"전문가 인터뷰, 프로젝트 참여"});
+}
+const code=id=>"EX-"+String(id).padStart(4,"0");
+const retiredBucket=e=>{const g=2026-e.retired;return g<2?"퇴직 2년 미만":g<4?"퇴직 2–3년":"퇴직 4년 이상"};
+const yearsText=e=>e.years>=20?"경력 20년 이상":e.years>=10?"경력 10년 이상":`경력 약 ${e.years}년`;
+const fmtCr=n=>n.toFixed(2)+" cr";
+const X=id=>EXPERTS.find(e=>e.id===id);
+
+function initialState(){return{
+  role:"client",
+  admin:{page:"exceptions",tab:"전체",sel:null},
+  client:{page:"home",ptab:"recs",view:"compare",net:null},
+  needs:"이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외",
+  recs:[
+    {eid:3,note:"원료 장기계약 협상 경험이 구체적입니다",fit:"높음",score:88,hits:["이차전지","구매·SCM","양극재"]},
+    {eid:1,note:"셀사 구매 · 공급사 영업 양쪽 경험",fit:"높음",score:82,hits:["이차전지","구매·SCM"]},
+    {eid:9,note:"니켈 · 리튬 조달 담당 경력",fit:"보통",score:61,hits:["이차전지","구매"]},
+    {eid:12,note:"공정 관점 보완용 후보",fit:"보통",score:47,hits:["이차전지"]},
+  ],
+  engs:[
+    {id:101,eid:5,alias:"전문가 A",step:3,hold:true,note:"현 재직사가 제외 회사의 계열사로 확인됨"},
+    {id:102,eid:6,alias:"전문가 B",step:2,declined:"해당 기간 해외 출장"},
+    {id:103,eid:7,alias:"전문가 C",step:5,when:"12/1 (화) 14:00",min:null},
+    {id:104,eid:8,alias:"전문가 D",step:5,when:"11/27 (금) 10:00",min:58,pay:"pending"},
+  ],
+  requests:[{id:1,who:"김서연 (가상 PE 전략투자팀)",q:"반도체 식각 공정 수율 개선 경험자 2명",ago:"2일",open:true}],
+  msgs:[{id:1,body:"대상 회사의 이번 분기 미발표 실적을 전문가에게 확인해 줄 수 있나요?",open:true}],
+  stt:[{id:1,alias:"전문가 D",err:"오디오 길이 초과 (60분 초과 파일)",open:true}],
+  invites:[{id:1,name:"윤O호",head:"前 가상 화학·소재 기업 · 구매 상무",open:true}],
+  budgetMissing:true,
+  resolved:{}, log:[]
+}}
+const KEY="expertx-template-demo-v2";
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||initialState()}catch{S=initialState()}
+const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+const $=s=>document.querySelector(s);
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3000)}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ───────── 예외 대기열 계산 (실제 앱 lib/exceptions.ts 와 같은 규칙) ───────── */
+function exceptions(){
+  const out=[];const P="Project Falcon";
+  S.engs.filter(g=>g.hold).forEach(g=>out.push({key:"hold-"+g.id,type:"컴플라이언스",urgent:true,project:P,age:"1시간",title:`${X(g.eid).name} (${g.alias}) · 컴플라이언스 확인 필요`,detail:g.note,action:"확인 완료 · 진행",do:()=>{g.hold=false;g.step=4;g.when="12/8 (화) 10:00";return `${g.alias} 컴플라이언스 확인 완료 · 진행으로 바꿨습니다`}}));
+  S.requests.filter(r=>r.open).forEach(r=>out.push({key:"req-"+r.id,type:"고객 요청",urgent:true,project:P,age:r.ago,title:`${r.who} · 전문가 요청 처리 대기`,detail:r.q,action:"후보 배정 완료로 표시",do:()=>{r.open=false;return "고객 요청을 처리 완료로 바꿨습니다"}}));
+  S.msgs.filter(m=>m.open).forEach(m=>out.push({key:"msg-"+m.id,type:"메시지 검토",urgent:true,project:P,age:"1시간",title:"고객 메시지 · 비공개 정보(MNPI) 가능성",detail:m.body,action:"문구 고쳐서 전달",do:()=>{m.open=false;return "민감 표현을 빼고 전문가에게 전달했습니다"}}));
+  S.engs.filter(g=>g.declined).forEach(g=>out.push({key:"decl-"+g.id,type:"섭외",urgent:false,project:P,age:"5일",title:`${X(g.eid).name} (${g.alias}) · 전문가가 요청을 거절함`,detail:`사유: ${g.declined}. 대체 후보를 추천하거나 배정을 정리해 주세요.`,action:"대체 후보 추천",do:()=>{g.declined=null;g.gone=true;S.recs.push({eid:15,note:"거절한 전문가 대체 후보 · 같은 분야",fit:"보통",score:55,hits:["이차전지"]});return "대체 후보 1명을 고객에게 추천했습니다 (고객 화면 → 추천 후보)"}}));
+  S.engs.filter(g=>g.step>=5&&!g.min&&!g.hold).forEach(g=>out.push({key:"min-"+g.id,type:"시간 · 정산",urgent:true,project:P,age:"1일",title:`${X(g.eid).name} (${g.alias}) · 진행 시간 미기록`,detail:`인터뷰 완료(${g.when}) 상태지만 녹음 · 입력된 시간이 없어 고객 비용이 '집계 중'으로 남아 있습니다.`,action:"진행 시간 60분 입력",do:()=>{g.min=60;return `${g.alias} 진행 시간 60분을 입력했습니다 · 고객 비용이 확정됐습니다`}}));
+  S.engs.filter(g=>g.pay==="pending").forEach(g=>out.push({key:"pay-"+g.id,type:"시간 · 정산",urgent:false,project:P,age:"5일",title:`${X(g.eid).name} (${g.alias}) · 사례비 지급 예정`,detail:"지급을 마치면 '지급 완료'로 바꿔 주세요. 전문가 화면의 사례비 내역에 반영됩니다.",action:"지급 완료로 표시",do:()=>{g.pay="paid";return "사례비를 지급 완료로 바꿨습니다"}}));
+  if(S.budgetMissing)out.push({key:"bud-1",type:"시간 · 정산",urgent:false,project:"Project Orion",age:"3일",title:"Project Orion · 계약 크레딧 미설정",detail:"고객 요청으로 자동 생성된 프로젝트입니다. 계약 크레딧을 입력해야 고객 화면에 잔여 크레딧이 표시됩니다.",action:"계약 크레딧 15 cr 설정",do:()=>{S.budgetMissing=false;return "Project Orion 계약 크레딧을 15 cr로 설정했습니다"}});
+  S.stt.filter(x=>x.open).forEach(x=>out.push({key:"stt-"+x.id,type:"전사",urgent:false,project:P,age:"2일",title:`${x.alias} 인터뷰 녹음 · 자동 전사 실패`,detail:"오류: "+x.err,action:"전사 다시 시도",do:()=>{x.open=false;return "녹음을 나눠 전사를 다시 실행했습니다 (완료)"}}));
+  S.invites.filter(x=>x.open).forEach(x=>out.push({key:"inv-"+x.id,type:"전문가 등록",urgent:false,project:null,age:"16일",title:`${x.name} · 등록 초대 링크 만료`,detail:`${x.head} — 초대 후 등록하지 않았습니다. 링크를 다시 만들어 리마인드해 주세요.`,action:"초대 링크 다시 보내기",do:()=>{x.open=false;return "새 초대 링크를 만들어 보냈습니다 (14일 유효)"}}));
+  return out.sort((a,b)=>b.urgent-a.urgent);
+}
+const EX_TYPES=["컴플라이언스","고객 요청","메시지 검토","섭외","시간 · 정산","전사","전문가 등록"];
+
+/* ───────── 관리자 화면 ───────── */
+const ANAV=[[null,[["matrix","네트워크 매트릭스"],["experts","전문가 목록"],["sourcing","전문가 직접 등록 · 소싱"],["referrals","추천 관계"]]],
+ ["프로젝트 · 서비스",[["exceptions","예외 대기열",1],["requests","고객 요청"],["projects","프로젝트 관리"],["meetings","음성 미팅 · 초대 링크"],["notes","인터뷰 녹음 · 노트"],["research","리서치 주문"]]],
+ ["설정",[["admins","관리자 계정"],["clients","고객 계정"],["xaccts","전문가 계정"],["billing","과금 설정"]]]];
+function adminShell(body){
+  const urg=exceptions().filter(x=>x.urgent).length, reqs=S.requests.filter(r=>r.open).length;
+  const badge={exceptions:urg,requests:reqs};
+  return `<div class="admin"><nav class="anav" aria-label="관리자 메뉴"><div class="logo"><span class="lx">X</span>Expert X 관리자</div>
+  ${ANAV.map(([g,items])=>`${g?`<div class="grp">${g}</div>`:""}${items.map(([k,l,isNew])=>`<a href="#" data-act="apage" data-v="${k}" class="${S.admin.page===k?"on":""}"><span>${l}${isNew?'<span class="new">NEW</span>':""}</span>${badge[k]?`<span class="cnt">${badge[k]}</span>`:""}</a>`).join("")}`).join("")}
+  <div class="foot">고유진 · 관리자<br><span style="opacity:.7">전체 화면 목록 →</span></div></nav><main class="amain">${body}</main></div>`;
+}
+function aExceptions(){
+  const all=exceptions(),A=S.admin;const tab=A.tab;
+  const list=all.filter(x=>tab==="전체"||x.type===tab);const sel=list.find(x=>x.key===A.sel)||list[0];
+  return `<div class="col" style="gap:20px">
+  <div><h1 style="font-size:24px">예외 대기열 <span class="new">NEW</span></h1><p class="sm muted" style="margin:4px 0 0">매니저 판단이 필요한 건만 모았습니다. 처리하면 이 목록에서 자동으로 빠집니다. <span class="xs">(실제 앱에서는 '처리' 버튼이 원래 처리 화면으로 이동합니다. 이 데모에서는 바로 처리됩니다.)</span></p></div>
+  <div class="kpis"><div class="kpi"><span class="sm muted">대기 중</span><span class="v">${all.length}건</span><span class="xs muted">자동 처리되지 않은 건</span></div>
+   <div class="kpi"><span class="sm muted">급한 건</span><span class="v" style="color:${all.some(x=>x.urgent)?"var(--bad)":"inherit"}">${all.filter(x=>x.urgent).length}건</span><span class="xs muted">컴플라이언스 · MNPI · 시간 미기록 · 고객 요청</span></div>
+   <div class="kpi"><span class="sm muted">오늘 처리</span><span class="v">${S.log.length}건</span><span class="xs muted">${S.log[0]?esc(S.log[0]):"아직 없음"}</span></div></div>
+  <div class="seg" style="align-self:flex-start;flex-wrap:wrap">${["전체",...EX_TYPES].map(t=>`<button class="${tab===t?"on":""}" data-act="atab" data-v="${t}">${t} <span class="xs muted">${t==="전체"?all.length:all.filter(x=>x.type===t).length}</span></button>`).join("")}</div>
+  ${!list.length?`<div class="empty">${tab==="전체"?"처리할 예외가 없습니다. 모든 건이 자동으로 진행되고 있습니다.":tab+" 유형의 대기 건이 없습니다."}</div>`:`
+  <div class="split"><section class="main card" style="padding:0;overflow-x:auto"><table class="tbl" style="min-width:600px"><thead><tr><th>유형</th><th>내용</th><th>경과</th></tr></thead><tbody>
+   ${list.map(x=>`<tr class="${x.key===sel.key?"sel":""}" data-act="asel" data-v="${x.key}"><td><span class="pill ${x.urgent?"p-bad":"p-warn"} m">${x.type}</span></td><td><div class="m">${esc(x.title)}</div><div class="xs muted">${x.project??"—"}</div></td><td class="muted" style="white-space:nowrap">${x.age}</td></tr>`).join("")}
+  </tbody></table></section>
+  <aside class="side card col" style="gap:12px"><span class="pill ${sel.urgent?"p-bad":"p-warn"} m" style="align-self:flex-start">${sel.type}${sel.urgent?" · 급함":""}</span>
+   <h2 style="font-size:17px;line-height:1.4">${esc(sel.title)}</h2><span class="xs muted">${sel.project??"프로젝트 없음"} · 접수 ${sel.age} 전</span>
+   <p class="sm" style="margin:0;background:#f7f8fa;border-radius:8px;padding:12px;line-height:1.6">${esc(sel.detail)}</p>
+   <label class="col sm m" style="gap:6px">내부 메모<textarea id="memo" rows="2" placeholder="처리 근거를 남겨 주세요"></textarea></label>
+   <button class="btn pri" data-act="ado" data-v="${sel.key}">${sel.action}</button>
+   <span class="xs muted">처리 기록은 프로젝트 활동 기록에 남습니다.</span></aside></div>`}
+  </div>`;
+}
+function aMatrix(){
+  return `<div class="col" style="gap:20px"><div><h1 style="font-size:24px">산업 × 기능 네트워크</h1><p class="sm muted" style="margin:4px 0 0">기존 템플릿 화면 (관리자용 · 실명 표시). 고객용 화면은 '고객 화면 → 전문가 네트워크'에 새로 추가했습니다.</p></div>
+  <div class="card" style="overflow-x:auto">${heat((i,j,n)=>n===0?"—":(EXPERTS.some(e=>e.hub&&e.ind===IND[i]&&e.fn===FN[j])?"★ ":"")+n,null,"admin")}</div></div>`;
+}
+function aPlaceholder(label){return `<div class="col" style="gap:16px"><h1 style="font-size:24px">${label}</h1><div class="ph">기존 템플릿 화면입니다. 이 데모는 새로 넣은 화면(<span class="new">NEW</span>)과 그 흐름만 담았습니다.<br><br><button class="btn" data-act="apage" data-v="exceptions">예외 대기열 보기 →</button></div></div>`}
+
+/* ───────── 고객 화면 ───────── */
+const CNAV=[["home","홈"],["projects","프로젝트"],["network","전문가 네트워크",1],["request","전문가 요청"],["design","인터뷰 설계"],["note","녹음 · 노트"],["notes","노트 보관함"],["research","리서치"]];
+function clientShell(body){
+  const C=S.client;
+  return `<header class="ctop"><div class="in"><div class="logo"><span class="lx">X</span>Expert X</div>
+  <nav aria-label="고객 메뉴">${CNAV.map(([k,l,isNew])=>`<a href="#" data-act="cpage" data-v="${k}" class="${C.page===k?"on":""}">${l}${isNew?'<span class="new">NEW</span>':""}</a>`).join("")}</nav>
+  <span class="sm muted">김서연 · 가상 PE 전략투자팀</span></div></header><main class="cmain">${body}</main>${exclModal()}`;
+}
+const recsLive=()=>S.recs.filter(r=>!r.done);
+const engsLive=()=>S.engs.filter(g=>!g.gone);
+function cHome(){
+  const n=recsLive().length;const todos=[];
+  if(n)todos.push(["ok",`Project Falcon · 담당 매니저가 추천 후보 ${n}명을 보냈습니다`,"recs"]);
+  S.engs.filter(g=>g.hold).forEach(g=>todos.push(["bad",`Project Falcon · ${g.alias} 컴플라이언스 확인 중 · 진행 여부를 정해 주세요`,"status"]));
+  return `<div class="col" style="gap:20px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1 style="font-size:24px">김서연님, 안녕하세요</h1><p class="sm muted" style="margin:4px 0 0">가상 PE 전략투자팀 · 진행 중 프로젝트 1개</p></div><button class="btn pri" data-act="cpage" data-v="request">전문가 요청하기</button></div>
+  <div class="split"><section class="main col" style="gap:12px"><h2 style="font-size:15px">진행 중 프로젝트</h2>
+   <a href="#" data-act="cpage" data-v="projects" class="card col" style="gap:12px;padding:16px"><div class="row" style="justify-content:space-between"><span class="col"><b>Project Falcon</b><span class="sm muted">양극재 원료 구매 구조와 가격 전망</span></span><span class="sm" style="color:var(--ink-2)">전문가 ${engsLive().length}명 · 인터뷰 완료 ${engsLive().filter(g=>g.step>=5).length}건 · 예상 종료 2026-12-20</span></div>
+   <div class="track"><span style="width:38%"></span></div><span class="xs muted">크레딧 7.60 cr / 20.00 cr 사용 (확정 + 예정)</span>
+   <div class="row">${engsLive().map(g=>`<span class="pill ${g.hold?"p-bad":g.step>=5?"p-ok":"p-brand"}">${g.alias} · ${g.hold?"확인 중":STEPS[g.step]}</span>`).join("")}</div></a>
+   <a href="#" data-act="cpage" data-v="network" class="card row" style="justify-content:space-between;padding:14px 16px"><span><b>전문가 네트워크</b><span class="new">NEW</span> <span class="sm muted">· 어떤 분야에 전문가가 얼마나 있는지 먼저 보고 요청하세요</span></span><span class="sm" style="color:var(--brand)">보기 →</span></a></section>
+  <aside class="side col" style="gap:16px"><section class="card col" style="gap:8px"><h2 style="font-size:15px">할 일</h2>${todos.length?todos.map(([t,s,tab])=>`<a href="#" data-act="goproj" data-v="${tab}" class="row sm" style="border-top:1px solid #eef0f3;padding-top:8px;flex-wrap:nowrap;align-items:flex-start"><b style="color:var(--${t})">${t==="ok"?"✓":"!"}</b><span>${s}</span></a>`).join(""):'<span class="sm muted">지금 확인할 일이 없습니다.</span>'}</section>
+   <section class="col" style="gap:8px;background:var(--ink);color:#fff;border-radius:12px;padding:16px"><h2 style="font-size:15px">다가오는 인터뷰</h2>${engsLive().filter(g=>g.step===4).map(g=>`<div class="row sm" style="justify-content:space-between;border-top:1px solid #2a2e37;padding-top:8px"><span>${g.alias} <span style="color:#aeb4c0">· Project Falcon</span></span><span style="color:#d4d8df">${g.when}</span></div>`).join("")||'<span class="sm" style="color:#aeb4c0">확정된 일정이 없습니다.</span>'}</section></aside></div></div>`;
+}
+function cProject(){
+  const C=S.client,recs=recsLive();
+  const tabs=[["status","현황"],["recs","추천 후보"],["room","메시지"]];
+  let body="";
+  if(C.ptab==="recs"){
+    const cmp=C.view==="compare"&&recs.length>1;
+    body=`<div class="split"><form class="card col" style="gap:10px;flex:1 1 300px;max-width:380px" data-act="needs"><h2 style="font-size:15px">우리 프로젝트의 니즈</h2><textarea rows="6" id="needs">${esc(S.needs)}</textarea><div class="row" style="justify-content:space-between"><span class="xs muted">고치면 추천 후보 순서가 바뀌고 매니저에게 전달됩니다</span><button class="btn dark" type="submit">저장</button></div></form>
+    <section class="card col main" style="gap:12px"><div class="row" style="justify-content:space-between"><h2 style="font-size:15px">담당 매니저 추천 후보 ${recs.length?`<span class="muted" style="font-weight:400">· ${recs.length}명 · 니즈 부합도 순</span>`:""}</h2>
+     ${recs.length>1?`<div class="seg"><button class="${!cmp?"on":""}" data-act="view" data-v="list">목록</button><button class="${cmp?"on":""}" data-act="view" data-v="compare">비교표 <span class="new">NEW</span></button></div>`:""}</div>
+     ${!recs.length?'<p class="sm muted">담당 매니저가 니즈에 맞는 전문가를 검토하고 있습니다. 추천이 오면 여기에 표시됩니다.</p>':cmp?compareTable(recs):recs.map(listCard).join("")}
+${S.recs.some(r=>r.why)?`<div class="row xs muted">제외한 후보: ${S.recs.filter(r=>r.why).map(r=>`<span class="pill p-gray">${code(r.eid)} · ${r.why} <button data-act="restore" data-v="${r.eid}" style="border:0;background:none;color:var(--brand);padding:0 0 0 4px;font-size:11px">되돌리기</button></span>`).join("")}</div>`:""}</section></div>`;
+  }else if(C.ptab==="status"){
+    const engs=engsLive();
+    body=`<section class="card" style="padding:0;overflow-x:auto"><div class="row" style="justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line)"><h2 style="font-size:16px">요청 전문가 · 진행 상황</h2></div>
+    <table class="tbl" style="min-width:720px"><thead><tr><th>전문가 · 이력</th><th>진행 단계</th><th>일정 · 시간</th><th style="text-align:right">비용</th></tr></thead><tbody>
+    ${engs.map(g=>{const e=X(g.eid);const cost=g.hold?"—":g.step>=5?(g.min?fmtCr(e.rate*g.min/60):"—"):fmtCr(e.rate);const st=g.hold?"확인 전":g.step>=5?(g.min?"확정":"집계 중"):"예상";
+     return `<tr style="cursor:default"><td><div class="row"><b>${g.alias}</b>${g.fresh?'<span class="pill p-ok">방금 선택</span>':""}</div><div class="xs muted">${e.ind} × ${e.fn} · ${retiredBucket(e)}</div></td>
+     <td><div class="steps">${STEPS.map((s,k)=>`<i class="${k<g.step?"d":k===g.step?(g.hold?"h":"c"):""}" title="${s}"></i>`).join("")}</div><div class="sm m" style="margin-top:6px;color:${g.hold?"var(--bad)":g.declined?"var(--warn)":g.step>=5?"var(--ok)":"var(--brand)"}">${g.hold?"컴플라이언스 확인 필요":g.declined?"전문가 일정 불가 · 대체 후보 검토 중":STEPS[g.step]}</div></td>
+     <td class="sm">${g.when??"—"}<div class="xs muted">${g.step>=5?(g.min?g.min+"분":"시간 집계 중"):"예정 60분"}</div></td><td style="text-align:right"><b>${cost}</b><div class="xs muted">${st}</div></td></tr>`}).join("")}</tbody></table></section>`;
+  }else body=`<div class="ph">기존 템플릿 화면(매니저 중개 메시지)입니다. 이 데모에서는 생략했습니다.</div>`;
+  return `<div class="col" style="gap:20px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="xs muted">프로젝트</span><h1 style="font-size:18px">Project Falcon</h1><p class="sm muted" style="margin:0">양극재 원료 구매 구조와 가격 전망</p></div><span class="pill p-gray" style="font-size:13px;padding:6px 12px">예상 종료 2026-12-20 · D-18</span></div>
+  <div class="seg" style="align-self:flex-start">${tabs.map(([k,l])=>`<button class="${C.ptab===k?"on":""}" data-act="ptab" data-v="${k}">${l}${k==="recs"&&recs.length?` <span class="pill" style="background:var(--brand);color:#fff;font-weight:700">${recs.length}</span>`:""}</button>`).join("")}</div>${body}</div>`;
+}
+function listCard(r){const e=X(r.eid);
+  return `<div class="col" style="gap:8px;border:1px solid var(--line);border-radius:8px;padding:14px"><div class="row" style="justify-content:space-between;align-items:flex-start"><span class="col" style="gap:4px"><span class="row"><b>${code(e.id)}</b><span class="pill p-gray">${e.lv==="임원"?"임원급":e.lv==="팀장"?"관리자급":"실무급"}</span>${e.hub?'<span class="pill p-warn m">★ 거점</span>':""}<span class="pill ${r.fit==="높음"?"p-ok":"p-brand"} m">니즈 부합 ${r.fit}</span>${r.alt?'<span class="pill m" style="background:var(--orange);color:#fff">대체 후보</span>':""}</span><span class="sm" style="color:var(--ink-2)">${e.ind} × ${e.fn} · ${retiredBucket(e)}</span></span>
+  <span class="row"><button class="btn" data-act="decide" data-v="${r.eid}" data-ok="0">제외</button><button class="btn pri" data-act="decide" data-v="${r.eid}" data-ok="1">이 전문가로 진행</button></span></div>
+  <div class="row">${r.hits.map(h=>`<span class="pill p-tint">니즈 일치 · ${h}</span>`).join("")}</div><p class="sm" style="margin:0;background:#f7f8fa;border-radius:6px;padding:6px 10px"><b class="m">매니저 코멘트</b> · ${esc(r.note)}</p><span class="xs"><b>${fmtCr(e.rate)} / 시간</b></span></div>`}
+const altCls=r=>r.alt?"alt"+(r.fresh?" fresh":""):"";
+function compareTable(recs){
+  const rates=recs.map(r=>X(r.eid).rate),min=Math.min(...rates),best=Math.max(...recs.map(r=>r.score));
+  const yes=(on,t,f)=>`<span style="color:${on?"var(--ok)":"var(--muted)"}">${on?"✓ "+t:f}</span>`;
+  const rows=[["니즈 부합",r=>`<span class="pill ${r.fit==="높음"?"p-ok":"p-brand"} m">${r.fit}${r.score===best?" · 최고":""}</span>`],["일치한 조건",r=>`<span class="row" style="gap:4px">${r.hits.map(h=>`<span class="pill p-tint">${h}</span>`).join("")}</span>`],
+   ["직급",r=>({임원:"임원급",팀장:"관리자급"})[X(r.eid).lv]??"실무급"],["산업",r=>X(r.eid).ind],["기능",r=>X(r.eid).fn],["경력",r=>yearsText(X(r.eid))],["퇴직 후 경과",r=>retiredBucket(X(r.eid))],
+   ["경력 확인",r=>yes(X(r.eid).verified,"완료","확인 중")],["비밀유지 서약",r=>yes(X(r.eid).nda,"서명","미서명")],["참여 형태",r=>X(r.eid).modes],
+   ["시간당 비용",r=>`<b>${fmtCr(X(r.eid).rate)}</b>${X(r.eid).rate===min?' <span class="xs" style="color:var(--ok)">최저</span>':""}`],["매니저 코멘트",r=>esc(r.note)]];
+  return `<div style="overflow-x:auto;border:1px solid var(--line);border-radius:8px"><table class="cmp" style="min-width:${160+recs.length*190}px"><thead><tr><th>비교 항목</th>${recs.map(r=>`<th class="${altCls(r)}"><b>${code(r.eid)}</b>${X(r.eid).hub?' <span class="pill p-warn">★ 거점</span>':""}${r.alt?' <span class="pill m" style="background:var(--orange);color:#fff">대체 후보</span>':""}<div class="xs" style="color:${r.alt?"var(--warn)":"var(--brand)"}">${r.alt?`${code(r.replaces)} 대신 · ${r.reason}`:"익명 프로필"}</div></th>`).join("")}</tr></thead>
+  <tbody>${rows.map(([l,f])=>`<tr><td>${l}</td>${recs.map(r=>`<td class="${altCls(r)}">${f(r)}</td>`).join("")}</tr>`).join("")}
+  <tr><td></td>${recs.map(r=>`<td class="${altCls(r)}"><span class="row"><button class="btn pri" style="padding:6px 12px" data-act="decide" data-v="${r.eid}" data-ok="1">진행</button><button class="btn" style="padding:6px 12px" data-act="decide" data-v="${r.eid}" data-ok="0">제외</button></span></td>`).join("")}</tr></tbody></table></div>
+  <span class="xs muted">실명 · 회사명은 표시하지 않습니다. 진행을 누르면 '현황' 탭에 '선택' 단계로 추가되고 매니저가 섭외를 시작합니다. 제외하면 사유에 맞는 대체 후보가 같은 자리에 나타납니다.</span>`;
+}
+/* 히트맵 (관리자: 정확한 인원 · 고객: 구간) */
+const bucket=n=>n===0?"—":n<5?"1–4":n<10?"5–9":n<30?"10+":"30+";
+const bucketText=n=>n===0?"아직 없음":n<5?"1–4명":n<10?"5–9명":n<30?"10명 이상":"30명 이상";
+function cnt(i,j){return EXPERTS.filter(e=>e.ind===IND[i]&&e.fn===FN[j]).length}
+function heat(label,sel,mode){
+  const cls=n=>mode==="admin"?(n===0?"c0":n>=6?"c3":"c1"):(n===0?"c0":n>=10?"c3":n>=5?"c2":"c1");
+  return `<div class="legend">${mode==="admin"?'<span><i style="background:var(--brand)"></i>6명 이상</span><span><i style="background:var(--brand-tint)"></i>1–5명</span>':'<span><i style="background:var(--brand)"></i>10명 이상</span><span><i style="background:var(--brand-mid)"></i>5–9명</span><span><i style="background:var(--brand-tint)"></i>1–4명</span>'}<span><i style="border:1px dashed var(--orange)"></i>${mode==="admin"?"비어 있음":"요청 시 매니저가 외부에서 발굴"}</span></div>
+  <div class="mx" style="grid-template-columns:120px repeat(${FN.length},minmax(76px,1fr))${mode==="client"?" 64px":""}"><span></span>${FN.map(f=>`<span class="h">${f}</span>`).join("")}${mode==="client"?'<span class="h muted">합계</span>':""}
+  ${IND.map((ind,i)=>`<span class="r">${ind}</span>${FN.map((f,j)=>{const n=cnt(i,j);const on=sel&&sel[0]===i&&sel[1]===j;return `<button class="cell ${cls(n)} ${on?"sel":""}" ${mode==="client"?`data-act="netcell" data-v="${i}-${j}"`:""} aria-label="${ind} ${f} ${mode==="client"?bucketText(n):n+"명"}">${label(i,j,n)}</button>`}).join("")}${mode==="client"?`<span class="xs muted" style="display:grid;place-items:center">${bucket(EXPERTS.filter(e=>e.ind===ind).length)}</span>`:""}`).join("")}</div>`;
+}
+function cNetwork(){
+  const C=S.client;
+  if(!C.net){let b=[0,0,-1];IND.forEach((_,i)=>FN.forEach((_,j)=>{const n=cnt(i,j);if(n>b[2])b=[i,j,n]}));C.net=[b[0],b[1]]}
+  const [i,j]=C.net,list=EXPERTS.filter(e=>e.ind===IND[i]&&e.fn===FN[j]),n=list.length;
+  const mix=f=>{const m={};list.forEach(e=>m[f(e)]=(m[f(e)]||0)+1);return Object.entries(m).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,Math.round(v/n*10)*10])};
+  const bars=(t,arr)=>`<div class="col bars" style="gap:6px"><b class="sm">${t}</b>${arr.map(([k,p])=>`<div class="bar"><span style="color:var(--ink-2)">${k}</span><span class="track"><span style="width:${Math.max(p,4)}%"></span></span><span class="muted" style="text-align:right">${p}%</span></div>`).join("")}</div>`;
+  const verified=Math.round(EXPERTS.filter(e=>e.verified).length/EXPERTS.length*100);
+  const filled=IND.flatMap((_,a)=>FN.map((_,b)=>cnt(a,b))).filter(Boolean).length;
+  return `<div class="col" style="gap:20px"><div class="row" style="justify-content:space-between;align-items:flex-end"><div><h1 style="font-size:24px">전문가 네트워크 <span class="new">NEW</span></h1><p class="sm muted" style="margin:4px 0 0">산업 × 기능별로 확보된 전문가 규모입니다. 칸을 누르면 그 분야의 구성을 볼 수 있습니다. 인원은 구간으로만 표시합니다.</p></div><button class="btn pri" data-act="cpage" data-v="request">전문가 요청하기</button></div>
+  <div class="kpis"><div class="kpi"><span class="sm muted">매칭 가능 전문가</span><span class="v">50명 이상</span><span class="xs muted">등록 · 검증을 마친 전문가</span></div><div class="kpi"><span class="sm muted">분류 체계</span><span class="v">${IND.length} × ${FN.length}</span><span class="xs muted">전문가가 있는 칸 ${filled}개</span></div><div class="kpi"><span class="sm muted">경력 확인 완료</span><span class="v">${verified}%</span><span class="xs muted">재직 확인 · 이해상충 점검</span></div></div>
+  <div class="split"><div class="main card" style="overflow-x:auto;padding:16px">${heat((a,b,k)=>bucket(k),C.net,"client")}</div>
+  <aside class="side card col" style="gap:16px"><div><div class="xs muted">선택한 분야</div><div class="b" style="font-size:18px">${IND[i]} × ${FN[j]}</div><div class="sm" style="color:var(--ink-2)">${bucketText(n)}${list.some(e=>e.hub)?' <span class="pill p-warn m">★ 거점 전문가 있음</span>':""}</div></div>
+   ${n>=5?bars("직급별",mix(e=>({임원:"임원급",팀장:"관리자급"})[e.lv]??"실무 · 기타"))+bars("퇴직 후 경과",mix(retiredBucket)):n>0?'<p class="xs muted" style="margin:0;background:#f7f8fa;border-radius:8px;padding:12px">인원이 적은 칸은 개인이 특정되지 않도록 구성 비율을 표시하지 않습니다.</p>':'<p class="xs" style="margin:0;border:1px dashed #f3c99b;color:var(--warn);border-radius:8px;padding:12px">이 분야로 요청하시면 담당 매니저가 거점 전문가 추천 · 외부 발굴로 후보를 찾아 드립니다.</p>'}
+   <button class="btn pri" data-act="netreq">이 분야로 전문가 요청 →</button><p class="xs muted" style="margin:0">실명 · 소속은 매칭이 확정되기 전에는 공개되지 않습니다. 개별 프로필은 담당 매니저가 추천한 후보에 한해 프로젝트 화면에서 볼 수 있습니다.</p></aside></div></div>`;
+}
+function cRequest(){
+  return `<div class="col" style="gap:20px;max-width:760px"><div><h1 style="font-size:24px">전문가 요청</h1><p class="sm muted" style="margin:4px 0 0">필요한 전문가를 문장으로 적어 주세요. 담당 매니저가 검토해 추천 후보를 보내 드립니다. <span class="xs">(기존 템플릿 화면을 단순화)</span></p></div>
+  <form class="card col" style="gap:12px" data-act="sendreq"><textarea id="rq" rows="5" required>${esc(S.client.prefill??"")}</textarea><div class="row" style="justify-content:space-between"><span class="xs muted">보내면 관리자 화면 '예외 대기열'에 '고객 요청'으로 올라갑니다</span><button class="btn pri" type="submit">요청 보내기</button></div></form></div>`;
+}
+function cPlaceholder(label){return `<div class="col" style="gap:16px"><h1 style="font-size:24px">${label}</h1><div class="ph">기존 템플릿 화면입니다. 이 데모는 새로 넣은 화면(<span class="new">NEW</span>)과 그 흐름만 담았습니다.<br><br><button class="btn" data-act="cpage" data-v="network">전문가 네트워크 보기 →</button></div></div>`}
+
+/* ───────── 제외 → 대체 후보 ───────── */
+const REASONS=[["단가","더 낮은 시간당 비용의 후보를 찾습니다"],["경력 수준","임원급 · 경력이 더 긴 후보를 찾습니다"],["조건 불일치","니즈에 더 맞고 경력 확인이 끝난 후보를 찾습니다"],["기타","다음으로 니즈에 맞는 후보를 찾습니다"]];
+function reservePool(){const used=new Set([...S.recs.map(r=>r.eid),...S.engs.map(g=>g.eid)]);
+  return EXPERTS.filter(e=>!used.has(e.id)&&e.ind==="이차전지"&&(e.fn==="구매·SCM"||e.fn==="생산·공정"))}
+function pickAlt(reason,gone){const pool=reservePool();if(!pool.length)return null;
+  const score=e=>(e.fn==="구매·SCM"?30:0)+(e.verified?10:0)+(e.nda?5:0)+(e.lv==="임원"?8:e.lv==="팀장"?4:0)+(e.hub?5:0)+(e.id%7);
+  let cand=pool;
+  if(reason==="단가")cand=pool.filter(e=>e.rate<gone.rate);
+  if(reason==="경력 수준")cand=pool.filter(e=>e.lv==="임원"&&e.years>=gone.years);
+  if(reason==="조건 불일치")cand=pool.filter(e=>e.fn==="구매·SCM"&&e.verified);
+  const matched=cand.length>0;if(!matched)cand=pool;
+  return {e:cand.sort((a,b)=>score(b)-score(a))[0],matched}}
+function exclude(eid,reason){const i=S.recs.findIndex(r=>r.eid===eid&&!r.done);if(i<0)return;const r=S.recs[i],gone=X(eid);
+  r.done=true;r.why=reason;S.client.excl=null;
+  const pk=pickAlt(reason,gone),alt=pk&&pk.e;
+  if(!alt){render();toast(`${code(eid)}를 제외했습니다 · 남은 대체 후보가 없어 매니저가 추가로 찾고 있습니다`);return}
+  const fitScore=(alt.fn==="구매·SCM"?(alt.verified?84:72):52)-(alt.id%6); // 기존 최고 후보보다 낮게 · 서로 다르게
+  const why=!pk.matched?`'${reason}' 기준으로 더 나은 후보가 없어 다음 순위를 추천합니다`:{단가:`단가 ${fmtCr(gone.rate)} → ${fmtCr(alt.rate)}`,"경력 수준":`${alt.lv==="임원"?"임원급":"관리자급"} · ${yearsText(alt)}`,"조건 불일치":"니즈 조건 · 경력 확인 충족",기타:"다음 순위 후보"}[reason];
+  S.recs.splice(i+1,0,{eid:alt.id,alt:true,fresh:true,replaces:eid,reason,fit:fitScore>=70?"높음":"보통",score:fitScore,hits:alt.fn==="구매·SCM"?["이차전지","구매·SCM"]:["이차전지"],note:`'${reason}' 사유로 제외한 ${code(eid)} 대신 추천 · ${why}`});
+  render();S.recs.forEach(x=>x.fresh=false);save();toast(`${code(eid)} 제외 · 대체 후보 ${code(alt.id)}를 같은 자리에 추가했습니다`)}
+function exclModal(){const eid=S.client.excl;if(!eid)return "";
+  return `<div class="scrim" data-act="exclClose"></div><div class="modal" role="dialog" aria-label="제외 사유"><div><h2 style="font-size:17px">${code(eid)}를 제외하는 이유</h2><p class="sm muted" style="margin:4px 0 0">고른 이유에 맞춰 대체 후보를 바로 보여 드리고, 매니저에게도 전달됩니다.</p></div>
+  ${REASONS.map(([k,d])=>`<button class="reason" data-act="exclDo" data-v="${k}"><span class="col"><b class="sm">${k}</b><span class="xs muted">${d}</span></span></button>`).join("")}
+  <button class="btn" data-act="exclClose" style="align-self:flex-end">취소</button></div>`}
+
+/* ───────── 렌더 · 동작 ───────── */
+function render(){
+  $("#r-admin").className=S.role==="admin"?"on":"";$("#r-client").className=S.role==="client"?"on":"";
+  let html;
+  if(S.role==="admin"){const p=S.admin.page;const label=ANAV.flatMap(g=>g[1]).find(x=>x[0]===p)?.[1];
+    html=adminShell(p==="exceptions"?aExceptions():p==="matrix"?aMatrix():aPlaceholder(label));}
+  else{const p=S.client.page;const label=CNAV.find(x=>x[0]===p)?.[1];
+    html=clientShell(p==="home"?cHome():p==="projects"?cProject():p==="network"?cNetwork():p==="request"?cRequest():cPlaceholder(label));}
+  $("#app").innerHTML=html;save();
+}
+const ACT={
+  role:v=>{S.role=v;render();scrollTo(0,0)},
+  reset:()=>{localStorage.removeItem(KEY);S=initialState();render();toast("처음 상태로 되돌렸습니다")},
+  apage:v=>{S.admin.page=v;render();scrollTo(0,0)},
+  atab:v=>{S.admin.tab=v;S.admin.sel=null;render()},
+  asel:v=>{S.admin.sel=v;render()},
+  ado:v=>{const x=exceptions().find(e=>e.key===v);if(!x)return;const memo=($("#memo")?.value||"").trim();const msg=x.do();S.log.unshift(x.type+" · "+msg+(memo?" · 메모: "+memo:""));S.admin.sel=null;render();toast(msg)},
+  cpage:v=>{S.client.page=v;if(v!=="request")S.client.prefill=null;render();scrollTo(0,0)},
+  goproj:v=>{S.client.page="projects";S.client.ptab=v;render()},
+  ptab:v=>{S.client.ptab=v;render()},
+  view:v=>{S.client.view=v;render()},
+  decide:(v,el)=>{const r=S.recs.find(x=>x.eid===+v&&!x.done);if(!r)return;r.done=true;
+    if(el.dataset.ok==="1"){const n=S.engs.length;S.engs.forEach(g=>g.fresh=false);S.engs.push({id:200+n,eid:r.eid,alias:"전문가 "+String.fromCharCode(65+n),step:1,fresh:true});render();toast(`${code(r.eid)}로 진행합니다 · '현황' 탭에 추가했습니다`)}
+    else{r.done=false;S.client.excl=r.eid;render()}},
+  exclDo:v=>{exclude(S.client.excl,v)},
+  exclClose:()=>{S.client.excl=null;render()},
+  restore:v=>{const r=S.recs.find(x=>x.eid===+v&&x.why);if(r){r.done=false;r.why=null;render();toast(`${code(+v)}를 다시 후보로 되돌렸습니다`)}},
+  netcell:v=>{S.client.net=v.split("-").map(Number);render()},
+  netreq:()=>{const [i,j]=S.client.net;S.client.prefill=`${IND[i]} ${FN[j]} 경험이 있는 전문가`;S.client.page="request";render();toast("선택한 분야로 요청서를 미리 채웠습니다")},
+};
+document.addEventListener("click",ev=>{const el=ev.target.closest("[data-act]");if(!el||el.tagName==="FORM")return;const a=el.dataset.act;if(ACT[a]){ev.preventDefault();ACT[a](el.dataset.v,el)}});
+document.addEventListener("submit",ev=>{const f=ev.target;ev.preventDefault();
+  if(f.dataset.act==="needs"){S.needs=$("#needs").value;S.recs.filter(r=>!r.done).sort((a,b)=>b.score-a.score);render();toast("니즈를 저장했습니다 · 담당 매니저에게 전달됩니다")}
+  if(f.dataset.act==="sendreq"){const q=$("#rq").value.trim();if(!q)return;S.requests.push({id:Date.now(),who:"김서연 (가상 PE 전략투자팀)",q,ago:"방금",open:true});S.client.prefill=null;S.client.page="home";render();toast("요청을 보냈습니다 · 관리자 화면 → 예외 대기열에서 확인할 수 있습니다")}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&S.client.excl){S.client.excl=null;render()}});
+render();
+</script>
+</body>
+</html>
