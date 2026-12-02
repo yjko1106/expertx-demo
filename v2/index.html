@@ -1,0 +1,854 @@
+<!doctype html><html><head><meta charset=utf8><meta name="robots" content="noindex,nofollow,noarchive"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Expert X 프로토타입</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@600;700&display=swap">
+<style>
+/* Layout: 상단 역할 전환 바 + 좌측 프로젝트 내비 + 우측 작업 영역. 파이프라인(B) 위에 비교 매트릭스(C)를 겹쳐 쓰는 업무형 프리미엄 */
+:root{
+  --bg:#F4F6F3; --surface:#FFFFFF; --surface-2:#ECEFEA; --ink:#121A1F; --muted:#5B676D; --line:#D9DED8;
+  --accent:#0E6B57; --accent-ink:#FFFFFF; --accent-soft:#DDEEE7; --brass:#8C6D33; --brass-soft:#F2EBDD;
+  --good:#1D7A4C; --warn:#A8621B; --bad:#B0302A; --bad-soft:#F7E3E1; --shadow:0 12px 32px rgba(18,26,31,.12);
+  --f-display:"Noto Serif KR","Apple SD Gothic Neo",serif; --f-body:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1315; --surface:#151C1F; --surface-2:#1C2528; --ink:#E7ECEA; --muted:#97A3A8; --line:#2A3539;
+  --accent:#4DBF9F; --accent-ink:#0B1512; --accent-soft:#16352E; --brass:#CFAE6D; --brass-soft:#2E2819;
+  --good:#5BC48C; --warn:#E0A05A; --bad:#EE7A72; --bad-soft:#3A1E1C; --shadow:0 12px 32px rgba(0,0,0,.45); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1315; --surface:#151C1F; --surface-2:#1C2528; --ink:#E7ECEA; --muted:#97A3A8; --line:#2A3539;
+  --accent:#4DBF9F; --accent-ink:#0B1512; --accent-soft:#16352E; --brass:#CFAE6D; --brass-soft:#2E2819;
+  --good:#5BC48C; --warn:#E0A05A; --bad:#EE7A72; --bad-soft:#3A1E1C; --shadow:0 12px 32px rgba(0,0,0,.45); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:14px;line-height:1.55}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+h1,h2,h3{margin:0;text-wrap:balance}
+.disp{font-family:var(--f-display);font-weight:700;letter-spacing:-.01em}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:10px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{font-family:var(--f-display);font-weight:700;font-size:19px;letter-spacing:-.02em;display:flex;align-items:baseline;gap:2px}
+.logo b{color:var(--accent)}
+.seg{display:inline-flex;background:var(--surface-2);border-radius:999px;padding:3px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 14px;border-radius:999px;color:var(--muted);font-weight:500;font-size:13px}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sample{margin-left:auto;font-size:12px;color:var(--brass);background:var(--brass-soft);padding:4px 10px;border-radius:999px}
+
+/* shell */
+.shell{display:grid;grid-template-columns:240px minmax(0,1fr);min-height:calc(100vh - 58px)}
+.side{border-right:1px solid var(--line);background:var(--surface);padding:18px 12px;display:flex;flex-direction:column;gap:4px}
+.side .lbl{font-size:11px;letter-spacing:.08em;color:var(--muted);padding:14px 10px 6px;text-transform:uppercase}
+.nav{display:flex;align-items:center;gap:10px;width:100%;text-align:left;border:0;background:transparent;padding:8px 10px;border-radius:8px;color:var(--ink)}
+.nav:hover{background:var(--surface-2)}
+.nav[aria-current="true"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.nav .dot{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}
+.nav .dot.live{background:var(--accent)} .nav .dot.wait{background:var(--brass)}
+.nav .cnt{margin-left:auto;font-size:11px;background:var(--brass);color:var(--surface);border-radius:999px;padding:0 7px;font-weight:700}
+.main{min-width:0;padding-block:24px 64px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+@media (min-width:861px){.main{padding-left:32px;padding-right:max(32px,env(safe-area-inset-right,0px))}}
+@media (max-width:860px){.shell{grid-template-columns:minmax(0,1fr)}
+  .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-left,0px))}
+  .side .lbl{display:none}.nav{white-space:nowrap;width:auto}}
+
+/* common */
+.sid{font-family:var(--f-mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:4px;padding:1px 6px;vertical-align:middle}
+.head{display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.head h1{font-size:26px}
+.sub{color:var(--muted)}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;font-weight:500;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn:hover{border-color:var(--muted)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.pri:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--muted)}
+.btn.sm{padding:5px 10px;font-size:12.5px}
+.btn:disabled{opacity:.45;cursor:not-allowed;filter:none}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:20px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
+@media (max-width:960px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.chip{display:inline-flex;align-items:center;gap:4px;font-size:12px;padding:2px 8px;border-radius:999px;background:var(--surface-2);color:var(--muted)}
+.chip.ok{background:var(--accent-soft);color:var(--accent)}
+.chip.brass{background:var(--brass-soft);color:var(--brass)}
+.chip.bad{background:var(--bad-soft);color:var(--bad)}
+.bar{height:6px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:999px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.muted{color:var(--muted)} .small{font-size:12.5px}
+.list{display:flex;flex-direction:column}
+.li{display:flex;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.li:first-child{border-top:0}
+.avs{display:flex}.av{width:26px;height:26px;border-radius:50%;background:var(--surface-2);border:2px solid var(--surface);display:grid;place-items:center;font-size:11px;font-weight:700;margin-left:-6px}
+.av:first-child{margin-left:0}
+
+/* home */
+.decide{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.dcard{border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--surface);display:flex;flex-direction:column;gap:10px}
+.dcard .n{font-family:var(--f-display);font-size:30px;font-weight:700;color:var(--accent);line-height:1}
+.kpi{font-family:var(--f-mono);font-size:22px}
+
+/* project header & tabs */
+.phead{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:end}
+@media (max-width:760px){.phead{grid-template-columns:minmax(0,1fr)}}
+.code{font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.04em}
+.meta{display:flex;gap:20px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+.meta b{color:var(--ink);font-weight:500}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);overflow-x:auto}
+.tabs button{white-space:nowrap}
+.tabs button{border:0;background:transparent;padding:10px 14px;color:var(--muted);font-weight:500;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+
+/* board */
+.board{display:grid;grid-template-columns:repeat(4,minmax(250px,1fr));gap:14px;overflow-x:auto;padding-bottom:8px}
+.col{background:var(--surface-2);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px;min-height:280px}
+.col.drop{outline:2px dashed var(--accent);outline-offset:-4px}
+.colh{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px}
+.colh .c{font-family:var(--f-mono);font-weight:400;color:var(--muted)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%;position:relative}
+.card:hover{border-color:var(--muted)}
+.card[draggable="true"]{cursor:grab}
+.card .t{font-weight:700;font-size:13.5px;line-height:1.4}
+.fit{font-family:var(--f-mono);font-weight:500;font-size:12px;display:inline-flex;align-items:center;gap:6px}
+.fit .ring{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:500;background:conic-gradient(var(--accent) calc(var(--v)*1%),var(--surface-2) 0)}
+.fit .ring span{width:26px;height:26px;border-radius:50%;background:var(--surface);display:grid;place-items:center}
+.more{position:absolute;top:8px;right:8px;border:0;background:transparent;color:var(--muted);padding:2px 6px;border-radius:6px}
+.more:hover{background:var(--surface-2)}
+.menu{position:absolute;top:32px;right:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;box-shadow:var(--shadow);z-index:5;display:flex;flex-direction:column;min-width:150px;padding:4px}
+.menu button{border:0;background:transparent;text-align:left;padding:7px 10px;border-radius:6px}
+.menu button:hover{background:var(--surface-2)}
+.searching{display:flex;flex-direction:column;gap:8px;font-size:12.5px}
+.searching .s{display:flex;gap:8px;align-items:center;color:var(--muted)}
+.searching .s.on{color:var(--ink)}
+.spin{width:12px;height:12px;border:2px solid var(--line);border-top-color:var(--accent);border-radius:50%;animation:sp 0.9s linear infinite;flex:none}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.spin{animation:none}}
+
+/* matrix */
+.mxwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table.mx{border-collapse:separate;border-spacing:0;width:100%;min-width:900px}
+.mx th,.mx td{padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+.mx th:first-child,.mx td:first-child{position:sticky;left:0;background:var(--surface);z-index:1;width:200px;min-width:200px;border-right:1px solid var(--line);font-weight:500}
+.mx thead th{background:var(--surface);vertical-align:top}
+.mx .sec td{background:var(--surface-2);font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:8px 14px}
+.mx .sec td:first-child{background:var(--surface-2)}
+.mx td.pin{background:var(--brass-soft)}
+.lv{font-size:13px;letter-spacing:2px;color:var(--accent)}
+.lv .off{color:var(--line)}
+.note{font-size:12px;color:var(--muted);line-height:1.45;margin-top:2px}
+.pass{font-weight:700;color:var(--good)} .fail{font-weight:700;color:var(--bad)}
+.colsel{background:var(--accent-soft) !important}
+.xhead{display:flex;flex-direction:column;gap:8px;min-width:170px}
+.xhead .h{font-weight:700;font-size:13px;line-height:1.4}
+.sticky-act{position:sticky;bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:12px;box-shadow:var(--shadow)}
+.sticky-act .btn{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.pinbtn{border:0;background:transparent;color:var(--muted);font-size:11px;padding:0 4px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+select{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px}
+
+/* drawer & modal */
+.scrim{position:fixed;inset:0;background:rgba(10,14,16,.42);z-index:40}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);z-index:41;box-shadow:var(--shadow);display:flex;flex-direction:column;
+  padding-top:env(safe-area-inset-top,0px);padding-right:env(safe-area-inset-right,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+.dh{padding:20px 24px;border-bottom:1px solid var(--line);display:flex;gap:12px;align-items:flex-start}
+.db{padding:20px 24px;overflow-y:auto;display:flex;flex-direction:column;gap:20px;flex:1}
+.df{padding:14px 24px;border-top:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap}
+.tl{display:flex;flex-direction:column;gap:12px;border-left:2px solid var(--line);padding-left:14px}
+.tl div b{display:block;font-size:13px}
+.modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(640px,calc(100% - 32px));max-height:calc(100% - 48px);background:var(--surface);border-radius:14px;z-index:41;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.steps{display:flex;gap:4px;padding:0 24px}
+.steps span{flex:1;height:3px;border-radius:999px;background:var(--surface-2)}
+.steps span.on{background:var(--accent)}
+.opt{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:12px 14px;cursor:pointer}
+.opt:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.opt input{margin-top:4px;accent-color:var(--accent)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.slot{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:10px;text-align:left}
+.slot[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent);font-weight:700}
+.slot.busy{opacity:.4;text-decoration:line-through;cursor:not-allowed}
+.sum{display:grid;grid-template-columns:auto 1fr;gap:6px 16px;font-size:13px}
+.sum dt{color:var(--muted)} .sum dd{margin:0}
+.total{display:flex;justify-content:space-between;align-items:baseline;border-top:1px solid var(--line);padding-top:12px;margin-top:4px}
+.total .kpi{color:var(--accent)}
+
+/* forms */
+label.f{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:500}
+.inp,textarea.inp{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:9px 12px;width:100%}
+textarea.inp{min-height:80px;resize:vertical}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.tog{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 12px;font-size:13px}
+.tog[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tag{display:inline-flex;gap:6px;align-items:center;background:var(--surface-2);border-radius:6px;padding:3px 8px;font-size:12.5px}
+.tag button{border:0;background:transparent;color:var(--muted);padding:0}
+.wiz{display:grid;grid-template-columns:220px minmax(0,1fr);gap:24px}
+@media (max-width:760px){.wiz{grid-template-columns:minmax(0,1fr)}}
+.wsteps{display:flex;flex-direction:column;gap:4px}
+@media (max-width:760px){.wsteps{flex-direction:row;overflow-x:auto}}
+.ws{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:8px;color:var(--muted);font-size:13px;white-space:nowrap}
+.ws .k{width:22px;height:22px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;font-family:var(--f-mono);font-size:11px}
+.ws.on{background:var(--surface);color:var(--ink);font-weight:700}
+.ws.on .k,.ws.done .k{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media (max-width:600px){.fgrid{grid-template-columns:1fr}}
+.full{grid-column:1/-1}
+input[type=range]{accent-color:var(--accent);width:100%}
+
+/* call */
+.call{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px}
+@media (max-width:960px){.call{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#0B1012;border-radius:14px;padding:14px;display:grid;grid-template-columns:1fr 1fr;gap:10px;aspect-ratio:16/9;max-width:100%}
+.vid{border-radius:10px;background:#1A2327;display:grid;place-items:center;color:#DDE5E2;position:relative}
+.vid .big{width:72px;height:72px;border-radius:50%;background:#2A363B;display:grid;place-items:center;font-size:24px;font-weight:700}
+.vid .nm{position:absolute;left:10px;bottom:8px;font-size:12px;background:rgba(0,0,0,.45);padding:2px 8px;border-radius:6px}
+.rec{display:inline-flex;align-items:center;gap:6px;color:var(--bad);font-weight:700;font-size:12px}
+.rec::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.guide li{padding:8px 0;border-top:1px solid var(--line);list-style:none;display:flex;gap:8px}
+.guide{padding:0;margin:0}
+.guide li.done span{text-decoration:line-through;color:var(--muted)}
+
+/* report */
+.quote{border-left:3px solid var(--accent);padding:4px 0 4px 14px;display:flex;flex-direction:column;gap:4px}
+.quote button{align-self:flex-start;border:0;background:transparent;color:var(--accent);font-family:var(--f-mono);font-size:12px;padding:0}
+.tr p{margin:0;padding:8px 10px;border-radius:8px}
+.tr p.hl{background:var(--brass-soft)}
+.tr b{font-family:var(--f-mono);font-weight:500;color:var(--muted);font-size:12px;margin-right:8px}
+[contenteditable="true"]{outline:1px dashed var(--accent);outline-offset:4px;border-radius:4px}
+
+/* stars */
+.stars button{border:0;background:transparent;font-size:26px;color:var(--line);padding:0 2px}
+.stars button.on{color:var(--brass)}
+
+/* phone */
+.phone-wrap{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;align-items:flex-start}
+.phone{width:min(390px,100%);height:780px;max-height:calc(100vh - 120px);border:10px solid var(--ink);border-radius:40px;background:var(--bg);display:flex;flex-direction:column;overflow:hidden;box-shadow:var(--shadow)}
+.ph-body{flex:1;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.ph-tabs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);background:var(--surface)}
+.ph-tabs button{border:0;background:transparent;padding:10px 0 14px;font-size:12px;color:var(--muted)}
+.ph-tabs button[aria-current="true"]{color:var(--accent);font-weight:700}
+.ph-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:8px;text-align:left;width:100%}
+.side-note{max-width:340px;display:flex;flex-direction:column;gap:12px}
+.switch{position:relative;width:40px;height:22px;border-radius:999px;background:var(--line);border:0;flex:none}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:var(--surface);transition:left .15s}
+.switch[aria-checked="true"]{background:var(--accent)}
+.switch[aria-checked="true"]::after{left:21px}
+
+/* admin */
+table.tbl{width:100%;border-collapse:collapse;min-width:640px}
+.tbl th,.tbl td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:13px}
+.tbl th{font-size:11px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase;font-weight:500}
+.tbl tr.sel td{background:var(--accent-soft)}
+.tbl tbody tr{cursor:pointer}
+.ovx{overflow-x:auto}
+
+/* 9장 대응 표시 */
+.fx{display:none;align-items:center;font-size:10.5px;font-weight:700;color:var(--brass);border:1px dashed var(--brass);border-radius:4px;padding:0 5px;margin-left:6px;vertical-align:middle;white-space:nowrap;letter-spacing:.02em;line-height:1.6}
+body.showfix .fx{display:inline-flex}
+.fxbar{display:none}
+body.showfix .fxbar{display:flex}
+.banner{border:1px solid var(--brass);background:var(--brass-soft);border-radius:10px;padding:10px 14px;font-size:13px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.banner.bad{border-color:var(--bad);background:var(--bad-soft)}
+
+/* network map C-12 */
+.hmwrap{overflow-x:auto;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+table.hm{border-collapse:separate;border-spacing:3px;width:100%;min-width:900px}
+.hm th{font-size:12px;font-weight:500;color:var(--muted);text-align:center;padding:6px 4px;vertical-align:bottom}
+.hm th.rl,.hm td.rl{text-align:left}
+.hm td.rl{font-size:13px;padding:0 12px 0 4px;white-space:nowrap}
+.hm tr.ind td{padding-top:14px;font-weight:700;font-size:13px}
+.hm tr.ind td.rl{color:var(--ink)}
+.hm td.tot{font-family:var(--f-mono);font-size:12px;text-align:center;color:var(--muted)}
+.hm tr.grand td{border-top:1px solid var(--line);padding-top:8px;font-weight:700;color:var(--ink)}
+.hc{width:100%;height:40px;border:1px solid transparent;border-radius:6px;font-family:var(--f-mono);font-size:12.5px;color:var(--ink);
+  background:color-mix(in srgb,var(--accent) calc(var(--h) * 1%),var(--surface-2))}
+.hc.hi{color:var(--accent-ink)}
+.hc.low{border:1px dashed var(--brass);color:var(--brass);background:var(--surface)}
+.hc[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px}
+.legend{display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.legend .sw{display:inline-flex;gap:2px}.legend .sw i{width:18px;height:12px;border-radius:3px;display:block}
+.legend .lowsw{width:18px;height:12px;border:1px dashed var(--brass);border-radius:3px;display:inline-block;vertical-align:middle}
+.hbar{display:grid;grid-template-columns:96px minmax(0,1fr) 48px;gap:10px;align-items:center;font-size:12.5px}
+.hbar .mono{text-align:right}
+.filters{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpis .panel{padding:14px 16px}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:10px;z-index:60;box-shadow:var(--shadow);max-width:calc(100% - 32px);font-size:13.5px}
+</style>
+
+<header class="top">
+  <div class="logo">Expert<b>X</b></div>
+  <div class="seg" role="group" aria-label="사용자 역할">
+    <button data-act="role" data-v="client" aria-pressed="true">고객사</button>
+    <button data-act="role" data-v="expert" aria-pressed="false">전문가</button>
+    <button data-act="role" data-v="admin" aria-pressed="false">어드민</button>
+  </div>
+  <button class="btn sm" id="fixbtn" data-act="fixtoggle" aria-pressed="true" style="margin-left:auto">9장 운영 대응 표시: 켜짐</button>
+  <span class="sample" style="margin-left:0">예시 데이터로 만든 프로토타입</span>
+</header>
+<div id="app"></div>
+<div id="layer"></div>
+<div id="toast" class="toast" hidden></div>
+
+<script>
+/* ---------- 데이터 ---------- */
+const FALCON_CONDS=[
+ {k:'exp',label:'유럽 EV 배터리 셀 경험'},
+ {k:'cost',label:'셀 원가 구조(BOM) 이해'},
+ {k:'level',label:'VP 이상 의사결정 경험'},
+ {k:'leave',label:'퇴사 6개월 이상',pass:true},
+ {k:'excl',label:'제외 회사 미재직',pass:true}];
+const FALCON_QS=['유럽 셀 공장 원가에서 비중이 가장 큰 항목과 최근 2년간 변화는?','2027년 셀 가격을 움직일 가장 큰 변수 하나를 꼽는다면?'];
+function X(o){return Object.assign({stage:'rec',revealed:false,rating:4.7,reviews:12,verified:true,slots:['12월 3일(목) 10:00','12월 3일(목) 16:00','12월 4일(금) 09:30'],tags:[],timeline:[],extraQ:null},o)}
+const P={
+ falcon:{id:'falcon',code:'Project Falcon',topic:'유럽 EV 배터리 셀 원가 구조와 2027년 가격 전망',deadline:'12월 12일',budget:20000,used:6850,members:['김서연','박도윤','이하린'],conds:FALCON_CONDS,qs:FALCON_QS,experts:[
+  X({id:'f1',head:'전 글로벌 배터리 셀 제조사 구매 VP',fit:94,rate:620,rating:4.9,reviews:31,reason:['유럽 2개 셀 공장의 원자재 조달 계약을 직접 총괄','스크리닝 답변에서 양극재 비중 변화를 수치로 설명'],
+   c:{exp:[3,'헝가리·폴란드 공장 구매 총괄 6년'],cost:[3,'BOM 항목별 비중을 구체적으로 답변'],level:[3,'구매 VP, 연 30억 달러 예산'],leave:[true,'퇴사 14개월'],excl:[true,'제외 회사 재직 이력 없음']},
+   ans:['양극재가 약 45%로 가장 큽니다. 2023년 대비 리튬 가격 하락으로 비중이 8%p가량 줄었고, 대신 전력비 비중이 커졌습니다.','유럽 내 전력 단가입니다. 탄소 국경세 적용 범위가 셀까지 확대되는지가 핵심입니다.'],
+   tags:['원자재 조달','양극재','유럽 공장'],timeline:[['2019–2024','글로벌 배터리 셀 제조사','구매 VP (유럽 총괄)'],['2013–2019','글로벌 화학 소재사','조달 전략 디렉터']],real:['Martin Weber','前 글로벌 셀 제조사 유럽법인 구매 VP']}),
+  X({id:'f2',head:'전 국내 2차전지 소재사 원가기획 상무',fit:91,rate:480,rating:4.8,reviews:18,reason:['셀·소재 원가 모델을 직접 설계한 경험','유럽 고객사 대상 가격 협상 다수'],
+   c:{exp:[2,'유럽 고객사 대응, 현지 공장 경험은 없음'],cost:[3,'원가 모델 설계 책임자'],level:[3,'상무, 원가기획 총괄'],leave:[true,'퇴사 9개월'],excl:[true,'제외 회사 재직 이력 없음']},
+   ans:['소재 기준으로는 양극재 전구체 가격이 가장 큽니다. 2년간 단가는 30% 내렸지만 가공비는 거의 그대로입니다.','중국산 LFP의 유럽 유입 속도입니다. 관세 수준이 가격 하한을 정할 겁니다.'],
+   tags:['원가 모델','양극재','가격 협상'],timeline:[['2016–2025','국내 2차전지 소재사','원가기획 상무'],['2008–2016','국내 완성차','구매 원가 팀장']],real:['정민호','前 국내 2차전지 소재사 원가기획 상무'],slots:['12월 3일(목) 09:00','12월 5일(토) 10:00']}),
+  X({id:'f3',head:'현 유럽 완성차 OEM 배터리 소싱 디렉터',fit:88,rate:540,rating:4.6,reviews:9,reason:['OEM 관점의 셀 구매 단가 결정 과정을 잘 앎','현직자라 퇴사 조건에 맞지 않음'],
+   c:{exp:[3,'유럽 OEM 셀 소싱 담당'],cost:[2,'구매 단가 중심, 공장 원가는 간접'],level:[2,'디렉터'],leave:[false,'현직자'],excl:[true,'제외 회사 재직 이력 없음']},
+   ans:['OEM이 보는 구매가 기준으로는 양극재 연동 조항이 단가의 절반 이상을 좌우합니다.','셀 업체들의 유럽 공장 가동률입니다.'],
+   tags:['OEM 소싱','장기 공급 계약'],timeline:[['2020–현재','유럽 완성차 OEM','배터리 소싱 디렉터']],real:['Sofia Lindqvist','유럽 완성차 OEM 배터리 소싱 디렉터']}),
+  X({id:'f4',head:'전 글로벌 컨설팅펌 자동차 부문 파트너',fit:83,rate:750,rating:4.7,reviews:44,reason:['유럽 배터리 밸류체인 프로젝트 다수 수행','원가 실무보다는 전략 관점'],
+   c:{exp:[2,'프로젝트 기반 경험'],cost:[2,'원가 벤치마크 작성 경험'],level:[3,'파트너'],leave:[true,'퇴사 2년'],excl:[true,'제외 회사 재직 이력 없음']},
+   ans:['프로젝트 경험상 양극재 비중이 가장 크며, 유럽은 아시아 대비 인건비·전력비 프리미엄이 20% 안팎입니다.','유럽 정책 보조금 지속 여부입니다.'],
+   tags:['전략','벤치마크'],timeline:[['2011–2023','글로벌 전략 컨설팅펌','자동차 부문 파트너']],real:['Henrik Olsen','前 글로벌 전략 컨설팅펌 파트너'],slots:['12월 8일(화) 15:00']}),
+  X({id:'f5',head:'전 배터리 리사이클링 스타트업 COO',fit:79,rate:390,rating:4.5,reviews:6,reason:['재활용 원료가 원가에 미치는 영향에 강점','셀 제조 원가 직접 경험은 제한적'],
+   c:{exp:[2,'유럽 리사이클링 공장 운영'],cost:[1,'재활용 원료 단가 중심'],level:[2,'COO'],leave:[true,'퇴사 8개월'],excl:[true,'제외 회사 재직 이력 없음']},
+   ans:['재활용 블랙매스 조달 단가가 양극재 원가를 5~10% 낮출 수 있습니다.','EU 재활용 원료 의무 비율입니다.'],
+   tags:['리사이클링','블랙매스'],timeline:[['2021–2025','배터리 리사이클링 스타트업','COO']],real:['Lukas Brandt','前 배터리 리사이클링 스타트업 COO']}),
+  X({id:'f6',head:'전 북미 배터리 합작법인 CFO',fit:90,rate:680,stage:'req',reason:['합작법인 원가 구조 총괄'],c:{exp:[2,'북미 중심'],cost:[3,'CFO'],level:[3,'CFO'],leave:[true,'퇴사 1년'],excl:[true,'']},ans:['',''],real:['David Chen','前 북미 배터리 합작법인 CFO'],sent:'12월 1일 09:12'}),
+  X({id:'f7',head:'전 유럽 셀 장비사 영업 총괄',fit:86,rate:520,stage:'sched',revealed:true,when:'12월 2일(수) 14:00 · 60분',reason:['장비 투자비 관점의 원가'],c:{exp:[3,''],cost:[2,''],level:[3,''],leave:[true,''],excl:[true,'']},ans:['',''],real:['Anna Kowalski','前 유럽 셀 장비사 영업 총괄']}),
+  X({id:'f8',head:'전 글로벌 셀 제조사 공장장',fit:92,rate:600,stage:'done',revealed:true,when:'11월 27일 · 60분',reason:[''],c:{exp:[3,''],cost:[3,''],level:[3,''],leave:[true,''],excl:[true,'']},ans:['',''],real:['Tomasz Nowak','前 글로벌 셀 제조사 폴란드 공장장']}),
+  X({id:'f9',head:'전 양극재 트레이딩사 대표',fit:84,rate:450,stage:'done',revealed:true,when:'11월 25일 · 45분',reason:[''],c:{exp:[2,''],cost:[3,''],level:[3,''],leave:[true,''],excl:[true,'']},ans:['',''],real:['Elena Rossi','前 양극재 트레이딩사 대표']}),
+  X({id:'f10',head:'전 유럽 셀 제조사 원가 회계 디렉터',fit:89,rate:510,stage:'hold',reason:['공장 원가 회계 전문'],c:{exp:[3,'유럽 셀 공장 원가 회계'],cost:[3,'원가 회계 총괄'],level:[2,'디렉터'],leave:[true,'퇴사 7개월'],excl:[true,'']},ans:['전력비와 감가상각비가 유럽에서 특히 큽니다.','가동률입니다.'],real:['Jonas Berg','前 유럽 셀 제조사 원가 회계 디렉터']})
+ ]},
+ orion:{id:'orion',code:'Project Orion',topic:'GLP-1 비만 치료제의 미국 PBM 유통 구조',deadline:'12월 18일',budget:15000,used:2100,members:['박도윤','최지안'],
+  conds:[{k:'exp',label:'미국 PBM 계약 경험'},{k:'cost',label:'GLP-1 급여 등재 이해'},{k:'level',label:'디렉터 이상'},{k:'leave',label:'퇴사 3개월 이상',pass:true},{k:'excl',label:'제외 회사 미재직',pass:true}],
+  qs:['PBM이 GLP-1 급여 결정에서 가장 중시하는 조건은?','향후 2년 리베이트 구조 변화 전망은?'],experts:[
+  X({id:'o1',head:'전 미국 3대 PBM 포뮬러리 디렉터',fit:93,rate:700,reason:['포뮬러리 등재 결정 직접 참여','GLP-1 등재 협상 경험'],c:{exp:[3,'PBM 포뮬러리 8년'],cost:[3,'GLP-1 등재 심사'],level:[3,'디렉터'],leave:[true,'퇴사 5개월'],excl:[true,'']},ans:['순가격과 사용 관리 조건입니다.','리베이트 축소, 정액 수수료 모델 확대가 예상됩니다.'],real:['Rachel Moore','前 미국 PBM 포뮬러리 디렉터']}),
+  X({id:'o2',head:'전 글로벌 제약사 미국 마켓 액세스 VP',fit:87,rate:650,reason:['제약사 측 협상 경험'],c:{exp:[2,'제약사 측'],cost:[3,'급여 전략 총괄'],level:[3,'VP'],leave:[true,'퇴사 1년'],excl:[true,'']},ans:['임상 근거와 가격 할인 폭의 조합입니다.','고용주 보험의 보장 축소가 변수입니다.'],real:['Michael Grant','前 글로벌 제약사 마켓 액세스 VP']}),
+  X({id:'o3',head:'현 미국 지역 보험사 약제 정책 책임자',fit:81,rate:520,reason:['보험사 관점'],c:{exp:[2,'보험사 측'],cost:[2,''],level:[2,'책임자'],leave:[false,'현직자'],excl:[true,'']},ans:['총 비용 효과입니다.','보장 제한이 늘어날 것입니다.'],real:['Laura Kim','미국 지역 보험사 약제 정책 책임자']})
+ ]},
+ atlas:{id:'atlas',code:'Project Atlas',topic:'HBM 공급망과 후공정 패키징 병목',deadline:'12월 20일',budget:25000,used:0,members:['김서연'],conds:[{k:'exp',label:'HBM 후공정 경험'},{k:'level',label:'임원급'},{k:'leave',label:'퇴사 12개월 이상',pass:true},{k:'excl',label:'제외 회사 미재직',pass:true}],qs:['CoWoS 병목이 해소되는 시점은?'],experts:[],matching:'fail'}
+};
+const ORDER=['falcon','orion','atlas'];
+const ME={name:'김서연',role:'팀 관리자',team:'Northbridge Capital 전략투자팀'};
+const BUDGET={used:18400,cap:60000};
+
+/* ---------- 상태 ---------- */
+const S={role:'client',view:'home',pid:'falcon',sub:'board',drawer:null,menu:null,modal:null,showHidden:false,sort:'fit',pinned:null,picks:new Set(),callId:null,reportId:'f8',editSum:false,hl:null,
+ wiz:null,dragId:null,
+ e:{tab:'home',open:null,rate:450,pause:false,reqs:[
+  {id:'r1',kind:'screen',client:'글로벌 PE',topic:'유럽 EV 배터리 셀 원가 구조',form:'1:1 통화 60분',due:'18시간 남음',qs:FALCON_QS,ans:['',''],ok:false,status:'new'},
+  {id:'r2',kind:'offer',client:'전략 컨설팅펌',topic:'유럽 배터리 리사이클링 규제 영향',form:'1:1 통화 60분',when:'12월 4일(금) 10:00',status:'new'}],
+  avail:{월:true,화:true,수:false,목:true,금:true}},
+ adm:{tab:'전체',sel:'CS-1042',done:{},log:[]},
+ net:{ind:'전체',reg:'전체',lv:'전체',cur:'전체',sel:[3,0,2]}
+};
+
+/* ---------- 유틸 ---------- */
+const $=s=>document.querySelector(s);
+const usd=n=>'$'+Math.round(n).toLocaleString('en-US');
+const proj=()=>P[S.pid];
+const ex=id=>{for(const k of ORDER){const e=P[k].experts.find(x=>x.id===id);if(e)return e}};
+const projOf=id=>ORDER.map(k=>P[k]).find(p=>p.experts.some(x=>x.id===id));
+const dots=l=>'<span class="lv">'+'●'.repeat(l)+'<span class="off">'+'●'.repeat(3-l)+'</span></span>';
+const ring=v=>`<span class="fit"><span class="ring" style="--v:${v}"><span>${v}</span></span></span>`;
+const badge=e=>e.verified?'<span class="chip ok">✓ 신원·경력 인증</span>':'';
+const name=e=>e.revealed?`${e.real[0]}`:e.head;
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+const recCount=p=>p.experts.filter(e=>e.stage==='rec').length;
+const FX=t=>`<span class="fx">9장 · ${t}</span>`;
+const bk=c=>c>=50?'50+':c>=10?'10–49':'<10';
+const bkT=c=>{const r=[[1000,'1,000+'],[500,'500+'],[100,'100+'],[50,'50+'],[10,'10+']].find(x=>c>=x[0]);return r?r[1]:'<10'};
+const TIER={f1:'매출 기준 글로벌 상위 3위 셀 제조사',f2:'국내 상위 3위 소재사',f3:'유럽 판매 상위 5위 OEM',f4:'글로벌 3대 전략 컨설팅펌',f5:'시리즈 C 단계 스타트업',o1:'미국 3대 PBM',o2:'글로벌 상위 10위 제약사',o3:'미국 지역 보험사'};
+Object.keys(TIER).forEach(k=>{ex(k).tier=TIER[k]});
+S.policy={compApprove:true,officer:'최지안',publicBan:true,topics:['실적 발표 전 정보','진행 중인 M&A','미공개 임상 결과']};
+
+/* ---------- 고객사 ---------- */
+function sidebar(){
+ const p=k=>{const pr=P[k];const n=recCount(pr);const st=pr.matching?'wait':'live';
+  return `<button class="nav" data-act="open-proj" data-v="${k}" aria-current="${S.view==='project'&&S.pid===k}"><span class="dot ${st}"></span>${pr.code}${n?`<span class="cnt">${n}</span>`:''}</button>`};
+ return `<nav class="side" aria-label="고객사 메뉴">
+  <button class="nav" data-act="go" data-v="home" aria-current="${S.view==='home'}">홈</button>
+  <button class="nav" data-act="go" data-v="network" aria-current="${S.view==='network'}">전문가 네트워크</button>
+  <div class="lbl">프로젝트</div>${ORDER.map(p).join('')}
+  <button class="nav" data-act="new" aria-current="${S.view==='new'}" style="color:var(--accent)">+ 새 프로젝트</button>
+  <div class="lbl">팀</div>
+  <button class="nav" data-act="go" data-v="insights" aria-current="${S.view==='insights'||S.view==='report'}">인사이트</button>
+  <button class="nav" data-act="go" data-v="settings" aria-current="${S.view==='settings'}">팀 설정</button>
+ </nav>`;
+}
+function vHome(){
+ const waits=ORDER.map(k=>P[k]).filter(p=>recCount(p));
+ const sched=ORDER.flatMap(k=>P[k].experts.filter(e=>e.stage==='sched'));
+ const done=ORDER.flatMap(k=>P[k].experts.filter(e=>e.stage==='done'));
+ return `<div class="fxbar banner"><span><b>점선 배지</b>는 기획서 9장(운영 시 예상 문제)에 대한 대응 기능입니다. 상단 버튼으로 표시를 끌 수 있습니다.</span><span class="fx">9장 · 예시</span></div><div class="head"><div><span class="sid">C-02</span><h1 class="disp" style="margin-top:6px">${ME.name}님, 결정할 일이 ${waits.length}건 있습니다</h1><div class="sub">${ME.team}</div></div><button class="btn pri" data-act="new">+ 새 프로젝트</button></div>
+ <section aria-label="결정 대기" class="decide">${waits.map(p=>`<div class="dcard"><span class="code">${p.code}</span><div class="row" style="align-items:baseline"><span class="n">${recCount(p)}</span><span>명의 추천 전문가가 도착했습니다</span></div><div class="small muted">${p.topic}</div><button class="btn pri" data-act="review" data-v="${p.id}">추천 검토</button></div>`).join('')}
+ ${P.atlas.matching==='fail'?`<div class="dcard"><span class="code">Project Atlas</span><div><b>조건에 맞는 후보를 아직 찾지 못했습니다</b></div><div class="small muted">AI가 조건 완화안을 준비했습니다. 퇴사 경과 기간을 12개월에서 6개월로 줄이면 후보 4명이 추가됩니다.</div><button class="btn" data-act="atlas-relax">완화안 적용</button></div>`:''}</section>
+ <div class="grid2">
+  <section class="panel"><h3 style="margin-bottom:8px">이번 주 일정</h3><div class="list">${sched.length?sched.map(e=>`<div class="li"><div style="flex:1"><b>${name(e)}</b><div class="small muted">${projOf(e.id).code} · ${e.when}</div></div><button class="btn sm" data-act="enter" data-v="${e.id}">자문실 입장</button></div>`).join(''):'<div class="muted small">예정된 자문이 없습니다.</div>'}</div></section>
+  <section class="panel"><h3>팀 예산 (이번 분기)</h3><div class="row" style="justify-content:space-between;margin:12px 0 8px"><span class="kpi">${usd(BUDGET.used)}</span><span class="muted small">한도 ${usd(BUDGET.cap)}</span></div><div class="bar"><i style="width:${BUDGET.used/BUDGET.cap*100}%"></i></div><div class="small muted" style="margin-top:8px">사용률 ${Math.round(BUDGET.used/BUDGET.cap*100)}%</div></section>
+ </div>
+ <section class="panel"><div class="row" style="justify-content:space-between"><h3>최근 인사이트</h3><button class="btn ghost sm" data-act="go" data-v="insights">전체 보기</button></div><div class="list">${done.map(e=>`<div class="li"><div style="flex:1"><b>${name(e)}</b> <span class="muted small">· ${projOf(e.id).code} · ${e.when}</span><div class="small muted">AI 요약: 유럽 셀 원가에서 전력비 비중 확대가 2027년 가격의 핵심 변수</div></div><button class="btn sm" data-act="report" data-v="${e.id}">리포트</button></div>`).join('')}</div></section>`;
+}
+function projHead(p){
+ return `<div class="phead"><div><div class="row"><span class="code">${p.code}</span><span class="sid">${S.sub==='board'?'C-04':'C-05'}</span></div><h1 class="disp" style="font-size:24px;margin:4px 0 8px">${p.topic}</h1>
+  <div class="meta"><span>마감 <b>${p.deadline}</b></span><span>예산 <b class="mono">${usd(p.used)} / ${usd(p.budget)}</b></span><span class="row" style="gap:6px">공유 <span class="avs">${p.members.map(m=>`<span class="av" title="${m}">${m[0]}</span>`).join('')}</span></span></div></div>
+  <div class="row"><button class="btn" data-act="go" data-v="network">전문가 직접 찾기</button><button class="btn" data-act="edit-req">요청서 수정</button><button class="btn" data-act="more-recs">추가 추천 요청</button></div></div>
+  <div class="tabs" role="tablist"><button role="tab" aria-selected="${S.sub==='board'}" data-act="sub" data-v="board">파이프라인 보드</button><button role="tab" aria-selected="${S.sub==='matrix'}" data-act="sub" data-v="matrix">비교 매트릭스 <span class="chip brass">${recCount(p)}</span></button></div>`;
+}
+function card(e){
+ const menu=S.menu===e.id?`<div class="menu"><button data-act="hold" data-v="${e.id}">보류</button><button data-act="excl" data-v="${e.id}">제외…</button></div>`:'';
+ let foot='';
+ if(e.stage==='rec')foot=e.scrWait?`<div class="small muted row" style="gap:6px"><span class="spin"></span> 스크리닝 답변 대기 중</div>`:`<div class="row" style="justify-content:space-between"><span class="mono">${usd(e.rate)}<span class="muted small">/시간</span></span><button class="btn sm pri" data-act="select" data-v="${e.id}">선택</button></div>`;
+ if(e.stage==='req')foot=e.compWait?`<div class="small"><span class="chip brass">컴플라이언스 승인 대기</span> 담당자 ${S.policy.officer}${FX('컴플라이언스')}</div><button class="btn sm" data-act="comp-ok" data-v="${e.id}">승인 (데모: 담당자 화면)</button>`:`<div class="small muted">요청 보냄 · ${e.sent||'방금'} · 전문가 수락 대기</div><button class="btn sm" data-act="sim-accept" data-v="${e.id}">수락 시뮬레이션 (데모)</button>`;
+ if(e.stage==='sched')foot=`<div class="small"><b>${e.when}</b></div><button class="btn sm pri" data-act="enter" data-v="${e.id}">자문실 입장</button>`;
+ if(e.stage==='done')foot=`<div class="small muted">${e.when} · 리포트 생성됨</div><button class="btn sm" data-act="report" data-v="${e.id}">인사이트 리포트</button>`;
+ const sub=e.revealed?`<div class="small muted">${e.real[1]}</div>`:'';
+ return `<div class="card" ${e.stage==='rec'?`draggable="true" data-drag="${e.id}"`:''}>
+  ${e.stage==='rec'?`<button class="more" data-act="menu" data-v="${e.id}" aria-label="카드 메뉴">⋯</button>${menu}`:''}
+  <div class="row" style="flex-wrap:nowrap;align-items:flex-start">${ring(e.fit)}<button data-act="drawer" data-v="${e.id}" style="border:0;background:transparent;padding:0;text-align:left;flex:1;padding-right:20px"><div class="t">${name(e)}</div>${sub}</button></div>
+  ${e.source==='direct'?'<span class="chip brass" style="align-self:flex-start">직접 요청</span>':''}
+  ${e.stage==='rec'?`<div class="small muted">${e.reason[0]}</div><div class="row">${badge(e)}<span class="chip">★ ${e.rating}</span></div>`:''}
+  ${foot}</div>`;
+}
+function vBoard(p){
+ if(p.matching&&p.matching!=='fail')return searchingView(p);
+ const cols=[['rec','추천'],['req','요청 중'],['sched','일정 확정'],['done','완료']];
+ const hidden=p.experts.filter(e=>e.stage==='hold'||e.stage==='excl');
+ return `${p.matching==='fail'?`<div class="panel" style="border-color:var(--brass)"><b>조건에 맞는 후보를 찾지 못했습니다.</b><div class="small muted" style="margin:6px 0 10px">AI 완화안: 퇴사 경과 기간을 12개월에서 6개월로 줄이면 후보 4명이 추가됩니다. 이 건은 어드민 대기열(A-01)에도 등록되었습니다.</div><button class="btn pri" data-act="atlas-relax">완화안 적용</button></div>`:''}
+ <div class="board">${cols.map(([k,l])=>{const list=p.experts.filter(e=>e.stage===k);
+  return `<div class="col" data-col="${k}"><div class="colh">${l}<span class="c">${list.length}</span>${k==='rec'&&list.length?`<button class="btn ghost sm" style="margin-left:auto" data-act="sub" data-v="matrix">매트릭스로 비교 →</button>`:''}</div>
+   ${k==='req'&&S.dragId?'<div class="small muted">여기에 놓으면 요청 확인 단계가 열립니다</div>':''}
+   ${list.map(card).join('')||'<div class="small muted" style="padding:8px">비어 있음</div>'}</div>`}).join('')}</div>
+ ${hidden.length?`<div><button class="btn ghost sm" data-act="toggle-hidden">${S.showHidden?'숨기기':'보류·제외 '+hidden.length+'명 보기'}</button>
+  ${S.showHidden?`<div class="list panel" style="margin-top:8px">${hidden.map(e=>`<div class="li"><span class="chip ${e.stage==='excl'?'bad':'brass'}">${e.stage==='excl'?'제외':'보류'}</span><span style="flex:1">${e.head}${e.why?` <span class="muted small">· ${e.why}</span>`:''}</span><button class="btn sm" data-act="restore" data-v="${e.id}">추천으로 되돌리기</button></div>`).join('')}</div>`:''}</div>`:''}`;
+}
+function searchingView(p){
+ const steps=['요청서 분석 · 조건 구조화','내부 전문가 DB 검색','조건 일치 후보 선별','외부 발굴 후보에게 초대 발송','스크리닝 질문 발송 · 응답 평가'];
+ return `<div class="panel"><span class="sid">데모 시뮬레이션</span><h3 style="margin:10px 0 14px">AI가 전문가를 찾고 있습니다</h3><div class="searching">${steps.map((s,i)=>`<div class="s ${i<=p.matchStep?'on':''}">${i<p.matchStep?'<span style="color:var(--accent)">✓</span>':i===p.matchStep?'<span class="spin"></span>':'<span style="width:12px"></span>'}${s}</div>`).join('')}</div><div class="small muted" style="margin-top:14px">실제 서비스에서는 수 시간이 걸릴 수 있으며, 추천이 도착하면 알림을 보냅니다. 목표 시간 안에 찾지 못하면 AI가 조건 완화안을 자동으로 제안합니다.${FX('추천 지연')}</div></div>`;
+}
+function vMatrix(p){
+ let list=p.experts.filter(e=>e.stage==='rec');
+ if(!list.length)return `<div class="panel muted">검토할 추천 전문가가 없습니다. 상단의 ‘추가 추천 요청’을 눌러 보세요.</div>`;
+ const so={fit:(a,b)=>b.fit-a.fit,rate:(a,b)=>a.rate-b.rate,slot:(a,b)=>a.slots[0].localeCompare(b.slots[0])}[S.sort];list=[...list].sort(so);
+ const condRows=[...p.conds].sort((a,b)=>(b.k===S.pinned)-(a.k===S.pinned));
+ const cs=e=>S.picks.has(e.id)?' colsel':'';
+ const picks=[...S.picks].map(ex).filter(e=>e&&e.stage==='rec');
+ const tot=picks.reduce((s,e)=>s+e.rate,0);
+ return `<div class="toolbar"><div class="small muted">셀에 적힌 근거는 AI가 경력과 스크리닝 답변에서 찾은 내용입니다. 조건 이름 옆 📌으로 중요한 조건을 맨 위에 고정하세요. 회사명 대신 회사 규모를 함께 보여줍니다.${FX('판단 근거')}</div>
+  <label class="row small">정렬 <select id="sort" data-act="sort"><option value="fit" ${S.sort==='fit'?'selected':''}>적합도 높은 순</option><option value="rate" ${S.sort==='rate'?'selected':''}>단가 낮은 순</option><option value="slot" ${S.sort==='slot'?'selected':''}>가장 빠른 일정 순</option></select></label></div>
+ <div class="mxwrap"><table class="mx"><thead><tr><th><span class="small muted">요청 조건</span></th>${list.map(e=>`<th class="${cs(e)}"><div class="xhead"><label class="row small"><input type="checkbox" data-act="pick" data-v="${e.id}" ${S.picks.has(e.id)?'checked':''}> 일괄 선택</label><div class="row" style="flex-wrap:nowrap">${ring(e.fit)}<button class="h" data-act="drawer" data-v="${e.id}" style="border:0;background:transparent;padding:0;text-align:left;font-weight:700">${e.head}</button></div><div class="note">${e.reason.join('<br>')}</div>${badge(e)}${e.tier?`<span class="chip">${e.tier}</span>`:''}</div></th>`).join('')}</tr></thead>
+ <tbody>
+ ${condRows.map(c=>`<tr><td class="${c.k===S.pinned?'pin':''}">${c.label} <button class="pinbtn" data-act="pin" data-v="${c.k}" aria-label="고정">${c.k===S.pinned?'📌 고정됨':'📌'}</button></td>${list.map(e=>{const v=e.c[c.k];if(!v)return `<td class="${cs(e)}">–</td>`;
+   return `<td class="${cs(e)}" title="${v[1]}">${c.pass?(v[0]?'<span class="pass">✓ 충족</span>':'<span class="fail">✗ 미충족</span>'):dots(v[0])}<div class="note">${v[1]}</div></td>`}).join('')}</tr>`).join('')}
+ <tr><td>최종 단가 (시간당)</td>${list.map(e=>`<td class="mono${cs(e)}">${usd(e.rate)}</td>`).join('')}</tr>
+ <tr><td>가장 빠른 일정</td>${list.map(e=>`<td class="${cs(e)}">${e.slots[0]}<div class="note">가능 시간 ${e.slots.length}개</div></td>`).join('')}</tr>
+ <tr><td>평점</td>${list.map(e=>`<td class="${cs(e)}">★ ${e.rating} <span class="note">(${e.reviews})</span></td>`).join('')}</tr>
+ <tr class="sec"><td colspan="${list.length+1}">스크리닝 답변</td></tr>
+ ${p.qs.map((q,i)=>`<tr><td><span class="small">${q}</span></td>${list.map(e=>`<td class="small${cs(e)}">${e.ans[i]||'–'}</td>`).join('')}</tr>`).join('')}
+ <tr><td></td>${list.map(e=>`<td class="${cs(e)}"><div class="row"><button class="btn sm pri" data-act="select" data-v="${e.id}">선택</button><button class="btn sm" data-act="hold" data-v="${e.id}">보류</button><button class="btn sm ghost" data-act="excl" data-v="${e.id}">제외</button></div></td>`).join('')}</tr>
+ </tbody></table></div>
+ ${picks.length?`<div class="sticky-act"><span>${picks.length}명 선택 · 60분 기준 예상 비용 <b class="mono">${usd(tot)}</b></span><button class="btn" data-act="bulk">선택한 ${picks.length}명 일괄 요청</button></div>`:''}`;
+}
+function vProject(){const p=proj();return projHead(p)+(S.sub==='board'?vBoard(p):vMatrix(p))}
+
+/* C-03 wizard */
+function newWiz(edit){const p=proj();return edit?{edit:true,step:0,code:p.code,topic:p.topic,q:[...p.qs,''].slice(0,3),ind:['에너지·산업재·모빌리티'],reg:['유럽'],roles:['구매','원가기획'],must:p.conds[0].label,excl:['CATL'],leave:'6',cur:false,min:300,max:800,n:5,due:'2026-12-12',urg:'빠름',conf:'높음',share:['박도윤','이하린']}
+ :{step:0,code:'Project Kestrel',topic:'',q:['','',''],ind:[],reg:[],roles:[],must:'',excl:[],leave:'6',cur:false,min:300,max:800,n:5,due:'2026-12-19',urg:'보통',conf:'표준',share:[]}}
+const WSTEPS=['기본 정보','산업·전문가 조건','제외 조건','예산·일정','기밀·확인'];
+function tog(arr,key,v){return `<button class="tog" aria-pressed="${arr.includes(v)}" data-act="wtog" data-k="${key}" data-v="${v}">${v}</button>`}
+function tagInput(key,ph){const w=S.wiz;return `<div class="chips">${w[key].map(t=>`<span class="tag">${t}<button data-act="wtag-del" data-k="${key}" data-v="${t}" aria-label="${t} 삭제">×</button></span>`).join('')}</div><input class="inp" id="tag-${key}" data-tag="${key}" placeholder="${ph} 입력 후 Enter">`}
+function vNew(){
+ const w=S.wiz;const s=w.step;let body='';
+ if(s===0)body=`<div class="fgrid"><label class="f">프로젝트 코드명<input class="inp" id="w-code" data-w="code" value="${w.code}"><span class="small muted">자동 제안된 이름입니다. 전문가에게는 이 코드명만 보입니다.</span></label><div></div>
+  <label class="f full">주제 *<input class="inp" id="w-topic" data-w="topic" value="${w.topic}" placeholder="예: 유럽 EV 배터리 셀 원가 구조와 2027년 가격 전망"></label>
+  ${[0,1,2].map(i=>`<label class="f full">핵심 질문 ${i+1}${i?' (선택)':''}<input class="inp" id="w-q${i}" data-wq="${i}" value="${w.q[i]||''}"></label>`).join('')}</div>`;
+ if(s===1)body=`<div style="display:flex;flex-direction:column;gap:18px"><div><div class="f" style="margin-bottom:8px"><b>산업 *</b></div><div class="chips">${['테크·AI·반도체','헬스케어·바이오','소비재·리테일','에너지·산업재·모빌리티'].map(v=>tog(w.ind,'ind',v)).join('')}</div></div>
+  <div><div style="margin-bottom:8px"><b>지역</b></div><div class="chips">${['북미','유럽','아시아태평양','한국','중국'].map(v=>tog(w.reg,'reg',v)).join('')}</div></div>
+  <div><div style="margin-bottom:8px"><b>원하는 직무·직급</b></div>${tagInput('roles','직무')}</div>
+  <label class="f">필수 경험<input class="inp" id="w-must" data-w="must" value="${w.must}" placeholder="예: 유럽 셀 공장 구매 총괄 경험"></label></div>`;
+ if(s===2)body=`<div style="display:flex;flex-direction:column;gap:18px"><div><div style="margin-bottom:8px"><b>제외할 회사</b> <span class="small muted">재직 이력이 있으면 추천에서 빠집니다</span></div>${tagInput('excl','회사명')}</div>
+  <label class="f" style="max-width:260px">퇴사 후 최소 경과 기간<select id="w-leave" data-w="leave">${['0','3','6','12'].map(v=>`<option value="${v}" ${w.leave===v?'selected':''}>${v}개월</option>`).join('')}</select></label>
+  <div class="row"><button class="switch" role="switch" aria-checked="${w.cur}" data-act="wcur" aria-label="현직자 허용"></button><span>현직자 허용</span></div></div>`;
+ if(s===3)body=`<div class="fgrid"><div class="full"><b>시간당 희망 단가 범위</b> <span class="mono" id="w-range">${usd(w.min)} – ${usd(w.max)}</span><div class="row" style="flex-wrap:nowrap;margin-top:8px"><input type="range" id="w-min" min="200" max="1500" step="50" value="${w.min}" data-wr="min" aria-label="최소 단가"><input type="range" id="w-max" min="200" max="1500" step="50" value="${w.max}" data-wr="max" aria-label="최대 단가"></div></div>
+  <div><b>인터뷰 인원</b><div class="row" style="margin-top:8px"><button class="btn sm" data-act="wn" data-v="-1">−</button><span class="mono" style="min-width:24px;text-align:center">${w.n}</span><button class="btn sm" data-act="wn" data-v="1">+</button><span class="small muted">명</span></div></div>
+  <label class="f">마감일<input type="date" class="inp" id="w-due" data-w="due" value="${w.due}"></label>
+  <div class="full"><b>긴급도</b><div class="chips" style="margin-top:8px">${['보통','빠름','긴급'].map(v=>`<button class="tog" aria-pressed="${w.urg===v}" data-act="wset" data-k="urg" data-v="${v}">${v}</button>`).join('')}</div></div></div>`;
+ if(s===4)body=`<div style="display:flex;flex-direction:column;gap:18px"><div><b>기밀 수준</b><div class="opts" style="margin-top:8px">${[['표준','전문가에게 고객사 유형과 주제를 공개'],['높음','고객사 유형만 공개, 주제는 요약본만'],['최고','코드명만 공개, 스크리닝 전 NDA 필수']].map(([v,d])=>`<label class="opt"><input type="radio" name="conf" data-act="wset" data-k="conf" data-v="${v}" ${w.conf===v?'checked':''}><span><b>${v}</b><br><span class="small muted">${d}</span></span></label>`).join('')}</div></div>
+  <div><b>공유할 팀원</b><div class="chips" style="margin-top:8px">${['박도윤','이하린','최지안'].map(v=>tog(w.share,'share',v)).join('')}</div></div>
+  <div class="panel" style="background:var(--surface-2);border:0"><b>요청서 요약</b><dl class="sum" style="margin-top:10px"><dt>코드명</dt><dd>${w.code}</dd><dt>주제</dt><dd>${w.topic||'–'}</dd><dt>산업</dt><dd>${w.ind.join(', ')||'–'}</dd><dt>제외 조건</dt><dd>${w.excl.join(', ')||'없음'} · 퇴사 ${w.leave}개월 이상${w.cur?' · 현직자 허용':''}</dd><dt>예산</dt><dd class="mono">${usd(w.min)}–${usd(w.max)}/시간 · ${w.n}명</dd><dt>마감</dt><dd>${w.due} · ${w.urg}</dd></dl></div><div class="small"><span class="chip ok">고객 데이터는 AI 학습에 쓰지 않습니다</span> 녹취와 리포트 보관 기간은 팀 설정을 따릅니다. 요청서와 질문은 팀 금지 주제를 자동으로 검사합니다.${FX('기밀')}</div></div>`;
+ const can=s===0?w.topic.trim()&&w.code.trim():s===1?w.ind.length:true;
+ return `<div class="head"><div><span class="sid">C-03</span><h1 class="disp" style="margin-top:6px">${w.edit?'요청서 수정':'새 프로젝트'}</h1><div class="sub">5단계 · 약 3분</div></div><button class="btn ghost" data-act="wsave">임시 저장</button></div>
+ <div class="wiz"><div class="wsteps">${WSTEPS.map((t,i)=>`<div class="ws ${i===s?'on':i<s?'done':''}"><span class="k">${i<s?'✓':i+1}</span>${t}</div>`).join('')}</div>
+ <div class="panel"><h3 style="margin-bottom:18px">${s+1}. ${WSTEPS[s]}</h3>${body}
+ <div class="row" style="justify-content:space-between;margin-top:24px"><button class="btn" data-act="wprev" ${s?'':'disabled'}>이전</button>${s<4?`<button class="btn pri" id="w-next" data-act="wnext" ${can?'':'disabled'}>다음</button>`:`<button class="btn pri" data-act="wgo">${w.edit?'저장하고 다시 매칭':'AI 매칭 시작'}</button>`}</div></div></div>`;
+}
+
+/* C-08 */
+let timer=null,secs=0;
+function vCall(){const e=ex(S.callId);const p=projOf(e.id);
+ const g=['유럽 공장의 kWh당 셀 원가 구성은 어떻게 나뉘나요?','양극재 가격 연동 조항은 보통 어떤 주기로 조정되나요?','장비 투자비의 감가상각이 원가에 미치는 비중은?','2027년 가격에 대한 본인의 기준 시나리오는?'];
+ return `<div class="head"><div><span class="sid">C-08</span><div class="code" style="margin-top:6px">${p.code}</div><h1 class="disp" style="font-size:24px">${e.real[0]} · ${e.real[1]}</h1></div><div class="row"><span class="rec">녹취 중</span><span class="mono" id="clock">00:00</span><span class="small">예약 60분 · 누적 비용 <b class="mono" id="cost">$0</b>${FX('비용 예측')}</span><button class="btn sm ghost" data-act="ff">데모: 55분으로 이동</button></div></div><div id="overtime"></div>
+ <div class="call"><div style="display:flex;flex-direction:column;gap:12px"><div class="stage"><div class="vid"><div class="big">${e.real[0][0]}</div><span class="nm">${e.real[0]}</span></div><div class="vid"><div class="big">${ME.name[0]}</div><span class="nm">${ME.name} (나)</span></div></div>
+  <div class="row" style="justify-content:space-between"><div class="row small"><span class="chip ok">✓ 전문가 녹취 동의</span><label class="row"><input type="checkbox" checked> 나의 녹취 동의</label></div><div class="row"><button class="btn" data-act="toast" data-v="데모: 마이크를 껐습니다">마이크</button><button class="btn" data-act="toast" data-v="데모: 카메라를 껐습니다">카메라</button><button class="btn pri" style="background:var(--bad);border-color:var(--bad)" data-act="end-call">종료</button></div></div></div>
+ <aside class="panel" style="display:flex;flex-direction:column;gap:14px"><div><h3>AI 질문 가이드</h3><div class="small muted">요청서와 스크리닝 답변을 바탕으로 만든 질문입니다. 다룬 질문을 체크하세요.</div></div>
+  <ul class="guide">${g.map((q,i)=>`<li><input type="checkbox" id="g${i}" data-act="gchk"><span><label for="g${i}">${q}</label></span></li>`).join('')}</ul>
+  <label class="f">실시간 메모<textarea class="inp" id="call-memo" placeholder="메모는 리포트에 함께 저장됩니다"></textarea></label></aside></div>`;
+}
+
+function tickCall(){const c=$('#clock');if(!c)return;const e=ex(S.callId);c.textContent=String(Math.floor(secs/60)).padStart(2,'0')+':'+String(secs%60).padStart(2,'0');
+ $('#cost').textContent=usd(e.rate*secs/3600);const o=$('#overtime');const st=secs>=3600?'over':secs>=3300?'warn':'';if(o.dataset.st===st)return;o.dataset.st=st;
+ o.innerHTML=st==='warn'?`<div class="banner">예약 시간이 5분 남았습니다. 연장하려면 양쪽 동의가 필요합니다.${FX('비용 예측')}</div>`:st==='over'?`<div class="banner bad">예약한 60분을 넘었습니다. 연장에 동의하기 전까지는 추가 비용이 청구되지 않습니다.<button class="btn sm" data-act="extend">15분 연장 요청</button></div>`:''}
+/* C-09 */
+function vReport(){const e=ex(S.reportId)||ex('f8');const p=projOf(e.id);
+ const tr=[['04:12','유럽 공장 셀 원가에서 양극재가 여전히 40% 이상입니다. 다만 지난 2년 사이 전력비 비중이 눈에 띄게 늘었습니다.'],['11:47','폴란드 공장 기준으로 전력비는 kWh당 원가의 약 9%까지 올라왔습니다.'],['23:05','가동률이 70% 아래로 떨어지면 감가상각 부담 때문에 아시아 대비 원가 격차가 20%를 넘습니다.'],['41:30','2027년 가격은 양극재보다 유럽 전력 단가와 가동률이 더 크게 좌우할 것이라고 봅니다.']];
+ const sum=['유럽 셀 원가에서 양극재 비중은 40%대로 여전히 가장 크지만, 지난 2년간 하락 추세','전력비 비중이 약 9%까지 확대되어 2027년 가격의 핵심 변수로 부상','가동률 70% 미만 시 아시아 대비 원가 격차가 20% 이상으로 확대','전문가 기준 시나리오: 2027년 유럽 셀 가격은 전력 단가와 가동률에 따라 갈림'];
+ return `<div class="head"><div><span class="sid">C-09</span><div class="code" style="margin-top:6px">${p.code} · 인사이트 리포트</div><h1 class="disp" style="font-size:24px">${e.real[0]} · ${e.real[1]}</h1><div class="sub">${e.when} · AI 요약은 녹취록에서 자동 생성되었습니다</div><div class="small" style="margin-top:6px"><span class="chip ok">AI 학습 미사용 · 보관 3년 (팀 설정)</span>${FX('기밀')}</div></div>
+ <div class="row"><button class="btn" data-act="edit-sum">${S.editSum?'수정 완료':'요약 수정'}</button><button class="btn" data-act="toast" data-v="Slack #project-falcon 채널로 요약을 보냈습니다">Slack</button><button class="btn" data-act="toast" data-v="노션 ‘Falcon 리서치’ 페이지에 추가했습니다">노션</button><button class="btn" data-act="toast" data-v="데모: PDF 내보내기는 실제 서비스에서 파일로 저장됩니다">PDF</button></div></div>
+ <div class="grid2"><section class="panel"><h3>핵심 결론</h3><ol id="sum" ${S.editSum?'contenteditable="true"':''} style="padding-left:20px;margin:12px 0 0;display:flex;flex-direction:column;gap:8px">${sum.map(s=>`<li>${s}</li>`).join('')}</ol>${S.editSum?'<div class="small muted" style="margin-top:8px">직접 고친 내용은 수정 이력에 남습니다.</div>':''}</section>
+ <section class="panel" style="display:flex;flex-direction:column;gap:14px"><h3>핵심 인용</h3>${tr.slice(1).map(([t,q])=>`<div class="quote"><span>“${q}”</span><button data-act="jump" data-v="${t}">▶ ${t} 녹취로 이동</button></div>`).join('')}</section></div>
+ <section class="panel"><div class="row" style="justify-content:space-between"><h3>녹취록 (발췌)</h3><span class="row small muted"><span class="chip">#양극재</span><span class="chip">#전력비</span><span class="chip">#가동률</span></span></div><div class="tr" style="margin-top:10px">${tr.map(([t,q])=>`<p id="t-${t.replace(':','')}" class="${S.hl===t?'hl':''}"><b>${t}</b>${q}</p>`).join('')}</div></section>`;
+}
+function vInsights(){const done=ORDER.flatMap(k=>P[k].experts.filter(e=>e.stage==='done'));
+ return `<div class="head"><div><span class="sid">C-09</span><h1 class="disp" style="margin-top:6px">인사이트</h1><div class="sub">팀의 모든 자문 리포트를 산업·태그·프로젝트로 찾습니다</div></div><input class="inp" style="max-width:280px" placeholder="키워드로 검색 (예: 전력비)" aria-label="리포트 검색"></div>
+ <div class="panel ovx"><table class="tbl"><thead><tr><th>전문가</th><th>프로젝트</th><th>일시</th><th>태그</th><th></th></tr></thead><tbody>${done.map(e=>`<tr data-act="report" data-v="${e.id}"><td><b>${e.real[0]}</b><div class="small muted">${e.real[1]}</div></td><td>${projOf(e.id).code}</td><td>${e.when}</td><td><span class="chip">#양극재</span> <span class="chip">#전력비</span></td><td><button class="btn sm">열기</button></td></tr>`).join('')}</tbody></table></div>`;
+}
+function vSettings(){
+ return `<div class="head"><div><span class="sid">C-11</span><h1 class="disp" style="margin-top:6px">팀 설정</h1><div class="sub">${ME.team} · 관리자만 수정할 수 있습니다</div></div></div>
+ <div class="grid2"><section class="panel"><div class="row" style="justify-content:space-between"><h3>팀원</h3><button class="btn sm" data-act="toast" data-v="초대 메일을 보냈습니다">+ 이메일로 초대</button></div><div class="list" style="margin-top:8px">${[['김서연','관리자'],['박도윤','팀원'],['이하린','팀원'],['최지안','컴플라이언스 담당자']].map(([n,r])=>`<div class="li"><span class="av">${n[0]}</span><span style="flex:1">${n}${r==='컴플라이언스 담당자'?FX('컴플라이언스'):''}</span><select aria-label="${n} 역할"><option ${r==='관리자'?'selected':''}>관리자</option><option ${r==='팀원'?'selected':''}>팀원</option><option ${r==='컴플라이언스 담당자'?'selected':''}>컴플라이언스 담당자</option></select></div>`).join('')}</div></section>
+ <section class="panel" style="display:flex;flex-direction:column;gap:14px"><h3>예산</h3><label class="f">분기 한도 (USD)<input class="inp mono" id="s-cap" value="60,000"></label><label class="f">프로젝트별 기본 한도 (USD)<input class="inp mono" id="s-proj" value="20,000"></label><label class="f">소진율 알림 기준<select id="s-alert"><option>70%</option><option selected>80%</option><option>90%</option></select></label></section></div>
+ <div class="grid2"><section class="panel" style="display:flex;flex-direction:column;gap:12px"><h3>컴플라이언스 정책${FX('컴플라이언스')}</h3>
+  <div class="row"><button class="switch" role="switch" aria-checked="${S.policy.compApprove}" data-act="pol" data-v="compApprove" aria-label="컴플라이언스 승인 필요"></button>모든 자문 요청에 컴플라이언스 담당자 승인 필요</div>
+  <div class="row"><button class="switch" role="switch" aria-checked="${S.policy.publicBan}" data-act="pol" data-v="publicBan" aria-label="상장사 현직자 콜 금지"></button>상장사 현직자 콜 금지${FX('내부자 거래')}</div>
+  <div><div class="small" style="margin-bottom:6px">금지 주제 (요청서와 질문을 AI가 자동 검사)</div><div class="chips">${S.policy.topics.map(t=>`<span class="tag">${t}</span>`).join('')}</div></div>
+  <div class="row"><button class="switch" role="switch" aria-checked="false" data-act="sw" aria-label="현직자 허용"></button>현직자 허용</div>
+  <label class="f" style="max-width:240px">기본 퇴사 경과 기간<select id="s-leave"><option>3개월</option><option selected>6개월</option><option>12개월</option></select></label>
+  <div class="row small"><span class="chip ok">✓ 팀 표준 NDA v2 서명 완료</span><button class="btn sm" data-act="toast" data-v="데모: NDA 파일 업로드">새 버전 업로드</button></div>
+  <div class="small muted">제외 회사 목록 12곳</div>
+  <div class="row small"><label class="row">녹취·리포트 보관 기간 <select id="s-keep"><option>1년</option><option selected>3년</option><option>5년</option></select></label><button class="btn sm" data-act="toast" data-v="감사 로그(요청·승인·콜 기록)를 CSV로 내보냈습니다 (데모)">감사 로그 내보내기</button>${FX('기밀')}</div></section>
+ <section class="panel"><h3>연동</h3><div class="list" style="margin-top:8px">${[['Google 캘린더',1],['Zoom',1],['Microsoft Teams',0],['Slack',1],['노션',1]].map(([n,on])=>`<div class="li"><span style="flex:1">${n}</span>${on?'<span class="chip ok">연결됨</span>':'<button class="btn sm" data-act="toast" data-v="데모: 연결 화면으로 이동">연결</button>'}</div>`).join('')}</div></section></div>`;
+}
+
+/* C-12 전문가 네트워크 */
+const NET_FUN=['경영·전략','R&D·기술','구매·공급망','생산·운영','영업·마케팅','재무·M&A','규제·정책'];
+const NET_IND=[['테크·AI·반도체',['반도체','소프트웨어·AI','하드웨어·전자','통신']],['헬스케어·바이오',['제약','바이오텍','의료기기','헬스케어 서비스']],['소비재·리테일',['식음료','뷰티·패션','유통·이커머스','소비자 서비스']],['에너지·산업재·모빌리티',['배터리·에너지','자동차·모빌리티','화학·소재','기계·산업재']]];
+const NET_REG={전체:1,북미:.34,유럽:.27,아시아태평양:.24,한국:.15};
+const NET_LV={전체:1,'C레벨':.08,'VP·상무':.27,'디렉터·이사':.38,'시니어 실무자':.27};
+const NET_CUR={전체:1,전직:.71,현직:.29};
+const NET_ROLE={'경영·전략':['CEO','전략 VP','사업개발 디렉터','전략기획 팀장'],'R&D·기술':['CTO','R&D 상무','기술 디렉터','수석 연구원'],'구매·공급망':['CPO','구매 VP','공급망 디렉터','소싱 매니저'],'생산·운영':['COO','공장장','운영 디렉터','생산기술 팀장'],'영업·마케팅':['CMO','영업 VP','마케팅 디렉터','키어카운트 매니저'],'재무·M&A':['CFO','M&A 상무','재무 디렉터','FP&A 팀장'],'규제·정책':['대관 부사장','규제 상무','정책 디렉터','인허가 팀장']};
+const NET_PRE=[['전 글로벌','북미','C레벨',24],['전 북미','북미','VP·상무',19],['현 유럽','유럽','디렉터·이사',15],['전 국내','한국','시니어 실무자',12]];
+function netBase(i,j,k){const x=Math.sin((i*4+j)*12.9898+k*78.233)*43758.5453;const f=x-Math.floor(x);return Math.floor(Math.pow(f,1.5)*230)+3}
+function netCount(i,j,k,ignore){const n=S.net;return Math.round(netBase(i,j,k)*(ignore==='reg'?1:NET_REG[n.reg])*(ignore==='lv'?1:NET_LV[n.lv])*NET_CUR[n.cur])}
+function vNetwork(){const n=S.net;
+ const inds=NET_IND.map((d,i)=>[d,i]).filter(([d])=>n.ind==='전체'||d[0]===n.ind);
+ let max=1,grand=0;const colTot=NET_FUN.map(()=>0);
+ inds.forEach(([d,i])=>d[1].forEach((s,j)=>NET_FUN.forEach((f,k)=>{const c=netCount(i,j,k);max=Math.max(max,c);grand+=c;colTot[k]+=c})));
+ const cell=(i,j,k)=>{const c=netCount(i,j,k);const on=n.sel&&n.sel.join('-')===[i,j,k].join('-');const lv=c>=50?2:c>=10?1:0;
+  return `<td><button class="hc ${lv===0?'low':lv===2?'hi':''}" style="--h:${lv===2?78:30}" data-act="net-cell" data-v="${i}-${j}-${k}" aria-pressed="${on}" aria-label="${NET_IND[i][1][j]} ${NET_FUN[k]} ${bk(c)}명">${bk(c)}</button></td>`};
+ const sel=n.sel;const [si,sj,sk]=sel;const sub=NET_IND[si][1][sj],fun=NET_FUN[sk],cnt=netCount(si,sj,sk);
+ const bars=(obj,key)=>{const tot=netCount(si,sj,sk,key);return Object.keys(obj).filter(k=>k!=='전체').map(k=>{const v=Math.round(tot*obj[k]);return `<div class="hbar"><span>${k}</span><div class="bar"><i style="width:${Math.min(100,obj[k]/Math.max(...Object.values(obj).filter(x=>x<1))*100)}%"></i></div><span class="mono">${bk(v)}</span></div>`}).join('')};
+ const pre=NET_PRE;
+ const samples=pre.filter(p=>(n.reg==='전체'||p[1]===n.reg)&&(n.lv==='전체'||p[2]===n.lv)&&(n.cur==='전체'||(n.cur==='현직')===p[0].startsWith('현')));
+ return `<div class="head"><div><span class="sid">C-12</span><h1 class="disp" style="margin-top:6px">전문가 네트워크</h1><div class="sub">산업 × 직무로 나눈 전문가 분포입니다. 칸을 누르면 그 분야의 구성과 익명 프로필 예시를 볼 수 있습니다.</div></div></div>
+ <div class="kpis"><div class="panel"><div class="small muted">현재 조건의 전문가 (구간 표시)</div><div class="kpi">${bkT(grand)}명</div></div><div class="panel"><div class="small muted">분류 체계</div><div class="kpi">${inds.length}개 산업 · ${inds.length*4}개 분야 · 7개 직무</div></div><div class="panel"><div class="small muted">신원·경력 인증 완료</div><div class="kpi">86%</div></div></div>
+ <div class="filters"><div class="seg" role="group" aria-label="산업">${['전체',...NET_IND.map(d=>d[0])].map(v=>`<button data-act="net-ind" data-v="${v}" aria-pressed="${n.ind===v}">${v}</button>`).join('')}</div>
+  <label class="row small">지역 <select id="net-reg" data-net="reg">${Object.keys(NET_REG).map(v=>`<option ${n.reg===v?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="row small">직급 <select id="net-lv" data-net="lv">${Object.keys(NET_LV).map(v=>`<option ${n.lv===v?'selected':''}>${v}</option>`).join('')}</select></label>
+  <label class="row small">재직 <select id="net-cur" data-net="cur">${Object.keys(NET_CUR).map(v=>`<option ${n.cur===v?'selected':''}>${v}</option>`).join('')}</select></label></div>
+ <div class="legend"><span>인원은 구간으로만 표시합니다</span><span class="row" style="gap:6px"><i class="lowsw"></i>10명 미만 (요청 시 AI가 외부에서 추가 발굴)</span><span class="row" style="gap:6px"><i style="width:18px;height:12px;border-radius:3px;display:inline-block;background:color-mix(in srgb,var(--accent) 30%,var(--surface-2))"></i>10–49명</span><span class="row" style="gap:6px"><i style="width:18px;height:12px;border-radius:3px;display:inline-block;background:color-mix(in srgb,var(--accent) 78%,var(--surface-2))"></i>50명 이상</span></div>
+ <div class="hmwrap"><table class="hm"><thead><tr><th class="rl">산업 / 세부 분야</th>${NET_FUN.map(f=>`<th>${f}</th>`).join('')}<th>합계</th></tr></thead><tbody>
+ ${inds.map(([d,i])=>{const it=NET_FUN.map((f,k)=>d[1].reduce((s,_,j)=>s+netCount(i,j,k),0));
+  return `<tr class="ind"><td class="rl">${d[0]}</td>${it.map(v=>`<td class="tot">${bkT(v)}</td>`).join('')}<td class="tot">${bkT(it.reduce((a,b)=>a+b,0))}</td></tr>`+
+   d[1].map((s,j)=>`<tr><td class="rl">${s}</td>${NET_FUN.map((f,k)=>cell(i,j,k)).join('')}<td class="tot">${bkT(NET_FUN.reduce((a,f,k)=>a+netCount(i,j,k),0))}</td></tr>`).join('')}).join('')}
+ <tr class="grand"><td class="rl">합계</td>${colTot.map(v=>`<td class="tot">${bkT(v)}</td>`).join('')}<td class="tot">${bkT(grand)}</td></tr>
+ </tbody></table></div>
+ <section class="panel" id="net-panel" style="display:flex;flex-direction:column;gap:18px">
+  <div class="row" style="justify-content:space-between;align-items:flex-end"><div><span class="chip">${NET_IND[si][0]}</span><h2 class="disp" style="font-size:22px;margin-top:8px">${sub} × ${fun}</h2><div class="small muted">현재 필터 기준 <b class="mono" style="color:var(--ink)">${bk(cnt)}명</b>${cnt<10?' · 요청 시 AI 외부 발굴로 보완':''}</div></div>
+   <div class="row"><button class="btn" data-act="toast" data-v="관심 분야로 저장했습니다. 이 분야에 새 전문가가 들어오면 알려 드립니다.">관심 분야로 저장</button><button class="btn pri" data-act="net-new">이 분야로 새 프로젝트</button></div></div>
+  <div class="grid2"><div style="display:flex;flex-direction:column;gap:8px"><b class="small">직급별</b>${bars(NET_LV,'lv')}<b class="small" style="margin-top:10px">지역별</b>${bars(NET_REG,'reg')}</div>
+  <div style="display:flex;flex-direction:column;gap:10px"><b class="small">익명 프로필 예시</b>${samples.length?samples.map((p,x)=>`<div class="card" style="cursor:default"><div class="t">${p[0]} ${sub} 기업 ${NET_ROLE[fun][pre.indexOf(p)]}</div><div class="row"><span class="chip ok">✓ 인증</span><span class="chip">${p[2]}</span><span class="chip">${p[1]}</span><span class="chip">경력 ${p[3]}년</span>${p[0].startsWith('현')?'<span class="chip brass">현직</span>':''}</div><div class="row" style="justify-content:flex-end"><button class="btn sm pri" data-act="net-direct" data-v="${pre.indexOf(p)}">직접 요청</button></div></div>`).join(''):'<div class="small muted">현재 필터에 맞는 예시가 없습니다.</div>'}
+   <div class="small muted">매칭이 확정되기 전에는 실명과 소속이 공개되지 않습니다. AI 추천을 기다리지 않고 특정 전문가에게 바로 요청할 수도 있으며, 이때도 AI가 프로젝트 조건과의 적합도와 컴플라이언스를 검토합니다.</div></div></div>
+ </section>`;
+}
+
+/* 드로어 C-06 */
+function drawer(){const e=ex(S.drawer);if(!e)return '';const p=projOf(e.id);
+ return `<div class="scrim" data-act="close"></div><aside class="drawer" role="dialog" aria-label="전문가 상세"><div class="dh">${ring(e.fit)}<div style="flex:1"><span class="sid">C-06</span><h2 style="font-size:18px;margin-top:4px">${name(e)}</h2><div class="small muted">${e.revealed?e.real[1]:'매칭 확정 전까지 실명과 소속은 공개되지 않습니다'}</div></div><button class="btn ghost" data-act="close" aria-label="닫기">✕</button></div>
+ <div class="db">${e.revealed?`<div class="banner">플랫폼 밖에서 직접 계약하는 것은 약관상 일정 기간 금지됩니다. 장기 자문이 필요하면 ‘장기 자문역’으로 계약하세요.${FX('우회')}</div>`:''}<div class="row">${badge(e)}${e.tier?`<span class="chip">${e.tier}</span>`:''}<span class="chip">★ ${e.rating} · 리뷰 ${e.reviews}</span><span class="chip mono">${usd(e.rate)}/시간</span></div>
+  <div><h3 style="font-size:14px;margin-bottom:8px">AI 추천 이유</h3><ul style="margin:0;padding-left:18px">${e.reason.filter(Boolean).map(r=>`<li>${r}</li>`).join('')}</ul></div>
+  ${e.timeline.length?`<div><h3 style="font-size:14px;margin-bottom:10px">경력</h3><div class="tl">${e.timeline.map(t=>`<div><span class="small muted mono">${t[0]}</span><b>${t[2]}</b><span class="small muted">${t[1]}</span></div>`).join('')}</div></div>`:''}
+  ${e.tags.length?`<div class="chips">${e.tags.map(t=>`<span class="chip">#${t}</span>`).join('')}</div>`:''}
+  ${e.ans[0]?`<div><h3 style="font-size:14px;margin-bottom:8px">스크리닝 답변</h3>${p.qs.map((q,i)=>`<div style="margin-bottom:10px"><div class="small muted">Q. ${q}</div><div>${e.ans[i]}</div></div>`).join('')}${e.extraQ?`<div class="small"><span class="chip brass">추가 질문 대기</span> ${e.extraQ}</div>`:''}</div>`:''}
+  <div><h3 style="font-size:14px;margin-bottom:8px">가능 시간</h3><div class="chips">${e.slots.map(s=>`<span class="chip">${s}</span>`).join('')}</div></div>
+  ${e.stage==='rec'?`<div><label class="f">추가 질문 보내기<textarea class="inp" id="xq" placeholder="익명 상태로 스크리닝 질문을 하나 더 보냅니다"></textarea></label><button class="btn sm" style="margin-top:8px" data-act="send-q" data-v="${e.id}">질문 보내기</button></div>`:''}
+ </div>${e.stage==='rec'?`<div class="df"><button class="btn pri" data-act="select" data-v="${e.id}">선택</button><button class="btn" data-act="hold" data-v="${e.id}">보류</button><button class="btn ghost" data-act="excl" data-v="${e.id}">제외</button></div>`:''}</aside>`;
+}
+
+/* 모달 */
+function directModal(){const m=S.modal;const [i,j,k]=S.net.sel;const p=NET_PRE[m.pi];const head=`${p[0]} ${NET_IND[i][1][j]} 기업 ${NET_ROLE[NET_FUN[k]][m.pi]}`;const cur=p[0].startsWith('현');
+ const projs=ORDER.filter(id=>P[id].matching!=='run');
+ return `<div class="scrim" data-act="close"></div><div class="modal" role="dialog" aria-label="직접 요청"><div class="dh"><div style="flex:1"><span class="sid">C-12 → C-07</span><h2 style="font-size:18px;margin-top:4px">전문가에게 직접 요청</h2><div class="small muted">${head}</div></div><button class="btn ghost" data-act="close" aria-label="닫기">✕</button></div>
+ <div class="db"><div><b>어느 프로젝트로 요청할까요?</b><div style="display:flex;flex-direction:column;gap:8px;margin-top:10px">${projs.map(id=>`<label class="opt"><input type="radio" name="dp" data-act="mset" data-k="pid" data-v="${id}" ${m.pid===id?'checked':''}><span><b>${P[id].code}</b><br><span class="small muted">${P[id].topic}</span></span></label>`).join('')}</div><button class="btn ghost sm" style="margin-top:8px" data-act="new">+ 새 프로젝트를 먼저 만들기</button></div>
+ <label class="opt"><input type="checkbox" data-act="mchk" data-k="scr" ${m.scr?'checked':''}><span><b>스크리닝 질문 보내기</b><br><span class="small muted">${m.pid?P[m.pid].qs.map((q,x)=>`${x+1}. ${q}`).join('<br>'):'프로젝트를 고르면 보낼 질문이 표시됩니다'}</span><br><span class="small muted">답변을 받은 뒤 매트릭스에서 비교하고 선택합니다. 끄면 바로 요청 확인 단계로 넘어갑니다.</span></span></label>
+ ${m.pi===0?`<div class="banner"><span>이 전문가는 이번 주 요청이 몰려 응답이 늦을 수 있습니다.${FX('쏠림')}</span><label class="row small"><input type="checkbox" data-act="mchk" data-k="alt" ${m.alt?'checked':''}> 비슷한 후보 2명도 AI 추천으로 함께 받기</label></div>`:''}
+ <div class="panel" style="background:var(--surface-2);border:0"><b class="small">요청 전에 AI가 확인하는 것</b><ul class="small" style="margin:6px 0 0;padding-left:18px"><li>프로젝트 조건과의 적합도 (보드에 점수로 표시)</li><li>제외 회사, 퇴사 경과 기간 등 팀 컴플라이언스 정책</li><li>팀 안에서 같은 전문가에게 중복 요청했는지</li></ul></div>
+ ${cur?`<div class="panel" style="border-color:var(--bad);background:var(--bad-soft)"><b class="small" style="color:var(--bad)">현직자입니다</b><div class="small">팀 정책상 현직자는 허용되지 않습니다. 팀 관리자의 승인을 받아야 요청할 수 있습니다.</div></div>`:''}</div>
+ <div class="df" style="justify-content:space-between"><button class="btn" data-act="close">취소</button>${cur?`<button class="btn pri" data-act="direct-approve" ${m.pid?'':'disabled'}>관리자 승인 요청</button>`:`<button class="btn pri" data-act="direct-go" ${m.pid?'':'disabled'}>다음: 요청 확인</button>`}</div></div>`}
+function modal(){const m=S.modal;if(!m)return '';
+ if(m.type==='direct')return directModal();
+ if(m.type==='excl')return `<div class="scrim" data-act="close"></div><div class="modal" role="dialog" aria-label="제외 사유"><div class="dh"><div style="flex:1"><h2 style="font-size:18px">제외 사유를 골라 주세요</h2><div class="small muted">AI가 다음 추천에 반영합니다</div></div><button class="btn ghost" data-act="close">✕</button></div><div class="db">${['조건 불일치','단가','경력 수준','기타'].map(r=>`<button class="btn" data-act="excl-do" data-v="${r}">${r}</button>`).join('')}</div></div>`;
+ if(m.type==='review')return reviewModal();
+ const list=m.ids.map(ex);const bulk=list.length>1;const e=list[0];
+ const forms=[['call','1:1 통화','화상·전화 인터뷰'],['written','서면·설문','질문에 글로 답변'],['chat','채팅','짧은 질의응답'],['long','장기 자문역','기간·시간 한도 계약']];
+ const st=m.step;let body='';
+ if(st===0)body=`<div class="opts">${forms.map(([v,t,d])=>`<label class="opt"><input type="radio" name="form" data-act="mset" data-k="form" data-v="${v}" ${m.form===v?'checked':''}><span><b>${t}</b><br><span class="small muted">${d}</span></span></label>`).join('')}</div>`;
+ if(st===1)body=`<div style="display:flex;flex-direction:column;gap:10px"><div class="small muted">팀 컴플라이언스 정책에 따른 확인 항목입니다.</div>
+  ${[['c1','내부자 정보나 현 재직사 기밀을 요청하지 않습니다'],['c2','자문 내용을 투자 판단의 참고 자료로만 사용합니다'],['c3','전문가의 현 재직사와 이해상충이 없음을 확인했습니다']].map(([k,t])=>`<label class="opt"><input type="checkbox" data-act="mchk" data-k="${k}" ${m[k]?'checked':''}><span>${t}</span></label>`).join('')}
+  <div class="small"><span class="chip ok">✓ 전문가 서약 완료</span> ${bulk?'선택한 전문가 전원':'이 전문가'}가 이해상충 없음 서약을 마쳤습니다.</div><div class="small"><span class="chip ok">✓ 금지 주제 검사 통과</span> 요청서에 팀 금지 주제(${S.policy.topics.join(', ')})가 없습니다.${FX('내부자 거래')}</div></div>`;
+ if(st===2)body=`<div class="panel" style="background:var(--surface-2);border:0"><b>팀 표준 NDA v2</b><div class="small muted" style="margin-top:6px">비밀유지 기간 2년 · 준거법 및 관할은 팀 설정의 계약서 기준</div></div><div class="small" style="margin-top:12px"><span class="chip ok">✓ 팀이 이미 서명했습니다</span> 이 단계는 건너뛰어도 됩니다. 전문가는 수락할 때 서명합니다.</div>`;
+ if(st===3)body=bulk?`<div class="panel" style="background:var(--surface-2);border:0"><b>AI 자동 조율</b><div class="small muted" style="margin-top:6px">${list.length}명의 가능 시간과 내 캘린더를 맞춰 각자 가장 빠른 시간을 제안합니다. 전문가가 수락하면 일정이 확정됩니다.</div></div><div class="list" style="margin-top:10px">${list.map(x=>`<div class="li"><span style="flex:1">${x.head}</span><span class="small mono">${x.slots[0]}</span></div>`).join('')}</div>`
+  :`<div class="small muted" style="margin-bottom:10px">전문가 가능 시간과 내 Google 캘린더를 겹쳐 보여줍니다. 취소선은 내 일정과 겹치는 시간입니다.</div><div class="slots">${e.slots.map((s,i)=>`<button class="slot ${i===1?'busy':''}" ${i===1?'disabled':''} aria-pressed="${m.slot===s}" data-act="mslot" data-v="${s}">${s}</button>`).join('')}</div>
+  <div class="row" style="margin-top:14px"><b>길이</b>${[30,60,90].map(v=>`<button class="tog" aria-pressed="${m.len===v}" data-act="mlen" data-v="${v}">${v}분</button>`).join('')}</div>`;
+ const cost=list.reduce((s,x)=>s+x.rate*m.len/60,0);const p=projOf(e.id);
+ if(st===4)body=`<dl class="sum"><dt>전문가</dt><dd>${bulk?list.length+'명':e.head}</dd><dt>형태</dt><dd>${forms.find(f=>f[0]===m.form)[1]}</dd><dt>일정</dt><dd>${bulk?'AI 자동 조율':m.slot}</dd><dt>길이</dt><dd>${m.len}분</dd></dl>
+  <div class="total"><span>예상 비용 <span class="small muted">(최종 단가 × 시간)</span></span><span class="kpi">${usd(cost)}</span></div><div class="small muted" style="margin-top:6px">프로젝트 예산 잔액 ${usd(p.budget-p.used)} · 실제 진행 시간 기준으로 청구됩니다</div>
+  <div class="small" style="margin-top:10px"><span class="chip ok">첫 자문 만족 보장</span> 첫 자문이 불만족스러우면 전액 환불됩니다.${FX('신뢰')}</div>
+  ${S.policy.compApprove?`<div class="banner" style="margin-top:12px">팀 정책: 컴플라이언스 담당자(${S.policy.officer})가 승인한 뒤 전문가에게 발송됩니다.${FX('컴플라이언스')}</div>`:''}`;
+ const can=st===1?(m.c1&&m.c2&&m.c3):st===3?(bulk||m.slot):true;
+ const T=['자문 형태','컴플라이언스 확인','NDA','일정','비용 확인'];
+ return `<div class="scrim" data-act="close"></div><div class="modal" role="dialog" aria-label="요청 확인"><div class="dh"><div style="flex:1"><span class="sid">C-07</span><h2 style="font-size:18px;margin-top:4px">${T[st]}</h2><div class="small muted">${bulk?list.length+'명 일괄 요청':e.head}</div></div><button class="btn ghost" data-act="close" aria-label="닫기">✕</button></div>
+ <div class="steps">${T.map((_,i)=>`<span class="${i<=st?'on':''}"></span>`).join('')}</div><div class="db">${body}</div>
+ <div class="df" style="justify-content:space-between"><button class="btn" data-act="${st?'mprev':'close'}">${st?'이전':'취소'}</button>${st<4?`<button class="btn pri" data-act="mnext" ${can?'':'disabled'}>${st===2?'건너뛰기':'다음'}</button>`:`<button class="btn pri" data-act="msend">${S.policy.compApprove?'승인 요청 후 보내기':'요청 보내기'}</button>`}</div></div>`;
+}
+function reviewModal(){const m=S.modal;const e=ex(m.id);const mins=Math.max(1,Math.round(m.secs/60));const billed=60;
+ const star=(k)=>`<div class="stars" role="group">${[1,2,3,4,5].map(i=>`<button class="${i<=(m[k]||0)?'on':''}" data-act="star" data-k="${k}" data-v="${i}" aria-label="${i}점">★</button>`).join('')}</div>`;
+ return `<div class="scrim"></div><div class="modal" role="dialog" aria-label="리뷰"><div class="dh"><div style="flex:1"><span class="sid">C-10</span><h2 style="font-size:18px;margin-top:4px">자문은 어떠셨나요?</h2><div class="small muted">${e.real[0]} · 리뷰를 제출하면 결제가 진행됩니다</div></div></div>
+ <div class="db"><div><b>종합 평가</b>${star('all')}</div><div class="fgrid">${[['p','전문성'],['q','답변 품질'],['t','시간 준수']].map(([k,l])=>`<div><span class="small">${l}</span>${star(k)}</div>`).join('')}</div>
+ <label class="f">코멘트 (선택)<textarea class="inp" id="rv-c" placeholder="다른 팀원에게 도움이 될 내용을 남겨 주세요"></textarea></label>
+ <div class="panel" style="background:var(--surface-2);border:0"><dl class="sum"><dt>기록된 진행 시간</dt><dd class="mono">${billed}분 <span class="small muted">(데모: 실제 ${mins}분 경과)</span></dd><dt>청구 금액</dt><dd class="mono">${usd(e.rate)}</dd><dt>결제 수단</dt><dd>팀 법인카드 ····4821</dd></dl></div></div>
+ <div class="df" style="justify-content:space-between"><div class="row"><button class="btn ghost" data-act="dispute">진행 시간 이의 제기</button><button class="btn ghost" data-act="refund">불만족 · 환불 요청</button>${FX('신뢰')}</div><button class="btn pri" data-act="rv-send" ${m.all?'':'disabled'}>리뷰 제출</button></div></div>`;
+}
+
+/* ---------- 전문가 (모바일) ---------- */
+function vExpert(){const E=S.e;let body='',tab=E.tab;
+ const payout=E.rate;
+ if(E.open){const r=E.reqs.find(x=>x.id===E.open);body=expReq(r)}
+ else if(tab==='home')body=`<div><span class="sid">E-05</span><h2 class="disp" style="font-size:20px;margin-top:6px">안녕하세요, Martin님</h2></div>
+  <div class="ph-card" style="background:var(--accent-soft);border:0"><span class="small muted">이번 달 수익</span><span class="kpi">$2,340</span><span class="small muted">자문 4건 · 다음 정산 12월 5일</span></div>
+  <b>새 요청</b>${E.reqs.map(r=>`<button class="ph-card" data-act="e-open" data-v="${r.id}"><div class="row" style="justify-content:space-between"><span class="chip ${r.kind==='offer'?'ok':'brass'}">${r.kind==='offer'?'자문 요청 도착':'스크리닝 요청'}</span><span class="small muted">${r.status==='new'?(r.due||r.when):r.status==='answered'?'응답 완료':r.status==='accepted'?'수락함':'거절함'}</span></div><b>${r.topic}</b><span class="small muted">${r.client} · ${r.form} · 수령 예정 ${usd(payout)}</span></button>`).join('')}
+  <b>프로필 완성도 85%</b><div class="bar"><i style="width:85%"></i></div><button class="btn sm" data-act="e-tab" data-v="profile">가능 시간을 등록하면 100%가 됩니다</button>
+  <div class="ph-card"><b>동료 전문가 초대${FX('공급')}</b><span class="small muted">초대한 전문가의 첫 자문이 성사되면 보상을 드립니다. 새로 가입한 전문가는 첫 자문 연결을 우선 보장받습니다.</span><button class="btn sm" data-act="toast" data-v="초대 링크를 복사했습니다 (데모)">초대 링크 복사</button></div>`;
+ else if(tab==='reqs')body=`<span class="sid">E-06</span><h2 style="font-size:18px">요청함</h2>${E.reqs.map(r=>`<button class="ph-card" data-act="e-open" data-v="${r.id}"><b>${r.topic}</b><span class="small muted">${r.client} · ${r.form}</span></button>`).join('')}`;
+ else if(tab==='money')body=`<span class="sid">E-08</span><h2 style="font-size:18px">수익 · 정산</h2><div class="ph-card"><span class="small muted">누적 수익</span><span class="kpi">$18,920</span></div>
+  ${[['12월 1일','고객 직전 취소 보상 (정책 확정 전 예시)','$225','정산 예정'],['11월 27일','글로벌 PE · 60분','$600','정산 완료'],['11월 20일','컨설팅펌 · 45분','$450','정산 완료'],['12월 2일','글로벌 PE · 60분','$450','정산 예정']].map(([d,t,a,s])=>`<div class="ph-card"><div class="row" style="justify-content:space-between"><b class="mono">${a}</b><span class="chip ${s==='정산 완료'?'ok':'brass'}">${s}</span></div><span class="small muted">${d} · ${t}</span></div>`).join('')}
+  <div class="row small"><span class="chip ok">✓ 세금 양식 제출 완료 (독일)</span>${FX('정산')}</div>
+  <button class="btn" data-act="toast" data-v="데모: 국가별 계좌 정보 양식을 엽니다">정산 계좌 등록</button><button class="btn ghost" data-act="toast" data-v="이의를 접수했습니다. 어드민이 확인합니다 (A-01)">진행 시간 이의 제기</button>
+  <div class="ph-card"><b>받은 리뷰 ★ 4.9${FX('리뷰')}</b><span class="small muted">“원자재 계약 구조를 정확히 설명해 줌” · 11월 27일</span><button class="btn sm ghost" data-act="toast" data-v="리뷰 이의를 접수했습니다. 어드민이 확인합니다 (A-01)">리뷰 이의 제기</button></div>`;
+ else if(tab==='profile')body=`<span class="sid">E-02 · E-03 · E-04</span><h2 style="font-size:18px">프로필</h2>
+  <div class="ph-card"><span class="small muted">고객사에 보이는 익명 헤드라인 (AI 생성)</span><b>전 글로벌 배터리 셀 제조사 구매 VP</b><div class="chips"><span class="chip ok">✓ 신원 인증</span><span class="chip ok">✓ 경력 인증</span><span class="chip ok">✓ 컴플라이언스 교육 이수</span>${FX('법적 책임')}</div><span class="small muted">링크드인에서 가져온 경력 2건 · #원자재 조달 #양극재 #유럽 공장</span></div>
+  <div class="ph-card"><b>시간당 단가</b><span class="small muted">AI 권장 $450 (적정 범위 $380–$520) · 경력·산업·최근 거래 기준</span><input type="range" id="e-rate" min="250" max="800" step="10" value="${E.rate}" data-act="e-rate" aria-label="시간당 단가"><div class="row" style="justify-content:space-between"><span>본인 수령액</span><b class="mono" id="e-rate-v">${usd(E.rate)}/시간</b></div><span class="small muted">고객사에는 플랫폼 수수료가 더해진 최종가가 보입니다. 수수료율은 확정 전입니다.</span><button class="btn sm pri" data-act="toast" data-v="단가를 확정했습니다">단가 확정</button></div>
+  <div class="ph-card"><b>가능 시간</b><span class="small muted">Google 캘린더 연결됨 · 빈 시간을 자동으로 열어 둡니다</span><div class="chips">${Object.keys(E.avail).map(d=>`<button class="tog" aria-pressed="${E.avail[d]}" data-act="e-day" data-v="${d}">${d}</button>`).join('')}</div>
+  <div class="row" style="justify-content:space-between"><span>당분간 요청 받지 않기</span><button class="switch" role="switch" aria-checked="${E.pause}" data-act="e-pause" aria-label="요청 일시 중지"></button></div></div>`;
+ const tabs=[['home','홈'],['reqs','요청함'],['money','수익'],['profile','프로필']];
+ return `<div class="phone-wrap"><div class="phone"><div class="ph-body">${body}</div><nav class="ph-tabs">${tabs.map(([k,l])=>`<button data-act="e-tab" data-v="${k}" aria-current="${!E.open&&E.tab===k}">${l}</button>`).join('')}</nav></div>
+ <div class="side-note"><h2 class="disp" style="font-size:22px">전문가 앱</h2><p class="muted">전문가는 이동 중에 앱으로 요청에 답합니다. 왼쪽 화면에서 새 요청을 열어 스크리닝에 응답하고, 자문 요청을 수락해 보세요.</p><div class="panel small"><b>체험 순서</b><ol style="padding-left:18px;margin:8px 0 0"><li>홈 → ‘스크리닝 요청’ 열기 → 답변 입력 → 이해상충 체크 → 응답 보내기</li><li>홈 → ‘자문 요청 도착’ 열기 → 수락 (실명 공개)</li><li>프로필 → AI 권장 단가 조정</li></ol></div></div></div>`;
+}
+function expReq(r){
+ const back=`<button class="btn ghost sm" data-act="e-back" style="align-self:flex-start">← 뒤로</button>`;
+ const head=`<span class="sid">E-06</span><span class="chip ${r.kind==='offer'?'ok':'brass'}" style="align-self:flex-start">${r.kind==='offer'?'자문 요청 도착':'스크리닝 요청'}</span><h2 style="font-size:18px">${r.topic}</h2>
+  <div class="ph-card"><dl class="sum"><dt>고객사</dt><dd>${r.client} <span class="small muted">(실명 비공개)</span></dd><dt>형태</dt><dd>${r.form}</dd><dt>수령 예정</dt><dd class="mono">${usd(S.e.rate)}</dd>${r.when?`<dt>일정</dt><dd>${r.when}</dd>`:`<dt>응답 마감</dt><dd>${r.due}</dd>`}</dl></div>`;
+ if(r.kind==='offer'){
+  if(r.status==='accepted')return back+head+`<div class="ph-card" style="background:var(--accent-soft);border:0"><b>수락했습니다</b><span class="small">NDA 서명이 끝났고 양쪽 실명이 공개되었습니다.</span><span class="small">고객사: Northbridge Capital 전략투자팀 · 김서연</span><span class="small muted">일정이 캘린더에 추가되었습니다.</span></div>`;
+  return back+head+`<div class="ph-card"><b>수락 전 확인</b><label class="row small"><input type="checkbox" id="o-nda" data-act="o-chk"> 고객사 NDA에 서명합니다</label><label class="row small"><input type="checkbox" id="o-cf" data-act="o-chk"> 이 주제에 이해상충이 없습니다</label><label class="row small"><input type="checkbox" id="o-emp" data-act="o-chk"> 재직 중인 회사가 있다면 사내 규정상 이 자문이 허용됩니다${FX('법적 책임')}</label></div>
+   <div class="small muted">수락하면 양쪽 실명이 공개됩니다. 플랫폼 밖 직접 계약은 약관상 일정 기간 금지됩니다.${FX('우회')}</div>
+   <button class="btn pri" id="o-acc" data-act="e-accept" data-v="${r.id}" disabled>수락</button><button class="btn" data-act="e-decline" data-v="${r.id}">거절</button>`;
+ }
+ if(r.status==='answered')return back+head+`<div class="ph-card" style="background:var(--accent-soft);border:0"><b>응답을 보냈습니다</b><span class="small">AI가 답변을 평가한 뒤 고객사 추천 목록에 올립니다. 고객사가 선택하면 ‘자문 요청 도착’ 알림을 보내 드립니다.</span></div>`;
+ if(r.status==='declined')return back+head+`<div class="ph-card"><b>거절했습니다</b><span class="small muted">사유는 매칭 품질을 높이는 데 쓰입니다.</span></div>`;
+ return back+head+`<div class="banner">2문항 · 약 3분 · 최근 선택률 38%. 성실하게 응답한 전문가는 추천 순위에서 우대합니다.${FX('스크리닝 피로')}</div><b>스크리닝 질문</b>${r.qs.map((q,i)=>`<label class="f">${i+1}. ${q}<textarea class="inp" id="sa${i}" data-sa="${i}" placeholder="2~3문장이면 충분합니다">${r.ans[i]}</textarea></label>`).join('')}
+  <button class="btn sm" data-act="toast" data-v="데모: 음성으로 답하면 AI가 받아 적습니다">🎙 음성으로 답하기</button>
+  <label class="opt"><input type="checkbox" id="s-ok" data-act="s-ok" ${r.ok?'checked':''}><span class="small">이 주제와 관련해 이해상충이 없음을 확인합니다</span></label>
+  <button class="btn pri" id="s-send" data-act="e-send" data-v="${r.id}" ${r.ok&&r.ans.every(a=>a.trim())?'':'disabled'}>응답 보내기</button><button class="btn" data-act="e-decline" data-v="${r.id}">거절</button>`;
+}
+
+/* ---------- 어드민 ---------- */
+const CASES=[
+ {id:'CS-1042',type:'컴플라이언스',title:'전문가 현 재직사가 고객사 제외 회사의 자회사로 확인됨',proj:'Project Orion',age:'2시간',detail:'AI가 전문가 o3의 재직사(미국 지역 보험사)가 고객사 제외 목록의 모회사 계열임을 감지했습니다. 매칭은 보류 상태입니다.',acts:['승인','반려']},
+ {id:'CS-1039',type:'분쟁·환불',title:'진행 시간 이의: 기록 60분, 고객 주장 35분',proj:'Project Falcon',age:'5시간',detail:'통화 로그: 14:00 고객 입장 → 14:22 전문가 입장 → 15:00 종료. 실제 연결 시간은 38분이며, 전문가 측 연결 지연 22분이 기록되어 있습니다.',acts:['부분 환불','전액 환불','반려']},
+ {id:'CS-1036',type:'매칭 실패',title:'기준 시간 내 조건 충족 후보 0명',proj:'Project Atlas',age:'1일',detail:'퇴사 12개월 이상 조건 때문에 후보가 모두 걸러졌습니다. AI 완화안: 6개월로 줄이면 후보 4명.',acts:['고객에게 완화안 제안']},
+ {id:'CS-1031',type:'인증 이의',title:'경력 인증 거절 재검토 요청 (재직 증빙 추가 제출)',proj:'–',age:'2일',detail:'전문가가 재직증명서를 추가로 올렸습니다. AI 일관성 점수 62 → 88로 상승. 외부 검증 서비스 결과: 2016–2024 재직 확인됨.',acts:['승인','반려']},
+ {id:'CS-1045',type:'개인정보',title:'외부 발굴 대상자의 연락 중단 요청 (EU 거주)',proj:'–',age:'3시간',detail:'AI가 공개 프로필로 찾아 초대 메일을 보낸 인물이 연락 중단과 정보 삭제를 요청했습니다. GDPR 처리 기한 안에 응답해야 합니다.',acts:['발굴 대상에서 영구 제외','정보 삭제']},
+ {id:'CS-1046',type:'AI 표본 검토',title:'주간 추천 표본 20건 중 2건 조건 불일치',proj:'여러 프로젝트',age:'1일',detail:'퇴사 경과 기간을 경력 종료일이 아니라 프로필 수정일로 계산한 사례 2건이 발견되었습니다.',acts:['규칙 수정 요청','이상 없음']}];
+function vAdmin(){const A=S.adm;const types=['전체','컴플라이언스','분쟁·환불','매칭 실패','인증 이의','개인정보','AI 표본 검토'];
+ const list=CASES.filter(c=>A.tab==='전체'||c.type===A.tab);const c=CASES.find(x=>x.id===A.sel);
+ return `<div class="wrap"><div class="head"><div><span class="sid">A-01</span><h1 class="disp" style="margin-top:6px">예외 대기열</h1><div class="sub">AI가 자동으로 처리하지 못한 건만 이곳에 쌓입니다</div></div></div>
+ <div class="kpis"><div class="panel"><div class="small muted">자동 처리율 (최근 7일)${FX('예외 폭증')}</div><div class="kpi">91%</div></div><div class="panel"><div class="small muted">대기 중</div><div class="kpi">${CASES.filter(x=>!A.done[x.id]).length}건</div></div><div class="panel"><div class="small muted">평균 처리 시간</div><div class="kpi">3.2시간</div></div></div>
+ <div class="tabs">${types.map(t=>`<button aria-selected="${A.tab===t}" data-act="a-tab" data-v="${t}">${t} <span class="mono small">${t==='전체'?CASES.length:CASES.filter(c=>c.type===t).length}</span></button>`).join('')}</div>
+ <div class="grid2"><div class="panel ovx" style="padding:0"><table class="tbl"><thead><tr><th>번호</th><th>유형</th><th>내용</th><th>경과</th><th>상태</th></tr></thead><tbody>${list.map(x=>`<tr class="${x.id===A.sel?'sel':''}" data-act="a-sel" data-v="${x.id}"><td class="mono">${x.id}</td><td><span class="chip ${x.type==='컴플라이언스'?'bad':'brass'}">${x.type}</span></td><td>${x.title}<div class="small muted">${x.proj}</div></td><td>${x.age}</td><td>${A.done[x.id]?`<span class="chip ok">${A.done[x.id]}</span>`:'대기'}</td></tr>`).join('')}</tbody></table></div>
+ ${c?`<section class="panel" style="display:flex;flex-direction:column;gap:14px"><span class="sid">A-02</span><h3>${c.title}</h3><div class="small muted">${c.id} · ${c.proj} · 접수 ${c.age} 전</div><p style="margin:0">${c.detail}</p>
+  ${c.type==='분쟁·환불'?`<label class="f">환불 금액 (USD)<input class="inp mono" id="a-amt" value="250"></label>`:''}
+  <label class="f">내부 메모<textarea class="inp" id="a-memo" placeholder="처리 근거를 남겨 주세요"></textarea></label>
+  <div class="row">${c.acts.map((a,i)=>`<button class="btn ${i?'':'pri'}" data-act="a-do" data-v="${a}" ${A.done[c.id]?'disabled':''}>${a}</button>`).join('')}<button class="btn ghost" data-act="a-legal" ${A.done[c.id]?'disabled':''}>법무 검토로 넘기기</button><button class="btn ghost" data-act="toast" data-v="데모: ${c.type} 판단 매뉴얼을 엽니다">판단 매뉴얼</button>${FX('판단 책임')}</div>
+  <div><b class="small">감사 로그</b><div class="list small" style="margin-top:4px">${[{t:c.age+' 전',who:'AI',what:'자동 접수'},...A.log.filter(l=>l.id===c.id)].map(l=>`<div class="li" style="padding:6px 0"><span class="mono muted">${l.t}</span><span>${l.who}</span><span style="flex:1">${l.what}</span></div>`).join('')}</div></div>${A.done[c.id]?`<div class="small"><span class="chip ok">처리 완료: ${A.done[c.id]}</span> 당사자에게 알림을 보냈습니다.</div>`:''}</section>`:''}</div></div>`;
+}
+
+/* ---------- 렌더 ---------- */
+function render(){
+ document.querySelectorAll('[data-act="role"]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.role));
+ let html='';
+ if(S.role==='client'){const v={home:vHome,network:vNetwork,project:vProject,new:vNew,call:vCall,report:vReport,insights:vInsights,settings:vSettings}[S.view]();
+  html=`<div class="shell">${sidebar()}<main class="main"><div class="wrap">${v}</div></main></div>`}
+ else if(S.role==='expert')html=`<main class="main">${vExpert()}</main>`;
+ else html=`<main class="main">${vAdmin()}</main>`;
+ $('#app').innerHTML=html;
+ $('#layer').innerHTML=S.role==='client'?(S.modal?modal():S.drawer?drawer():''):'';
+}
+function go(view){if(S.view==='call'&&view!=='call'){clearInterval(timer)}S.view=view;S.drawer=null;S.menu=null;S.modal=null;render();window.scrollTo(0,0)}
+
+/* ---------- 동작 ---------- */
+const A={
+ role:v=>{S.role=v;clearInterval(timer);if(S.view==='call')S.view='home';render();window.scrollTo(0,0)},
+ go:v=>go(v),
+ 'open-proj':v=>{S.pid=v;S.sub='board';S.picks.clear();go('project')},
+ review:v=>{S.pid=v;S.sub='matrix';S.picks.clear();go('project')},
+ sub:v=>{S.sub=v;S.menu=null;render()},
+ new:()=>{S.wiz=newWiz(false);go('new')},
+ 'edit-req':()=>{S.wiz=newWiz(true);go('new')},
+ 'more-recs':()=>{const p=proj();toast('AI에 후보를 더 요청했습니다. 같은 조건으로 탐색합니다.');setTimeout(()=>{const h=p.experts.find(e=>e.stage==='hold'&&!e.again);if(h){h.stage='rec';h.again=true;h.head=h.head;}else{p.experts.push(X({id:p.id+Date.now(),head:'전 아시아 셀 제조사 유럽 공장 운영 이사',fit:85,rate:560,reason:['유럽 신규 공장 램프업 경험','원가 절감 프로젝트 주도'],c:Object.fromEntries(p.conds.map(c=>[c.k,c.pass?[true,'충족']:[2,'관련 경험 있음']])),ans:p.qs.map(()=>'가동률과 수율이 원가를 가장 크게 좌우합니다.'),real:['Pavel Novak','前 아시아 셀 제조사 유럽 공장 운영 이사']}))}
+   if(S.role==='client'&&S.view==='project')render();toast('새 추천 1명이 도착했습니다')},1800)},
+ menu:v=>{S.menu=S.menu===v?null:v;render()},
+ drawer:v=>{S.drawer=v;S.menu=null;render()},
+ close:()=>{S.drawer=null;S.modal=null;render()},
+ hold:v=>{ex(v).stage='hold';S.picks.delete(v);S.menu=null;S.drawer=null;render();toast('보류했습니다. ‘보류·제외 보기’에서 되돌릴 수 있습니다.')},
+ excl:v=>{S.menu=null;S.drawer=null;S.modal={type:'excl',id:v};render()},
+ 'excl-do':v=>{const e=ex(S.modal.id);e.stage='excl';e.why=v;S.picks.delete(e.id);S.modal=null;render();toast('제외했습니다. AI가 다음 추천에 반영합니다.')},
+ restore:v=>{ex(v).stage='rec';render()},
+ 'toggle-hidden':()=>{S.showHidden=!S.showHidden;render()},
+ select:v=>openConfirm([v]),
+ bulk:()=>openConfirm([...S.picks]),
+ pick:v=>{S.picks.has(v)?S.picks.delete(v):S.picks.add(v);render()},
+ pin:v=>{S.pinned=S.pinned===v?null:v;render()},
+ 'send-q':v=>{const q=$('#xq').value.trim();if(!q){toast('질문을 입력해 주세요');return}ex(v).extraQ=q;render();toast('익명으로 질문을 보냈습니다. 답변이 오면 알려 드립니다.')},
+ mset:(v,el)=>{S.modal[el.dataset.k]=v;render()},
+ mchk:(v,el)=>{S.modal[el.dataset.k]=el.checked;render()},
+ mslot:v=>{S.modal.slot=v;render()},
+ mlen:v=>{S.modal.len=+v;render()},
+ mnext:()=>{S.modal.step++;render()},
+ mprev:()=>{S.modal.step--;render()},
+ msend:()=>{const m=S.modal;m.ids.forEach(id=>{const e=ex(id);e.stage='req';e.sent='방금';e.compWait=S.policy.compApprove;e.when=(m.slot||e.slots[0])+' · '+m.len+'분'});S.picks.clear();S.modal=null;S.sub='board';render();
+   toast(S.policy.compApprove?`컴플라이언스 담당자(${S.policy.officer})에게 승인을 요청했습니다. 승인되면 전문가에게 발송됩니다.`:`${m.ids.length}명에게 요청을 보냈습니다. 수락하면 실명과 소속이 공개됩니다.`)},
+ 'sim-accept':v=>{const e=ex(v);e.stage='sched';e.revealed=true;e.when=e.when||e.slots[0]+' · 60분';render();toast(`${e.real[0]}님이 수락했습니다. 실명과 소속이 공개되었습니다.`)},
+ enter:v=>{S.callId=v;go('call');secs=0;clearInterval(timer);timer=setInterval(()=>{secs++;tickCall()},1000)},
+ gchk:(v,el)=>{el.closest('li').classList.toggle('done',el.checked)},
+ 'end-call':()=>{clearInterval(timer);S.modal={type:'review',id:S.callId,secs};render()},
+ star:(v,el)=>{S.modal[el.dataset.k]=+v;render()},
+ dispute:()=>{S.modal=null;go('home');toast('진행 시간 이의를 접수했습니다. 어드민이 확인합니다 (A-01).')},
+ 'rv-send':()=>{const e=ex(S.modal.id);e.stage='done';const p=projOf(e.id);p.used+=e.rate;BUDGET.used+=e.rate;S.modal=null;S.reportId=e.id;S.editSum=false;S.hl=null;go('report');toast(`리뷰를 제출했고 ${usd(e.rate)}가 결제되었습니다. 리포트가 생성되었습니다.`)},
+ report:v=>{S.reportId=v;S.editSum=false;S.hl=null;go('report')},
+ 'edit-sum':()=>{if(S.editSum)toast('요약을 수정했습니다. 수정 이력에 남습니다.');S.editSum=!S.editSum;render()},
+ jump:v=>{S.hl=v;render();const el=document.getElementById('t-'+v.replace(':',''));if(el)el.scrollIntoView({behavior:'smooth',block:'center'})},
+ toast:v=>toast(v),
+ sw:(v,el)=>{el.setAttribute('aria-checked',el.getAttribute('aria-checked')!=='true')},
+ sort:(v,el)=>{S.sort=el.value;render()},
+ 'atlas-relax':()=>{const p=P.atlas;p.matching=null;p.conds[2].label='퇴사 6개월 이상';S.adm.done['CS-1036']='완화안 적용';S.pid='atlas';S.sub='board';
+   p.experts=[X({id:'a1',head:'전 글로벌 메모리 제조사 패키징 개발 상무',fit:90,rate:640,reason:['HBM TSV 공정 양산 경험','후공정 장비 병목 설명이 구체적'],c:{exp:[3,'HBM3 후공정 양산 총괄'],level:[3,'상무'],leave:[true,'퇴사 7개월'],excl:[true,'']},ans:['2026년 하반기 장비 증설이 끝나야 해소될 것입니다.'],real:['이준혁','前 글로벌 메모리 제조사 패키징 개발 상무']}),
+   X({id:'a2',head:'전 대만 파운드리 첨단 패키징 디렉터',fit:87,rate:700,reason:['CoWoS 생산 계획 담당'],c:{exp:[3,'CoWoS 생산 계획'],level:[2,'디렉터'],leave:[true,'퇴사 8개월'],excl:[true,'']},ans:['인터포저 공급이 핵심 병목입니다.'],real:['Kevin Lin','前 대만 파운드리 첨단 패키징 디렉터']})];
+   go('project');toast('완화안을 적용했습니다. 추천 2명이 도착했습니다.')},
+ 'net-ind':v=>{S.net.ind=v;const i=NET_IND.findIndex(d=>d[0]===v);if(i>=0&&S.net.sel[0]!==i)S.net.sel=[i,0,0];render()},
+ 'net-cell':v=>{S.net.sel=v.split('-').map(Number);render();const p=$('#net-panel');if(p&&window.innerWidth<960)p.scrollIntoView({behavior:'smooth',block:'start'})},
+ 'net-direct':v=>{const cur=P[S.pid];S.modal={type:'direct',pi:+v,pid:cur&&cur.matching!=='run'?S.pid:null,scr:true,alt:false};render()},
+ 'direct-approve':()=>{S.modal=null;render();toast('팀 관리자에게 승인 요청을 보냈습니다. 승인되면 요청 확인 단계로 이어집니다.')},
+ 'direct-go':()=>{const m=S.modal;const [i,j,k]=S.net.sel;const p=NET_PRE[m.pi];const pr=P[m.pid];const head=`${p[0]} ${NET_IND[i][1][j]} 기업 ${NET_ROLE[NET_FUN[k]][m.pi]}`;
+   if(pr.experts.some(e=>e.head===head)){S.modal=null;render();toast(`${pr.code}에서 이미 이 전문가에게 요청했습니다`);return}
+   const id='d'+Date.now();pr.experts.push(X({id,head,fit:82,rate:[720,640,540,420][m.pi],source:'direct',reason:['고객사가 직접 지정한 전문가','AI 검토: 주요 조건 충족'],c:Object.fromEntries(pr.conds.map(c=>[c.k,c.pass?[true,'AI 확인 완료']:[2,'경력상 관련 경험 확인']])),ans:pr.qs.map(()=>'직접 요청이라 사전 스크리닝을 생략했습니다'),real:['예시 전문가',head.replace(/^(전|현) /,'')]}));
+   if(m.alt){[['전 글로벌 '+NET_IND[i][1][j]+' 기업 '+NET_ROLE[NET_FUN[k]][1],86,610],['전 아시아 '+NET_IND[i][1][j]+' 기업 '+NET_ROLE[NET_FUN[k]][2],81,480]].forEach(([h,f,r],x)=>pr.experts.push(X({id:id+'alt'+x,head:h,fit:f,rate:r,reason:['요청이 몰린 전문가와 경력이 비슷한 후보','이번 주 바로 응답 가능'],c:Object.fromEntries(pr.conds.map(c=>[c.k,c.pass?[true,'충족']:[2,'관련 경험 있음']])),ans:pr.qs.map(()=>'예시 답변: 경력에 기반한 구체적인 답변이 표시됩니다.'),real:['예시 전문가',h.replace(/^전 /,'')]})))}
+   S.pid=m.pid;S.sub='board';S.drawer=null;
+   if(m.scr){const e=ex(id);e.scrWait=true;e.ans=pr.qs.map(()=>'');S.modal=null;go('project');toast('스크리닝 질문을 보냈습니다. 답변이 오면 추천 칸에서 비교할 수 있습니다.');
+    setTimeout(()=>{e.scrWait=false;e.ans=pr.qs.map(()=>'예시 답변: 직접 요청한 전문가가 보낸 스크리닝 답변입니다.');e.reason=['고객사가 직접 지정한 전문가','스크리닝 답변 도착'];if(S.role==='client'&&S.view==='project')render();toast('직접 요청한 전문가의 스크리닝 답변이 도착했습니다')},3000);return}
+   S.view='project';openConfirm([id])},
+ 'net-new':()=>{const [i,j,k]=S.net.sel;S.wiz=newWiz(false);S.wiz.ind=[NET_IND[i][0]];S.wiz.roles=[NET_FUN[k]];S.wiz.must=`${NET_IND[i][1][j]} 분야 ${NET_FUN[k]} 경험`;go('new');toast('선택한 분야로 요청서를 미리 채웠습니다')},
+ /* wizard */
+ wtog:(v,el)=>{const a=S.wiz[el.dataset.k];const i=a.indexOf(v);i<0?a.push(v):a.splice(i,1);render()},
+ wset:(v,el)=>{S.wiz[el.dataset.k]=v;render()},
+ 'wtag-del':(v,el)=>{const a=S.wiz[el.dataset.k];a.splice(a.indexOf(v),1);render()},
+ wcur:()=>{S.wiz.cur=!S.wiz.cur;render()},
+ wn:v=>{S.wiz.n=Math.max(1,Math.min(20,S.wiz.n+ +v));render()},
+ wprev:()=>{S.wiz.step--;render()},
+ wnext:()=>{S.wiz.step++;render()},
+ wsave:()=>toast('임시 저장했습니다. 홈의 프로젝트 목록에 ‘초안’으로 표시됩니다.'),
+ wgo:()=>{const w=S.wiz;if(w.edit){proj().topic=w.topic;go('project');toast('수정된 조건으로 AI가 다시 매칭합니다.');return}
+   const id='p'+Date.now();P[id]={id,code:w.code,topic:w.topic,deadline:w.due.slice(5).replace('-','월 ')+'일',budget:w.max*w.n,used:0,members:[ME.name,...w.share],
+    conds:[{k:'exp',label:w.must||'핵심 경험 일치'},{k:'level',label:(w.roles[0]||'시니어')+' 의사결정 경험'},{k:'leave',label:`퇴사 ${w.leave}개월 이상`,pass:true},{k:'excl',label:'제외 회사 미재직',pass:true}],
+    qs:w.q.filter(Boolean).length?w.q.filter(Boolean):['이 주제에서 가장 중요한 변수는 무엇인가요?'],experts:[],matching:'run',matchStep:0};
+   ORDER.unshift(id);S.pid=id;S.sub='board';go('project');
+   const tick=()=>{const p=P[id];p.matchStep++;if(p.matchStep<5){if(S.view==='project'&&S.pid===id)render();setTimeout(tick,900);return}
+    p.matching=null;const ind=w.ind[0]||'산업';
+    p.experts=[['전 글로벌 선도기업 사업전략 VP',92,650],['전 업계 2위 기업 운영 총괄 상무',88,520],['전 글로벌 컨설팅펌 '+ind+' 부문 파트너',84,760]].map(([h,f,r],i)=>X({id:id+'x'+i,head:h,fit:f,rate:Math.min(Math.max(r,w.min),w.max),reason:['요청서의 필수 경험과 경력이 일치','스크리닝 답변이 구체적'],c:{exp:[3-(i>1),'관련 경력 확인'],level:[3,'임원급'],leave:[true,`퇴사 ${+w.leave+4}개월`],excl:[true,'제외 회사 재직 이력 없음']},ans:p.qs.map(()=>'예시 답변: 경력에 기반한 구체적인 답변이 이곳에 표시됩니다.'),real:['예시 전문가 '+(i+1),h]}));
+    if(S.view==='project'&&S.pid===id)render();toast(`${p.code}: 추천 전문가 3명이 도착했습니다`)};
+   setTimeout(tick,900)},
+ /* expert */
+ 'e-tab':v=>{S.e.tab=v;S.e.open=null;render()},
+ 'e-open':v=>{S.e.open=v;render()},
+ 'e-back':()=>{S.e.open=null;render()},
+ 's-ok':(v,el)=>{const r=S.e.reqs.find(x=>x.id===S.e.open);r.ok=el.checked;$('#s-send').disabled=!(r.ok&&r.ans.every(a=>a.trim()))},
+ 'e-send':v=>{S.e.reqs.find(x=>x.id===v).status='answered';render();toast('응답을 보냈습니다')},
+ 'e-decline':v=>{S.e.reqs.find(x=>x.id===v).status='declined';render();toast('거절했습니다. 사유: 일정 (데모)')},
+ 'o-chk':()=>{$('#o-acc').disabled=!($('#o-nda').checked&&$('#o-cf').checked&&$('#o-emp').checked)},
+ 'e-accept':v=>{S.e.reqs.find(x=>x.id===v).status='accepted';render();toast('수락했습니다. 실명이 공개되고 일정이 확정되었습니다.')},
+ 'e-rate':(v,el)=>{S.e.rate=+el.value;$('#e-rate-v').textContent=usd(S.e.rate)+'/시간'},
+ 'e-day':v=>{S.e.avail[v]=!S.e.avail[v];render()},
+ 'e-pause':()=>{S.e.pause=!S.e.pause;render();toast(S.e.pause?'새 요청을 일시 중지했습니다':'다시 요청을 받습니다')},
+ /* admin */
+ 'a-tab':v=>{S.adm.tab=v;render()},
+ 'a-sel':v=>{S.adm.sel=v;render()},
+ 'a-do':v=>{const mm=$('#a-memo');const memo=mm?mm.value.trim():'';S.adm.done[S.adm.sel]=v;S.adm.log.push({id:S.adm.sel,t:'방금',who:'운영자 정하늘',what:v+(memo?' · '+memo:'')});render();toast(`${S.adm.sel}: ${v} 처리했습니다`)},
+ 'a-legal':()=>{S.adm.done[S.adm.sel]='법무 검토 중';S.adm.log.push({id:S.adm.sel,t:'방금',who:'운영자 정하늘',what:'법무 검토로 넘김'});render();toast('법무팀 검토로 넘겼습니다')},
+ fixtoggle:(v,el)=>{const on=document.body.classList.toggle('showfix');el.setAttribute('aria-pressed',on);el.textContent='9장 운영 대응 표시: '+(on?'켜짐':'꺼짐')},
+ pol:v=>{S.policy[v]=!S.policy[v];render()},
+ 'comp-ok':v=>{const e=ex(v);e.compWait=false;e.sent='방금';render();toast('컴플라이언스 담당자가 승인했습니다. 전문가에게 요청을 보냈습니다.')},
+ refund:()=>{S.modal=null;go('home');toast('첫 자문 만족 보장에 따라 환불을 요청했습니다. 어드민이 확인합니다 (A-01).')},
+ ff:()=>{secs=3300;tickCall()},
+ extend:()=>{const e=ex(S.callId);toast(`전문가에게 15분 연장 동의를 요청했습니다 (예상 추가 비용 ${usd(e.rate/4)})`)}
+};
+function openConfirm(ids){if(!ids.length)return;S.drawer=null;S.menu=null;S.modal={type:'confirm',ids,step:0,form:'call',len:60,slot:null,c1:false,c2:false,c3:false};render()}
+
+document.addEventListener('click',ev=>{const el=ev.target.closest('[data-act]');if(!el)return;const a=el.dataset.act;
+ if(['sort','e-rate','mchk','gchk','s-ok','o-chk'].includes(a)&&ev.type==='click'&&el.tagName==='SELECT')return;
+ if(el.tagName==='INPUT'&&(el.type==='checkbox'||el.type==='radio')&&a!=='pick'&&a!=='mset'&&a!=='mchk'&&a!=='wset'&&a!=='gchk'&&a!=='s-ok'&&a!=='o-chk')return;
+ if(el.tagName==='INPUT'&&el.type==='range')return;
+ if(A[a]){A[a](el.dataset.v,el)}});
+document.addEventListener('change',ev=>{const el=ev.target;const a=el.dataset.act;if(a==='sort')A.sort(null,el);
+ if(el.dataset.w){S.wiz[el.dataset.w]=el.value}
+ if(el.dataset.net){S.net[el.dataset.net]=el.value;render()}});
+document.addEventListener('input',ev=>{const el=ev.target;
+ if(el.dataset.w&&S.wiz){S.wiz[el.dataset.w]=el.value;const n=$('#w-next');if(n&&S.wiz.step===0)n.disabled=!(S.wiz.topic.trim()&&S.wiz.code.trim())}
+ if(el.dataset.wq&&S.wiz)S.wiz.q[+el.dataset.wq]=el.value;
+ if(el.dataset.wr&&S.wiz){let v=+el.value;if(el.dataset.wr==='min'&&v>S.wiz.max)v=S.wiz.max;if(el.dataset.wr==='max'&&v<S.wiz.min)v=S.wiz.min;el.value=v;S.wiz[el.dataset.wr]=v;$('#w-range').textContent=usd(S.wiz.min)+' – '+usd(S.wiz.max)}
+ if(el.dataset.sa){const r=S.e.reqs.find(x=>x.id===S.e.open);r.ans[+el.dataset.sa]=el.value;$('#s-send').disabled=!(r.ok&&r.ans.every(a=>a.trim()))}
+ if(el.dataset.act==='e-rate')A['e-rate'](null,el)});
+document.addEventListener('keydown',ev=>{const el=ev.target;
+ if(el.dataset.tag&&ev.key==='Enter'){ev.preventDefault();const v=el.value.trim();if(v&&!S.wiz[el.dataset.tag].includes(v))S.wiz[el.dataset.tag].push(v);render();const n=document.getElementById('tag-'+el.dataset.tag);if(n)n.focus()}
+ if(ev.key==='Escape'&&(S.drawer||(S.modal&&S.modal.type!=='review'))){S.drawer=null;S.modal=null;render()}});
+/* 드래그: 추천 → 요청 중 */
+document.addEventListener('dragstart',ev=>{const c=ev.target.closest('[data-drag]');if(!c)return;S.dragId=c.dataset.drag;ev.dataTransfer.setData('text/plain',S.dragId);const col=document.querySelector('[data-col="req"]');if(col)col.classList.add('drop')});
+document.addEventListener('dragend',()=>{S.dragId=null;document.querySelectorAll('.col.drop').forEach(c=>c.classList.remove('drop'))});
+document.addEventListener('dragover',ev=>{if(ev.target.closest('[data-col="req"]'))ev.preventDefault()});
+document.addEventListener('drop',ev=>{const col=ev.target.closest('[data-col="req"]');if(!col)return;ev.preventDefault();const id=ev.dataTransfer.getData('text/plain');S.dragId=null;if(id)openConfirm([id])});
+
+document.body.classList.add('showfix');
+render();
+</script>
+
+</body></html>
