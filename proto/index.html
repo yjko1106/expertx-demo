@@ -411,6 +411,7 @@ S.needs = S.needs ?? "이차전지 양극재 원료 구매 임원, 대상 회사
 const save = () => localStorage.setItem("xproto", JSON.stringify(S));
 // 화면 캡처용 예시 상태 (?preset=...)
 if (location.search.includes("preset=qa")) { S.eAns.q1 = { status: location.search.includes("preset=qa2") ? "passed" : "submitted", at: "12/03 17:52", concl: "상위 2개사 기준 현재 6~9개월로, 1년 전(4~5개월)보다 2~4개월 늘었습니다.", body: "- 12단 이상용 고정밀 모델은 대기 물량이 많아 9개월 가까이 걸리는 경우가 많습니다\n- 사양 변경이 있으면 2~3개월 더 늘어납니다", basis: "업계에서 들은 내용", conf: "보통", when: "'26년 하반기 기준" }; }
+if (location.search.includes("preset=search")) { S.nq = "리드타임"; S.nsel = []; }
 const noteOf = (id) => { const base = NOTES[id]; const ov = S.notes[id]; return ov ? { ...base, ...ov } : base; };
 
 // ───────────────────────────── 도우미 ─────────────────────────────
