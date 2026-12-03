@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Expert X · 고객사 (PE 실사팀) 화면 전체 (AI 검토용)</title></head>
+<body>
+<h1>Expert X · 고객사 (PE 실사팀) 화면 전체 내용</h1>
+<p>이 문서는 웹앱 Expert X(M&amp;A · PE 실사를 위한 산업 전문가 네트워크 플랫폼)의 <b>고객사 (PE 실사팀)</b> 화면을 실제 작동 중인 앱에서 그대로 가져와, AI가 읽기 쉽도록 텍스트 · 표 중심으로 정리한 것입니다. (2026-12-03 작업 버전 · 데이터는 모두 가상)</p>
+<ul>
+<li>역할 설명: 고객(PE · 실사팀) 화면. 전문가는 실명 · 회사명 없이 '전문가 A', 'EX-0012' 같은 익명 코드와 범주형 경력으로만 보이고, 사례비(전문가 지급액)는 보이지 않습니다.</li>
+<li>다른 역할 화면: 관리자(매니저) = expertx_admin.html, 전문가 = expertx_expert.html</li>
+<li>표기 규칙: [입력칸], [선택: …], [버튼: …], [☐]/[☑] 는 화면의 입력 요소입니다. 링크의 #p숫자 는 이 문서 안의 해당 화면으로 이동합니다.</li>
+<li>서비스 유형: 인터뷰 · 리서치 · 현장 자문 / 크레딧(cr) = 고객 과금 단위 / 사례비 = 전문가 지급액(원)</li>
+<li>화면 수: 36개 (같은 종류의 상세 화면은 일부 예시만 포함)</li>
+</ul>
+<h2>메뉴 구조</h2>
+<ul>
+<li>홈 → /client (<a href="#p1">p1</a>)</li>
+<li>프로젝트 → /client/projects (<a href="#p2">p2</a>)</li>
+<li>전문가 찾기 → /client/request (<a href="#p3">p3</a>)</li>
+<li>전문가 요청 → /client/request (<a href="#p3">p3</a>)</li>
+<li>전문가 네트워크 → /client/network (<a href="#p4">p4</a>)</li>
+<li>인터뷰 → /client/schedule (<a href="#p5">p5</a>)</li>
+<li>일정 → /client/schedule (<a href="#p5">p5</a>)</li>
+<li>인터뷰 룸 → /client/meetings (<a href="#p6">p6</a>)</li>
+<li>인터뷰 설계 → /client/interview/design (<a href="#p7">p7</a>)</li>
+<li>녹음 · 노트 → /client/interview/note (<a href="#p8">p8</a>)</li>
+<li>노트 보관함 → /client/notes (<a href="#p9">p9</a>)</li>
+<li>녹음 전사 → /client/transcribe (<a href="#p10">p10</a>)</li>
+<li>Quick Ask → /client/k (<a href="#p11">p11</a>)</li>
+<li>리서치 → /client/research (<a href="#p12">p12</a>)</li>
+</ul>
+<h2>화면 목록</h2>
+<ol>
+<li><a href="#p1">p1 · 홈</a> — <code>/client</code></li>
+<li><a href="#p2">p2 · 내 프로젝트</a> — <code>/client/projects</code></li>
+<li><a href="#p3">p3 · 전문가 요청</a> — <code>/client/request</code></li>
+<li><a href="#p4">p4 · 전문가 네트워크</a> — <code>/client/network</code></li>
+<li><a href="#p5">p5 · 스케줄</a> — <code>/client/schedule</code></li>
+<li><a href="#p6">p6 · 인터뷰 룸</a> — <code>/client/meetings</code></li>
+<li><a href="#p7">p7 · 인터뷰 설계</a> — <code>/client/interview/design</code></li>
+<li><a href="#p8">p8 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/note</code></li>
+<li><a href="#p9">p9 · 노트 보관함</a> — <code>/client/notes</code></li>
+<li><a href="#p10">p10 · 녹음 전사</a> — <code>/client/transcribe</code></li>
+<li><a href="#p11">p11 · Quick Ask</a> — <code>/client/k</code></li>
+<li><a href="#p12">p12 · 리서치 주문</a> — <code>/client/research</code></li>
+<li><a href="#p13">p13 · 홈</a> — <code>/client?s=interview</code></li>
+<li><a href="#p14">p14 · 홈</a> — <code>/client?s=research</code></li>
+<li><a href="#p15">p15 · Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</a> — <code>/client/projects/4</code></li>
+<li><a href="#p16">p16 · Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</a> — <code>/client/projects/2</code></li>
+<li><a href="#p17">p17 · Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</a> — <code>/client/projects/1</code></li>
+<li><a href="#p18">p18 · Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</a> — <code>/client/projects/6</code></li>
+<li><a href="#p19">p19 · Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</a> — <code>/client/projects/4?tab=matrix</code></li>
+<li><a href="#p20">p20 · Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</a> — <code>/client/projects/1?tab=matrix</code></li>
+<li><a href="#p21">p21 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/7?tab=note</code></li>
+<li><a href="#p22">p22 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/14?tab=note</code></li>
+<li><a href="#p23">p23 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/19?tab=note</code></li>
+<li><a href="#p24">p24 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/13?tab=note</code></li>
+<li><a href="#p25">p25 · 전문가 요청</a> — <code>/client/request?q=%EC%9D%B4%EC%B0%A8%EC%A0%84%EC%A7%80+%EA%B5%AC%EB%A7%A4%C2%B7SCM+%EA%B2%BD%ED%97%98%EC%9D%B4+%EC%9E%88%EB%8A%94+%EC%A0%84%EB%AC%B8%EA%B0%80</code></li>
+<li><a href="#p26">p26 · 전문가 네트워크</a> — <code>/client/network?pick=12</code></li>
+<li><a href="#p27">p27 · 전문가 네트워크</a> — <code>/client/network?pick=13</code></li>
+<li><a href="#p28">p28 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/7</code></li>
+<li><a href="#p29">p29 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/14</code></li>
+<li><a href="#p30">p30 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/19</code></li>
+<li><a href="#p31">p31 · 인터뷰 녹음 · 노트</a> — <code>/client/interview/13</code></li>
+<li><a href="#p32">p32 · 리서치 리포트</a> — <code>/client/research/report</code></li>
+<li><a href="#p33">p33 · 익명 전문가 프로필</a> — <code>/client/experts/60</code></li>
+<li><a href="#p34">p34 · 익명 전문가 프로필</a> — <code>/client/experts/31</code></li>
+<li><a href="#p35">p35 · 익명 전문가 프로필</a> — <code>/client/experts/64</code></li>
+<li><a href="#p36">p36 · 익명 전문가 프로필</a> — <code>/client/experts/54</code></li>
+</ol>
+<hr>
+<section id="p1">
+<h1>[p1] 홈</h1>
+<p><i>화면 주소: /client</i></p>
+
+<div>
+<div>
+<div><h1>김서연님, 안녕하세요</h1><p>가상 PE 전략투자팀 · 진행 중 프로젝트 5개</p></div>
+<a href="#p3">전문가 요청하기</a></div>
+<div>
+<div>
+<div><h2>우리 팀 현황 · 전체 서비스 </h2><p>진행 중인 모든 프로젝트의 전문가 배정을 한눈에 봅니다. 서비스를 고르면 수치 · 그래프 · 목록이 함께 바뀝니다.</p></div>
+<div><a href="#p1">전체27 </a><a href="#p13"> 인터뷰15 </a><a href="#p14"> 리서치7 </a><a href="#p1"> 현장 자문5 </a></div>
+</div>
+<div>
+<div>진행 중 9건 일정 확정 3건 · 확인 중 1건 </div>
+<div>완료 13건 누적 12시간 38분 </div>
+<div>크레딧 사용 23.23 cr 확정 12.63 cr · 예정 10.60 cr </div>
+<div>함께한 전문가 9명 5개 프로젝트 </div>
+</div>
+<div>
+<div><h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>1</b> 섭외 · 준비 <b>6</b> 일정 확정 <b>3</b> 완료 <b>13</b> 사양 <b>4</b> </div>
+</div>
+<h3>서비스별</h3>
+<div>
+<div>인터뷰 <b>15건</b> · 완료 7 </div>
+<div>리서치 <b>7건</b> · 완료 4 </div>
+<div>현장 자문 <b>5건</b> · 완료 2 </div>
+진한 색 = 완료 · 옅은 색 = 진행 중 (확인 필요 · 사양 건 제외) </div>
+</div>
+<div><h3>월별 요청 · 최근 6개월 · 배정된 달 기준 </h3>
+<div>
+<div>
+<div>3 </div>
+<div>2 </div>
+<div>3 </div>
+<div>3 </div>
+<div>4 </div>
+<div>8 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+<div> 인터뷰 리서치 현장 자문 </div>
+</div>
+</div>
+<div><table><thead><tr><th>프로젝트 · 전문가</th><th>서비스</th><th>상태</th><th>일정</th><th>크레딧</th></tr></thead><tbody><tr><td><a href="#p15"><b>전문가 B</b> · Project Kestrel </a></td><td>인터뷰 </td><td> 섭외 · 준비 </td><td>—</td><td>1.00 cr</td></tr><tr><td><a href="#p15"><b>전문가 F</b> · Project Kestrel </a></td><td>인터뷰 </td><td> 일정 확정 </td><td>11/10 10:00</td><td>1.00 cr</td></tr><tr><td><a href="#p16"><b>전문가 A</b> · Project Orion </a></td><td>인터뷰 </td><td> 완료 </td><td>11/10 10:00</td><td>0.75 cr</td></tr><tr><td><a href="#p16"><b>전문가 E</b> · Project Orion </a></td><td>인터뷰 </td><td> 완료 </td><td>11/22 10:00</td><td>0.92 cr</td></tr><tr><td><a href="#p17"><b>전문가 E</b> · Project Falcon </a></td><td>인터뷰 </td><td> 섭외 · 준비 </td><td>—</td><td>0.60 cr</td></tr><tr><td><a href="#p18"><b>전문가 B</b> · Project Lynx </a></td><td>현장 자문 </td><td> 사양 </td><td>—</td><td>1.00 cr</td></tr><tr><td><a href="#p17"><b>전문가 A</b> · Project Falcon </a></td><td>인터뷰 </td><td> 확인 필요 </td><td>—</td><td>—</td></tr><tr><td><a href="#p17"><b>전문가 B</b> · Project Falcon </a></td><td>현장 자문 </td><td> 사양 </td><td>—</td><td>1.00 cr</td></tr><tr><td><a href="#p17"><b>전문가 C</b> · Project Falcon </a></td><td>리서치 </td><td> 완료 </td><td>12/1 (화) 14:00</td><td>0.00 cr</td></tr><tr><td><a href="#p17"><b>전문가 D</b> · Project Falcon </a></td><td>인터뷰 </td><td> 완료 </td><td>11/27 (금) 10:00</td><td>0.97 cr</td></tr></tbody></table><p>최근 10건 · 전체는 각 프로젝트 화면에서 볼 수 있습니다.</p></div>
+</div>
+<div>
+<div><h2>진행 중 프로젝트</h2><a href="#p18">
+<div>Project Lynx 물류센터 자동화 장비 수요 전문가 2명 · 인터뷰 완료 1건 · 예상 종료 2027-01-31 </div>
+<div>
+크레딧 1.83 cr / 10.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 B · 섭외 전문가 A · 노트 공개 </div>
+</a><a href="#p15">
+<div>Project Kestrel 편의점 PB 상품기획 구조 전문가 6명 · 인터뷰 완료 3건 </div>
+<div>
+크레딧 5.83 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 노트 공개 전문가 B · 선택 전문가 C · 노트 공개 전문가 D · 섭외 전문가 E · 노트 공개 전문가 F · 일정 확정 </div>
+</a><a href="(데모에 미포함: /client/projects/3)">
+<div>Project Atlas HBM 후공정 패키징 병목 전문가 7명 · 인터뷰 완료 4건 </div>
+<div>
+크레딧 6.91 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 일정 확정 전문가 B · 인터뷰 완료 전문가 C · 노트 공개 전문가 D · 인터뷰 완료 전문가 E · 선택 전문가 F · 노트 공개 </div>
+</a><a href="#p16">
+<div>Project Orion GLP-1 비만 치료제 국내 유통 구조 전문가 7명 · 인터뷰 완료 5건 </div>
+<div>
+크레딧 6.09 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 노트 공개 전문가 B · 섭외 전문가 C · 노트 공개 전문가 D · 일정 확정 전문가 E · 인터뷰 완료 전문가 F · 인터뷰 완료 </div>
+</a><a href="#p17">
+<div>Project Falcon 양극재 원료 구매 구조와 가격 전망 전문가 5명 · 인터뷰 완료 2건 · 예상 종료 2026-12-20 </div>
+<div>
+크레딧 2.57 cr / 20.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 확인 중 전문가 B · 섭외 전문가 C · 노트 공개 전문가 D · 노트 공개 전문가 E · 선택 </div>
+</a>* 1 credit = 1,000 USD </div>
+<div>
+<div><h2>할 일</h2><a href="#p19"><b>✓</b>Project Kestrel · 담당 매니저가 추천 후보 4명을 보냈습니다</a><a href="#p20"><b>✓</b>Project Falcon · 담당 매니저가 추천 후보 3명을 보냈습니다</a><a href="#p21"><b>✓</b>Project Kestrel · 전문가 A 인터뷰 노트가 공개되었습니다</a><a href="#p22"><b>✓</b>Project Kestrel · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="#p23"><b>✓</b>Project Kestrel · 전문가 E 인터뷰 노트가 공개되었습니다</a><a href="#p24"><b>✓</b>Project Atlas · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/22?tab=note)"><b>✓</b>Project Atlas · 전문가 F 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/6?tab=note)"><b>✓</b>Project Orion · 전문가 A 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/11?tab=note)"><b>✓</b>Project Orion · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/3?tab=note)"><b>✓</b>Project Falcon · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/4?tab=note)"><b>✓</b>Project Falcon · 전문가 D 인터뷰 노트가 공개되었습니다</a><a href="#p17"><b>!</b>Project Falcon · 전문가 A 컴플라이언스 확인 중 · 진행 여부를 정해 주세요</a></div>
+<div><h2>다가오는 인터뷰</h2><a href="(데모에 미포함: /client/interview/24)">전문가 F · Project Kestrel 11/10 10:00 </a><a href="(데모에 미포함: /client/interview/8)">전문가 A · Project Atlas 9/12 10:00 </a><a href="(데모에 미포함: /client/interview/16)">전문가 D · Project Orion 10/20 10:00 </a></div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p2">
+<h1>[p2] 내 프로젝트</h1>
+<p><i>화면 주소: /client/projects</i></p>
+
+<div>
+<div><h1>내 프로젝트</h1><a href="#p3">전문가 요청하기</a></div>
+<a href="#p18">Project Lynx 물류센터 자동화 장비 수요 전문가 2명 · 진행 중 </a><a href="#p15">Project Kestrel 편의점 PB 상품기획 구조 전문가 6명 · 진행 중 </a><a href="(데모에 미포함: /client/projects/3)">Project Atlas HBM 후공정 패키징 병목 전문가 7명 · 진행 중 </a><a href="#p16">Project Orion GLP-1 비만 치료제 국내 유통 구조 전문가 7명 · 진행 중 </a><a href="#p17">Project Falcon 양극재 원료 구매 구조와 가격 전망 전문가 5명 · 진행 중 </a><a href="(데모에 미포함: /client/projects/11)">Project Puffin 리튬 가격 전망과 장기계약 구조 전문가 2명 · 종료 </a><a href="(데모에 미포함: /client/projects/10)">Project Osprey 양극재 · 전구체 공급망 리스크 전문가 2명 · 종료 </a><a href="(데모에 미포함: /client/projects/9)">Project Crane 자동차 전장 부품 공급망 전문가 8명 · 종료 </a><a href="(데모에 미포함: /client/projects/8)">Project Ibis 식품 B2B 유통 구조 전문가 8명 · 종료 </a><a href="(데모에 미포함: /client/projects/7)">Project Wren 반도체 장비 국산화 기회 전문가 9명 · 종료 </a><a href="(데모에 미포함: /client/projects/5)">Project Heron 2차전지 리사이클링 시장 구조 전문가 4명 · 종료 </a></div>
+
+</section>
+<hr>
+<section id="p3">
+<h1>[p3] 전문가 요청</h1>
+<p><i>화면 주소: /client/request</i></p>
+
+<div>
+<div>
+<div><h1>어떤 전문가가 필요하신가요?</h1><p>상황과 필요한 경험을 적어 주세요. 담당 매니저가 검토해 가장 맞는 전문가를 추천해 드립니다.</p></div>
+[긴 입력칸: ]
+<div>예시 · <a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%9B%90%EB%A3%8C+%EA%B5%AC%EB%A7%A4+%EC%9E%84%EC%9B%90%2C+%EB%8C%80%EC%83%81+%ED%9A%8C%EC%82%AC+%EC%B6%9C%EC%8B%A0+%EC%A0%9C%EC%99%B8&amp;project=6">양극재 원료 구매 임원, 대상 회사 출신 제외</a><a href="?q=%EB%B0%98%EB%8F%84%EC%B2%B4+%EC%8B%9D%EA%B0%81+%EA%B3%B5%EC%A0%95+%EC%88%98%EC%9C%A8+%EA%B0%9C%EC%84%A0+%EA%B2%BD%ED%97%98%EC%9E%90&amp;project=6">반도체 식각 공정 수율 개선 경험자</a><a href="?q=CDMO+%EC%88%98%EC%A3%BC+%EA%B5%AC%EC%A1%B0%EB%A5%BC+%EC%95%84%EB%8A%94+%EB%B0%94%EC%9D%B4%EC%98%A4+%EC%82%AC%EC%97%85%EA%B0%9C%EB%B0%9C&amp;project=6">CDMO 수주 구조를 아는 바이오 사업개발</a><a href="?q=%ED%8E%B8%EC%9D%98%EC%A0%90+PB+%EC%83%81%ED%92%88%EA%B8%B0%ED%9A%8D+%EB%B3%B8%EB%B6%80%EC%9E%A5%EA%B8%89&amp;project=6">편의점 PB 상품기획 본부장급</a><a href="?q=%EC%99%84%EC%84%B1%EC%B0%A8+%EC%A0%84%EC%9E%A5+%EB%B6%80%ED%92%88+%EA%B5%AC%EB%A7%A4+%EB%8B%B4%EB%8B%B9&amp;project=6">완성차 전장 부품 구매 담당</a></div>
+<div><span>[☑] 인터뷰</span> <span>[☐] 프로젝트 참여</span> </div>
+<div><span>연결할 프로젝트[선택: Project Lynx / (~2027-01-31) / Project Kestrel / Project Atlas / Project Orion / Project Falcon / (~2026-12-20) / + 새 프로젝트 (자동 생성)] </span> <span>새 프로젝트 이름 비우면 자동 [입력칸: 예: [소재사 인수 실사]] </span> <span>프로젝트 예상 종료일 새 프로젝트는 필수 [입력칸] </span> </div>
+<span>매니저에게 남길 말 (선택)[입력칸: 예: 다음 주 중 인터뷰 희망, 공급사 관점도 1명] </span> [버튼: 요청 보내기] </div>
+<div>
+<div><h2>진행 방식</h2><p>1. 요청을 보내면 담당 매니저가 Expert X 네트워크에서 후보를 검토합니다.</p><p>2. 추천 후보가 프로젝트 화면에 도착합니다. 니즈를 고치면 후보의 순서와 부합도가 함께 바뀝니다.</p><p>3. 마음에 드는 후보를 고르면 매니저가 섭외와 일정을 진행합니다.</p><p>전문가의 실명 · 회사명 · 연락처는 공개되지 않습니다.</p></div>
+<div><h2>내 요청 내역</h2><a href="#p17">반도체 식각 공정 수율 개선 경험자 2명 매니저 검토 중 </a></div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p4">
+<h1>[p4] 전문가 네트워크</h1>
+<p><i>화면 주소: /client/network</i></p>
+
+<div>
+<div>
+<div><h1>전문가 네트워크</h1><p>산업 × 기능별로 확보된 전문가 규모입니다. 칸을 누르면 그 분야의 구성을 볼 수 있습니다. 인원은 구간으로만 표시합니다.</p></div>
+<a href="#p3">전문가 요청하기</a></div>
+<div>
+<div>매칭 가능 전문가 100명 이상 등록 · 검증을 마친 전문가 </div>
+<div>분류 체계 8 × 7 산업 8개 · 기능 7개 · 전문가가 있는 칸 52개 </div>
+<div>경력 확인 완료 73% 재직 확인 · 이해상충 점검 </div>
+</div>
+<div>
+<div>
+<div> 10명 이상 5–9명 1–4명 요청 시 매니저가 외부에서 발굴 </div>
+<div> 구매·SCM 생산·공정 R&amp;D·기술 영업·마케팅 전략·기획 재무·투자 인사·조직 합계 반도체 <a href="#p4">5–9</a><a href="#p4">—</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">1–4</a>30+ 이차전지 <a href="#p4">10+</a><a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>30+ 화학·소재 <a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">—</a><a href="#p4">—</a>10+ 자동차·모빌리티 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">—</a>10+ 바이오·헬스케어 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ 유통·소비재 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ 에너지·인프라 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">1–4</a>10+ 금융 <a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ </div>
+</div>
+<div>
+<div>
+<div>선택한 분야</div>
+<div>이차전지 × 구매·SCM</div>
+<div>10명 이상★ 거점 전문가 있음 </div>
+</div>
+<div><b>직급별</b>
+<div>임원급 60% </div>
+<div>실무 · 기타 20% </div>
+<div>관리자급 20% </div>
+</div>
+<div><b>퇴직 후 경과</b>
+<div>퇴직 4년 이상 80% </div>
+<div>퇴직 2–3년 10% </div>
+<div>현직 · 확인 필요 10% </div>
+</div>
+<a href="#p25">이 분야로 전문가 요청 →</a><p>실명 · 소속은 매칭이 확정되기 전에는 공개되지 않습니다. 아래 익명 프로필에서 특정 전문가에게 직접 요청할 수도 있습니다 (매니저가 확인 후 섭외).</p></div>
+</div>
+<div>
+<div><h2>이차전지 × 구매·SCM · 익명 프로필 · AI 추천을 기다리지 않고 특정 전문가에게 직접 요청 </h2>거점 전문가 먼저 · 최대 8명 </div>
+<div>
+<div><b>EX-0012</b>★ 거점 실무 · 기타 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p26">직접 요청</a></div>
+<div><b>EX-0013</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p27">직접 요청</a></div>
+<div><b>EX-0014</b>실무 · 기타 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0007</b>임원급 배터리 셀 × 구매·SCM · 퇴직 2–3년 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0011</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0003</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0025</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0064</b>관리자급 배터리 셀 × 구매·SCM · 현직 · 확인 필요 ✓ 경력 확인 현직 <a href="#p4">직접 요청</a></div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p5">
+<h1>[p5] 스케줄</h1>
+<p><i>화면 주소: /client/schedule</i></p>
+
+<div>
+<div>
+<div><h1>스케줄</h1><a href="#p5">오늘</a><a href="#p5">‹</a><a href="#p5">›</a> 2026년 11월 – 12월 </div>
+<div> 가능 시간 9.5시간 확정된 인터뷰 1건 
+<div><a href="#p5">일</a><a href="#p5">주</a><a href="#p5">월</a></div>
+</div>
+</div>
+<p>빈 곳을 끌어서 우리 팀이 인터뷰할 수 있는 시간을 올려 두세요. 블록은 끌어서 옮기거나 아래 끝을 끌어 길이를 바꾸고 ✕로 지웁니다. (한국 시간 · 15분 단위)</p>
+<div>
+<div>GMT+9 
+<div>일 29 </div>
+<div>월 30 </div>
+<div>화 1 </div>
+<div>수 2 </div>
+<div>목 3 </div>
+<div>금 4 </div>
+<div>토 5 </div>
+</div>
+<div>
+<div>
+<div>오전 1시 오전 2시 오전 3시 오전 4시 오전 5시 오전 6시 오전 7시 오전 8시 오전 9시 오전 10시 오전 11시 오후 12시 오후 1시 오후 2시 오후 3시 오후 4시 오후 5시 오후 6시 오후 7시 오후 8시 오후 9시 오후 10시 오후 11시 </div>
+<div>
+<div><b>가능 시간</b>오후 12:30~오후 3:45 [버튼: ✕] </div>
+</div>
+<div>
+<div><b>가능 시간</b>오후 12시~오후 4:15 [버튼: ✕] </div>
+</div>
+<div>
+<div><b>실사팀 인터뷰 가능 ↻</b>오전 10시~오후 12시 [버튼: ✕] </div>
+</div>
+<div><a href="(데모에 미포함: /client/interview/8)"><b>전문가 A 인터뷰 · Project Atlas</b>오전 10시~오전 11시</a></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p6">
+<h1>[p6] 인터뷰 룸</h1>
+<p><i>화면 주소: /client/meetings</i></p>
+
+<div>
+<div><h1>인터뷰 룸</h1><p>담당 매니저가 보낸 전문가 음성 미팅 초대입니다. 시간이 되면 수락하고 입장해 주세요 (마이크 필요).</p></div>
+<p>받은 미팅 초대가 없습니다. 담당 매니저가 초대를 보내면 여기에 표시됩니다.</p></div>
+
+</section>
+<hr>
+<section id="p7">
+<h1>[p7] 인터뷰 설계</h1>
+<p><i>화면 주소: /client/interview/design</i></p>
+
+<div>
+<div>
+<div>AI 인터뷰 툴 · 설계 · 템플릿 기반 (AI 미연결) <h1>인터뷰 가이드 생성</h1></div>
+<div><a href="(데모에 미포함: /client/room)">매니저에게 사전 질문 보내기 (메시지)</a>[버튼: 인쇄 · PDF 저장] </div>
+</div>
+<div>
+<div>
+<div><h2>1. 실사 대상 · 목적</h2>[긴 입력칸: 양극재 업체 인수 실사, 원료 조달 경쟁력 검증][버튼: 가이드 만들기] 
+<div><a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%97%85%EC%B2%B4+%EC%9D%B8%EC%88%98+%EC%8B%A4%EC%82%AC%2C+%EC%9B%90%EB%A3%8C+%EC%A1%B0%EB%8B%AC+%EA%B2%BD%EC%9F%81%EB%A0%A5+%EA%B2%80%EC%A6%9D&amp;v=0&amp;len=60">양극재 업체 인수 실사, 원료 조달 경쟁력 검증</a><a href="?q=%EB%B0%98%EB%8F%84%EC%B2%B4+%EC%9E%A5%EB%B9%84+%EB%B6%80%ED%92%88%EC%82%AC+PE+%ED%88%AC%EC%9E%90+%EA%B2%80%ED%86%A0&amp;v=0&amp;len=60">반도체 장비 부품사 PE 투자 검토</a><a href="?q=%EB%B0%94%EC%9D%B4%EC%98%A4+CDMO+%EC%9D%B8%EC%88%98+%EC%8B%A4%EC%82%AC&amp;v=0&amp;len=60">바이오 CDMO 인수 실사</a><a href="?q=%ED%8E%B8%EC%9D%98%EC%A0%90+PB+%EC%A0%9C%EC%A1%B0%EC%82%AC+%EC%9D%B8%EC%88%98+%ED%9B%84+PMI&amp;v=0&amp;len=60">편의점 PB 제조사 인수 후 PMI</a></div>
+<div>산업 · 이차전지 목적 · 인수 실사 </div>
+</div>
+<div><h2>2. 검증 가설</h2>
+<div>H1 대상 회사는 원료 조달 단가에서 경쟁사 대비 우위가 있다</div>
+<div>H2 주요 셀사 고객의 공급사 교체 비용이 높아 매출이 안정적이다</div>
+<div>H3 증설 계획은 원료 · 전구체 확보 측면에서 실현 가능하다</div>
+</div>
+<div><h2>3. 인터뷰 대상 관점</h2><a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%97%85%EC%B2%B4+%EC%9D%B8%EC%88%98+%EC%8B%A4%EC%82%AC%2C+%EC%9B%90%EB%A3%8C+%EC%A1%B0%EB%8B%AC+%EA%B2%BD%EC%9F%81%EB%A0%A5+%EA%B2%80%EC%A6%9D&amp;v=0&amp;len=60">구매 출신 (동종 업계)</a><a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%97%85%EC%B2%B4+%EC%9D%B8%EC%88%98+%EC%8B%A4%EC%82%AC%2C+%EC%9B%90%EB%A3%8C+%EC%A1%B0%EB%8B%AC+%EA%B2%BD%EC%9F%81%EB%A0%A5+%EA%B2%80%EC%A6%9D&amp;v=1&amp;len=60">공급사 출신 (광산 · 제련)</a><a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%97%85%EC%B2%B4+%EC%9D%B8%EC%88%98+%EC%8B%A4%EC%82%AC%2C+%EC%9B%90%EB%A3%8C+%EC%A1%B0%EB%8B%AC+%EA%B2%BD%EC%9F%81%EB%A0%A5+%EA%B2%80%EC%A6%9D&amp;v=2&amp;len=60">고객사 출신 (셀사)</a><h2>4. 인터뷰 길이</h2>
+<div><a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%97%85%EC%B2%B4+%EC%9D%B8%EC%88%98+%EC%8B%A4%EC%82%AC%2C+%EC%9B%90%EB%A3%8C+%EC%A1%B0%EB%8B%AC+%EA%B2%BD%EC%9F%81%EB%A0%A5+%EA%B2%80%EC%A6%9D&amp;v=0&amp;len=30">30분</a><a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%97%85%EC%B2%B4+%EC%9D%B8%EC%88%98+%EC%8B%A4%EC%82%AC%2C+%EC%9B%90%EB%A3%8C+%EC%A1%B0%EB%8B%AC+%EA%B2%BD%EC%9F%81%EB%A0%A5+%EA%B2%80%EC%A6%9D&amp;v=0&amp;len=60">60분</a></div>
+</div>
+</div>
+<div>
+<div>질문 가이드 · 9개 질문 · 60분 인쇄 · PDF 저장으로 내보낼 수 있습니다 </div>
+<p>대상 · 목적: 양극재 업체 인수 실사, 원료 조달 경쟁력 검증</p>
+<div>
+<div>워밍업 · 시장 구조 10분 </div>
+<div>공통 
+<div>원료 조달 방식은 최근 5년간 어떻게 바뀌었나요? 후속: 장기계약 · 스팟 비중 </div>
+</div>
+<div>H1 
+<div>리튬 · 니켈 장기계약은 보통 어떤 가격 연동 구조인가요? 후속: 연동 주기, 상 · 하한 조항 </div>
+</div>
+</div>
+<div>
+<div>가설 검증 40분 </div>
+<div>H1 
+<div>원료 단가에서 업체 간 차이를 만드는 요인은 무엇인가요? 후속: 규모, 지분 투자 </div>
+</div>
+<div>관점 
+<div>동종 업계 구매 관점에서 원가 경쟁력 순위를 매긴다면? 선택한 관점 전용 질문 </div>
+</div>
+<div>H1 
+<div>계시던 회사는 공급사와 어떤 가격 조건으로 계약했나요? 정량 확인 MNPI 주의 · 특정 회사의 비공개 조건이 아닌 업계 일반 관행으로 질문하세요 </div>
+</div>
+<div>H2 
+<div>셀사가 양극재 공급사를 바꾸는 데 걸리는 기간과 비용은? 후속: 인증 절차 </div>
+</div>
+<div>H3 
+<div>업계 증설 계획 중 현실성이 낮은 부분은 어디인가요? 후속: 원료, 전구체, 인력 </div>
+</div>
+</div>
+<div>
+<div>마무리 10분 </div>
+<div>공통 
+<div>이 회사를 인수한다면 가장 주의 깊게 봐야 할 부분은? 열린 질문 · 의외의 리스크 탐색 </div>
+</div>
+<div>공통 
+<div>이 주제로 함께 이야기해 보면 좋을 분이 있을까요? 추천 네트워크 확장 </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p8">
+<h1>[p8] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/note</i></p>
+
+<div>
+<div><h1>인터뷰 녹음 · 노트</h1><p>일정이 확정된 인터뷰입니다. 인터뷰를 누르면 녹음하거나 노트를 볼 수 있습니다.</p></div>
+<a href="(데모에 미포함: /client/interview/30)">Project Lynx 전문가 A · 범주형 경력 10/11 10:00 · 노트 공개 · 50분 → </a><a href="#p28">Project Kestrel 전문가 A · 범주형 경력 10/11 10:00 · 노트 공개 · 50분 → </a><a href="#p29">Project Kestrel 전문가 C · 범주형 경력 9/18 10:00 · 노트 공개 · 60분 → </a><a href="#p30">Project Kestrel 전문가 E · 범주형 경력 10/23 10:00 · 노트 공개 · 60분 → </a><a href="(데모에 미포함: /client/interview/24)">Project Kestrel 전문가 F · 범주형 경력 11/10 10:00 · 일정 확정 → </a><a href="(데모에 미포함: /client/interview/8)">Project Atlas 전문가 A · 범주형 경력 9/12 10:00 · 일정 확정 → </a><a href="(데모에 미포함: /client/interview/10)">Project Atlas 전문가 B · 범주형 경력 10/14 10:00 · 인터뷰 완료 · 65분 → </a><a href="#p31">Project Atlas 전문가 C · 범주형 경력 10/17 10:00 · 노트 공개 · 55분 → </a><a href="(데모에 미포함: /client/interview/15)">Project Atlas 전문가 D · 범주형 경력 11/19 10:00 · 인터뷰 완료 · 65분 → </a><a href="(데모에 미포함: /client/interview/22)">Project Atlas 전문가 F · 범주형 경력 10/26 10:00 · 노트 공개 · 50분 → </a><a href="(데모에 미포함: /client/interview/6)">Project Orion 전문가 A · 범주형 경력 11/10 10:00 · 노트 공개 · 45분 → </a><a href="(데모에 미포함: /client/interview/11)">Project Orion 전문가 C · 범주형 경력 9/15 10:00 · 노트 공개 · 45분 → </a><a href="(데모에 미포함: /client/interview/16)">Project Orion 전문가 D · 범주형 경력 10/20 10:00 · 일정 확정 → </a><a href="(데모에 미포함: /client/interview/18)">Project Orion 전문가 E · 범주형 경력 11/22 10:00 · 인터뷰 완료 · 55분 → </a><a href="(데모에 미포함: /client/interview/21)">Project Orion 전문가 F · 범주형 경력 11/25 10:00 · 인터뷰 완료 · 45분 → </a><a href="(데모에 미포함: /client/interview/23)">Project Orion 전문가 G · 범주형 경력 9/27 10:00 · 인터뷰 완료 · 55분 → </a><a href="(데모에 미포함: /client/interview/3)">Project Falcon 전문가 C · 이차전지 × 구매·SCM · 퇴직 4년 이상 12/1 (화) 14:00 · 노트 공개 → </a><a href="(데모에 미포함: /client/interview/4)">Project Falcon 전문가 D · 이차전지 × 구매·SCM · 퇴직 4년 이상 11/27 (금) 10:00 · 노트 공개 · 58분 → </a></div>
+
+</section>
+<hr>
+<section id="p9">
+<h1>[p9] 노트 보관함</h1>
+<p><i>화면 주소: /client/notes</i></p>
+
+<div>
+<div>인터뷰 노트 보관함 · 내 프로젝트의 노트만 표시 <h1>Interview List</h1></div>
+<div>
+<div>
+<div>[선택: 전체 프로젝트 / Project Lynx / Project Kestrel / Project Atlas / Project Orion / Project Falcon / Project Puffin / Project Osprey / Project Crane / Project Ibis / Project Wren / Project Heron] [입력칸: 주제 · 키워드 검색] [버튼: 검색] </div>
+<div>
+<div><table><thead><tr><th>선택</th><th>프로젝트</th><th>전문가</th><th>인터뷰 대상 (경력 범주)</th><th>요약</th><th>일자</th><th>상태</th></tr></thead><tbody><tr><td>[☐] </td><td>Project Kestrel</td><td>전문가 A</td><td>범주형 경력</td><td>편의점 PB 매출 비중은 3년간 꾸준히 늘었다는 의견</td><td>10/11 10:00</td><td>공개 · 전문가 확인 <a href="#p21">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Kestrel</td><td>전문가 C</td><td>범주형 경력</td><td>PB 개발은 본사 상품기획팀이 주도하고, 제조는 중소 협력사에 위탁(OEM)</td><td>9/18 10:00</td><td>공개 · 전문가 확인 <a href="#p22">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Kestrel</td><td>전문가 E</td><td>범주형 경력</td><td>PB 매출 상위 카테고리는 간편식 · 음료 · 과자 순</td><td>10/23 10:00</td><td>공개 · 전문가 확인 <a href="#p23">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Atlas</td><td>전문가 C</td><td>범주형 경력</td><td>HBM용 기판 · 소재(언더필, 몰딩재) 공급사는 소수 일본 업체 중심</td><td>10/17 10:00</td><td>공개 · 전문가 확인 <a href="#p24">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Atlas</td><td>전문가 F</td><td>범주형 경력</td><td>HBM 생산의 병목은 TSV 공정 수율과 적층(본딩) 장비 리드타임</td><td>10/26 10:00</td><td>공개 · 전문가 확인 <a href="(데모에 미포함: /client/interview/22?tab=note)">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Orion</td><td>전문가 A</td><td>범주형 경력</td><td>병원 약제부 기준 GLP-1 계열 원내 처방은 아직 제한적이며 외래 처방이 대부분</td><td>11/10 10:00</td><td>공개 · 전문가 확인 <a href="(데모에 미포함: /client/interview/6?tab=note)">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Orion</td><td>전문가 C</td><td>범주형 경력</td><td>국내 GLP-1 비만 치료제는 비급여로, 병 · 의원 처방 후 약국 조제가 주 경로</td><td>9/15 10:00</td><td>공개 · 전문가 확인 <a href="(데모에 미포함: /client/interview/11?tab=note)">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Falcon</td><td>전문가 C</td><td>이차전지 × 구매·SCM · 퇴직 4년 이상</td><td>양극재 원가의 70% 이상이 리튬 · 니켈 등 원료비로, 원료 가격 연동(pass-through) 계약이 업계 표준</td><td>12/1 (화) 14:00</td><td>공개 · 전문가 확인 <a href="(데모에 미포함: /client/interview/3?tab=note)">노트 보기</a></td></tr><tr><td>[☐] </td><td>Project Falcon</td><td>전문가 D</td><td>이차전지 × 구매·SCM · 퇴직 4년 이상</td><td>구매 조직은 원료 · 부원료 · 설비로 나뉘고, 원료 구매가 전체 구매액의 85% 이상</td><td>11/27 (금) 10:00</td><td>공개 · 전문가 확인 <a href="(데모에 미포함: /client/interview/4?tab=note)">노트 보기</a></td></tr></tbody></table></div>
+<div>Excel 내려받기 · 사용 목적 [선택: 선택 (필수) / 내부 검토 / 투자위원회 자료 / 고객사 컴플라이언스 제출] [버튼: 선택한 노트 내려받기] </div>
+</div>
+</div>
+<div>
+<div><h2>다운로드 기록 (새로고침하면 갱신) </h2>기록이 없습니다. </div>
+<div><h2>보관함 원칙</h2>
+<div>· 내 프로젝트의 노트만 보이며 다른 고객 · 프로젝트 노트와 섞이지 않습니다</div>
+<div>· 매니저가 정리하고 인터뷰 전문가가 내용을 확인 · 승인한 노트만 열람 · 내려받을 수 있습니다</div>
+<div>· 전문가는 범주형 익명으로 표시됩니다</div>
+<div>· 내려받을 때마다 목적 · 사용자 · 시각이 기록되고 파일에 워터마크가 들어갑니다</div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p10">
+<h1>[p10] 녹음 전사</h1>
+<p><i>화면 주소: /client/transcribe</i></p>
+
+<div>
+<div>
+<div><h1>녹음 전사</h1><p>녹음 파일을 올리면 말한 내용을 텍스트로 바꿔 드립니다. 결과는 나에게만 보이고, 음성 파일은 저장하지 않습니다.</p></div>
+</div>
+<div><b>전사 서비스가 아직 연결되지 않았습니다.</b> 관리자에게 연결을 요청해 주세요.</div>
+<div>
+<div>
+<div><h2>새 파일 올리기</h2>
+<div><span><b>녹음 파일을 끌어다 놓거나 눌러서 고르세요</b>mp3 · m4a · wav · webm · mp4 (200MB까지) [입력칸] </span> 
+<div><span>말하는 언어 [선택: 자동 감지 / 한국어 / 한국어 + 영어 혼용 / 영어 / 일본어 / 중국어 (간체) / 중국어 (번체) / 베트남어 / 인도네시아어 / 태국어 / 독일어 / 프랑스어 …] </span> [버튼: 텍스트로 바꾸기] </div>
+</div>
+</div>
+<div><h2>내 전사 기록 0건 </h2><p>아직 올린 파일이 없습니다.</p></div>
+</div>
+<div>
+<div>📝 전사가 끝난 파일을 고르면 여기에 텍스트가 보입니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p11">
+<h1>[p11] Quick Ask</h1>
+<p><i>화면 주소: /client/k</i></p>
+
+<div>
+<div><h1>Quick Ask · 빠르게 전문가에게 묻기 </h1><p>검증된 업계 전문가들에게 짧은 질문을 올리고, 가장 도움이 된 답변을 채택하세요. 채택할 때만 크레딧이 차감됩니다.</p></div>
+<div>
+<div><h2>새 질문</h2>
+<div><b>경쟁형</b> · 여러 전문가가 동시에 답변하고, 고객이 기한 안에 가장 좋은 답변 하나를 채택합니다. 기한 안에 채택하지 않으면 마감되고 크레딧은 차감되지 않습니다.<br>채택 보상 <b>0.50 cr</b> · 질문이 진행되는 동안 프로젝트 크레딧에서 예약됩니다.</div>
+<div>
+<div><span>크레딧을 사용할 프로젝트[선택: Project Lynx / · / 남은 8.17 cr / Project Kestrel / · / 남은 9.17 cr / Project Atlas / · / 남은 8.09 cr / Project Orion / · / 남은 8.91 cr …] </span> <span>제목[입력칸: 예: 국내 양극재 업체들의 리튬 장기계약 비중은 보통 어느 정도인가요?] </span> <span>질문 내용[긴 입력칸: ]</span> <span>답변 · 채택 기한[선택: 24 / 시간 / 48 / 시간 / 72 / 시간] </span> <p>올린 질문은 자동 검수(고객사 · 딜 정보, 개인정보, 미공개 정보 요구 여부)를 거쳐 공개됩니다. 확인이 필요하면 담당 매니저가 검토합니다. 전문가에게는 고객사 · 프로젝트명이 보이지 않습니다.</p>[버튼: 질문 올리기] </div>
+</div>
+</div>
+<div><h2>내 질문 0건 </h2>
+<div>아직 올린 질문이 없습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p12">
+<h1>[p12] 리서치 주문</h1>
+<p><i>화면 주소: /client/research</i></p>
+
+<div>
+<div>
+<div><h1>실사 첫 주를 앞당기는 리서치</h1><p>초안을 만들고, 리서처가 검증하고, 산업 전문가가 리뷰합니다.</p></div>
+<a href="#p32">내 주문 · 샘플 리포트</a></div>
+<div><a href="?s=0&amp;target=&amp;q=">QUICK 3일 산업 퀵 브리프 산업 구조, 시장 규모와 성장, 주요 플레이어, 핵심 이슈를 10페이지 안팎으로. [가격] </a><a href="?s=1&amp;target=&amp;q=">BEST 1주 실사 착수 리서치 팩 퀵 브리프에 경쟁사 벤치마크, 전문가 인터뷰 3건, 실사 가설과 질문 리스트까지. [가격] </a><a href="?s=2&amp;target=&amp;q=">EXPERT 인터뷰 후 2일 전문가 인터뷰 종합 리포트 여러 전문가 인터뷰를 가설별로 묶어 합의점, 이견, 수치를 정리합니다. [가격] </a><a href="?s=3&amp;target=&amp;q=">CUSTOM 협의 맞춤 리서치 특정 공정, 원가 모델, 고객 인터뷰 설계처럼 범위를 정해 진행합니다. 견적 요청 </a></div>
+<div>
+<div><h2>실사 착수 리서치 팩 · 요청서</h2>
+<div><span>대상 산업 · 회사 *[입력칸: 예: 이차전지 양극재 · [대상 회사]] </span> <span>딜 단계[선택: 예비 검토 (티저 · IM) / 본실사 / 인수 후 PMI] </span> <span>희망 납기[입력칸] </span> <span>산출물 형식[선택: PPT 리포트 + 요약 1장 / Word 리포트] </span> </div>
+<span>가장 궁금한 질문[긴 입력칸: ]</span> 
+<div><a href="?s=1&amp;target=&amp;q=%EC%9B%90%EB%A3%8C+%EC%A1%B0%EB%8B%AC+%EA%B2%BD%EC%9F%81%EB%A0%A5%EC%9D%B4+%EC%A7%80%EC%86%8D+%EA%B0%80%EB%8A%A5%ED%95%9C%EA%B0%80%3F+%EC%A3%BC%EC%9A%94+%EA%B3%A0%EA%B0%9D+%EC%9D%98%EC%A1%B4%EB%8F%84%EB%8A%94%3F">원료 조달 경쟁력이 지속 가능한가? 주요 고객 의존도는?</a><a href="?s=1&amp;target=&amp;q=%EC%A6%9D%EC%84%A4+%EA%B3%84%ED%9A%8D%EC%9D%B4+%EC%88%98%EC%9A%94+%EC%A0%84%EB%A7%9D%EC%9C%BC%EB%A1%9C+%EB%92%B7%EB%B0%9B%EC%B9%A8%EB%90%98%EB%8A%94%EA%B0%80%3F">증설 계획이 수요 전망으로 뒷받침되는가?</a><a href="?s=1&amp;target=&amp;q=%EA%B8%B0%EC%88%A0+%C2%B7+%ED%92%88%EC%A7%88+%EC%9D%B8%EC%A6%9D+%EA%B2%A9%EC%B0%A8%EC%99%80+%EA%B7%9C%EC%A0%9C+%EB%A6%AC%EC%8A%A4%ED%81%AC%EB%8A%94%3F">기술 · 품질 인증 격차와 규제 리스크는?</a><a href="?s=1&amp;target=&amp;q=%EC%9D%B8%EC%88%98+%ED%9B%84+PMI+%EC%8B%9C%EB%84%88%EC%A7%80%EC%99%80+%ED%95%B5%EC%8B%AC+%EC%9D%B8%EB%A0%A5+%EC%9D%B4%ED%83%88+%EC%9C%84%ED%97%98%EC%9D%80%3F">인수 후 PMI 시너지와 핵심 인력 이탈 위험은?</a></div>
+<div>
+<div>예상 목차 미리보기 주제 미인식 · 기본 구성 </div>
+<div>1 <b>산업 개요 · 밸류체인</b> · 시장 구조, 주요 플레이어 공개 자료 </div>
+<div>2 <b>경쟁 구도</b> · 주요 경쟁사 비교표 공개 자료 </div>
+<div>3 <b>원가 구조 · 조달 경쟁력</b> · 원료 비중, 장기계약 구조, 경쟁사 대비 단가 전문가 인터뷰 </div>
+<div>4 <b>고객 포트폴리오 · 교체 위험</b> · 상위 고객 비중, 계약 잔여 기간, 전환 비용 전문가 인터뷰 </div>
+<div>5 <b>실사 가설 · 이슈 리스트</b> · 질문에 대한 가설과 검증 방법 리서처 </div>
+<div>6 <b>VDR 요청 자료</b> · 가설 검증에 필요한 자료 목록 리서처 </div>
+<div>추천 인터뷰 대상 · 산업을 입력하면 추천됩니다</div>
+[버튼: 입력 내용으로 목차 다시 보기] </div>
+<div>포함 항목 
+<div>산업 구조 · 밸류체인 경쟁사 벤치마크 전문가 인터뷰 3건 실사 가설 · 이슈 리스트 VDR 요청 자료 리스트 </div>
+</div>
+<span>[☑] 대상 회사명은 NDA 체결 후 담당 리서처에게만 공개</span> [버튼: 실사 착수 리서치 팩 주문하기] </div>
+<div>
+<div><h2>제작 과정</h2>
+<div>1 초안 공시 · 리포트 · 뉴스 · 기존 인터뷰 노트 기반 </div>
+<div>2 리서처 검증 출처 확인과 수치 교차 검증 </div>
+<div>3 산업 전문가 리뷰 거점 전문가가 현업 시각으로 코멘트 </div>
+<div>4 납품 리포트 + 요약 1장 + 출처 목록 </div>
+</div>
+<div>선택 상품 실사 착수 리서치 팩 1주 · [가격] </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p13">
+<h1>[p13] 홈</h1>
+<p><i>화면 주소: /client?s=interview</i></p>
+
+<div>
+<div>
+<div><h1>김서연님, 안녕하세요</h1><p>가상 PE 전략투자팀 · 진행 중 프로젝트 5개</p></div>
+<a href="#p3">전문가 요청하기</a></div>
+<div>
+<div>
+<div><h2>우리 팀 현황 · 인터뷰 </h2><p>진행 중인 모든 프로젝트의 전문가 배정을 한눈에 봅니다. 서비스를 고르면 수치 · 그래프 · 목록이 함께 바뀝니다.</p></div>
+<div><a href="#p1">전체27 </a><a href="#p13"> 인터뷰15 </a><a href="#p14"> 리서치7 </a><a href="#p1"> 현장 자문5 </a></div>
+</div>
+<div>
+<div>진행 중 5건 일정 확정 2건 · 확인 중 1건 </div>
+<div>완료 7건 누적 8시간 8분 </div>
+<div>크레딧 사용 12.73 cr 확정 8.13 cr · 예정 4.60 cr </div>
+<div>함께한 전문가 8명 5개 프로젝트 </div>
+</div>
+<div>
+<div><h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>1</b> 섭외 · 준비 <b>3</b> 일정 확정 <b>2</b> 완료 <b>7</b> 사양 <b>2</b> </div>
+</div>
+</div>
+<div><h3>월별 요청 · 최근 6개월 · 배정된 달 기준 </h3>
+<div>
+<div>
+<div>2 </div>
+<div>4 </div>
+<div>7 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+<div> 인터뷰 리서치 현장 자문 </div>
+</div>
+</div>
+<div><table><thead><tr><th>프로젝트 · 전문가</th><th>서비스</th><th>상태</th><th>일정</th><th>크레딧</th></tr></thead><tbody><tr><td><a href="#p15"><b>전문가 B</b> · Project Kestrel </a></td><td>인터뷰 </td><td> 섭외 · 준비 </td><td>—</td><td>1.00 cr</td></tr><tr><td><a href="#p15"><b>전문가 F</b> · Project Kestrel </a></td><td>인터뷰 </td><td> 일정 확정 </td><td>11/10 10:00</td><td>1.00 cr</td></tr><tr><td><a href="#p16"><b>전문가 A</b> · Project Orion </a></td><td>인터뷰 </td><td> 완료 </td><td>11/10 10:00</td><td>0.75 cr</td></tr><tr><td><a href="#p16"><b>전문가 E</b> · Project Orion </a></td><td>인터뷰 </td><td> 완료 </td><td>11/22 10:00</td><td>0.92 cr</td></tr><tr><td><a href="#p17"><b>전문가 E</b> · Project Falcon </a></td><td>인터뷰 </td><td> 섭외 · 준비 </td><td>—</td><td>0.60 cr</td></tr><tr><td><a href="#p17"><b>전문가 A</b> · Project Falcon </a></td><td>인터뷰 </td><td> 확인 필요 </td><td>—</td><td>—</td></tr><tr><td><a href="#p17"><b>전문가 D</b> · Project Falcon </a></td><td>인터뷰 </td><td> 완료 </td><td>11/27 (금) 10:00</td><td>0.97 cr</td></tr><tr><td><a href="#p18"><b>전문가 A</b> · Project Lynx </a></td><td>인터뷰 </td><td> 완료 </td><td>10/11 10:00</td><td>0.83 cr</td></tr><tr><td><a href="#p15"><b>전문가 A</b> · Project Kestrel </a></td><td>인터뷰 </td><td> 완료 </td><td>10/11 10:00</td><td>0.83 cr</td></tr><tr><td><a href="#p15"><b>전문가 E</b> · Project Kestrel </a></td><td>인터뷰 </td><td> 사양 </td><td>10/23 10:00</td><td>1.00 cr</td></tr></tbody></table><p>최근 10건 · 전체는 각 프로젝트 화면에서 볼 수 있습니다.</p></div>
+</div>
+<div>
+<div><h2>진행 중 프로젝트</h2><a href="#p18">
+<div>Project Lynx 물류센터 자동화 장비 수요 전문가 2명 · 인터뷰 완료 1건 · 예상 종료 2027-01-31 </div>
+<div>
+크레딧 1.83 cr / 10.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 B · 섭외 전문가 A · 노트 공개 </div>
+</a><a href="#p15">
+<div>Project Kestrel 편의점 PB 상품기획 구조 전문가 6명 · 인터뷰 완료 3건 </div>
+<div>
+크레딧 5.83 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 노트 공개 전문가 B · 선택 전문가 C · 노트 공개 전문가 D · 섭외 전문가 E · 노트 공개 전문가 F · 일정 확정 </div>
+</a><a href="(데모에 미포함: /client/projects/3)">
+<div>Project Atlas HBM 후공정 패키징 병목 전문가 7명 · 인터뷰 완료 4건 </div>
+<div>
+크레딧 6.91 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 일정 확정 전문가 B · 인터뷰 완료 전문가 C · 노트 공개 전문가 D · 인터뷰 완료 전문가 E · 선택 전문가 F · 노트 공개 </div>
+</a><a href="#p16">
+<div>Project Orion GLP-1 비만 치료제 국내 유통 구조 전문가 7명 · 인터뷰 완료 5건 </div>
+<div>
+크레딧 6.09 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 노트 공개 전문가 B · 섭외 전문가 C · 노트 공개 전문가 D · 일정 확정 전문가 E · 인터뷰 완료 전문가 F · 인터뷰 완료 </div>
+</a><a href="#p17">
+<div>Project Falcon 양극재 원료 구매 구조와 가격 전망 전문가 5명 · 인터뷰 완료 2건 · 예상 종료 2026-12-20 </div>
+<div>
+크레딧 2.57 cr / 20.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 확인 중 전문가 B · 섭외 전문가 C · 노트 공개 전문가 D · 노트 공개 전문가 E · 선택 </div>
+</a>* 1 credit = 1,000 USD </div>
+<div>
+<div><h2>할 일</h2><a href="#p19"><b>✓</b>Project Kestrel · 담당 매니저가 추천 후보 4명을 보냈습니다</a><a href="#p20"><b>✓</b>Project Falcon · 담당 매니저가 추천 후보 3명을 보냈습니다</a><a href="#p21"><b>✓</b>Project Kestrel · 전문가 A 인터뷰 노트가 공개되었습니다</a><a href="#p22"><b>✓</b>Project Kestrel · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="#p23"><b>✓</b>Project Kestrel · 전문가 E 인터뷰 노트가 공개되었습니다</a><a href="#p24"><b>✓</b>Project Atlas · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/22?tab=note)"><b>✓</b>Project Atlas · 전문가 F 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/6?tab=note)"><b>✓</b>Project Orion · 전문가 A 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/11?tab=note)"><b>✓</b>Project Orion · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/3?tab=note)"><b>✓</b>Project Falcon · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/4?tab=note)"><b>✓</b>Project Falcon · 전문가 D 인터뷰 노트가 공개되었습니다</a><a href="#p17"><b>!</b>Project Falcon · 전문가 A 컴플라이언스 확인 중 · 진행 여부를 정해 주세요</a></div>
+<div><h2>다가오는 인터뷰</h2><a href="(데모에 미포함: /client/interview/24)">전문가 F · Project Kestrel 11/10 10:00 </a><a href="(데모에 미포함: /client/interview/8)">전문가 A · Project Atlas 9/12 10:00 </a><a href="(데모에 미포함: /client/interview/16)">전문가 D · Project Orion 10/20 10:00 </a></div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p14">
+<h1>[p14] 홈</h1>
+<p><i>화면 주소: /client?s=research</i></p>
+
+<div>
+<div>
+<div><h1>김서연님, 안녕하세요</h1><p>가상 PE 전략투자팀 · 진행 중 프로젝트 5개</p></div>
+<a href="#p3">전문가 요청하기</a></div>
+<div>
+<div>
+<div><h2>우리 팀 현황 · 리서치 </h2><p>진행 중인 모든 프로젝트의 전문가 배정을 한눈에 봅니다. 서비스를 고르면 수치 · 그래프 · 목록이 함께 바뀝니다.</p></div>
+<div><a href="#p1">전체27 </a><a href="#p13"> 인터뷰15 </a><a href="#p14"> 리서치7 </a><a href="#p1"> 현장 자문5 </a></div>
+</div>
+<div>
+<div>진행 중 3건 일정 확정 1건 </div>
+<div>완료 4건 누적 2시간 40분 </div>
+<div>크레딧 사용 5.67 cr 확정 2.67 cr · 예정 3.00 cr </div>
+<div>함께한 전문가 6명 4개 프로젝트 </div>
+</div>
+<div>
+<div><h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>0</b> 섭외 · 준비 <b>2</b> 일정 확정 <b>1</b> 완료 <b>4</b> 사양 <b>0</b> </div>
+</div>
+</div>
+<div><h3>월별 요청 · 최근 6개월 · 배정된 달 기준 </h3>
+<div>
+<div>
+<div>3 </div>
+<div>3 </div>
+<div>1 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+<div> 인터뷰 리서치 현장 자문 </div>
+</div>
+</div>
+<div><table><thead><tr><th>프로젝트 · 전문가</th><th>서비스</th><th>상태</th><th>일정</th><th>크레딧</th></tr></thead><tbody><tr><td><a href="#p17"><b>전문가 C</b> · Project Falcon </a></td><td>리서치 </td><td> 완료 </td><td>12/1 (화) 14:00</td><td>0.00 cr</td></tr><tr><td><a href="#p15"><b>전문가 C</b> · Project Kestrel </a></td><td>리서치 </td><td> 완료 </td><td>9/18 10:00</td><td>1.00 cr</td></tr><tr><td><a href="(데모에 미포함: /client/projects/3)"><b>전문가 A</b> · Project Atlas </a></td><td>리서치 </td><td> 일정 확정 </td><td>9/12 10:00</td><td>1.00 cr</td></tr><tr><td><a href="(데모에 미포함: /client/projects/3)"><b>전문가 E</b> · Project Atlas </a></td><td>리서치 </td><td> 섭외 · 준비 </td><td>—</td><td>1.00 cr</td></tr><tr><td><a href="#p15"><b>전문가 D</b> · Project Kestrel </a></td><td>리서치 </td><td> 섭외 · 준비 </td><td>—</td><td>1.00 cr</td></tr><tr><td><a href="#p16"><b>전문가 C</b> · Project Orion </a></td><td>리서치 </td><td> 완료 </td><td>9/15 10:00</td><td>0.75 cr</td></tr><tr><td><a href="#p16"><b>전문가 G</b> · Project Orion </a></td><td>리서치 </td><td> 완료 </td><td>9/27 10:00</td><td>0.92 cr</td></tr></tbody></table></div>
+</div>
+<div>
+<div><h2>진행 중 프로젝트</h2><a href="#p18">
+<div>Project Lynx 물류센터 자동화 장비 수요 전문가 2명 · 인터뷰 완료 1건 · 예상 종료 2027-01-31 </div>
+<div>
+크레딧 1.83 cr / 10.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 B · 섭외 전문가 A · 노트 공개 </div>
+</a><a href="#p15">
+<div>Project Kestrel 편의점 PB 상품기획 구조 전문가 6명 · 인터뷰 완료 3건 </div>
+<div>
+크레딧 5.83 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 노트 공개 전문가 B · 선택 전문가 C · 노트 공개 전문가 D · 섭외 전문가 E · 노트 공개 전문가 F · 일정 확정 </div>
+</a><a href="(데모에 미포함: /client/projects/3)">
+<div>Project Atlas HBM 후공정 패키징 병목 전문가 7명 · 인터뷰 완료 4건 </div>
+<div>
+크레딧 6.91 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 일정 확정 전문가 B · 인터뷰 완료 전문가 C · 노트 공개 전문가 D · 인터뷰 완료 전문가 E · 선택 전문가 F · 노트 공개 </div>
+</a><a href="#p16">
+<div>Project Orion GLP-1 비만 치료제 국내 유통 구조 전문가 7명 · 인터뷰 완료 5건 </div>
+<div>
+크레딧 6.09 cr / 15.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 노트 공개 전문가 B · 섭외 전문가 C · 노트 공개 전문가 D · 일정 확정 전문가 E · 인터뷰 완료 전문가 F · 인터뷰 완료 </div>
+</a><a href="#p17">
+<div>Project Falcon 양극재 원료 구매 구조와 가격 전망 전문가 5명 · 인터뷰 완료 2건 · 예상 종료 2026-12-20 </div>
+<div>
+크레딧 2.57 cr / 20.00 cr 사용 (확정 + 예정) </div>
+<div>전문가 A · 확인 중 전문가 B · 섭외 전문가 C · 노트 공개 전문가 D · 노트 공개 전문가 E · 선택 </div>
+</a>* 1 credit = 1,000 USD </div>
+<div>
+<div><h2>할 일</h2><a href="#p19"><b>✓</b>Project Kestrel · 담당 매니저가 추천 후보 4명을 보냈습니다</a><a href="#p20"><b>✓</b>Project Falcon · 담당 매니저가 추천 후보 3명을 보냈습니다</a><a href="#p21"><b>✓</b>Project Kestrel · 전문가 A 인터뷰 노트가 공개되었습니다</a><a href="#p22"><b>✓</b>Project Kestrel · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="#p23"><b>✓</b>Project Kestrel · 전문가 E 인터뷰 노트가 공개되었습니다</a><a href="#p24"><b>✓</b>Project Atlas · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/22?tab=note)"><b>✓</b>Project Atlas · 전문가 F 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/6?tab=note)"><b>✓</b>Project Orion · 전문가 A 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/11?tab=note)"><b>✓</b>Project Orion · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/3?tab=note)"><b>✓</b>Project Falcon · 전문가 C 인터뷰 노트가 공개되었습니다</a><a href="(데모에 미포함: /client/interview/4?tab=note)"><b>✓</b>Project Falcon · 전문가 D 인터뷰 노트가 공개되었습니다</a><a href="#p17"><b>!</b>Project Falcon · 전문가 A 컴플라이언스 확인 중 · 진행 여부를 정해 주세요</a></div>
+<div><h2>다가오는 인터뷰</h2><a href="(데모에 미포함: /client/interview/24)">전문가 F · Project Kestrel 11/10 10:00 </a><a href="(데모에 미포함: /client/interview/8)">전문가 A · Project Atlas 9/12 10:00 </a><a href="(데모에 미포함: /client/interview/16)">전문가 D · Project Orion 10/20 10:00 </a></div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p15">
+<h1>[p15] Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</h1>
+<p><i>화면 주소: /client/projects/4</i></p>
+
+<div>
+<div>
+<div>프로젝트 <h1>Project Kestrel</h1><p>편의점 PB 상품기획 구조</p></div>
+<div>예상 종료일 미정 <a href="#p4">전문가 직접 찾기</a><a href="?tab=matrix#needs">요청서 수정</a>
+<div>[버튼: 추가 추천 요청] </div>
+</div>
+</div>
+<div><a href="?tab=board">파이프라인 보드</a><a href="?tab=matrix">비교 매트릭스4 </a><a href="?tab=status">목록</a><a href="?tab=room">메시지</a></div>
+<div>
+<div>
+<div>요청 인원 6명 — </div>
+<div>섭외 확정 4명 2명 진행 중 </div>
+<div>인터뷰 완료 3건 170분 </div>
+<div>다음 일정 11/10 전문가 F · 11/10 10:00 </div>
+</div>
+<div>
+<div>크레딧 현황 계약 15.00 cr </div>
+<div>5.83 cr 확정 + 예정 </div>
+<div> 확정 2.83 cr 예정 3.00 cr 남은 크레딧 9.17 cr </div>
+* 1 credit = 1,000 USD </div>
+</div>
+<div>
+<div>
+<div>
+<div> 추천 후보4 <a href="?tab=matrix">비교 →</a></div>
+<div>
+<div>52 <b>EX-0060</b>임원급 식품·음료 × 영업·마케팅 · 퇴직 4년 이상 1.05 cr/h </div>
+<p>PB 제조사 선정과 원가 협상 실무를 오래 맡았습니다.</p>
+<div>[버튼: 제외] </div>
+<div>[버튼: 진행] </div>
+ </div>
+<div>
+<div>31 <b>EX-0031</b>임원급 반도체 소재·부품 × 구매·SCM · 퇴직 4년 이상 0.90 cr/h </div>
+<p>편의점 PB 원료 소싱과 협력사 관리를 총괄한 거점 전문가입니다.</p>
+<div>[버튼: 제외] </div>
+<div>[버튼: 진행] </div>
+ </div>
+<div>
+<div>31 <b>EX-0064</b>관리자급 배터리 셀 × 구매·SCM · 현직 · 확인 필요 0.60 cr/h </div>
+<p>최근 퇴직 · 신규 PB 라인 기획 경험 (경력 확인 진행 중)</p>
+<div>[버튼: 제외] </div>
+<div>[버튼: 진행] </div>
+ </div>
+<div>
+<div>25 <b>EX-0054</b>관리자급 의료기기 × 생산·공정 · 현직 · 확인 필요 0.52 cr/h </div>
+<p>유통사 카테고리 전략 · PB 포트폴리오 설계 경험이 강점입니다.</p>
+<div>[버튼: 제외] </div>
+<div>[버튼: 진행] </div>
+ </div>
+</div>
+<div>
+<div> 섭외 · 확인2 </div>
+<div><a href="?tab=status&amp;e=12"><b>전문가 B</b> 1.00 cr </a>선택 일정 미정 · 60분 <a href="?tab=room">매니저와 메시지 →</a></div>
+<div><a href="?tab=status&amp;e=17"><b>전문가 D</b> 1.00 cr </a>섭외 일정 미정 · 60분 <a href="?tab=room">매니저와 메시지 →</a></div>
+</div>
+<div>
+<div> 일정 확정1 </div>
+<div><a href="?tab=status&amp;e=24"><b>전문가 F</b> 1.00 cr </a>일정 확정 11/10 10:00 · 60분 <a href="#p7">인터뷰 가이드 보기 →</a></div>
+</div>
+<div>
+<div> 완료3 </div>
+<div><a href="?tab=status&amp;e=7"><b>전문가 A</b> 0.83 cr </a>노트 공개 10/11 10:00 · 50분 <a href="#p21">인터뷰 노트 보기 →</a></div>
+<div><a href="?tab=status&amp;e=14"><b>전문가 C</b> 1.00 cr </a>노트 공개 9/18 10:00 · 60분 <a href="#p22">인터뷰 노트 보기 →</a></div>
+<div><a href="?tab=status&amp;e=19"><b>전문가 E</b> 1.00 cr </a>노트 공개 10/23 10:00 · 60분 <a href="#p23">인터뷰 노트 보기 →</a></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p16">
+<h1>[p16] Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</h1>
+<p><i>화면 주소: /client/projects/2</i></p>
+
+<div>
+<div>
+<div>프로젝트 <h1>Project Orion</h1><p>GLP-1 비만 치료제 국내 유통 구조</p></div>
+<div>예상 종료일 미정 <a href="#p4">전문가 직접 찾기</a><a href="?tab=matrix#needs">요청서 수정</a>
+<div>[버튼: 추가 추천 요청] </div>
+</div>
+</div>
+<div><a href="?tab=board">파이프라인 보드</a><a href="?tab=matrix">비교 매트릭스</a><a href="?tab=status">목록</a><a href="?tab=room">메시지</a></div>
+<div>
+<div>
+<div>요청 인원 7명 — </div>
+<div>섭외 확정 6명 1명 진행 중 </div>
+<div>인터뷰 완료 5건 245분 </div>
+<div>다음 일정 10/20 전문가 D · 10/20 10:00 </div>
+</div>
+<div>
+<div>크레딧 현황 계약 15.00 cr </div>
+<div>6.09 cr 확정 + 예정 </div>
+<div> 확정 4.09 cr 예정 2.00 cr 남은 크레딧 8.91 cr </div>
+* 1 credit = 1,000 USD </div>
+</div>
+<div>
+<div>
+<div>
+<div> 추천 후보0 </div>
+<p>없음</p></div>
+<div>
+<div> 섭외 · 확인1 </div>
+<div><a href="?tab=status&amp;e=9"><b>전문가 B</b> 1.00 cr </a>섭외 일정 미정 · 60분 <a href="?tab=room">매니저와 메시지 →</a></div>
+</div>
+<div>
+<div> 일정 확정1 </div>
+<div><a href="?tab=status&amp;e=16"><b>전문가 D</b> 1.00 cr </a>일정 확정 10/20 10:00 · 60분 <a href="#p7">인터뷰 가이드 보기 →</a></div>
+</div>
+<div>
+<div> 완료5 </div>
+<div><a href="?tab=status&amp;e=6"><b>전문가 A</b> 0.75 cr </a>노트 공개 11/10 10:00 · 45분 <a href="(데모에 미포함: /client/interview/6?tab=note)">인터뷰 노트 보기 →</a></div>
+<div><a href="?tab=status&amp;e=11"><b>전문가 C</b> 0.75 cr </a>노트 공개 9/15 10:00 · 45분 <a href="(데모에 미포함: /client/interview/11?tab=note)">인터뷰 노트 보기 →</a></div>
+<div><a href="?tab=status&amp;e=18"><b>전문가 E</b> 0.92 cr </a>인터뷰 완료 11/22 10:00 · 55분 <a href="#p7">인터뷰 가이드 보기 →</a></div>
+<div><a href="?tab=status&amp;e=21"><b>전문가 F</b> 0.75 cr </a>인터뷰 완료 11/25 10:00 · 45분 <a href="#p7">인터뷰 가이드 보기 →</a></div>
+<div><a href="?tab=status&amp;e=23"><b>전문가 G</b> 0.92 cr </a>인터뷰 완료 9/27 10:00 · 55분 <a href="#p7">인터뷰 가이드 보기 →</a></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p17">
+<h1>[p17] Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</h1>
+<p><i>화면 주소: /client/projects/1</i></p>
+
+<div>
+<div>
+<div>프로젝트 <h1>Project Falcon</h1><p>양극재 원료 구매 구조와 가격 전망</p></div>
+<div>예상 종료 2026-12-20 · D-16 <a href="#p4">전문가 직접 찾기</a><a href="?tab=matrix#needs">요청서 수정</a>
+<div>[버튼: 추가 추천 요청] </div>
+</div>
+</div>
+<div><a href="?tab=board">파이프라인 보드</a><a href="?tab=matrix">비교 매트릭스3 </a><a href="?tab=status">목록</a><a href="?tab=room">메시지</a></div>
+<div>
+<div>
+<div>요청 인원 5명 확인 필요 1명 포함 </div>
+<div>섭외 확정 2명 2명 진행 중 </div>
+<div>인터뷰 완료 2건 58분 </div>
+<div>다음 일정 — 예정 없음 </div>
+</div>
+<div>
+<div>크레딧 현황 계약 20.00 cr </div>
+<div>2.57 cr 확정 + 예정 </div>
+<div> 확정 0.97 cr 예정 1.60 cr 남은 크레딧 17.43 cr </div>
+* 1 credit = 1,000 USD </div>
+</div>
+<div>
+<div>
+<div>
+<div> 추천 후보3 <a href="?tab=matrix">비교 →</a></div>
+<div>
+<div>77 <b>EX-0003</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 0.90 cr/h </div>
+<p>원료 장기계약 협상 경험이 구체적입니다</p>
+<div>[버튼: 제외] </div>
+<div>[버튼: 진행] </div>
+ </div>
+<div>
+<div>0 <b>EX-0002</b>관리자급 신재생에너지 × 재무·투자 · 퇴직 4년 이상 0.45 cr/h </div>
+<p>원료 장기계약 협상 경험이 구체적입니다</p>
+<div>[버튼: 제외] </div>
+<div>[버튼: 진행] </div>
+ </div>
+<div>
+<div>0 <b>EX-0004</b>임원급 보험 × R&amp;D·기술 · 현직 · 확인 필요 1.05 cr/h </div>
+<p>원료 장기계약 협상 경험이 구체적입니다</p>
+<div>[버튼: 제외] </div>
+<div>[버튼: 진행] </div>
+ </div>
+</div>
+<div>
+<div> 섭외 · 확인3 </div>
+<div><a href="?tab=status&amp;e=1"><b>전문가 A</b> 이차전지 × 구매·SCM · 퇴직 4년 이상 </a>현 재직사가 제외 회사의 계열사로 확인됨 일정 미정 <a href="?tab=room">매니저와 메시지 →</a></div>
+<div><a href="?tab=status&amp;e=2"><b>전문가 B</b> 이차전지 × 구매·SCM · 퇴직 4년 이상 1.00 cr </a>섭외 일정 미정 · 60분 <a href="?tab=room">매니저와 메시지 →</a></div>
+<div><a href="?tab=status&amp;e=5"><b>전문가 E</b>★ 거점 전문가 이차전지 × 구매·SCM · 퇴직 4년 이상 0.60 cr </a>고객 선택 · 섭외 준비 중 일정 미정 · 60분 <a href="?tab=room">매니저와 메시지 →</a></div>
+</div>
+<div>
+<div> 일정 확정0 </div>
+<p>없음</p></div>
+<div>
+<div> 완료2 </div>
+<div><a href="?tab=status&amp;e=3"><b>전문가 C</b> 이차전지 × 구매·SCM · 퇴직 4년 이상 0.00 cr </a>노트 공개 12/1 (화) 14:00 · 집계 중 <a href="(데모에 미포함: /client/interview/3?tab=note)">인터뷰 노트 보기 →</a></div>
+<div><a href="?tab=status&amp;e=4"><b>전문가 D</b> 이차전지 × 구매·SCM · 퇴직 4년 이상 0.97 cr </a>노트 공개 11/27 (금) 10:00 · 58분 <a href="(데모에 미포함: /client/interview/4?tab=note)">인터뷰 노트 보기 →</a></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p18">
+<h1>[p18] Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</h1>
+<p><i>화면 주소: /client/projects/6</i></p>
+
+<div>
+<div>
+<div>프로젝트 <h1>Project Lynx</h1><p>물류센터 자동화 장비 수요</p></div>
+<div>예상 종료 2027-01-31 · D-58 <a href="#p4">전문가 직접 찾기</a><a href="?tab=matrix#needs">요청서 수정</a>
+<div>[버튼: 추가 추천 요청] </div>
+</div>
+</div>
+<div><a href="?tab=board">파이프라인 보드</a><a href="?tab=matrix">비교 매트릭스</a><a href="?tab=status">목록</a><a href="?tab=room">메시지</a></div>
+<div>
+<div>
+<div>요청 인원 2명 — </div>
+<div>섭외 확정 1명 1명 진행 중 </div>
+<div>인터뷰 완료 1건 50분 </div>
+<div>다음 일정 — 예정 없음 </div>
+</div>
+<div>
+<div>크레딧 현황 계약 10.00 cr </div>
+<div>1.83 cr 확정 + 예정 </div>
+<div> 확정 0.83 cr 예정 1.00 cr 남은 크레딧 8.17 cr </div>
+* 1 credit = 1,000 USD </div>
+</div>
+<div>
+<div>
+<div>
+<div> 추천 후보0 </div>
+<p>없음</p></div>
+<div>
+<div> 섭외 · 확인1 </div>
+<div><a href="?tab=status&amp;e=29"><b>전문가 B</b> 이차전지 × 구매·SCM · 퇴직 4년 이상 1.00 cr </a>섭외 일정 미정 · 60분 <a href="?tab=room">매니저와 메시지 →</a></div>
+</div>
+<div>
+<div> 일정 확정0 </div>
+<p>없음</p></div>
+<div>
+<div> 완료1 </div>
+<div><a href="?tab=status&amp;e=30"><b>전문가 A</b> 0.83 cr </a>노트 공개 10/11 10:00 · 50분 <a href="(데모에 미포함: /client/interview/30?tab=note)">인터뷰 노트 보기 →</a></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p19">
+<h1>[p19] Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</h1>
+<p><i>화면 주소: /client/projects/4?tab=matrix</i></p>
+
+<div>
+<div>
+<div>프로젝트 <h1>Project Kestrel</h1><p>편의점 PB 상품기획 구조</p></div>
+<div>예상 종료일 미정 <a href="#p4">전문가 직접 찾기</a><a href="?tab=matrix#needs">요청서 수정</a>
+<div>[버튼: 추가 추천 요청] </div>
+</div>
+</div>
+<div><a href="?tab=board">파이프라인 보드</a><a href="?tab=matrix">비교 매트릭스4 </a><a href="?tab=status">목록</a><a href="?tab=room">메시지</a></div>
+<div>
+<div><h2>우리 프로젝트의 니즈 · 요청서 · 매트릭스의 비교 조건이 됩니다 </h2>[긴 입력칸: 편의점 PB 상품기획 본부장급 · 유통·소비재 상품 기획과 원료 소싱 경험, 협력 제조사 관리 경험 우대, 대상 회사 출신 제외]
+<div>수정 12-03 01:59 · 고치면 추천 후보 순서가 바뀌고 매니저에게 전달됩니다 [버튼: 저장] </div>
+</div>
+<div>
+<div><h2>담당 매니저 추천 후보 · 4명 </h2>
+<div><a href="?tab=matrix">비교 매트릭스</a><a href="?tab=matrix&amp;v=list">카드 목록</a></div>
+</div>
+<div>
+<div>셀에 적힌 근거는 전문가 경력 · 프로필에서 찾은 내용입니다 (회사명 제외). 조건 이름 옆 📌으로 중요한 조건을 맨 위에 고정하세요. <span>정렬[선택: 니즈 부합도 높은 순 / 비용 낮은 순] </span> </div>
+<div><table><thead><tr><th>요청 조건</th><th><span>[☐] 일괄 선택</span> 52 <b>EX-0060</b> 식품·음료 × 영업·마케팅 · 퇴직 4년 이상 PB 제조사 선정과 원가 협상 실무를 오래 맡았습니다. ✓ 신원 · 경력 인증 임원급 니즈 부합 보통 <a href="#p33">익명 프로필 →</a> </th><th><span>[☐] 일괄 선택</span> 31 <b>EX-0031</b> 반도체 소재·부품 × 구매·SCM · 퇴직 4년 이상 편의점 PB 원료 소싱과 협력사 관리를 총괄한 거점 전문가입니다. ✓ 신원 · 경력 인증 임원급 니즈 부합 낮음 <a href="#p34">익명 프로필 →</a> </th><th><span>[☐] 일괄 선택</span> 31 <b>EX-0064</b> 배터리 셀 × 구매·SCM · 현직 · 확인 필요 최근 퇴직 · 신규 PB 라인 기획 경험 (경력 확인 진행 중) ✓ 신원 · 경력 인증 관리자급 니즈 부합 낮음 <a href="#p35">익명 프로필 →</a> </th><th><span>[☐] 일괄 선택</span> 25 <b>EX-0054</b> 의료기기 × 생산·공정 · 현직 · 확인 필요 유통사 카테고리 전략 · PB 포트폴리오 설계 경험이 강점입니다. 관리자급 니즈 부합 낮음 <a href="#p36">익명 프로필 →</a> </th></tr></thead><tbody><tr><td>니즈 조건</td></tr><tr><td>오프라인 유통 산업 경험 <a href="?tab=matrix&amp;pin=c0">📌</a> </td><td> 등록 산업 · 오프라인 유통 </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td></tr><tr><td>유통·소비재 산업 경험 <a href="?tab=matrix&amp;pin=c1">📌</a> </td><td> 등록 산업 · 유통·소비재 </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td></tr><tr><td>구매·SCM 업무 경험 <a href="?tab=matrix&amp;pin=c2">📌</a> </td><td> 관련 이력 없음 </td><td> 등록 기능 · 구매·SCM </td><td> 등록 기능 · 구매·SCM </td><td> 관련 이력 없음 </td></tr><tr><td>생산·공정 업무 경험 <a href="?tab=matrix&amp;pin=c3">📌</a> </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td><td> 등록 기능 · 생산·공정 </td></tr><tr><td>임원급 경험 <a href="?tab=matrix&amp;pin=c11">📌</a> </td><td> 경력상 임원급 </td><td> 경력상 임원급 </td><td> 경력상 관리자급 </td><td> 경력상 관리자급 </td></tr><tr><td>어느 후보의 경력 · 프로필에서도 확인되지 않은 조건 · 전략·기획 업무 경험 · 편의점 · PB · 유통 · 소비재 · 원료 · 제조 — 인터뷰 전 사전 질문으로 확인하거나 &#x27;추가 추천 요청&#x27;을 보내 보세요. </td></tr><tr><td>확인 항목</td></tr><tr><td>퇴직 후 경과 <a href="?tab=matrix&amp;pin=retired">📌</a> </td><td>✓ 충족 퇴직 4년 이상 </td><td>✓ 충족 퇴직 4년 이상 </td><td>✗ 미충족 현직 · 확인 필요 </td><td>✗ 미충족 현직 · 확인 필요 </td></tr><tr><td>경력 확인 <a href="?tab=matrix&amp;pin=verified">📌</a> </td><td>✓ 완료 </td><td>✓ 완료 </td><td>✓ 완료 </td><td>확인 중 </td></tr><tr><td>비밀유지 서약 <a href="?tab=matrix&amp;pin=nda">📌</a> </td><td>✓ 서명 </td><td>✓ 서명 </td><td>✓ 서명 </td><td>✗ 미서명 </td></tr><tr><td>정보</td></tr><tr><td>직급 <a href="?tab=matrix&amp;pin=level">📌</a> </td><td>임원급</td><td>임원급</td><td>관리자급</td><td>관리자급</td></tr><tr><td>산업 <a href="?tab=matrix&amp;pin=ind">📌</a> </td><td>식품·음료 · 온라인 커머스 · 오프라인 유통</td><td>반도체 소재·부품 · 시스템 반도체·팹리스 · 파운드리</td><td>배터리 셀 · 양극재 · 전해질·분리막</td><td>의료기기 · CDMO·CMO</td></tr><tr><td>기능 <a href="?tab=matrix&amp;pin=fn">📌</a> </td><td>영업·마케팅</td><td>구매·SCM</td><td>구매·SCM</td><td>생산·공정</td></tr><tr><td>경력 <a href="?tab=matrix&amp;pin=years">📌</a> </td><td>경력 20년 이상</td><td>경력 20년 이상</td><td>경력 약 7년</td><td>경력 약 3년</td></tr><tr><td>참여 형태 <a href="?tab=matrix&amp;pin=modes">📌</a> </td><td>전문가 인터뷰</td><td>전문가 인터뷰</td><td>전문가 인터뷰</td><td>전문가 인터뷰</td></tr><tr><td>시간당 비용 <a href="?tab=matrix&amp;pin=rate">📌</a> </td><td>1.05 cr </td><td>0.90 cr </td><td>0.60 cr </td><td>0.52 cr최저 </td></tr><tr><td></td><td>[버튼: 진행] [버튼: 제외] </td><td>[버튼: 진행] [버튼: 제외] </td><td>[버튼: 진행] [버튼: 제외] </td><td>[버튼: 진행] [버튼: 제외] </td></tr></tbody></table></div>
+<div>체크한 후보를 한 번에 진행합니다 · 진행하면 섭외 단계로 넘어갑니다 [버튼: 선택한 후보 일괄 진행] </div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p20">
+<h1>[p20] Expert X · M&amp;A · PE 실사를 위한 산업 전문가 네트워크</h1>
+<p><i>화면 주소: /client/projects/1?tab=matrix</i></p>
+
+<div>
+<div>
+<div>프로젝트 <h1>Project Falcon</h1><p>양극재 원료 구매 구조와 가격 전망</p></div>
+<div>예상 종료 2026-12-20 · D-16 <a href="#p4">전문가 직접 찾기</a><a href="?tab=matrix#needs">요청서 수정</a>
+<div>[버튼: 추가 추천 요청] </div>
+</div>
+</div>
+<div><a href="?tab=board">파이프라인 보드</a><a href="?tab=matrix">비교 매트릭스3 </a><a href="?tab=status">목록</a><a href="?tab=room">메시지</a></div>
+<div>
+<div><h2>우리 프로젝트의 니즈 · 요청서 · 매트릭스의 비교 조건이 됩니다 </h2>[긴 입력칸: 이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외]
+<div>수정 12-02 01:50 · 고치면 추천 후보 순서가 바뀌고 매니저에게 전달됩니다 [버튼: 저장] </div>
+</div>
+<div>
+<div><h2>담당 매니저 추천 후보 · 3명 </h2>
+<div><a href="?tab=matrix">비교 매트릭스</a><a href="?tab=matrix&amp;v=list">카드 목록</a></div>
+</div>
+<div>
+<div>셀에 적힌 근거는 전문가 경력 · 프로필에서 찾은 내용입니다 (회사명 제외). 조건 이름 옆 📌으로 중요한 조건을 맨 위에 고정하세요. <span>정렬[선택: 니즈 부합도 높은 순 / 비용 낮은 순] </span> </div>
+<div><table><thead><tr><th>요청 조건</th><th><span>[☐] 일괄 선택</span> 77 <b>EX-0003</b> 배터리 셀 × 구매·SCM · 퇴직 4년 이상 원료 장기계약 협상 경험이 구체적입니다 ✓ 신원 · 경력 인증 임원급 니즈 부합 높음 <a href="(데모에 미포함: /client/experts/3)">익명 프로필 →</a> </th><th><span>[☐] 일괄 선택</span> 0 <b>EX-0002</b> 신재생에너지 × 재무·투자 · 퇴직 4년 이상 원료 장기계약 협상 경험이 구체적입니다 ✓ 신원 · 경력 인증 관리자급 니즈 부합 낮음 <a href="(데모에 미포함: /client/experts/2)">익명 프로필 →</a> </th><th><span>[☐] 일괄 선택</span> 0 <b>EX-0004</b> 보험 × R&amp;D·기술 · 현직 · 확인 필요 원료 장기계약 협상 경험이 구체적입니다 ✓ 신원 · 경력 인증 임원급 니즈 부합 낮음 <a href="(데모에 미포함: /client/experts/4)">익명 프로필 →</a> </th></tr></thead><tbody><tr><td>니즈 조건</td></tr><tr><td>이차전지 산업 경험 <a href="?tab=matrix&amp;pin=c0">📌</a> </td><td> 등록 산업 · 이차전지 </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td></tr><tr><td>구매·SCM 업무 경험 <a href="?tab=matrix&amp;pin=c2">📌</a> </td><td> 등록 기능 · 구매·SCM </td><td> 관련 이력 없음 </td><td> 관련 이력 없음 </td></tr><tr><td>구매 <a href="?tab=matrix&amp;pin=c3">📌</a> </td><td> 경력 · 구매본부 · 실장 · SCM 기획 </td><td> 언급 없음 </td><td> 언급 없음 </td></tr><tr><td>임원급 경험 <a href="?tab=matrix&amp;pin=c5">📌</a> </td><td> 경력상 임원급 </td><td> 경력상 관리자급 </td><td> 경력상 임원급 </td></tr><tr><td>어느 후보의 경력 · 프로필에서도 확인되지 않은 조건 · 양극재 산업 경험 · 원료 — 인터뷰 전 사전 질문으로 확인하거나 &#x27;추가 추천 요청&#x27;을 보내 보세요. </td></tr><tr><td>확인 항목</td></tr><tr><td>퇴직 후 경과 <a href="?tab=matrix&amp;pin=retired">📌</a> </td><td>✓ 충족 퇴직 4년 이상 </td><td>✓ 충족 퇴직 4년 이상 </td><td>✗ 미충족 현직 · 확인 필요 </td></tr><tr><td>경력 확인 <a href="?tab=matrix&amp;pin=verified">📌</a> </td><td>✓ 완료 </td><td>✓ 완료 </td><td>✓ 완료 </td></tr><tr><td>비밀유지 서약 <a href="?tab=matrix&amp;pin=nda">📌</a> </td><td>✓ 서명 </td><td>✓ 서명 </td><td>✓ 서명 </td></tr><tr><td>정보</td></tr><tr><td>직급 <a href="?tab=matrix&amp;pin=level">📌</a> </td><td>임원급</td><td>관리자급</td><td>임원급</td></tr><tr><td>산업 <a href="?tab=matrix&amp;pin=ind">📌</a> </td><td>배터리 셀 · 배터리 원료·전구체 · 배터리 재활용</td><td>신재생에너지 · 환경·수처리</td><td>보험 · 증권·자산운용 · 은행</td></tr><tr><td>기능 <a href="?tab=matrix&amp;pin=fn">📌</a> </td><td>구매·SCM</td><td>재무·투자</td><td>R&amp;D·기술</td></tr><tr><td>경력 <a href="?tab=matrix&amp;pin=years">📌</a> </td><td>경력 20년 이상</td><td>경력 약 8년</td><td>경력 20년 이상</td></tr><tr><td>참여 형태 <a href="?tab=matrix&amp;pin=modes">📌</a> </td><td>전문가 인터뷰, 자문 · 고문</td><td>전문가 인터뷰, 자문 · 고문</td><td>전문가 인터뷰, 자문 · 고문</td></tr><tr><td>시간당 비용 <a href="?tab=matrix&amp;pin=rate">📌</a> </td><td>0.90 cr </td><td>0.45 cr최저 </td><td>1.05 cr </td></tr><tr><td></td><td>[버튼: 진행] [버튼: 제외] </td><td>[버튼: 진행] [버튼: 제외] </td><td>[버튼: 진행] [버튼: 제외] </td></tr></tbody></table></div>
+<div>체크한 후보를 한 번에 진행합니다 · 진행하면 섭외 단계로 넘어갑니다 [버튼: 선택한 후보 일괄 진행] </div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p21">
+<h1>[p21] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/7?tab=note</i></p>
+
+<div>
+<div>
+<div>Project Kestrel · 인터뷰 #7 · 10/11 10:00 <h1>전문가 A · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div>
+<div>전문가 A · 범주형 경력</div>
+<div><a href="?tab=note">전체</a><a href="?tab=note&amp;v=text">글</a><a href="?tab=note&amp;v=table">표</a><a href="?tab=note&amp;v=chart">그래프</a></div>
+</div>
+✓ 인터뷰 전문가가 내용을 확인 · 승인한 노트입니다 
+<div>
+<div><h3>Executive Summary</h3><p>- 편의점 PB 매출 비중은 3년간 꾸준히 늘었다는 의견</p><p>- PB 마진은 NB 대비 5~8%p 높음</p><p>- 상위 2개사 점유율이 60%를 넘어 협상력이 큼</p></div>
+<div><h3>질문 · 답변</h3>
+<div><table><thead><tr><th>구분</th><th>No</th><th>Questionnaire</th><th>답변</th></tr></thead><tbody><tr><td>시장 구조</td><td>1</td><td>PB 상품 매출 비중은 어떻게 변해 왔나요?</td><td>
+<div>- 2022년 18%에서 2024년 26%로 증가</div>
+<div>- 도시락 · 음료 카테고리가 성장을 주도</div>
+</td></tr><tr><td>경쟁</td><td>2</td><td>제조사와의 협상력은 어느 쪽이 큰가요?</td><td>
+<div>- 상위 2개 편의점이 물량의 60% 이상을 차지</div>
+<div>- 중소 제조사는 단가 인하 요구를 거절하기 어려움</div>
+</td></tr></tbody></table></div>
+</div>
+<div><h3>PB 매출 비중 추이</h3>
+<div><table><thead><tr><th>연도</th><th>PB 비중(%)</th><th>NB 대비 마진 차(%p)</th></tr></thead><tbody><tr><td>2022</td><td>18</td><td>5</td></tr><tr><td>2023</td><td>22</td><td>6</td></tr><tr><td>2024</td><td>26</td><td>8</td></tr></tbody></table></div>
+</div>
+<div><h3>PB 매출 비중 추이 (그래프)</h3>
+<div>
+<div> PB 비중(%) NB 대비 마진 차(%p) 단위: % </div>
+</div>
+</div>
+<div><h3>응답자 관점 · 성장 요인 비중</h3>
+<div>
+<div>
+<div>비중</div>
+</div>
+<ul><li> 도시락 · 간편식 <b>45</b>(45%) </li><li> 음료 <b>30</b>(30%) </li><li> 생활용품 <b>25</b>(25%) </li></ul></div>
+</div>
+<div><h3>매니저 코멘트</h3><p>PB 비중 수치는 전문가 의견이며 공시 자료로 교차 확인이 필요합니다.</p><p>상위 2개사 협상력은 후속 인터뷰(제조사 관점)로 검증 예정입니다.</p></div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>50분</b></div>
+<div>비용 <b>0.83 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-12-03 03:35:14 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p22">
+<h1>[p22] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/14?tab=note</i></p>
+
+<div>
+<div>
+<div>Project Kestrel · 인터뷰 #14 · 9/18 10:00 <h1>전문가 C · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div>
+<div>전문가 C · 범주형 경력</div>
+<div><a href="?tab=note">전체</a><a href="?tab=note&amp;v=text">글</a><a href="?tab=note&amp;v=table">표</a><a href="?tab=note&amp;v=chart">그래프</a></div>
+</div>
+✓ 인터뷰 전문가가 내용을 확인 · 승인한 노트입니다 
+<div>
+<div><h3>Executive Summary</h3><p>- PB 개발은 본사 상품기획팀이 주도하고, 제조는 중소 협력사에 위탁(OEM)</p><p>- 신상품 출시 주기가 짧아(평균 6주) 협력사 생산 유연성이 핵심 평가 요소</p><p>- 원가율은 NB 대비 10~15%p 낮게 설계</p></div>
+<div><h3>질문 · 답변</h3>
+<div><table><thead><tr><th>구분</th><th>No</th><th>Questionnaire</th><th>답변</th></tr></thead><tbody><tr><td>조직</td><td>1</td><td>PB 기획은 누가 하나요?</td><td>
+<div>- 본사 상품기획(MD)팀이 콘셉트 · 원가 목표 설정</div>
+<div>- 품질팀이 협력사 공정 점검</div>
+</td></tr><tr><td>협력사</td><td>2</td><td>협력사 선정 기준은?</td><td>
+<div>- 가격보다 생산 유연성 · 위생 등급 · 납기 준수율을 더 중시</div>
+</td></tr><tr><td>원가</td><td>3</td><td>PB 원가 구조는 NB와 어떻게 다른가요?</td><td>
+<div>- 광고 · 판촉비가 거의 없어 원가율을 낮게 가져감</div>
+</td></tr></tbody></table></div>
+</div>
+<div><h3>PB vs NB 손익 구조 (매출 100 기준, 예시)</h3>
+<div><table><thead><tr><th>항목</th><th>PB</th><th>NB</th></tr></thead><tbody><tr><td>매입 원가</td><td>55</td><td>68</td></tr><tr><td>물류</td><td>8</td><td>8</td></tr><tr><td>판촉 · 광고</td><td>2</td><td>6</td></tr><tr><td>점포 매출총이익</td><td>35</td><td>18</td></tr></tbody></table></div>
+</div>
+<div><h3>PB vs NB 손익 구조 (그래프)</h3>
+<div>
+<div> PB NB </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>60분</b></div>
+<div>비용 <b>1.00 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-11-27 04:08:23 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p23">
+<h1>[p23] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/19?tab=note</i></p>
+
+<div>
+<div>
+<div>Project Kestrel · 인터뷰 #19 · 10/23 10:00 <h1>전문가 E · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div>
+<div>전문가 E · 범주형 경력</div>
+<div><a href="?tab=note">전체</a><a href="?tab=note&amp;v=text">글</a><a href="?tab=note&amp;v=table">표</a><a href="?tab=note&amp;v=chart">그래프</a></div>
+</div>
+✓ 인터뷰 전문가가 내용을 확인 · 승인한 노트입니다 
+<div>
+<div><h3>Executive Summary</h3><p>- PB 매출 상위 카테고리는 간편식 · 음료 · 과자 순</p><p>- 간편식은 회전율이 높아 신상품 테스트 채널로 활용</p></div>
+<div><h3>질문 · 답변</h3>
+<div><table><thead><tr><th>구분</th><th>No</th><th>Questionnaire</th><th>답변</th></tr></thead><tbody><tr><td>카테고리</td><td>1</td><td>PB 매출이 큰 카테고리는?</td><td>
+<div>- 간편식(도시락 · 김밥) &gt; 음료 &gt; 과자 · 스낵</div>
+</td></tr><tr><td>테스트</td><td>2</td><td>신상품은 어떻게 검증하나요?</td><td>
+<div>- 수도권 일부 점포에서 2~4주 테스트 판매 후 전국 확대</div>
+</td></tr></tbody></table></div>
+</div>
+<div><h3>PB 매출 카테고리 비중</h3>
+<div>
+<div> 비중 단위: % </div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>60분</b></div>
+<div>비용 <b>1.00 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-12-01 04:08:23 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p24">
+<h1>[p24] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/13?tab=note</i></p>
+
+<div>
+<div>
+<div>Project Atlas · 인터뷰 #13 · 10/17 10:00 <h1>전문가 C · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div>
+<div>전문가 C · 범주형 경력</div>
+<div><a href="?tab=note">전체</a><a href="?tab=note&amp;v=text">글</a><a href="?tab=note&amp;v=table">표</a><a href="?tab=note&amp;v=chart">그래프</a></div>
+</div>
+✓ 인터뷰 전문가가 내용을 확인 · 승인한 노트입니다 
+<div>
+<div><h3>Executive Summary</h3><p>- HBM용 기판 · 소재(언더필, 몰딩재) 공급사는 소수 일본 업체 중심</p><p>- 국산화는 진행 중이나 고객 인증 기간이 길어 단기 점유율 변화는 제한적</p></div>
+<div><h3>질문 · 답변</h3>
+<div><table><thead><tr><th>구분</th><th>No</th><th>Questionnaire</th><th>답변</th></tr></thead><tbody><tr><td>소재</td><td>1</td><td>HBM 패키징 핵심 소재는 무엇인가요?</td><td>
+<div>- 언더필(MUF) · 몰딩재 · 임시 접착제(TBDB)</div>
+</td></tr><tr><td>공급사</td><td>2</td><td>공급사 구조는?</td><td>
+<div>- 상위 2~3개 일본 업체가 대부분</div>
+<div>- 국내 업체는 일부 품목에서 인증 진행 중</div>
+</td></tr><tr><td>인증</td><td>3</td><td>신규 소재 인증 기간은?</td><td>
+<div>- 고객 인증까지 12~18개월</div>
+</td></tr></tbody></table></div>
+</div>
+<div><h3>HBM 패키징 소재 공급사 점유율 (추정)</h3>
+<div>
+<div>
+<div>점유율</div>
+</div>
+<ul><li> 일본 A사 <b>48%</b>(48%) </li><li> 일본 B사 <b>27%</b>(27%) </li><li> 기타 해외 <b>15%</b>(15%) </li><li> 국내 <b>10%</b>(10%) </li></ul></div>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>55분</b></div>
+<div>비용 <b>0.92 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-11-28 04:08:23 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p25">
+<h1>[p25] 전문가 요청</h1>
+<p><i>화면 주소: /client/request?q=%EC%9D%B4%EC%B0%A8%EC%A0%84%EC%A7%80+%EA%B5%AC%EB%A7%A4%C2%B7SCM+%EA%B2%BD%ED%97%98%EC%9D%B4+%EC%9E%88%EB%8A%94+%EC%A0%84%EB%AC%B8%EA%B0%80</i></p>
+
+<div>
+<div>
+<div><h1>어떤 전문가가 필요하신가요?</h1><p>상황과 필요한 경험을 적어 주세요. 담당 매니저가 검토해 가장 맞는 전문가를 추천해 드립니다.</p></div>
+[긴 입력칸: 이차전지 구매·SCM 경험이 있는 전문가]
+<div>예시 · <a href="?q=%EC%96%91%EA%B7%B9%EC%9E%AC+%EC%9B%90%EB%A3%8C+%EA%B5%AC%EB%A7%A4+%EC%9E%84%EC%9B%90%2C+%EB%8C%80%EC%83%81+%ED%9A%8C%EC%82%AC+%EC%B6%9C%EC%8B%A0+%EC%A0%9C%EC%99%B8&amp;project=6">양극재 원료 구매 임원, 대상 회사 출신 제외</a><a href="?q=%EB%B0%98%EB%8F%84%EC%B2%B4+%EC%8B%9D%EA%B0%81+%EA%B3%B5%EC%A0%95+%EC%88%98%EC%9C%A8+%EA%B0%9C%EC%84%A0+%EA%B2%BD%ED%97%98%EC%9E%90&amp;project=6">반도체 식각 공정 수율 개선 경험자</a><a href="?q=CDMO+%EC%88%98%EC%A3%BC+%EA%B5%AC%EC%A1%B0%EB%A5%BC+%EC%95%84%EB%8A%94+%EB%B0%94%EC%9D%B4%EC%98%A4+%EC%82%AC%EC%97%85%EA%B0%9C%EB%B0%9C&amp;project=6">CDMO 수주 구조를 아는 바이오 사업개발</a><a href="?q=%ED%8E%B8%EC%9D%98%EC%A0%90+PB+%EC%83%81%ED%92%88%EA%B8%B0%ED%9A%8D+%EB%B3%B8%EB%B6%80%EC%9E%A5%EA%B8%89&amp;project=6">편의점 PB 상품기획 본부장급</a><a href="?q=%EC%99%84%EC%84%B1%EC%B0%A8+%EC%A0%84%EC%9E%A5+%EB%B6%80%ED%92%88+%EA%B5%AC%EB%A7%A4+%EB%8B%B4%EB%8B%B9&amp;project=6">완성차 전장 부품 구매 담당</a></div>
+<div><span>[☑] 인터뷰</span> <span>[☐] 프로젝트 참여</span> </div>
+<div><span>연결할 프로젝트[선택: Project Lynx / (~2027-01-31) / Project Kestrel / Project Atlas / Project Orion / Project Falcon / (~2026-12-20) / + 새 프로젝트 (자동 생성)] </span> <span>새 프로젝트 이름 비우면 자동 [입력칸: 예: [소재사 인수 실사]] </span> <span>프로젝트 예상 종료일 새 프로젝트는 필수 [입력칸] </span> </div>
+<span>매니저에게 남길 말 (선택)[입력칸: 예: 다음 주 중 인터뷰 희망, 공급사 관점도 1명] </span> [버튼: 요청 보내기] </div>
+<div>
+<div><h2>진행 방식</h2><p>1. 요청을 보내면 담당 매니저가 Expert X 네트워크에서 후보를 검토합니다.</p><p>2. 추천 후보가 프로젝트 화면에 도착합니다. 니즈를 고치면 후보의 순서와 부합도가 함께 바뀝니다.</p><p>3. 마음에 드는 후보를 고르면 매니저가 섭외와 일정을 진행합니다.</p><p>전문가의 실명 · 회사명 · 연락처는 공개되지 않습니다.</p></div>
+<div><h2>내 요청 내역</h2><a href="#p17">반도체 식각 공정 수율 개선 경험자 2명 매니저 검토 중 </a></div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p26">
+<h1>[p26] 전문가 네트워크</h1>
+<p><i>화면 주소: /client/network?pick=12</i></p>
+
+<div>
+<div>
+<div><h1>전문가 네트워크</h1><p>산업 × 기능별로 확보된 전문가 규모입니다. 칸을 누르면 그 분야의 구성을 볼 수 있습니다. 인원은 구간으로만 표시합니다.</p></div>
+<a href="#p3">전문가 요청하기</a></div>
+<div>
+<div>매칭 가능 전문가 100명 이상 등록 · 검증을 마친 전문가 </div>
+<div>분류 체계 8 × 7 산업 8개 · 기능 7개 · 전문가가 있는 칸 52개 </div>
+<div>경력 확인 완료 73% 재직 확인 · 이해상충 점검 </div>
+</div>
+<div>
+<div>
+<div> 10명 이상 5–9명 1–4명 요청 시 매니저가 외부에서 발굴 </div>
+<div> 구매·SCM 생산·공정 R&amp;D·기술 영업·마케팅 전략·기획 재무·투자 인사·조직 합계 반도체 <a href="#p4">5–9</a><a href="#p4">—</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">1–4</a>30+ 이차전지 <a href="#p4">10+</a><a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>30+ 화학·소재 <a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">—</a><a href="#p4">—</a>10+ 자동차·모빌리티 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">—</a>10+ 바이오·헬스케어 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ 유통·소비재 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ 에너지·인프라 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">1–4</a>10+ 금융 <a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ </div>
+</div>
+<div>
+<div>
+<div>선택한 분야</div>
+<div>이차전지 × 구매·SCM</div>
+<div>10명 이상★ 거점 전문가 있음 </div>
+</div>
+<div><b>직급별</b>
+<div>임원급 60% </div>
+<div>실무 · 기타 20% </div>
+<div>관리자급 20% </div>
+</div>
+<div><b>퇴직 후 경과</b>
+<div>퇴직 4년 이상 80% </div>
+<div>퇴직 2–3년 10% </div>
+<div>현직 · 확인 필요 10% </div>
+</div>
+<a href="#p25">이 분야로 전문가 요청 →</a><p>실명 · 소속은 매칭이 확정되기 전에는 공개되지 않습니다. 아래 익명 프로필에서 특정 전문가에게 직접 요청할 수도 있습니다 (매니저가 확인 후 섭외).</p></div>
+</div>
+<div>
+<div><h2>이차전지 × 구매·SCM · 익명 프로필 · AI 추천을 기다리지 않고 특정 전문가에게 직접 요청 </h2>거점 전문가 먼저 · 최대 8명 </div>
+<div>
+<div><b>EX-0012</b>★ 거점 실무 · 기타 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p26">직접 요청</a></div>
+<div><b>EX-0013</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p27">직접 요청</a></div>
+<div><b>EX-0014</b>실무 · 기타 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0007</b>임원급 배터리 셀 × 구매·SCM · 퇴직 2–3년 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0011</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0003</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0025</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0064</b>관리자급 배터리 셀 × 구매·SCM · 현직 · 확인 필요 ✓ 경력 확인 현직 <a href="#p4">직접 요청</a></div>
+</div>
+<div>
+<div><b>EX-0012에게 직접 요청</b><a href="#p4">취소</a></div>
+<span>어느 프로젝트로 요청할까요? [선택: Project Lynx / · 물류센터 자동화 장비 수요 / Project Kestrel / · 편의점 PB 상품기획 구조 / Project Atlas / · HBM 후공정 패키징 병목 / Project Orion / · GLP-1 비만 치료제 국내 유통 구조 / Project Falcon / · 양극재 원료 구매 구조와 가격 전망] </span> <span>[☑] <b>스크리닝 질문 보내기</b> · 매니저가 검토한 뒤 전문가에게 먼저 보내고, 답변을 받은 뒤 진행 여부를 정할 수 있습니다 </span> [긴 입력칸: 이차전지 분야 구매·SCM 업무에서 직접 맡았던 범위는 어디까지였나요?
+최근 2–3년 업계 변화 중 가장 중요한 것 하나를 꼽는다면?][긴 입력칸: ]
+<div>요청은 담당 매니저의 &#x27;고객 요청&#x27;에 &#x27;고객이 고른 후보&#x27;로 접수됩니다. 전문가와 바로 연결되지 않습니다. [버튼: 직접 요청 보내기] </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p27">
+<h1>[p27] 전문가 네트워크</h1>
+<p><i>화면 주소: /client/network?pick=13</i></p>
+
+<div>
+<div>
+<div><h1>전문가 네트워크</h1><p>산업 × 기능별로 확보된 전문가 규모입니다. 칸을 누르면 그 분야의 구성을 볼 수 있습니다. 인원은 구간으로만 표시합니다.</p></div>
+<a href="#p3">전문가 요청하기</a></div>
+<div>
+<div>매칭 가능 전문가 100명 이상 등록 · 검증을 마친 전문가 </div>
+<div>분류 체계 8 × 7 산업 8개 · 기능 7개 · 전문가가 있는 칸 52개 </div>
+<div>경력 확인 완료 73% 재직 확인 · 이해상충 점검 </div>
+</div>
+<div>
+<div>
+<div> 10명 이상 5–9명 1–4명 요청 시 매니저가 외부에서 발굴 </div>
+<div> 구매·SCM 생산·공정 R&amp;D·기술 영업·마케팅 전략·기획 재무·투자 인사·조직 합계 반도체 <a href="#p4">5–9</a><a href="#p4">—</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">5–9</a><a href="#p4">1–4</a>30+ 이차전지 <a href="#p4">10+</a><a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>30+ 화학·소재 <a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">—</a><a href="#p4">—</a>10+ 자동차·모빌리티 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">—</a>10+ 바이오·헬스케어 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ 유통·소비재 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ 에너지·인프라 <a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">5–9</a><a href="#p4">1–4</a>10+ 금융 <a href="#p4">5–9</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a><a href="#p4">1–4</a>10+ </div>
+</div>
+<div>
+<div>
+<div>선택한 분야</div>
+<div>이차전지 × 구매·SCM</div>
+<div>10명 이상★ 거점 전문가 있음 </div>
+</div>
+<div><b>직급별</b>
+<div>임원급 60% </div>
+<div>실무 · 기타 20% </div>
+<div>관리자급 20% </div>
+</div>
+<div><b>퇴직 후 경과</b>
+<div>퇴직 4년 이상 80% </div>
+<div>퇴직 2–3년 10% </div>
+<div>현직 · 확인 필요 10% </div>
+</div>
+<a href="#p25">이 분야로 전문가 요청 →</a><p>실명 · 소속은 매칭이 확정되기 전에는 공개되지 않습니다. 아래 익명 프로필에서 특정 전문가에게 직접 요청할 수도 있습니다 (매니저가 확인 후 섭외).</p></div>
+</div>
+<div>
+<div><h2>이차전지 × 구매·SCM · 익명 프로필 · AI 추천을 기다리지 않고 특정 전문가에게 직접 요청 </h2>거점 전문가 먼저 · 최대 8명 </div>
+<div>
+<div><b>EX-0012</b>★ 거점 실무 · 기타 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p26">직접 요청</a></div>
+<div><b>EX-0013</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p27">직접 요청</a></div>
+<div><b>EX-0014</b>실무 · 기타 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0007</b>임원급 배터리 셀 × 구매·SCM · 퇴직 2–3년 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0011</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0003</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0025</b>임원급 배터리 셀 × 구매·SCM · 퇴직 4년 이상 ✓ 경력 확인 <a href="#p4">직접 요청</a></div>
+<div><b>EX-0064</b>관리자급 배터리 셀 × 구매·SCM · 현직 · 확인 필요 ✓ 경력 확인 현직 <a href="#p4">직접 요청</a></div>
+</div>
+<div>
+<div><b>EX-0013에게 직접 요청</b><a href="#p4">취소</a></div>
+<span>어느 프로젝트로 요청할까요? [선택: Project Lynx / · 물류센터 자동화 장비 수요 / Project Kestrel / · 편의점 PB 상품기획 구조 / Project Atlas / · HBM 후공정 패키징 병목 / Project Orion / · GLP-1 비만 치료제 국내 유통 구조 / Project Falcon / · 양극재 원료 구매 구조와 가격 전망] </span> <span>[☑] <b>스크리닝 질문 보내기</b> · 매니저가 검토한 뒤 전문가에게 먼저 보내고, 답변을 받은 뒤 진행 여부를 정할 수 있습니다 </span> [긴 입력칸: 이차전지 분야 구매·SCM 업무에서 직접 맡았던 범위는 어디까지였나요?
+최근 2–3년 업계 변화 중 가장 중요한 것 하나를 꼽는다면?][긴 입력칸: ]
+<div>요청은 담당 매니저의 &#x27;고객 요청&#x27;에 &#x27;고객이 고른 후보&#x27;로 접수됩니다. 전문가와 바로 연결되지 않습니다. [버튼: 직접 요청 보내기] </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p28">
+<h1>[p28] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/7</i></p>
+
+<div>
+<div>
+<div>Project Kestrel · 인터뷰 #7 · 10/11 10:00 <h1>전문가 A · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div> 00:00:00 대기 </div>
+<span>[☐] 참여자 전원(전문가 · 고객 · 매니저)에게 녹음과 전사 동의를 받았습니다.</span> 
+<div>[버튼: ● 마이크 + 회의 탭 소리 녹음] [버튼: ● 마이크만 녹음] </div>
+<p>온라인 회의(Zoom · Teams · Meet 웹)는 &#x27;마이크 + 회의 탭 소리&#x27;를 누르고, 공유 창에서 <b>회의 탭</b>을 고른 뒤 <b>탭 오디오 공유</b>를 켜 주세요. 전화 · 대면 인터뷰는 &#x27;마이크만&#x27;으로 녹음합니다. 녹음 중에는 이 창을 닫지 마세요.</p><span>녹음 파일 올리기 다른 기기로 녹음한 파일(mp3 · m4a · wav · webm)을 올리면 길이만큼 과금 시간에 반영됩니다. [입력칸] </span> </div>
+<div>저장된 녹음 · 합계 0분 0초 아직 녹음이 없습니다. </div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>50분</b></div>
+<div>비용 <b>0.83 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-12-03 03:35:14 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p29">
+<h1>[p29] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/14</i></p>
+
+<div>
+<div>
+<div>Project Kestrel · 인터뷰 #14 · 9/18 10:00 <h1>전문가 C · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div> 00:00:00 대기 </div>
+<span>[☐] 참여자 전원(전문가 · 고객 · 매니저)에게 녹음과 전사 동의를 받았습니다.</span> 
+<div>[버튼: ● 마이크 + 회의 탭 소리 녹음] [버튼: ● 마이크만 녹음] </div>
+<p>온라인 회의(Zoom · Teams · Meet 웹)는 &#x27;마이크 + 회의 탭 소리&#x27;를 누르고, 공유 창에서 <b>회의 탭</b>을 고른 뒤 <b>탭 오디오 공유</b>를 켜 주세요. 전화 · 대면 인터뷰는 &#x27;마이크만&#x27;으로 녹음합니다. 녹음 중에는 이 창을 닫지 마세요.</p><span>녹음 파일 올리기 다른 기기로 녹음한 파일(mp3 · m4a · wav · webm)을 올리면 길이만큼 과금 시간에 반영됩니다. [입력칸] </span> </div>
+<div>저장된 녹음 · 합계 0분 0초 아직 녹음이 없습니다. </div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>60분</b></div>
+<div>비용 <b>1.00 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-11-27 04:08:23 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p30">
+<h1>[p30] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/19</i></p>
+
+<div>
+<div>
+<div>Project Kestrel · 인터뷰 #19 · 10/23 10:00 <h1>전문가 E · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div> 00:00:00 대기 </div>
+<span>[☐] 참여자 전원(전문가 · 고객 · 매니저)에게 녹음과 전사 동의를 받았습니다.</span> 
+<div>[버튼: ● 마이크 + 회의 탭 소리 녹음] [버튼: ● 마이크만 녹음] </div>
+<p>온라인 회의(Zoom · Teams · Meet 웹)는 &#x27;마이크 + 회의 탭 소리&#x27;를 누르고, 공유 창에서 <b>회의 탭</b>을 고른 뒤 <b>탭 오디오 공유</b>를 켜 주세요. 전화 · 대면 인터뷰는 &#x27;마이크만&#x27;으로 녹음합니다. 녹음 중에는 이 창을 닫지 마세요.</p><span>녹음 파일 올리기 다른 기기로 녹음한 파일(mp3 · m4a · wav · webm)을 올리면 길이만큼 과금 시간에 반영됩니다. [입력칸] </span> </div>
+<div>저장된 녹음 · 합계 0분 0초 아직 녹음이 없습니다. </div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>60분</b></div>
+<div>비용 <b>1.00 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-12-01 04:08:23 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p31">
+<h1>[p31] 인터뷰 녹음 · 노트</h1>
+<p><i>화면 주소: /client/interview/13</i></p>
+
+<div>
+<div>
+<div>Project Atlas · 인터뷰 #13 · 10/17 10:00 <h1>전문가 C · 범주형 경력</h1></div>
+<div><a href="#p9">노트 보관함</a></div>
+</div>
+<div>
+<div>
+<div><a href="?tab=rec">녹음</a><a href="?tab=note">요약 노트</a><a href="?tab=tr">전사</a></div>
+<div>
+<div>
+<div> 00:00:00 대기 </div>
+<span>[☐] 참여자 전원(전문가 · 고객 · 매니저)에게 녹음과 전사 동의를 받았습니다.</span> 
+<div>[버튼: ● 마이크 + 회의 탭 소리 녹음] [버튼: ● 마이크만 녹음] </div>
+<p>온라인 회의(Zoom · Teams · Meet 웹)는 &#x27;마이크 + 회의 탭 소리&#x27;를 누르고, 공유 창에서 <b>회의 탭</b>을 고른 뒤 <b>탭 오디오 공유</b>를 켜 주세요. 전화 · 대면 인터뷰는 &#x27;마이크만&#x27;으로 녹음합니다. 녹음 중에는 이 창을 닫지 마세요.</p><span>녹음 파일 올리기 다른 기기로 녹음한 파일(mp3 · m4a · wav · webm)을 올리면 길이만큼 과금 시간에 반영됩니다. [입력칸] </span> </div>
+<div>저장된 녹음 · 합계 0분 0초 아직 녹음이 없습니다. </div>
+</div>
+</div>
+<div>
+<div><h2>진행 시간 · 비용</h2>
+<div>진행 시간 <b>55분</b></div>
+<div>비용 <b>0.92 cr</b></div>
+플랫폼 녹음을 저장하면 녹음 길이가 진행 시간으로 자동 반영됩니다. * 1 credit = 1,000 USD </div>
+<div><h2>만족 보장</h2>
+<div><p>인터뷰가 기대에 못 미쳤다면 환불을 요청할 수 있습니다. 매니저가 녹음 · 노트를 확인한 뒤 크레딧을 조정합니다.</p>[긴 입력칸: ][버튼: 불만족 · 환불 요청] </div>
+</div>
+<div><h2>노트 상태</h2><ol><li>✓ 매니저 작성 </li><li>✓ 전문가 확인 </li><li>✓ 고객 공개 </li></ol>공개됨 · 2026-11-28 04:08:23 </div>
+<div><h2>공개 전 점검</h2>· 녹음 · 전사 동의 확인 (녹음 시작 시 체크) · MNPI 가능 구간은 &#x27;MNPI 가림&#x27;으로 숨김 · 전문가 실명 · 소속 회사명 · 연락처 제외 (범주형 표시) · 수치는 전문가 의견 · 공개 자료로 교차 확인 필요 </div>
+<div>이 노트의 권리는 이 프로젝트의 고객에게만 있으며 다른 프로젝트에 재사용되지 않습니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p32">
+<h1>[p32] 리서치 리포트</h1>
+<p><i>화면 주소: /client/research/report</i></p>
+
+<div>
+<div>
+<div><h1>내 리서치 주문</h1><a href="#p12">+ 새 주문</a></div>
+주문 내역이 없습니다. </div>
+<div>아래는 &#x27;실사 착수 리서치 팩&#x27; 리포트 샘플입니다. 실제 리포트는 납품 시 파일로 전달됩니다.</div>
+<div>
+<div>실사 착수 리서치 팩 · 샘플 <h2>국내 양극재 산업 · [대상 회사] 초기 리서치</h2></div>
+<div><h3>요약</h3>
+<div><b>1</b>원료 조달 경쟁력은 장기계약 비중과 광산 지분 투자 여부가 좌우하며, 대상 회사의 계약 구조 확인이 실사의 첫 과제입니다.</div>
+<div><b>2</b>셀사의 공급사 인증 기간이 길어 고객 락인은 강한 편이나, 상위 고객 의존도는 [X]%로 집중 리스크를 함께 봐야 합니다.</div>
+<div><b>3</b>증설 계획의 병목은 원료보다 전구체 확보일 가능성이 있어 전구체 공급 계약을 별도로 검증해야 합니다.</div>
+</div>
+<div><h3>1. 밸류체인</h3>
+<div>
+<div>원료 리튬 · 니켈 · 코발트 </div>
+<div>제련 · 가공 수산화리튬 · 황산니켈 </div>
+<div>전구체 증설 병목 가능성 </div>
+<div>양극재 대상 회사 위치 </div>
+<div>셀 · 팩 주요 고객사 </div>
+</div>
+</div>
+<div><h3>2. 주요 플레이어 비교</h3>
+<div><table><thead><tr><th>회사</th><th>생산 능력</th><th>주요 고객</th><th>장기계약 비중</th><th>광산 지분</th></tr></thead><tbody><tr><td>[대상 회사]</td><td>[ ] 톤</td><td>[ ]</td><td>VDR 확인 필요</td><td>없음</td></tr><tr><td>경쟁사 A</td><td>[ ] 톤</td><td>[ ]</td><td>[ ]</td><td>있음</td></tr><tr><td>경쟁사 B</td><td>[ ] 톤</td><td>[ ]</td><td>[ ]</td><td>있음</td></tr></tbody></table></div>
+</div>
+<div><h3>3. 전문가 인터뷰 시사점</h3>
+<div>장기계약 비중이 절반을 넘는 업체들이 가격 변동기에 확실히 유리했다. 前 화학사 구매 임원 · 인터뷰 </div>
+<div>셀사의 공급사 인증에만 1.5–2년이 걸려 품질 문제가 없으면 거의 바꾸지 않는다. 前 화학사 구매 임원 · 인터뷰 </div>
+</div>
+<div><h3>4. 실사 이슈 · VDR 요청 자료</h3>
+<div>원료 계약 구조 공급사별 장기계약 기간 · 가격 연동 조항 · 물량 보장 조건 </div>
+<div>고객 집중도 상위 3개 고객 매출 비중, 계약 잔여 기간, 인증 현황 </div>
+<div>전구체 조달 내재화 비율, 외부 조달 계약, 증설 일정과의 정합성 </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p33">
+<h1>[p33] 익명 전문가 프로필</h1>
+<p><i>화면 주소: /client/experts/60</i></p>
+
+<div><a href="#p2">← 내 프로젝트</a>
+<div>
+<div>X</div>
+<div>
+<div><h1>익명 전문가</h1>경력 확인 완료 </div>
+식품·음료 × 영업·마케팅 · 퇴직 4년 이상 · 경력 20년 이상 </div>
+<a href="#p2">프로젝트에서 진행하기</a></div>
+<div>
+<div>
+<div>전문 분야 
+<div>식품·음료 온라인 커머스 오프라인 유통 영업·마케팅 </div>
+참여 형태 · 전문가 인터뷰 </div>
+<div><h2>경력 (범주로 표시)</h2>
+<div>유통·소비재 분야 기업 마케팅전략팀 · 이사 · B2B 영업 약 3년 </div>
+<div>유통·소비재 분야 기업 국내영업팀 · 차장 · 해외 영업 5년 이상 </div>
+<div>유통·소비재 분야 기업 해외영업본부 · 그룹장 · B2B 영업 10년 이상 </div>
+</div>
+<div><h2>이 요청에 대한 사전 답변</h2><p>섭외 요청 후 매니저가 사전 질문을 전달하고, 컴플라이언스 검토를 마친 답변이 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div><h2>Expert X 검증</h2>
+<div>재직 경력 확인 완료 </div>
+<div>현직 여부 퇴직 </div>
+<div>퇴직 후 경과 4년 이상 </div>
+<div>비밀유지 서약 서명 완료 </div>
+<div>시간당 비용 1.05 cr </div>
+* 1 credit = 1,000 USD </div>
+<div><h2>공개하지 않는 정보</h2>
+<div>✕ 실명 · 사진 </div>
+<div>✕ 전화번호 · 이메일 · SNS </div>
+<div>✕ 정확한 회사명 · 부서명 일부 </div>
+<div>✕ 정확한 재직 연월 </div>
+정확한 회사명과 재직 연월은 신원을 역추적할 수 있어 범주로만 표시합니다. 프로젝트 참여 계약을 맺으면 계약 범위 안에서 공개됩니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p34">
+<h1>[p34] 익명 전문가 프로필</h1>
+<p><i>화면 주소: /client/experts/31</i></p>
+
+<div><a href="#p2">← 내 프로젝트</a>
+<div>
+<div>X</div>
+<div>
+<div><h1>익명 전문가</h1>경력 확인 완료 </div>
+반도체 소재·부품 × 구매·SCM · 퇴직 4년 이상 · 경력 20년 이상 </div>
+<a href="#p2">프로젝트에서 진행하기</a></div>
+<div>
+<div>
+<div>전문 분야 
+<div>반도체 소재·부품 시스템 반도체·팹리스 파운드리 구매·SCM </div>
+참여 형태 · 전문가 인터뷰 </div>
+<div><h2>경력 (범주로 표시)</h2>
+<div>반도체 분야 기업 원자재구매팀 · 상무 · 수요 · 공급 계획 10년 이상 </div>
+</div>
+<div><h2>이 요청에 대한 사전 답변</h2><p>섭외 요청 후 매니저가 사전 질문을 전달하고, 컴플라이언스 검토를 마친 답변이 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div><h2>Expert X 검증</h2>
+<div>재직 경력 확인 완료 </div>
+<div>현직 여부 퇴직 </div>
+<div>퇴직 후 경과 4년 이상 </div>
+<div>비밀유지 서약 서명 완료 </div>
+<div>시간당 비용 0.90 cr </div>
+* 1 credit = 1,000 USD </div>
+<div><h2>공개하지 않는 정보</h2>
+<div>✕ 실명 · 사진 </div>
+<div>✕ 전화번호 · 이메일 · SNS </div>
+<div>✕ 정확한 회사명 · 부서명 일부 </div>
+<div>✕ 정확한 재직 연월 </div>
+정확한 회사명과 재직 연월은 신원을 역추적할 수 있어 범주로만 표시합니다. 프로젝트 참여 계약을 맺으면 계약 범위 안에서 공개됩니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p35">
+<h1>[p35] 익명 전문가 프로필</h1>
+<p><i>화면 주소: /client/experts/64</i></p>
+
+<div><a href="#p2">← 내 프로젝트</a>
+<div>
+<div>X</div>
+<div>
+<div><h1>익명 전문가</h1>경력 확인 완료 </div>
+배터리 셀 × 구매·SCM · 현직 · 확인 필요 · 경력 약 7년 </div>
+<a href="#p2">프로젝트에서 진행하기</a></div>
+<div>
+<div>
+<div>전문 분야 
+<div>배터리 셀 양극재 전해질·분리막 구매·SCM </div>
+참여 형태 · 전문가 인터뷰 </div>
+<div><h2>경력 (범주로 표시)</h2>
+<div>이차전지 분야 기업 원자재구매팀 · 팀장 · 전략 구매 10년 이상 </div>
+<div>이차전지 분야 기업 구매본부 · 부장 · 전략 구매 약 4년 </div>
+<div>이차전지 분야 기업 구매본부 · 그룹장 · SCM 기획 약 3년 </div>
+</div>
+<div><h2>이 요청에 대한 사전 답변</h2><p>섭외 요청 후 매니저가 사전 질문을 전달하고, 컴플라이언스 검토를 마친 답변이 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div><h2>Expert X 검증</h2>
+<div>재직 경력 확인 완료 </div>
+<div>현직 여부 확인 필요 </div>
+<div>퇴직 후 경과 현직 · 확인 필요 </div>
+<div>비밀유지 서약 서명 완료 </div>
+<div>시간당 비용 0.60 cr </div>
+* 1 credit = 1,000 USD </div>
+<div><h2>공개하지 않는 정보</h2>
+<div>✕ 실명 · 사진 </div>
+<div>✕ 전화번호 · 이메일 · SNS </div>
+<div>✕ 정확한 회사명 · 부서명 일부 </div>
+<div>✕ 정확한 재직 연월 </div>
+정확한 회사명과 재직 연월은 신원을 역추적할 수 있어 범주로만 표시합니다. 프로젝트 참여 계약을 맺으면 계약 범위 안에서 공개됩니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p36">
+<h1>[p36] 익명 전문가 프로필</h1>
+<p><i>화면 주소: /client/experts/54</i></p>
+
+<div><a href="#p2">← 내 프로젝트</a>
+<div>
+<div>X</div>
+<div>
+<div><h1>익명 전문가</h1></div>
+의료기기 × 생산·공정 · 현직 · 확인 필요 · 경력 약 3년 </div>
+<a href="#p2">프로젝트에서 진행하기</a></div>
+<div>
+<div>
+<div>전문 분야 
+<div>의료기기 CDMO·CMO 생산·공정 </div>
+참여 형태 · 전문가 인터뷰 </div>
+<div><h2>경력 (범주로 표시)</h2>
+<div>바이오·헬스케어 분야 기업 공정기술팀 · 과장 · 생산관리 5년 이상 </div>
+<div>바이오·헬스케어 분야 기업 생산기술센터 · 대리 · 공정기술 약 3년 </div>
+</div>
+<div><h2>이 요청에 대한 사전 답변</h2><p>섭외 요청 후 매니저가 사전 질문을 전달하고, 컴플라이언스 검토를 마친 답변이 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div><h2>Expert X 검증</h2>
+<div>재직 경력 확인 확인 중 </div>
+<div>현직 여부 확인 필요 </div>
+<div>퇴직 후 경과 현직 · 확인 필요 </div>
+<div>비밀유지 서약 미서명 </div>
+<div>시간당 비용 0.52 cr </div>
+* 1 credit = 1,000 USD </div>
+<div><h2>공개하지 않는 정보</h2>
+<div>✕ 실명 · 사진 </div>
+<div>✕ 전화번호 · 이메일 · SNS </div>
+<div>✕ 정확한 회사명 · 부서명 일부 </div>
+<div>✕ 정확한 재직 연월 </div>
+정확한 회사명과 재직 연월은 신원을 역추적할 수 있어 범주로만 표시합니다. 프로젝트 참여 계약을 맺으면 계약 범위 안에서 공개됩니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+</body></html>

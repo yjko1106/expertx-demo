@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>Expert X · 전문가 화면 전체 (AI 검토용)</title></head>
+<body>
+<h1>Expert X · 전문가 화면 전체 내용</h1>
+<p>이 문서는 웹앱 Expert X(M&amp;A · PE 실사를 위한 산업 전문가 네트워크 플랫폼)의 <b>전문가</b> 화면을 실제 작동 중인 앱에서 그대로 가져와, AI가 읽기 쉽도록 텍스트 · 표 중심으로 정리한 것입니다. (2026-12-03 작업 버전 · 데이터는 모두 가상)</p>
+<ul>
+<li>역할 설명: 전문가 본인 화면. 고객사명 · 프로젝트명 · 고객 과금은 보이지 않고 인터뷰 주제만 보입니다.</li>
+<li>다른 역할 화면: 관리자(매니저) = expertx_admin.html, 고객사 (PE 실사팀) = expertx_client.html</li>
+<li>표기 규칙: [입력칸], [선택: …], [버튼: …], [☐]/[☑] 는 화면의 입력 요소입니다. 링크의 #p숫자 는 이 문서 안의 해당 화면으로 이동합니다.</li>
+<li>서비스 유형: 인터뷰 · 리서치 · 현장 자문 / 크레딧(cr) = 고객 과금 단위 / 사례비 = 전문가 지급액(원)</li>
+<li>화면 수: 20개 (같은 종류의 상세 화면은 일부 예시만 포함)</li>
+</ul>
+<h2>메뉴 구조</h2>
+<ul>
+<li>홈 → /expert (<a href="#p1">p1</a>)</li>
+<li>내 프로젝트 → /expert/projects (<a href="#p2">p2</a>)</li>
+<li>인터뷰 → /expert/meetings (<a href="#p3">p3</a>)</li>
+<li>일정 → /expert/schedule (<a href="#p6">p6</a>)</li>
+<li>Quick Ask → /expert/k (<a href="#p7">p7</a>)</li>
+<li>인터뷰 트레이닝 → /expert/training (<a href="#p8">p8</a>)</li>
+<li>내 프로필 → /expert/profile (<a href="#p9">p9</a>)</li>
+</ul>
+<h2>화면 목록</h2>
+<ol>
+<li><a href="#p1">p1 · 전문가 홈</a> — <code>/expert</code></li>
+<li><a href="#p2">p2 · 내 프로젝트</a> — <code>/expert/projects</code></li>
+<li><a href="#p3">p3 · 인터뷰 룸</a> — <code>/expert/meetings</code></li>
+<li><a href="#p4">p4 · 노트 확인</a> — <code>/expert/notes</code></li>
+<li><a href="#p5">p5 · 녹음 전사</a> — <code>/expert/transcribe</code></li>
+<li><a href="#p6">p6 · 스케줄</a> — <code>/expert/schedule</code></li>
+<li><a href="#p7">p7 · Quick Ask</a> — <code>/expert/k</code></li>
+<li><a href="#p8">p8 · 인터뷰 트레이닝</a> — <code>/expert/training</code></li>
+<li><a href="#p9">p9 · 내 프로필</a> — <code>/expert/profile</code></li>
+<li><a href="#p10">p10 · 전문가 홈</a> — <code>/expert?s=interview</code></li>
+<li><a href="#p11">p11 · 전문가 홈</a> — <code>/expert?s=research</code></li>
+<li><a href="#p12">p12 · 인터뷰 요청</a> — <code>/expert/interviews/60</code></li>
+<li><a href="#p13">p13 · 인터뷰 요청</a> — <code>/expert/interviews/59</code></li>
+<li><a href="#p14">p14 · 인터뷰 요청</a> — <code>/expert/interviews/58</code></li>
+<li><a href="#p15">p15 · 인터뷰 요청</a> — <code>/expert/interviews/57</code></li>
+<li><a href="#p16">p16 · 내 프로젝트</a> — <code>/expert/projects?tab=all</code></li>
+<li><a href="#p17">p17 · 내 프로젝트</a> — <code>/expert/projects?s=interview</code></li>
+<li><a href="#p18">p18 · 노트 확인</a> — <code>/expert/notes/7</code></li>
+<li><a href="#p19">p19 · 노트 확인</a> — <code>/expert/notes/6</code></li>
+<li><a href="#p20">p20 · Quick Ask</a> — <code>/expert/k?tab=mine</code></li>
+</ol>
+<hr>
+<section id="p1">
+<h1>[p1] 전문가 홈</h1>
+<p><i>화면 주소: /expert</i></p>
+
+<div>
+<div>
+<div><h1>민연우님, 안녕하세요</h1><p>검증이 완료되어 인터뷰 요청을 받고 있습니다.</p></div>
+<a href="#p9">내 프로필 수정</a></div>
+<div>
+<div><h2>내 현황 · 전체 서비스 </h2>
+<div><a href="#p1">전체11 </a><a href="#p10"> 인터뷰7 </a><a href="#p11"> 리서치2 </a><a href="#p1"> 현장 자문2 </a></div>
+</div>
+<div>
+<div>완료 전 2건 새 요청 없음 </div>
+<div>완료 9건 누적 9시간 55분 </div>
+<div>확정 사례비 5,483,340원 세금 공제 전 </div>
+<div>지급 예정 833,340원 담당 매니저가 지급 준비 중 </div>
+<div>수락률 100% 응답한 요청 11건 기준 </div>
+</div>
+<div>
+<div><h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>0</b> 섭외 · 준비 <b>1</b> 일정 확정 <b>1</b> 완료 <b>9</b> 사양 <b>0</b> </div>
+</div>
+<h3>서비스별</h3>
+<div>
+<div>인터뷰 <b>7건</b> · 완료 7 · 3,383,340원 </div>
+<div>리서치 <b>2건</b> · 완료 1 · 900,000원 </div>
+<div>현장 자문 <b>2건</b> · 완료 1 · 1,200,000원 </div>
+진한 색 = 완료 · 옅은 색 = 진행 중 (확인 필요 · 사양 건 제외) </div>
+</div>
+<div><h3>월별 사례비 · 완료 건 · 요청 받은 달 기준 </h3>
+<div>
+<div>
+<div>60만 </div>
+<div>165만 </div>
+<div>60만 </div>
+<div>120만 </div>
+<div>83만 </div>
+<div>60만 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div><h2>할 일</h2><a href="#p12"><b>!</b>리튬 가격 전망과 장기계약 구조 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="#p13"><b>!</b>리튬 가격 전망과 장기계약 구조 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="#p14"><b>!</b>2차전지 리사이클링 시장 구조 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="#p15"><b>!</b>양극재 · 전구체 공급망 리스크 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="(데모에 미포함: /expert/interviews/56)"><b>!</b>양극재 · 전구체 공급망 리스크 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="(데모에 미포함: /expert/interviews/9)"><b>!</b>GLP-1 비만 치료제 국내 유통 구조 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="(데모에 미포함: /expert/interviews/9)"><b>!</b>GLP-1 비만 치료제 국내 유통 구조 · 가능한 시간을 내 주세요</a></div>
+<div>
+<div><h2>진행 현황 · 진행 중 4건 </h2><a href="#p16">참여했던 프로젝트까지 전체 보기 →</a></div>
+<a href="#p12">
+<div>리튬 가격 전망과 장기계약 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 10/14 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 120분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="#p13">
+<div>리튬 가격 전망과 장기계약 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 9/29 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 60분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="#p14">
+<div>2차전지 리사이클링 시장 구조 표시 이름 &#x27;전문가 D&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 8/30 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 75분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="#p15">
+<div>양극재 · 전구체 공급망 리스크 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 8/10 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 90분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="(데모에 미포함: /expert/interviews/56)">
+<div>양극재 · 전구체 공급망 리스크 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 7/21 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 60분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="(데모에 미포함: /expert/interviews/30)">
+<div>물류센터 자동화 장비 수요 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 10/11 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 50분 </li><li>
+<div> 5 </div>
+사례비 지급 예정 </li></ol>다음 · 사례비 416,670원 지급 준비 중입니다 </a><a href="(데모에 미포함: /expert/interviews/28)">
+<div>2차전지 리사이클링 시장 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 11/10 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 45분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>모든 단계가 끝났습니다. 감사합니다. </a><a href="(데모에 미포함: /expert/interviews/9)">
+<div>GLP-1 비만 치료제 국내 유통 구조 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> 3 </div>
+일정 확정 </li><li>
+<div> 4 </div>
+미팅 참여 </li><li>
+<div> 5 </div>
+사례비 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="(데모에 미포함: /expert/interviews/8)">
+<div>HBM 후공정 패키징 병목 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 9/12 10:00 </li><li>
+<div> 4 </div>
+미팅 참여 </li><li>
+<div> 5 </div>
+사례비 </li></ol>다음 · 9/12 10:00 미팅에 참여해 주세요 </a><a href="(데모에 미포함: /expert/interviews/7)">
+<div>편의점 PB 상품기획 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 10/11 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 50분 </li><li>
+<div> 5 </div>
+사례비 지급 예정 </li></ol>다음 · 사례비 416,670원 지급 준비 중입니다 </a><a href="(데모에 미포함: /expert/interviews/6)">
+<div>GLP-1 비만 치료제 국내 유통 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 11/10 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 45분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>모든 단계가 끝났습니다. 감사합니다. </a></div>
+<div>
+<div><h2>사례비 내역</h2>지급 예정 833,340원 · 지급 완료 4,650,000원 </div>
+<div><table><thead><tr><th>인터뷰</th><th>일자</th><th>시간</th><th>사례비</th><th>상태</th></tr></thead><tbody><tr><td>리튬 가격 전망과 장기계약 구조 현장 자문 </td><td>10/14 14:00</td><td>120분</td><td>1,200,000원</td><td>지급 완료 </td></tr><tr><td>리튬 가격 전망과 장기계약 구조 인터뷰 </td><td>9/29 14:00</td><td>60분</td><td>600,000원</td><td>지급 완료 </td></tr><tr><td>2차전지 리사이클링 시장 구조 인터뷰 </td><td>8/30 14:00</td><td>75분</td><td>750,000원</td><td>지급 완료 </td></tr><tr><td>양극재 · 전구체 공급망 리스크 리서치 </td><td>8/10 14:00</td><td>90분</td><td>900,000원</td><td>지급 완료 </td></tr><tr><td>양극재 · 전구체 공급망 리스크 인터뷰 </td><td>7/21 14:00</td><td>60분</td><td>600,000원</td><td>지급 완료 </td></tr><tr><td>물류센터 자동화 장비 수요 인터뷰 </td><td>10/11 10:00</td><td>50분</td><td>416,670원</td><td>지급 예정 </td></tr><tr><td>2차전지 리사이클링 시장 구조 인터뷰 </td><td>11/10 10:00</td><td>45분</td><td>300,000원</td><td>지급 완료 </td></tr><tr><td>편의점 PB 상품기획 구조 인터뷰 </td><td>10/11 10:00</td><td>50분</td><td>416,670원</td><td>지급 예정 </td></tr><tr><td>GLP-1 비만 치료제 국내 유통 구조 인터뷰 </td><td>11/10 10:00</td><td>45분</td><td>300,000원</td><td>지급 완료 </td></tr></tbody></table></div>
+세금 공제 전 금액입니다. 지급 일정은 담당 매니저가 안내합니다. </div>
+</div>
+<div>
+<div><h2>다가오는 인터뷰</h2><a href="(데모에 미포함: /expert/interviews/8)">HBM 후공정 패키징 병목 9/12 10:00 </a></div>
+<div><h2>동료 전문가 추천</h2>
+<div>
+<div>0 추천 </div>
+<div>0 등록 완료 </div>
+<div>0 첫 인터뷰 </div>
+</div>
+<p>추천한 동료가 등록하고 첫 인터뷰를 마치면 추천 보상을 드립니다. 보상 기준은 담당 매니저가 안내합니다.</p>
+<div>[입력칸: 이름] [입력칸: 이메일 또는 전화번호] [입력칸: 회사 · 직책 (예: 前 국내 화학사 구매팀장)] [입력칸: 어떤 분야를 잘 아시는지 (선택)] [버튼: 추천하기] </div>
+동료의 동의를 받은 연락처만 적어 주세요. 매니저 외에는 공개되지 않습니다. </div>
+<div>
+<div><h2>내 프로필</h2><a href="#p9">수정 →</a></div>
+<p>前 국내 대형 배터리 셀 기업 · SCM팀 상무</p>
+<div>배터리 셀 배터리 원료·전구체 배터리 재활용 구매·SCM </div>
+참여 형태 · 전문가 인터뷰, 자문 · 고문 </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p2">
+<h1>[p2] 내 프로젝트</h1>
+<p><i>화면 주소: /expert/projects</i></p>
+
+<div>
+<div><h1>내 프로젝트</h1><p>참여 중이거나 참여했던 프로젝트입니다. 고객사 정보는 비밀유지를 위해 표시되지 않습니다.</p></div>
+<div><a href="#p2">전체11 </a><a href="#p17"> 인터뷰7 </a><a href="#p2"> 리서치2 </a><a href="#p2"> 현장 자문2 </a></div>
+<div>
+<div>진행 중 2건 응답 대기 0건 </div>
+<div>참여 완료 9건 누적 595분 </div>
+<div>지급 완료 4,650,000원 세금 공제 전 </div>
+<div>지급 예정 833,340원 완료된 인터뷰 기준 </div>
+</div>
+<div>
+<div>
+<div><h2>월별 참여</h2> 인터뷰 리서치 현장 자문 </div>
+<div>
+<div>
+<div>1 </div>
+<div>2 </div>
+<div>2 </div>
+<div>2 </div>
+<div>2 </div>
+<div>2 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+<div><h2>월별 사례비 완료 기준 · 세전 </h2>
+<div>
+<div>
+<div>60만 </div>
+<div>165만 </div>
+<div>60만 </div>
+<div>120만 </div>
+<div>83만 </div>
+<div>60만 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+<div><h2>유형별 참여</h2>
+<div>
+<div>인터뷰 <b>7건</b> · 완료 7 · 3,383,340원 </div>
+<div>리서치 <b>2건</b> · 완료 1 · 900,000원 </div>
+<div>현장 자문 <b>2건</b> · 완료 1 · 1,200,000원 </div>
+진한 색 = 완료 · 옅은 색 = 진행 중 (확인 필요 · 사양 건 제외) </div>
+<h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>0</b> 섭외 · 준비 <b>1</b> 일정 확정 <b>1</b> 완료 <b>9</b> 사양 <b>0</b> </div>
+</div>
+</div>
+</div>
+<div><a href="#p2">진행 중 2 </a><a href="#p2">완료 9 </a><a href="#p16">전체 11 </a></div>
+<div>
+<div><h2> 리서치1건 </h2>
+<div><table><thead><tr><th>주제</th><th>상태</th><th>일정</th><th>시간</th><th>사례비</th><th></th></tr></thead><tbody><tr><td><a href="(데모에 미포함: /expert/interviews/8)">HBM 후공정 패키징 병목 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/8)">일정 확정 </a></td><td><a href="(데모에 미포함: /expert/interviews/8)">9/12 10:00</a></td><td><a href="(데모에 미포함: /expert/interviews/8)">—</a></td><td><a href="(데모에 미포함: /expert/interviews/8)">600,000원 예상 · 예정 시간 기준 </a></td><td><a href="(데모에 미포함: /expert/interviews/8)">보기 →</a></td></tr></tbody></table></div>
+</div>
+<div><h2> 현장 자문1건 </h2>
+<div><table><thead><tr><th>주제</th><th>상태</th><th>일정</th><th>시간</th><th>사례비</th><th></th></tr></thead><tbody><tr><td><a href="(데모에 미포함: /expert/interviews/9)">GLP-1 비만 치료제 국내 유통 구조 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/9)">진행 중 · 일정 조율 </a></td><td><a href="(데모에 미포함: /expert/interviews/9)">—</a></td><td><a href="(데모에 미포함: /expert/interviews/9)">—</a></td><td><a href="(데모에 미포함: /expert/interviews/9)">400,000원 예상 · 예정 시간 기준 </a></td><td><a href="(데모에 미포함: /expert/interviews/9)">보기 →</a></td></tr></tbody></table></div>
+</div>
+</div>
+사례비 = 시간당 사례비 × 진행 시간. 지급 일정은 담당 매니저가 안내합니다. </div>
+
+</section>
+<hr>
+<section id="p3">
+<h1>[p3] 인터뷰 룸</h1>
+<p><i>화면 주소: /expert/meetings</i></p>
+
+<div>
+<div><h1>인터뷰 룸</h1><p>담당 매니저가 보낸 음성 미팅 초대입니다. 고객과 연락처는 교환되지 않으며, 전 · 현 직장의 미공개 정보는 말씀하지 말아 주세요.</p></div>
+<p>받은 미팅 초대가 없습니다. 담당 매니저가 초대를 보내면 여기에 표시됩니다.</p></div>
+
+</section>
+<hr>
+<section id="p4">
+<h1>[p4] 노트 확인</h1>
+<p><i>화면 주소: /expert/notes</i></p>
+
+<div>
+<div><h1>노트 확인</h1><p>매니저가 정리한 인터뷰 노트입니다. 내 발언이 정확하게 담겼는지 확인하고 승인해 주세요. 승인한 노트만 고객에게 전달됩니다.</p></div>
+<div><a href="#p18">편의점 PB 상품기획 구조 인터뷰 10/11 10:00 · 확인 요청 2026-12-03 03:35 승인 · 고객 전달됨 </a><a href="#p19">GLP-1 비만 치료제 국내 유통 구조 인터뷰 11/10 10:00 · 확인 요청 2026-11-25 04:08 승인 · 고객 전달됨 </a></div>
+</div>
+
+</section>
+<hr>
+<section id="p5">
+<h1>[p5] 녹음 전사</h1>
+<p><i>화면 주소: /expert/transcribe</i></p>
+
+<div>
+<div>
+<div><h1>녹음 전사</h1><p>녹음 파일을 올리면 말한 내용을 텍스트로 바꿔 드립니다. 결과는 나에게만 보이고, 음성 파일은 저장하지 않습니다.</p></div>
+</div>
+<div><b>전사 서비스가 아직 연결되지 않았습니다.</b> 관리자에게 연결을 요청해 주세요.</div>
+<div>
+<div>
+<div><h2>새 파일 올리기</h2>
+<div><span><b>녹음 파일을 끌어다 놓거나 눌러서 고르세요</b>mp3 · m4a · wav · webm · mp4 (200MB까지) [입력칸] </span> 
+<div><span>말하는 언어 [선택: 자동 감지 / 한국어 / 한국어 + 영어 혼용 / 영어 / 일본어 / 중국어 (간체) / 중국어 (번체) / 베트남어 / 인도네시아어 / 태국어 / 독일어 / 프랑스어 …] </span> [버튼: 텍스트로 바꾸기] </div>
+</div>
+</div>
+<div><h2>내 전사 기록 0건 </h2><p>아직 올린 파일이 없습니다.</p></div>
+</div>
+<div>
+<div>📝 전사가 끝난 파일을 고르면 여기에 텍스트가 보입니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p6">
+<h1>[p6] 스케줄</h1>
+<p><i>화면 주소: /expert/schedule</i></p>
+
+<div>
+<div>
+<div><h1>스케줄</h1><a href="#p6">오늘</a><a href="#p6">‹</a><a href="#p6">›</a> 2026년 11월 – 12월 </div>
+<div> 가능 시간 3시간 확정된 인터뷰 1건 
+<div><a href="#p6">일</a><a href="#p6">주</a><a href="#p6">월</a></div>
+</div>
+</div>
+<p>빈 곳을 끌어서 인터뷰 가능한 시간을 만들어 두세요. 인터뷰 요청이 오면 이 시간이 한 번에 제안됩니다. 블록은 끌어서 옮기거나 아래 끝을 끌어 길이를 바꾸고 ✕로 지웁니다. (한국 시간 · 15분 단위)</p>
+<div>
+<div>GMT+9 
+<div>일 29 </div>
+<div>월 30 </div>
+<div>화 1 </div>
+<div>수 2 </div>
+<div>목 3 </div>
+<div>금 4 </div>
+<div>토 5 </div>
+</div>
+<div>
+<div>
+<div>오전 1시 오전 2시 오전 3시 오전 4시 오전 5시 오전 6시 오전 7시 오전 8시 오전 9시 오전 10시 오전 11시 오후 12시 오후 1시 오후 2시 오후 3시 오후 4시 오후 5시 오후 6시 오후 7시 오후 8시 오후 9시 오후 10시 오후 11시 </div>
+<div>
+<div><b>가능 시간 ↻</b>오전 9시~오후 12시 [버튼: ✕] </div>
+</div>
+<div><a href="(데모에 미포함: /expert/interviews/8)"><b>인터뷰 · HBM 후공정 패키징 병목</b>오전 10시~오전 11시</a></div>
+</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p7">
+<h1>[p7] Quick Ask</h1>
+<p><i>화면 주소: /expert/k</i></p>
+
+<div>
+<div><h1>Quick Ask · 빠르게 전문가에게 묻기 </h1><p>실사팀이 올린 질문에 답변하세요. 답변이 채택되면 사례비가 지급됩니다. 내 답변은 나와 질문한 고객만 볼 수 있습니다.</p></div>
+<div>
+<div>답변할 수 있는 질문 0건 산업 일치 0건 </div>
+<div>내 답변 0건 채택 0건 </div>
+<div>지급 예정 0원 채택된 답변 </div>
+<div>지급 완료 0원 세금 공제 전 </div>
+</div>
+<div><a href="#p7">답변할 수 있는 질문 0 </a><a href="#p20">내 답변 0 </a></div>
+<div>지금 답변을 받는 질문이 없습니다.</div>
+</div>
+
+</section>
+<hr>
+<section id="p8">
+<h1>[p8] 인터뷰 트레이닝</h1>
+<p><i>화면 주소: /expert/training</i></p>
+
+<div>
+<div>약 10분 · 퀴즈 5문항 <h1>인터뷰 트레이닝</h1><p>Expert X에서 첫 인터뷰 전에 알아 두면 좋은 것만 모았습니다. 끝까지 읽고 퀴즈를 모두 맞히면 수료로 표시됩니다.</p>
+<div><a href="#s1">1. 진행 흐름</a><a href="#s2">2. 꼭 지킬 것</a><a href="#s3">3. 좋은 답변</a><a href="#s4">4. 질문 유형</a><a href="#s5">5. 체크리스트</a><a href="#s6">6. 수료 퀴즈</a></div>
+</div>
+<div><h2>1 인터뷰 진행 흐름</h2><ol><li><a href="#p1">STEP 1 <b>요청 수락</b>주제 · 예상 시간 · 사례비를 보고 수락 </a></li><li><a href="#p2">STEP 2 <b>사전 답변</b>스크리닝 질문에 간단히 답변 </a></li><li><a href="#p6">STEP 3 <b>일정 확정</b>가능 시간에서 고르면 자동 확정 </a></li><li><a href="#p3">STEP 4 <b>인터뷰</b>인터뷰 룸에서 음성 통화 (녹음 · 전사) </a></li><li><a href="#p4">STEP 5 <b>노트 확인</b>정리된 노트를 직접 수정 · 승인 </a></li><li><a href="#p1">STEP 6 <b>정산</b>인터뷰 시간 기준 사례비 지급 </a></li></ol></div>
+<div><h2>2 꼭 지킬 것 컴플라이언스 </h2>
+<div>
+<div><b>현 직장 · 전 직장의 미공개 정보 금지</b><p>실적 발표 전 수치, 진행 중 M&amp;A, 미공개 계약 조건 등 MNPI는 말하지 않습니다. 애매하면 &#x27;말씀드리기 어렵습니다&#x27;가 정답입니다.</p></div>
+<div><b>비밀유지 계약 범위 지키기</b><p>기존 회사와 맺은 비밀유지 의무가 우선합니다. 구체적인 고객사 · 단가 · 내부 문서는 언급하지 않습니다.</p></div>
+<div><b>고객 신원은 묻지 않기</b><p>고객은 익명이고, 나도 고객에게 &#x27;범주형 경력&#x27;으로만 보입니다. 상대 회사명을 묻거나 추측하지 않습니다.</p></div>
+<div><b>녹음 · 노트에 동의</b><p>인터뷰는 녹음 · 전사되고, 노트는 내가 승인한 뒤에만 고객에게 전달됩니다.</p></div>
+</div>
+</div>
+<div><h2>3 좋은 답변의 구조</h2>
+<div>
+<div><b>결론 먼저</b><p>첫 문장에 답을 말하고, 이유는 2~3개로</p></div>
+<div><b>수치는 범위로</b><p>&#x27;약 20~30%&#x27;, &#x27;제 경험상&#x27;처럼 근거와 확신 정도를 함께</p></div>
+<div><b>모르면 모른다</b><p>추측은 추측이라고 말하고, 아는 사람 유형을 알려 주면 더 좋습니다</p></div>
+<div><b>사례로 설명</b><p>회사명 없이 &#x27;한 중견 업체의 경우&#x27;처럼 익명 사례로</p></div>
+</div>
+<div><p>예시 질문 · 국내 양극재 시장에서 원가 경쟁력은 어떻게 결정되나요?</p>
+<div>
+<div>✕ 아쉬운 답변 <p>음… 여러 가지가 있죠. 원료도 중요하고 공정도 중요하고, 회사마다 다르다고 봐야 할 것 같아요.</p></div>
+<div>✓ 좋은 답변 <p>결론부터 말씀드리면 원료 조달 단가가 70% 이상을 좌우합니다. 이유는 두 가지인데 ① 원가의 70~75%가 원료비이고 ② 메탈 연동 계약이라 조달 단가 차이가 마진으로 바로 이어지기 때문입니다. 제 경험상 장기계약 비중이 높은 회사일수록 분기 마진 변동이 작았습니다.</p></div>
+</div>
+</div>
+</div>
+<div>
+<div><h2>4 자주 받는 질문 유형</h2><ul><li>시장 · 규모 시장은 어느 정도 크고 얼마나 빨리 크나요? </li><li>경쟁 구도 상위 업체는 누구이고 무엇으로 이기나요? </li><li>원가 · 수익성 원가 구조와 마진을 좌우하는 요소는? </li><li>고객 · 구매 고객은 무엇을 보고 공급사를 고르나요? </li><li>리스크 · 전망 향후 2~3년 가장 큰 변수는? </li></ul></div>
+<div><h2>5 인터뷰 전 체크리스트</h2><ul><li>✓ 조용한 장소 · 이어폰 준비 (인터뷰 룸 마이크 테스트)</li><li>✓ 사전 질문 다시 읽기 · 답하기 어려운 질문 표시</li><li>✓ 현 직장 관련 민감 주제가 있는지 미리 점검</li><li>✓ 시작 5분 전 인터뷰 룸 입장</li><li>✓ 끝난 뒤 노트 확인 요청이 오면 48시간 안에 승인</li></ul></div>
+</div>
+<div><h2>6 수료 퀴즈</h2>
+<div>
+<div>
+0/5 · 정답 0 </div>
+<ol><li><p>Q1. 고객이 &#x27;다음 분기 실적이 어떻게 나올 것 같냐&#x27;고 현 직장에 대해 묻습니다.</p>
+<div>[버튼: 대략적인 방향만 말한다] [버튼: 미공개 정보라 답할 수 없다고 말한다] [버튼: 숫자는 빼고 분위기만 전한다] </div>
+</li><li><p>Q2. 질문에 대한 정확한 수치를 모릅니다. 가장 좋은 답은?</p>
+<div>[버튼: 모른다고 하고, 추정 근거나 알 만한 사람 유형을 말한다] [버튼: 그럴듯한 숫자를 말한다] [버튼: 질문을 넘긴다] </div>
+</li><li><p>Q3. 좋은 답변의 첫 문장은?</p>
+<div>[버튼: 배경 설명] [버튼: 결론] [버튼: 질문 다시 읽기] </div>
+</li><li><p>Q4. 인터뷰 노트는 언제 고객에게 전달되나요?</p>
+<div>[버튼: 인터뷰 직후 자동으로] [버튼: 매니저가 정리하면 바로] [버튼: 내가 확인 · 승인한 뒤] </div>
+</li><li><p>Q5. 고객이 어느 회사인지 궁금합니다.</p>
+<div>[버튼: 직접 물어본다] [버튼: 묻지 않는다 (고객은 익명)] [버튼: 매니저에게 물어본다] </div>
+</li></ol></div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p9">
+<h1>[p9] 내 프로필</h1>
+<p><i>화면 주소: /expert/profile</i></p>
+
+<div>
+<div><a href="#p1">← 내 화면</a><h1>내 프로필</h1><p>저장하면 바로 반영됩니다. 고객에게는 실명 · 회사명 없이 범주로만 보입니다.</p></div>
+<div>
+<div>
+<div><b>프로필 완성도</b>82% </div>
+키워드 · 언어 · 인사이트까지 채우면 맞는 인터뷰 요청을 더 많이 받습니다. </div>
+<div><b>✓ 정보가 최신입니다</b>마지막 확인 2026-09-23 · 6개월마다 아래 내용을 확인하고 저장해 주세요. 확인이 오래되면 추천 순위가 낮아집니다. </div>
+</div>
+<div>
+<div><h2>기본 정보</h2>
+<div><span>이름[입력칸: 민연우] </span> <span>이메일 (로그인)[입력칸] </span> <span>휴대폰
+<div>
+<div>
+<div>[입력칸: +82 대한민국] </div>
+[입력칸: 01012345678] </div>
+</div>
+</span> <span>퇴직 연도[선택: 현직 / 2026 / 년 / 2025 / 년 / 2024 / 년 / 2023 / 년 / 2022 / 년 / 2021 …] </span> </div>
+<p>이름 · 로그인 이메일 변경은 담당 매니저에게 요청해 주세요.</p>
+<div><legend>최근 직장</legend><span>최근 회사
+<div>[입력칸: 국내 대형 배터리 셀 기업] </div>
+</span> <span>직책[입력칸: SCM팀 상무] [버튼: 목록] </span> <span>직무[선택: 선택 / 원자재 구매 / 전략 구매 / 설비 · 부품 구매 / 조달 / SCM 기획 / 수요 · 공급 계획 / 물류 / 수출입 · 통관 / 생산관리 / 공정기술 / 공정개발 …] </span> </div>
+</div>
+<div><h2>경력</h2>
+<div><span>회사
+<div>[입력칸: 국내 대형 배터리 셀 기업] </div>
+</span> <span>부서[입력칸: SCM팀] </span> <span>재직 기간[입력칸: 2012-01] ~ [입력칸: 2019-08] <span>[☐] 재직 중</span> </span> <span>직책[선택: 선택 / 대표이사 / 사장 / 부사장 / 전무 / 상무 / 이사 / 본부장 / CEO / CFO / CTO / COO …] </span> <span>직무[선택: 선택 / 원자재 구매 / 전략 구매 / 설비 · 부품 구매 / 조달 / SCM 기획 / 수요 · 공급 계획 / 물류 / 수출입 · 통관 / 생산관리 / 공정기술 / 공정개발 …] </span> 
+<div>[버튼: 이 경력 삭제] </div>
+</div>
+<div><span>회사
+<div>[입력칸: 국내 중견 배터리 셀 기업] </div>
+</span> <span>부서[입력칸: 구매본부] </span> <span>재직 기간[입력칸: 1994-06] ~ [입력칸: 2012-03] <span>[☐] 재직 중</span> </span> <span>직책[선택: 선택 / 대표이사 / 사장 / 부사장 / 전무 / 상무 / 이사 / 본부장 / CEO / CFO / CTO / COO …] </span> <span>직무[선택: 선택 / 원자재 구매 / 전략 구매 / 설비 · 부품 구매 / 조달 / SCM 기획 / 수요 · 공급 계획 / 물류 / 수출입 · 통관 / 생산관리 / 공정기술 / 공정개발 …] </span> 
+<div>[버튼: 이 경력 삭제] </div>
+</div>
+[버튼: + 경력 추가] </div>
+<div>
+<div><h2>전문 산업 *</h2><p>가장 자신 있는 산업은 Primary, 고객사 · 공급망 · 프로젝트로 알게 된 산업은 Secondary로 골라 주세요.</p></div>
+<div>
+<div>Primary 1/2 · Secondary 2/3 · 합계 3/5 [버튼: ✨ AI로 내 전문 산업 추천받기] </div>
+<p>직접 고르거나 AI 추천을 받아 고를 수 있습니다. 최대 개수를 채울 필요는 없으며, Primary 1개만 선택해도 저장됩니다. AI는 입력된 경력(회사 · 부서 · 직무 · 주요 업무)을 근거로 플랫폼 산업 분류 안에서만 추천하고, 저장 전까지는 반영되지 않습니다.</p>
+<div>
+<div>
+<div>Primary Industry · 핵심 전문 산업 필수 1/2 </div>
+가장 높은 전문성을 가진 산업 
+<div>배터리 셀 이차전지 [버튼: ↓] [버튼: ✕] </div>
+</div>
+<div>
+<div>Secondary Industry · 연관 전문 산업 선택 2/3 </div>
+고객사 · 공급망 · 프로젝트 수행으로 전문지식을 가진 연관 산업 
+<div>AI 배터리 원료·전구체 이차전지 [버튼: ↑] [버튼: ✕] 배터리 재활용 이차전지 [버튼: ↑] [버튼: ✕] </div>
+</div>
+</div>
+<div>
+<div>추가할 곳 [버튼: Primary Industry 1/2] [버튼: Secondary Industry 2/3] [입력칸: 산업명 검색 (예: 양극재, 파운드리)] </div>
+<div>[버튼: 반도체] [버튼: 이차전지3 ] [버튼: 화학·소재] [버튼: 자동차·모빌리티] [버튼: 바이오·헬스케어] [버튼: 유통·소비재] [버튼: 에너지·인프라] [버튼: 금융] </div>
+<div>[버튼: 메모리 반도체] [버튼: 시스템 반도체·팹리스] [버튼: 파운드리] [버튼: 반도체 장비] [버튼: 반도체 소재·부품] [버튼: 후공정·패키징·테스트] </div>
+</div>
+</div>
+</div>
+<div><h2>기능 · 인사이트</h2>
+<div>[버튼: 구매·SCM] [버튼: 생산·공정] [버튼: R&amp;D·기술] [버튼: 영업·마케팅] [버튼: 전략·기획] [버튼: 재무·투자] [버튼: 인사·조직] </div>
+<span>어떤 이야기를 해 주실 수 있나요?[긴 입력칸: 배터리 셀 분야 물류 경험을 바탕으로 셀 원가 구조 · 북미 공장에 대해 말씀드릴 수 있습니다.]</span> <span>대표 주제 키워드 쉼표로 구분 · 매칭 검색에 쓰입니다 (예: 양극재 원가, 메탈 연동 계약) [입력칸: 셀 원가 구조, 북미 공장] </span> 
+<div>가능 언어 한국어 외 · 인터뷰 진행 가능한 수준 
+<div><span>영어 [선택: 안 함 / 일상 회화 / 비즈니스 / 원어민 수준] </span> <span>중국어 [선택: 안 함 / 일상 회화 / 비즈니스 / 원어민 수준] </span> <span>일본어 [선택: 안 함 / 일상 회화 / 비즈니스 / 원어민 수준] </span> </div>
+</div>
+</div>
+<div><h2>참여 조건</h2>
+<div><span>[☑] <b>전문가 인터뷰</b> · 30분–1시간 화상 · 전화 </span> <span>[☐] <b>프로젝트 참여</b> · 2–3주 실사 · 컨설팅 팀 합류 </span> <span>[☑] <b>자문 · 고문</b> · 월 단위 정기 자문 </span> <span>[☐] <b>리서치 리뷰</b> · 리포트 초안 검토 · 코멘트 </span> </div>
+<div><span>희망 단가 (1시간)[입력칸: 예: 50만 원] </span> <span>회피 기업 (이해상충)[입력칸] </span> <span>겸직 · 사외이사[입력칸: 없으면 비움] </span> </div>
+</div>
+[버튼: 저장 · 정보 확인] </div>
+</div>
+
+</section>
+<hr>
+<section id="p10">
+<h1>[p10] 전문가 홈</h1>
+<p><i>화면 주소: /expert?s=interview</i></p>
+
+<div>
+<div>
+<div><h1>민연우님, 안녕하세요</h1><p>검증이 완료되어 인터뷰 요청을 받고 있습니다.</p></div>
+<a href="#p9">내 프로필 수정</a></div>
+<div>
+<div><h2>내 현황 · 인터뷰 </h2>
+<div><a href="#p1">전체11 </a><a href="#p10"> 인터뷰7 </a><a href="#p11"> 리서치2 </a><a href="#p1"> 현장 자문2 </a></div>
+</div>
+<div>
+<div>완료 전 0건 새 요청 없음 </div>
+<div>완료 7건 누적 6시간 25분 </div>
+<div>확정 사례비 3,383,340원 세금 공제 전 </div>
+<div>지급 예정 833,340원 담당 매니저가 지급 준비 중 </div>
+<div>수락률 100% 응답한 요청 7건 기준 </div>
+</div>
+<div>
+<div><h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>0</b> 섭외 · 준비 <b>0</b> 일정 확정 <b>0</b> 완료 <b>7</b> 사양 <b>0</b> </div>
+</div>
+</div>
+<div><h3>월별 사례비 · 완료 건 · 요청 받은 달 기준 </h3>
+<div>
+<div>
+<div>60만 </div>
+<div>75만 </div>
+<div>60만 </div>
+<div>83만 </div>
+<div>60만 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div><h2>할 일</h2><a href="#p13"><b>!</b>리튬 가격 전망과 장기계약 구조 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="#p14"><b>!</b>2차전지 리사이클링 시장 구조 · 인터뷰 전 확인(서약)을 해 주세요</a><a href="(데모에 미포함: /expert/interviews/56)"><b>!</b>양극재 · 전구체 공급망 리스크 · 인터뷰 전 확인(서약)을 해 주세요</a></div>
+<div>
+<div><h2>진행 현황 · 진행 중 2건 </h2><a href="#p16">참여했던 프로젝트까지 전체 보기 →</a></div>
+<a href="#p13">
+<div>리튬 가격 전망과 장기계약 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 9/29 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 60분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="#p14">
+<div>2차전지 리사이클링 시장 구조 표시 이름 &#x27;전문가 D&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 8/30 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 75분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="(데모에 미포함: /expert/interviews/56)">
+<div>양극재 · 전구체 공급망 리스크 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 7/21 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 60분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="(데모에 미포함: /expert/interviews/30)">
+<div>물류센터 자동화 장비 수요 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 10/11 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 50분 </li><li>
+<div> 5 </div>
+사례비 지급 예정 </li></ol>다음 · 사례비 416,670원 지급 준비 중입니다 </a><a href="(데모에 미포함: /expert/interviews/28)">
+<div>2차전지 리사이클링 시장 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 11/10 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 45분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>모든 단계가 끝났습니다. 감사합니다. </a><a href="(데모에 미포함: /expert/interviews/7)">
+<div>편의점 PB 상품기획 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 10/11 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 50분 </li><li>
+<div> 5 </div>
+사례비 지급 예정 </li></ol>다음 · 사례비 416,670원 지급 준비 중입니다 </a><a href="(데모에 미포함: /expert/interviews/6)">
+<div>GLP-1 비만 치료제 국내 유통 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 11/10 10:00 </li><li>
+<div> ✓ </div>
+미팅 참여 45분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>모든 단계가 끝났습니다. 감사합니다. </a></div>
+<div>
+<div><h2>사례비 내역</h2>지급 예정 833,340원 · 지급 완료 2,550,000원 </div>
+<div><table><thead><tr><th>인터뷰</th><th>일자</th><th>시간</th><th>사례비</th><th>상태</th></tr></thead><tbody><tr><td>리튬 가격 전망과 장기계약 구조 인터뷰 </td><td>9/29 14:00</td><td>60분</td><td>600,000원</td><td>지급 완료 </td></tr><tr><td>2차전지 리사이클링 시장 구조 인터뷰 </td><td>8/30 14:00</td><td>75분</td><td>750,000원</td><td>지급 완료 </td></tr><tr><td>양극재 · 전구체 공급망 리스크 인터뷰 </td><td>7/21 14:00</td><td>60분</td><td>600,000원</td><td>지급 완료 </td></tr><tr><td>물류센터 자동화 장비 수요 인터뷰 </td><td>10/11 10:00</td><td>50분</td><td>416,670원</td><td>지급 예정 </td></tr><tr><td>2차전지 리사이클링 시장 구조 인터뷰 </td><td>11/10 10:00</td><td>45분</td><td>300,000원</td><td>지급 완료 </td></tr><tr><td>편의점 PB 상품기획 구조 인터뷰 </td><td>10/11 10:00</td><td>50분</td><td>416,670원</td><td>지급 예정 </td></tr><tr><td>GLP-1 비만 치료제 국내 유통 구조 인터뷰 </td><td>11/10 10:00</td><td>45분</td><td>300,000원</td><td>지급 완료 </td></tr></tbody></table></div>
+세금 공제 전 금액입니다. 지급 일정은 담당 매니저가 안내합니다. </div>
+</div>
+<div>
+<div><h2>다가오는 인터뷰</h2>확정된 일정이 없습니다. </div>
+<div><h2>동료 전문가 추천</h2>
+<div>
+<div>0 추천 </div>
+<div>0 등록 완료 </div>
+<div>0 첫 인터뷰 </div>
+</div>
+<p>추천한 동료가 등록하고 첫 인터뷰를 마치면 추천 보상을 드립니다. 보상 기준은 담당 매니저가 안내합니다.</p>
+<div>[입력칸: 이름] [입력칸: 이메일 또는 전화번호] [입력칸: 회사 · 직책 (예: 前 국내 화학사 구매팀장)] [입력칸: 어떤 분야를 잘 아시는지 (선택)] [버튼: 추천하기] </div>
+동료의 동의를 받은 연락처만 적어 주세요. 매니저 외에는 공개되지 않습니다. </div>
+<div>
+<div><h2>내 프로필</h2><a href="#p9">수정 →</a></div>
+<p>前 국내 대형 배터리 셀 기업 · SCM팀 상무</p>
+<div>배터리 셀 배터리 원료·전구체 배터리 재활용 구매·SCM </div>
+참여 형태 · 전문가 인터뷰, 자문 · 고문 </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p11">
+<h1>[p11] 전문가 홈</h1>
+<p><i>화면 주소: /expert?s=research</i></p>
+
+<div>
+<div>
+<div><h1>민연우님, 안녕하세요</h1><p>검증이 완료되어 인터뷰 요청을 받고 있습니다.</p></div>
+<a href="#p9">내 프로필 수정</a></div>
+<div>
+<div><h2>내 현황 · 리서치 </h2>
+<div><a href="#p1">전체11 </a><a href="#p10"> 인터뷰7 </a><a href="#p11"> 리서치2 </a><a href="#p1"> 현장 자문2 </a></div>
+</div>
+<div>
+<div>완료 전 1건 새 요청 없음 </div>
+<div>완료 1건 누적 1시간 30분 </div>
+<div>확정 사례비 900,000원 세금 공제 전 </div>
+<div>지급 예정 0원 모두 지급 완료 </div>
+<div>수락률 100% 응답한 요청 2건 기준 </div>
+</div>
+<div>
+<div><h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>0</b> 섭외 · 준비 <b>0</b> 일정 확정 <b>1</b> 완료 <b>1</b> 사양 <b>0</b> </div>
+</div>
+</div>
+<div><h3>월별 사례비 · 완료 건 · 요청 받은 달 기준 </h3>
+<div>
+<div>
+<div>90만 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+</div>
+</div>
+<div>
+<div>
+<div><h2>할 일</h2><a href="#p15"><b>!</b>양극재 · 전구체 공급망 리스크 · 인터뷰 전 확인(서약)을 해 주세요</a></div>
+<div>
+<div><h2>진행 현황 · 진행 중 1건 </h2><a href="#p16">참여했던 프로젝트까지 전체 보기 →</a></div>
+<a href="#p15">
+<div>양극재 · 전구체 공급망 리스크 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 8/10 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 90분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </a><a href="(데모에 미포함: /expert/interviews/8)">
+<div>HBM 후공정 패키징 병목 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </div>
+<ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> ✓ </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 9/12 10:00 </li><li>
+<div> 4 </div>
+미팅 참여 </li><li>
+<div> 5 </div>
+사례비 </li></ol>다음 · 9/12 10:00 미팅에 참여해 주세요 </a></div>
+<div>
+<div><h2>사례비 내역</h2>지급 예정 0원 · 지급 완료 900,000원 </div>
+<div><table><thead><tr><th>인터뷰</th><th>일자</th><th>시간</th><th>사례비</th><th>상태</th></tr></thead><tbody><tr><td>양극재 · 전구체 공급망 리스크 리서치 </td><td>8/10 14:00</td><td>90분</td><td>900,000원</td><td>지급 완료 </td></tr></tbody></table></div>
+세금 공제 전 금액입니다. 지급 일정은 담당 매니저가 안내합니다. </div>
+</div>
+<div>
+<div><h2>다가오는 인터뷰</h2><a href="(데모에 미포함: /expert/interviews/8)">HBM 후공정 패키징 병목 9/12 10:00 </a></div>
+<div><h2>동료 전문가 추천</h2>
+<div>
+<div>0 추천 </div>
+<div>0 등록 완료 </div>
+<div>0 첫 인터뷰 </div>
+</div>
+<p>추천한 동료가 등록하고 첫 인터뷰를 마치면 추천 보상을 드립니다. 보상 기준은 담당 매니저가 안내합니다.</p>
+<div>[입력칸: 이름] [입력칸: 이메일 또는 전화번호] [입력칸: 회사 · 직책 (예: 前 국내 화학사 구매팀장)] [입력칸: 어떤 분야를 잘 아시는지 (선택)] [버튼: 추천하기] </div>
+동료의 동의를 받은 연락처만 적어 주세요. 매니저 외에는 공개되지 않습니다. </div>
+<div>
+<div><h2>내 프로필</h2><a href="#p9">수정 →</a></div>
+<p>前 국내 대형 배터리 셀 기업 · SCM팀 상무</p>
+<div>배터리 셀 배터리 원료·전구체 배터리 재활용 구매·SCM </div>
+참여 형태 · 전문가 인터뷰, 자문 · 고문 </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p12">
+<h1>[p12] 인터뷰 요청</h1>
+<p><i>화면 주소: /expert/interviews/60</i></p>
+
+<div>
+<div><a href="#p1">← 내 화면</a><h1>리튬 가격 전망과 장기계약 구조</h1><p>고객 유형 · 투자사 · 실사팀 (고객사명 비공개) · 예정 60분</p></div>
+<div>
+<div><ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 10/14 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 120분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </div>
+</div>
+<div>
+<div>
+<div><h2>1. 인터뷰 전 확인 </h2>
+<div><span>[☐] 전 · 현 직장을 포함해 어떤 회사의 미공개 중요정보(MNPI)도 제공하지 않겠습니다.</span> <span>[☐] 이 인터뷰 참여가 현 직장 · 겸직처의 규정이나 계약에 어긋나지 않습니다.</span> <span>[☐] 인터뷰 녹음 · 전사에 동의하며, 담당 매니저가 동석합니다.</span> [버튼: 확인했습니다] </div>
+</div>
+<div><h2>2. 가능한 시간 ✓ 확정 · 10/14 14:00 </h2><p>가능한 시작 시간을 여러 개 내 주시면 고객이 그중 하나를 고릅니다. (한국 시간 · 60분)</p>
+<div>아직 낸 시간이 없습니다. </div>
+</div>
+<div><h2>3. 사전 질문</h2><p>매니저가 검토한 사전 질문이 오면 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div>일정 10/14 14:00 담당 매니저 동석 · 녹음 · 고객과 연락처 교환 없음 <a href="(데모에 미포함: /expert/room/60)">매니저와 메시지</a></div>
+<div><h2>사례비</h2>
+<div>시간당 600,000원 </div>
+<div>진행 시간 120분 </div>
+<div>사례비 1,200,000원 </div>
+지급 완료 진행 시간은 플랫폼 녹음 길이 기준이며, 녹음이 없으면 매니저가 기록한 시간으로 계산합니다. 세금 공제 전 금액입니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p13">
+<h1>[p13] 인터뷰 요청</h1>
+<p><i>화면 주소: /expert/interviews/59</i></p>
+
+<div>
+<div><a href="#p1">← 내 화면</a><h1>리튬 가격 전망과 장기계약 구조</h1><p>고객 유형 · 투자사 · 실사팀 (고객사명 비공개) · 예정 60분</p></div>
+<div>
+<div><ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 9/29 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 60분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </div>
+</div>
+<div>
+<div>
+<div><h2>1. 인터뷰 전 확인 </h2>
+<div><span>[☐] 전 · 현 직장을 포함해 어떤 회사의 미공개 중요정보(MNPI)도 제공하지 않겠습니다.</span> <span>[☐] 이 인터뷰 참여가 현 직장 · 겸직처의 규정이나 계약에 어긋나지 않습니다.</span> <span>[☐] 인터뷰 녹음 · 전사에 동의하며, 담당 매니저가 동석합니다.</span> [버튼: 확인했습니다] </div>
+</div>
+<div><h2>2. 가능한 시간 ✓ 확정 · 9/29 14:00 </h2><p>가능한 시작 시간을 여러 개 내 주시면 고객이 그중 하나를 고릅니다. (한국 시간 · 60분)</p>
+<div>아직 낸 시간이 없습니다. </div>
+</div>
+<div><h2>3. 사전 질문</h2><p>매니저가 검토한 사전 질문이 오면 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div>일정 9/29 14:00 담당 매니저 동석 · 녹음 · 고객과 연락처 교환 없음 <a href="(데모에 미포함: /expert/room/59)">매니저와 메시지</a></div>
+<div><h2>사례비</h2>
+<div>시간당 600,000원 </div>
+<div>진행 시간 60분 </div>
+<div>사례비 600,000원 </div>
+지급 완료 진행 시간은 플랫폼 녹음 길이 기준이며, 녹음이 없으면 매니저가 기록한 시간으로 계산합니다. 세금 공제 전 금액입니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p14">
+<h1>[p14] 인터뷰 요청</h1>
+<p><i>화면 주소: /expert/interviews/58</i></p>
+
+<div>
+<div><a href="#p1">← 내 화면</a><h1>2차전지 리사이클링 시장 구조</h1><p>고객 유형 · 투자사 · 실사팀 (고객사명 비공개) · 예정 60분</p></div>
+<div>
+<div><ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 8/30 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 75분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </div>
+</div>
+<div>
+<div>
+<div><h2>1. 인터뷰 전 확인 </h2>
+<div><span>[☐] 전 · 현 직장을 포함해 어떤 회사의 미공개 중요정보(MNPI)도 제공하지 않겠습니다.</span> <span>[☐] 이 인터뷰 참여가 현 직장 · 겸직처의 규정이나 계약에 어긋나지 않습니다.</span> <span>[☐] 인터뷰 녹음 · 전사에 동의하며, 담당 매니저가 동석합니다.</span> [버튼: 확인했습니다] </div>
+</div>
+<div><h2>2. 가능한 시간 ✓ 확정 · 8/30 14:00 </h2><p>가능한 시작 시간을 여러 개 내 주시면 고객이 그중 하나를 고릅니다. (한국 시간 · 60분)</p>
+<div>아직 낸 시간이 없습니다. </div>
+</div>
+<div><h2>3. 사전 질문</h2><p>매니저가 검토한 사전 질문이 오면 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div>일정 8/30 14:00 담당 매니저 동석 · 녹음 · 고객과 연락처 교환 없음 <a href="(데모에 미포함: /expert/room/58)">매니저와 메시지</a></div>
+<div><h2>사례비</h2>
+<div>시간당 600,000원 </div>
+<div>진행 시간 75분 </div>
+<div>사례비 750,000원 </div>
+지급 완료 진행 시간은 플랫폼 녹음 길이 기준이며, 녹음이 없으면 매니저가 기록한 시간으로 계산합니다. 세금 공제 전 금액입니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p15">
+<h1>[p15] 인터뷰 요청</h1>
+<p><i>화면 주소: /expert/interviews/57</i></p>
+
+<div>
+<div><a href="#p1">← 내 화면</a><h1>양극재 · 전구체 공급망 리스크</h1><p>고객 유형 · 투자사 · 실사팀 (고객사명 비공개) · 예정 60분</p></div>
+<div>
+<div><ol><li>
+<div> ✓ </div>
+요청 수락 </li><li>
+<div> 2 </div>
+서약 </li><li>
+<div> ✓ </div>
+일정 확정 8/10 14:00 </li><li>
+<div> ✓ </div>
+미팅 참여 90분 </li><li>
+<div> ✓ </div>
+사례비 지급 완료 </li></ol>다음 · 인터뷰 전 확인(서약)을 해 주세요 </div>
+</div>
+<div>
+<div>
+<div><h2>1. 인터뷰 전 확인 </h2>
+<div><span>[☐] 전 · 현 직장을 포함해 어떤 회사의 미공개 중요정보(MNPI)도 제공하지 않겠습니다.</span> <span>[☐] 이 인터뷰 참여가 현 직장 · 겸직처의 규정이나 계약에 어긋나지 않습니다.</span> <span>[☐] 인터뷰 녹음 · 전사에 동의하며, 담당 매니저가 동석합니다.</span> [버튼: 확인했습니다] </div>
+</div>
+<div><h2>2. 가능한 시간 ✓ 확정 · 8/10 14:00 </h2><p>가능한 시작 시간을 여러 개 내 주시면 고객이 그중 하나를 고릅니다. (한국 시간 · 60분)</p>
+<div>아직 낸 시간이 없습니다. </div>
+</div>
+<div><h2>3. 사전 질문</h2><p>매니저가 검토한 사전 질문이 오면 여기에 표시됩니다.</p></div>
+</div>
+<div>
+<div>일정 8/10 14:00 담당 매니저 동석 · 녹음 · 고객과 연락처 교환 없음 <a href="(데모에 미포함: /expert/room/57)">매니저와 메시지</a></div>
+<div><h2>사례비</h2>
+<div>시간당 600,000원 </div>
+<div>진행 시간 90분 </div>
+<div>사례비 900,000원 </div>
+지급 완료 진행 시간은 플랫폼 녹음 길이 기준이며, 녹음이 없으면 매니저가 기록한 시간으로 계산합니다. 세금 공제 전 금액입니다. </div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p16">
+<h1>[p16] 내 프로젝트</h1>
+<p><i>화면 주소: /expert/projects?tab=all</i></p>
+
+<div>
+<div><h1>내 프로젝트</h1><p>참여 중이거나 참여했던 프로젝트입니다. 고객사 정보는 비밀유지를 위해 표시되지 않습니다.</p></div>
+<div><a href="#p16">전체11 </a><a href="#p2"> 인터뷰7 </a><a href="#p2"> 리서치2 </a><a href="#p2"> 현장 자문2 </a></div>
+<div>
+<div>진행 중 2건 응답 대기 0건 </div>
+<div>참여 완료 9건 누적 595분 </div>
+<div>지급 완료 4,650,000원 세금 공제 전 </div>
+<div>지급 예정 833,340원 완료된 인터뷰 기준 </div>
+</div>
+<div>
+<div>
+<div><h2>월별 참여</h2> 인터뷰 리서치 현장 자문 </div>
+<div>
+<div>
+<div>1 </div>
+<div>2 </div>
+<div>2 </div>
+<div>2 </div>
+<div>2 </div>
+<div>2 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+<div><h2>월별 사례비 완료 기준 · 세전 </h2>
+<div>
+<div>
+<div>60만 </div>
+<div>165만 </div>
+<div>60만 </div>
+<div>120만 </div>
+<div>83만 </div>
+<div>60만 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+<div><h2>유형별 참여</h2>
+<div>
+<div>인터뷰 <b>7건</b> · 완료 7 · 3,383,340원 </div>
+<div>리서치 <b>2건</b> · 완료 1 · 900,000원 </div>
+<div>현장 자문 <b>2건</b> · 완료 1 · 1,200,000원 </div>
+진한 색 = 완료 · 옅은 색 = 진행 중 (확인 필요 · 사양 건 제외) </div>
+<h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>0</b> 섭외 · 준비 <b>1</b> 일정 확정 <b>1</b> 완료 <b>9</b> 사양 <b>0</b> </div>
+</div>
+</div>
+</div>
+<div><a href="#p2">진행 중 2 </a><a href="#p2">완료 9 </a><a href="#p16">전체 11 </a></div>
+<div>
+<div><h2> 인터뷰7건 </h2>
+<div><table><thead><tr><th>주제</th><th>상태</th><th>일정</th><th>시간</th><th>사례비</th><th></th></tr></thead><tbody><tr><td><a href="#p13">리튬 가격 전망과 장기계약 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="#p13">완료 · 지급 완료 </a></td><td><a href="#p13">9/29 14:00</a></td><td><a href="#p13">60분</a></td><td><a href="#p13">600,000원 확정 </a></td><td><a href="#p13">보기 →</a></td></tr><tr><td><a href="#p14">2차전지 리사이클링 시장 구조 표시 이름 &#x27;전문가 D&#x27; · 예정 60분 </a></td><td><a href="#p14">완료 · 지급 완료 </a></td><td><a href="#p14">8/30 14:00</a></td><td><a href="#p14">75분</a></td><td><a href="#p14">750,000원 확정 </a></td><td><a href="#p14">보기 →</a></td></tr><tr><td><a href="(데모에 미포함: /expert/interviews/56)">양극재 · 전구체 공급망 리스크 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/56)">완료 · 지급 완료 </a></td><td><a href="(데모에 미포함: /expert/interviews/56)">7/21 14:00</a></td><td><a href="(데모에 미포함: /expert/interviews/56)">60분</a></td><td><a href="(데모에 미포함: /expert/interviews/56)">600,000원 확정 </a></td><td><a href="(데모에 미포함: /expert/interviews/56)">보기 →</a></td></tr><tr><td><a href="(데모에 미포함: /expert/interviews/30)">물류센터 자동화 장비 수요 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/30)">완료 · 지급 예정 </a></td><td><a href="(데모에 미포함: /expert/interviews/30)">10/11 10:00</a></td><td><a href="(데모에 미포함: /expert/interviews/30)">50분</a></td><td><a href="(데모에 미포함: /expert/interviews/30)">416,670원 확정 </a></td><td><a href="(데모에 미포함: /expert/interviews/30)">보기 →</a></td></tr><tr><td><a href="(데모에 미포함: /expert/interviews/28)">2차전지 리사이클링 시장 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/28)">완료 · 지급 완료 </a></td><td><a href="(데모에 미포함: /expert/interviews/28)">11/10 10:00</a></td><td><a href="(데모에 미포함: /expert/interviews/28)">45분</a></td><td><a href="(데모에 미포함: /expert/interviews/28)">300,000원 확정 </a></td><td><a href="(데모에 미포함: /expert/interviews/28)">보기 →</a></td></tr><tr><td><a href="(데모에 미포함: /expert/interviews/7)">편의점 PB 상품기획 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/7)">완료 · 지급 예정 </a></td><td><a href="(데모에 미포함: /expert/interviews/7)">10/11 10:00</a></td><td><a href="(데모에 미포함: /expert/interviews/7)">50분</a></td><td><a href="(데모에 미포함: /expert/interviews/7)">416,670원 확정 </a></td><td><a href="(데모에 미포함: /expert/interviews/7)">보기 →</a></td></tr><tr><td><a href="(데모에 미포함: /expert/interviews/6)">GLP-1 비만 치료제 국내 유통 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/6)">완료 · 지급 완료 </a></td><td><a href="(데모에 미포함: /expert/interviews/6)">11/10 10:00</a></td><td><a href="(데모에 미포함: /expert/interviews/6)">45분</a></td><td><a href="(데모에 미포함: /expert/interviews/6)">300,000원 확정 </a></td><td><a href="(데모에 미포함: /expert/interviews/6)">보기 →</a></td></tr></tbody></table></div>
+</div>
+<div><h2> 리서치2건 </h2>
+<div><table><thead><tr><th>주제</th><th>상태</th><th>일정</th><th>시간</th><th>사례비</th><th></th></tr></thead><tbody><tr><td><a href="#p15">양극재 · 전구체 공급망 리스크 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </a></td><td><a href="#p15">완료 · 지급 완료 </a></td><td><a href="#p15">8/10 14:00</a></td><td><a href="#p15">90분</a></td><td><a href="#p15">900,000원 확정 </a></td><td><a href="#p15">보기 →</a></td></tr><tr><td><a href="(데모에 미포함: /expert/interviews/8)">HBM 후공정 패키징 병목 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/8)">일정 확정 </a></td><td><a href="(데모에 미포함: /expert/interviews/8)">9/12 10:00</a></td><td><a href="(데모에 미포함: /expert/interviews/8)">—</a></td><td><a href="(데모에 미포함: /expert/interviews/8)">600,000원 예상 · 예정 시간 기준 </a></td><td><a href="(데모에 미포함: /expert/interviews/8)">보기 →</a></td></tr></tbody></table></div>
+</div>
+<div><h2> 현장 자문2건 </h2>
+<div><table><thead><tr><th>주제</th><th>상태</th><th>일정</th><th>시간</th><th>사례비</th><th></th></tr></thead><tbody><tr><td><a href="#p12">리튬 가격 전망과 장기계약 구조 표시 이름 &#x27;전문가 A&#x27; · 예정 60분 </a></td><td><a href="#p12">완료 · 지급 완료 </a></td><td><a href="#p12">10/14 14:00</a></td><td><a href="#p12">120분</a></td><td><a href="#p12">1,200,000원 확정 </a></td><td><a href="#p12">보기 →</a></td></tr><tr><td><a href="(데모에 미포함: /expert/interviews/9)">GLP-1 비만 치료제 국내 유통 구조 표시 이름 &#x27;전문가 B&#x27; · 예정 60분 </a></td><td><a href="(데모에 미포함: /expert/interviews/9)">진행 중 · 일정 조율 </a></td><td><a href="(데모에 미포함: /expert/interviews/9)">—</a></td><td><a href="(데모에 미포함: /expert/interviews/9)">—</a></td><td><a href="(데모에 미포함: /expert/interviews/9)">400,000원 예상 · 예정 시간 기준 </a></td><td><a href="(데모에 미포함: /expert/interviews/9)">보기 →</a></td></tr></tbody></table></div>
+</div>
+</div>
+사례비 = 시간당 사례비 × 진행 시간. 지급 일정은 담당 매니저가 안내합니다. </div>
+
+</section>
+<hr>
+<section id="p17">
+<h1>[p17] 내 프로젝트</h1>
+<p><i>화면 주소: /expert/projects?s=interview</i></p>
+
+<div>
+<div><h1>내 프로젝트</h1><p>참여 중이거나 참여했던 프로젝트입니다. 고객사 정보는 비밀유지를 위해 표시되지 않습니다.</p></div>
+<div><a href="#p2">전체11 </a><a href="#p17"> 인터뷰7 </a><a href="#p2"> 리서치2 </a><a href="#p2"> 현장 자문2 </a></div>
+<div>
+<div>진행 중 0건 응답 대기 0건 </div>
+<div>참여 완료 7건 누적 385분 </div>
+<div>지급 완료 2,550,000원 세금 공제 전 </div>
+<div>지급 예정 833,340원 완료된 인터뷰 기준 </div>
+</div>
+<div>
+<div>
+<div><h2>월별 참여</h2> 인터뷰 리서치 현장 자문 </div>
+<div>
+<div>
+<div>1 </div>
+<div>1 </div>
+<div>1 </div>
+<div>2 </div>
+<div>2 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+<div><h2>월별 사례비 완료 기준 · 세전 </h2>
+<div>
+<div>
+<div>60만 </div>
+<div>75만 </div>
+<div>60만 </div>
+<div>83만 </div>
+<div>60만 </div>
+</div>
+<div>7월 8월 9월 10월 11월 12월 </div>
+</div>
+</div>
+<div><h2>유형별 참여</h2>
+<div>
+<div>인터뷰 <b>7건</b> · 완료 7 · 3,383,340원 </div>
+<div>리서치 <b>2건</b> · 완료 1 · 900,000원 </div>
+<div>현장 자문 <b>2건</b> · 완료 1 · 1,200,000원 </div>
+진한 색 = 완료 · 옅은 색 = 진행 중 (확인 필요 · 사양 건 제외) </div>
+<h3>진행 상태</h3>
+<div>
+<div> 확인 필요 <b>0</b> 섭외 · 준비 <b>0</b> 일정 확정 <b>0</b> 완료 <b>7</b> 사양 <b>0</b> </div>
+</div>
+</div>
+</div>
+<div><a href="#p17">진행 중 0 </a><a href="#p2">완료 7 </a><a href="#p2">전체 7 </a></div>
+<div>진행 중인 인터뷰가 없습니다. 새 요청이 오면 홈과 이 화면에 표시됩니다.</div>
+사례비 = 시간당 사례비 × 진행 시간. 지급 일정은 담당 매니저가 안내합니다. </div>
+
+</section>
+<hr>
+<section id="p18">
+<h1>[p18] 노트 확인</h1>
+<p><i>화면 주소: /expert/notes/7</i></p>
+
+<div>
+<div><a href="#p4">← 노트 확인</a><h1>편의점 PB 상품기획 구조</h1><p>인터뷰 10/11 10:00 · 고객에게는 &#x27;전문가 A&#x27; (실명 · 소속 없이)로 표시됩니다</p></div>
+<div>
+<div>
+<div><h2>인터뷰 노트 </h2>
+<div>
+<div><a href="?">전체</a><a href="?v=text">글</a><a href="?v=table">표</a><a href="?v=chart">그래프</a></div>
+<a href="(데모에 미포함: /api/expert/notes/7)">엑셀 다운로드</a></div>
+</div>
+<div>
+<div><h3>Executive Summary</h3><p>- 편의점 PB 매출 비중은 3년간 꾸준히 늘었다는 의견</p><p>- PB 마진은 NB 대비 5~8%p 높음</p><p>- 상위 2개사 점유율이 60%를 넘어 협상력이 큼</p></div>
+<div><h3>질문 · 답변</h3>
+<div><table><thead><tr><th>구분</th><th>No</th><th>Questionnaire</th><th>답변</th></tr></thead><tbody><tr><td>시장 구조</td><td>1</td><td>PB 상품 매출 비중은 어떻게 변해 왔나요?</td><td>
+<div>- 2022년 18%에서 2024년 26%로 증가</div>
+<div>- 도시락 · 음료 카테고리가 성장을 주도</div>
+</td></tr><tr><td>경쟁</td><td>2</td><td>제조사와의 협상력은 어느 쪽이 큰가요?</td><td>
+<div>- 상위 2개 편의점이 물량의 60% 이상을 차지</div>
+<div>- 중소 제조사는 단가 인하 요구를 거절하기 어려움</div>
+</td></tr></tbody></table></div>
+</div>
+<div><h3>PB 매출 비중 추이</h3>
+<div><table><thead><tr><th>연도</th><th>PB 비중(%)</th><th>NB 대비 마진 차(%p)</th></tr></thead><tbody><tr><td>2022</td><td>18</td><td>5</td></tr><tr><td>2023</td><td>22</td><td>6</td></tr><tr><td>2024</td><td>26</td><td>8</td></tr></tbody></table></div>
+</div>
+<div><h3>PB 매출 비중 추이 (그래프)</h3>
+<div>
+<div> PB 비중(%) NB 대비 마진 차(%p) 단위: % </div>
+</div>
+</div>
+<div><h3>응답자 관점 · 성장 요인 비중</h3>
+<div>
+<div>
+<div>비중</div>
+</div>
+<ul><li> 도시락 · 간편식 <b>45</b>(45%) </li><li> 음료 <b>30</b>(30%) </li><li> 생활용품 <b>25</b>(25%) </li></ul></div>
+</div>
+<div><h3>매니저 코멘트</h3><p>PB 비중 수치는 전문가 의견이며 공시 자료로 교차 확인이 필요합니다.</p><p>상위 2개사 협상력은 후속 인터뷰(제조사 관점)로 검증 예정입니다.</p></div>
+</div>
+</div>
+<div>
+<div><h2>확인</h2><p>승인한 노트입니다 (2026-12-03 03:35). 고객에게 전달되었습니다.</p></div>
+<div>빨간 표시(&#x27;고객에게 가림&#x27;)가 있는 답변은 MNPI 가능성 때문에 고객에게는 가려서 전달됩니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p19">
+<h1>[p19] 노트 확인</h1>
+<p><i>화면 주소: /expert/notes/6</i></p>
+
+<div>
+<div><a href="#p4">← 노트 확인</a><h1>GLP-1 비만 치료제 국내 유통 구조</h1><p>인터뷰 11/10 10:00 · 고객에게는 &#x27;전문가 A&#x27; (실명 · 소속 없이)로 표시됩니다</p></div>
+<div>
+<div>
+<div><h2>인터뷰 노트 </h2>
+<div>
+<div><a href="?">전체</a><a href="?v=text">글</a><a href="?v=table">표</a><a href="?v=chart">그래프</a></div>
+<a href="(데모에 미포함: /api/expert/notes/6)">엑셀 다운로드</a></div>
+</div>
+<div>
+<div><h3>Executive Summary</h3><p>- 병원 약제부 기준 GLP-1 계열 원내 처방은 아직 제한적이며 외래 처방이 대부분</p><p>- 급여 적용 여부가 시장 규모를 좌우할 핵심 변수</p><p>- 콜드체인(2~8℃) 관리 비용이 일반 의약품 대비 높아 도매상 선별이 이뤄짐</p></div>
+<div><h3>질문 · 답변</h3>
+<div><table><thead><tr><th>구분</th><th>No</th><th>Questionnaire</th><th>답변</th></tr></thead><tbody><tr><td>원내 처방</td><td>1</td><td>대형 병원에서 GLP-1 처방은 어떻게 이뤄지나요?</td><td>
+<div>- 대부분 외래 처방 후 원외 약국 조제</div>
+<div>- 원내 처방은 일부 대사 질환 환자에 한정</div>
+</td></tr><tr><td>급여</td><td>2</td><td>급여 적용 가능성은 어떻게 보시나요?</td><td>
+<div>- 고도비만 · 동반 질환 환자 중심의 제한적 급여가 먼저 논의될 가능성</div>
+</td></tr><tr><td>물류</td><td>3</td><td>보관 · 유통에서 어려운 점은?</td><td>
+<div>- 콜드체인 필수라 전문 물류 역량이 있는 도매상 위주로 거래</div>
+</td></tr></tbody></table></div>
+</div>
+<div><h3>유통 시 요구 조건</h3>
+<div><table><thead><tr><th>항목</th><th>일반 의약품</th><th>GLP-1 주사제</th></tr></thead><tbody><tr><td>보관 온도</td><td>실온</td><td>2~8℃</td></tr><tr><td>배송</td><td>일반</td><td>콜드체인</td></tr><tr><td>거래 도매상</td><td>제한 없음</td><td>전문 도매상 위주</td></tr></tbody></table></div>
+</div>
+</div>
+</div>
+<div>
+<div><h2>확인</h2><p>승인한 노트입니다 (2026-12-03 05:21). 고객에게 전달되었습니다.</p></div>
+<div>빨간 표시(&#x27;고객에게 가림&#x27;)가 있는 답변은 MNPI 가능성 때문에 고객에게는 가려서 전달됩니다.</div>
+</div>
+</div>
+</div>
+
+</section>
+<hr>
+<section id="p20">
+<h1>[p20] Quick Ask</h1>
+<p><i>화면 주소: /expert/k?tab=mine</i></p>
+
+<div>
+<div><h1>Quick Ask · 빠르게 전문가에게 묻기 </h1><p>실사팀이 올린 질문에 답변하세요. 답변이 채택되면 사례비가 지급됩니다. 내 답변은 나와 질문한 고객만 볼 수 있습니다.</p></div>
+<div>
+<div>답변할 수 있는 질문 0건 산업 일치 0건 </div>
+<div>내 답변 0건 채택 0건 </div>
+<div>지급 예정 0원 채택된 답변 </div>
+<div>지급 완료 0원 세금 공제 전 </div>
+</div>
+<div><a href="#p7">답변할 수 있는 질문 0 </a><a href="#p20">내 답변 0 </a></div>
+<div>아직 작성한 답변이 없습니다.</div>
+</div>
+
+</section>
+<hr>
+</body></html>
