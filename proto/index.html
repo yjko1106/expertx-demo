@@ -103,6 +103,7 @@ table.t tr.click:hover td{background:var(--brand-soft);cursor:pointer}
 .es .sub{display:block;color:var(--ink2);padding-left:14px;font-size:13px}
 .es .sub:before{content:"ㄴ ";color:var(--muted)}
 mark{background:#ffe88a;color:inherit;border-radius:2px;padding:0 1px}
+.hr.addable{cursor:copy}.hr.addable:hover{background:#f3f6fd}
 .chk{background:var(--warn-soft);color:var(--warn);border-radius:4px;padding:0 4px;font-size:12px}
 [contenteditable=true]{outline:2px dashed #9fb3e8;outline-offset:3px;border-radius:4px;background:#fffef5}
 .tbl-title{font-size:13px;font-weight:700;margin-bottom:6px}
@@ -407,7 +408,7 @@ const RSTEPS = ["접수", "범위 확정", "진행 중", "검수", "납품"];
 // ───────────────────────────── 상태 (브라우저에 저장) ─────────────────────────────
 const S = JSON.parse(localStorage.getItem("xproto") || "{}");
 S.notes = S.notes || {}; S.orders = S.orders || RORDERS_INIT; S.adopt = S.adopt || {}; S.reqs = S.reqs || { r1: null, r2: null }; S.picked = S.picked || []; S.excluded = S.excluded || [];
-S.needs = S.needs ?? "이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외"; S.tierBonus = S.tierBonus || TIERS.map((t) => t.bonus); S.myQs = S.myQs || []; S.excl = S.excl || JSON.parse(JSON.stringify(EXCL_INIT)); S.findProj = S.findProj || "falcon"; S.nsel = S.nsel || []; S.nq = S.nq ?? ""; S.nf = S.nf || { p: "all", v: "all" }; S.eAns = S.eAns || JSON.parse(JSON.stringify(EANS_INIT)); S.ePass = S.ePass || [];
+S.needs = S.needs ?? "이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외"; S.tierBonus = S.tierBonus || TIERS.map((t) => t.bonus); S.myQs = S.myQs || []; S.avail = S.avail || { client: [{ id: "c1", d: 1, s: 10, e: 12, who: "김서연" }, { id: "c2", d: 3, s: 15, e: 18, who: "팀 전체" }, { id: "c3", d: 4, s: 10, e: 12, who: "박준호" }], expert: [{ id: "x1", d: 1, s: 9, e: 12 }, { id: "x2", d: 2, s: 14, e: 17.5 }, { id: "x3", d: 3, s: 9, e: 11 }, { id: "x4", d: 4, s: 19, e: 21 }, { id: "x5", d: 5, s: 13, e: 16 }] }; S.excl = S.excl || JSON.parse(JSON.stringify(EXCL_INIT)); S.findProj = S.findProj || "falcon"; S.nsel = S.nsel || []; S.nq = S.nq ?? ""; S.nf = S.nf || { p: "all", v: "all" }; S.eAns = S.eAns || JSON.parse(JSON.stringify(EANS_INIT)); S.ePass = S.ePass || [];
 const save = () => localStorage.setItem("xproto", JSON.stringify(S));
 // 화면 캡처용 예시 상태 (?preset=...)
 if (location.search.includes("preset=qa")) { S.eAns.q1 = { status: location.search.includes("preset=qa2") ? "passed" : "submitted", at: "12/03 17:52", concl: "상위 2개사 기준 현재 6~9개월로, 1년 전(4~5개월)보다 2~4개월 늘었습니다.", body: "- 12단 이상용 고정밀 모델은 대기 물량이 많아 9개월 가까이 걸리는 경우가 많습니다\n- 사양 변경이 있으면 2~3개월 더 늘어납니다", basis: "업계에서 들은 내용", conf: "보통", when: "'26년 하반기 기준" }; }
@@ -438,7 +439,7 @@ const CNAV = [
   { h: "/client", l: "홈" },
   { h: "/client/projects", l: "프로젝트" },
   { l: "전문가 찾기", items: [{ h: "/client/find", l: "전문가 직접 찾기" }, { h: "/client/request", l: "전문가 요청" }, { h: "/client/exclude", l: "제외 기업 목록" }] },
-  { l: "인터뷰", items: [{ h: "/client/schedule", l: "일정" }, { h: "/client/notes", l: "노트 보관함" }] },
+  { l: "인터뷰", items: [{ h: "/client/schedule", l: "일정 · 가능 시간" }, { h: "/client/notes", l: "노트 보관함" }] },
   { h: "/client/quickask", l: "Quick Ask" },
   { h: "/client/research", l: "리서치" },
 ];
@@ -782,7 +783,7 @@ function cFind() {
     </div></div>`;
 }
 function pick(code, on) { S.picked = on ? [...new Set([...S.picked, code])].slice(0, 4) : S.picked.filter((x) => x !== code); save(); render(); }
-function reqExpert(code) { modal(`<div class="h2">${code}에게 인터뷰 요청</div><label class="f">프로젝트<select class="input">${PROJECTS.map((p) => `<option>${p.name} · ${p.topic}</option>`).join("")}</select></label><label class="f">희망 일정<input class="input" value="다음 주 화 · 목 오후"></label><label class="f">사전 질문 (선택)<textarea class="input" rows="3">원료 장기계약의 가격 조정 주기와 메탈 연동 방식</textarea></label><div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="modal('');toast('요청을 보냈습니다 · 전문가가 수락하면 일정 조율이 시작됩니다')">요청 보내기</button></div>`); }
+function reqExpert(code) { const av = S.avail.client.slice().sort((a, b) => a.d - b.d || a.s - b.s); modal(`<div class="h2">${code}에게 인터뷰 요청</div><label class="f">프로젝트<select class="input">${PROJECTS.map((p) => `<option ${p.id === S.findProj ? "selected" : ""}>${p.name} · ${p.topic}</option>`).join("")}</select></label><div class="col" style="gap:6px;margin:10px 0"><span class="small" style="font-weight:500;color:var(--ink2)">희망 일정 · 우리 팀 가능 시간에서 선택</span>${av.map((a) => `<label class="row small"><input type="checkbox" checked> ${DAYS[a.d]} ${hm(a.s)}–${hm(a.e)} <span class="xs muted">${a.who || ""}</span></label>`).join("") || `<span class="xs muted">올려 둔 가능 시간이 없습니다.</span>`}<a class="xs" style="color:var(--brand)" href="#/client/schedule" onclick="modal('')">+ 일정 화면에서 가능 시간 추가</a></div><label class="f">사전 질문 (선택)<textarea class="input" rows="3">원료 장기계약의 가격 조정 주기와 메탈 연동 방식</textarea></label><div class="row" style="justify-content:flex-end;margin-top:10px"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="modal('');toast('요청을 보냈습니다 · 선택한 가능 시간으로 전문가와 일정을 맞춥니다')">요청 보내기</button></div>`); }
 
 function cQuick(q) {
   if (q.get("new")) setTimeout(newQ, 0);
@@ -851,29 +852,64 @@ function cSchedule() { return calendar("client"); }
 function cRequest() { return `<div class="h1">전문가 요청</div><p class="muted small" style="margin:4px 0 16px">찾는 전문가를 문장으로 적으면 담당 매니저가 후보를 추천합니다. 직접 고르고 싶다면 <a style="color:var(--brand)" href="#/client/find">전문가 직접 찾기</a>를 쓰세요.</p><div class="card col" style="gap:12px;max-width:720px"><label class="f">찾는 전문가<textarea class="input" rows="4">이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외</textarea></label><div class="grid g2"><label class="f">프로젝트<select class="input">${PROJECTS.map((p) => `<option>${p.name}</option>`).join("")}</select></label><label class="f">유형<select class="input"><option>인터뷰</option><option>현장 자문</option><option>리서치</option></select></label></div><button class="btn primary" style="align-self:flex-end" onclick="toast('요청을 보냈습니다 · 보통 1영업일 안에 후보가 도착합니다')">요청 보내기</button></div>`; }
 
 // ───────────────────────────── 캘린더 (전문가 · 고객 공통) ─────────────────────────────
+const hm = (h) => `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`;
+const TEAM = ["김서연", "박준호", "팀 전체"];
+// 고객 가능 시간과 전문가 가능 시간이 겹치는 구간 (매니저가 일정 제안에 사용)
+function overlaps() {
+  const out = [];
+  S.avail.client.forEach((c) => S.avail.expert.filter((x) => x.d === c.d).forEach((x) => { const s = Math.max(c.s, x.s), e = Math.min(c.e, x.e); if (e - s >= 1) out.push({ d: c.d, s, e }); }));
+  return out;
+}
+function availModal(role, d, s, id) {
+  const a = id ? S.avail[role].find((x) => x.id === id) : { d: d ?? 1, s: s ?? 10, e: Math.min((s ?? 10) + 2, 22), who: TEAM[0] };
+  const opts = (from, to, val) => Array.from({ length: (to - from) * 2 + 1 }, (_, i) => from + i / 2).map((h) => `<option value="${h}" ${h === val ? "selected" : ""}>${hm(h)}</option>`).join("");
+  modal(`<div class="h2">${id ? "가능 시간 수정" : "가능 시간 추가"}</div><p class="small muted" style="margin:4px 0 14px">${role === "client" ? "인터뷰에 참석할 수 있는 시간을 올려 두면, 매니저가 전문가 가능 시간과 맞춰 일정을 제안합니다. 전문가에게는 시간만 보이고 이름은 보이지 않습니다." : "올려 둔 시간 안에서만 인터뷰 요청이 옵니다."}</p>
+    <div class="grid g2" style="gap:10px"><label class="f">날짜<select id="av-d" class="input">${DAYS.map((x, i) => `<option value="${i}" ${i === a.d ? "selected" : ""}>${x}</option>`).join("")}</select></label>
+    ${role === "client" ? `<label class="f">참석자<select id="av-w" class="input">${TEAM.map((t) => `<option ${t === a.who ? "selected" : ""}>${t}</option>`).join("")}</select></label>` : "<span></span>"}
+    <label class="f">시작<select id="av-s" class="input">${opts(8, 21.5, a.s)}</select></label><label class="f">끝<select id="av-e" class="input">${opts(8.5, 22, a.e)}</select></label></div>
+    ${id ? "" : `<label class="row small" style="margin-top:10px"><input id="av-r" type="checkbox"> 이 시간을 이번 주 평일(월~금) 모두에 추가</label>`}
+    <div class="between" style="margin-top:16px">${id ? `<button class="btn" style="color:var(--bad)" onclick="S.avail['${role}']=S.avail['${role}'].filter(x=>x.id!=='${id}');save();modal('');render();toast('가능 시간을 삭제했습니다')">삭제</button>` : "<span></span>"}<div class="row"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="saveAvail('${role}','${id || ""}')">${id ? "저장" : "추가"}</button></div></div>`);
+}
+function saveAvail(role, id) {
+  const d = Number($("#av-d").value), s = Number($("#av-s").value), e = Number($("#av-e").value), who = $("#av-w") ? $("#av-w").value : undefined;
+  if (e <= s) { toast("끝 시간이 시작 시간보다 늦어야 합니다"); return; }
+  if (id) Object.assign(S.avail[role].find((x) => x.id === id), { d, s, e, who });
+  else { const days = $("#av-r") && $("#av-r").checked ? [1, 2, 3, 4, 5] : [d]; days.forEach((dd, i) => S.avail[role].push({ id: role[0] + Date.now() + i, d: dd, s, e, who })); }
+  save(); modal(""); render();
+  const ov = role === "client" ? overlaps().length : 0;
+  toast(id ? "가능 시간을 바꿨습니다" : role === "client" ? `가능 시간을 추가했습니다 · 전문가와 겹치는 시간 ${ov}개` : "가능 시간을 추가했습니다 · 고객 일정 조율에 바로 쓰입니다");
+}
 function calendar(role) {
   const days = DAYS;
-  const today = -1;
-  const avail = role === "expert" ? [[1, 9, 12], [2, 14, 17.5], [3, 9, 11], [4, 19, 21], [5, 13, 16]] : [[1, 10, 12], [3, 15, 18], [4, 10, 12]];
+  const v = S.calView || "week";
+  const dayIdx = S.calDay ?? 1;
+  const avail = S.avail[role];
   const ivs = role === "expert"
     ? [[1, 14, 15, "인터뷰 · 편의점 PB 상품기획", "int"], [3, 10, 11, "인터뷰 · 양극재 원료 구매", "int"], [4, 19, 20, "현장 자문 사전 통화", "adv"], [5, 14, 15.5, "리서치 · 리튬 장기계약 구조", "res"]]
     : [[1, 14, 15, "Kestrel · 전문가 F 인터뷰", "int"], [3, 16, 18, "Lynx · 전문가 B 공장 방문", "adv"], [5, 10, 11, "Atlas · 전문가 F 인터뷰", "int"]];
   const H0 = 8, H1 = 22, hh = 44;
   const y = (h) => (h - H0) * hh;
-  const v = S.calView || "week";
   const list = ivs.map(([d, s, e, t, k]) => ({ d, s, e, t, k }));
-  return `<div class="between" style="margin-bottom:14px"><div><div class="h1">일정</div><p class="muted small" style="margin-top:4px">${role === "expert" ? "확정된 인터뷰(색 블록)와 내가 올려 둔 가능 시간(점선)을 함께 봅니다. 빈 곳을 끌어 가능 시간을 추가할 수 있습니다." : "확정된 인터뷰 · 자문과 우리 팀 가능 시간을 함께 봅니다."}</p></div>
-    <div class="row"><button class="btn sm">오늘</button><button class="btn sm">‹</button><button class="btn sm">›</button><b style="font-size:16px;margin:0 6px">${v === "month" ? "2026년 12월" : "다음 주 · 12월 6일 – 12일"}</b><div class="tabs">${[["day", "일"], ["week", "주"], ["month", "월"]].map(([k, l]) => `<button class="${v === k ? "on" : ""}" onclick="S.calView='${k}';save();render()">${l}</button>`).join("")}</div></div></div>
-  <div class="grid" style="grid-template-columns:minmax(0,1fr) 280px;align-items:start">
-  ${v === "month" ? `<div class="card" style="padding:0;overflow:hidden"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr))">${["일", "월", "화", "수", "목", "금", "토"].map((d) => `<div class="hd xs muted" style="padding:8px;text-align:center;background:#fafbfc;border-bottom:1px solid var(--line)">${d}</div>`).join("")}${Array.from({ length: 35 }, (_, i) => { const n = i - 2; const dd = n + 1; const inM = n >= 0 && n < 31; const off = dd - 6; const evs = inM && off >= 0 && off < 7 ? list.filter((x) => x.d === off) : []; return `<div style="min-height:92px;border-top:1px solid #eef0f3;border-left:1px solid #eef0f3;padding:6px;${inM ? "" : "background:#fafbfc"}"><span class="xs ${dd === 3 ? "chip c-brand" : "muted"}">${inM ? dd : ""}</span>${evs.map((x) => `<div class="xs" style="margin-top:4px;background:${x.k === "int" ? "var(--ok)" : x.k === "res" ? "var(--purple)" : "var(--orange)"};color:#fff;border-radius:4px;padding:2px 5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${String(Math.floor(x.s)).padStart(2, "0")}:${x.s % 1 ? "30" : "00"} ${x.t}</div>`).join("")}</div>`; }).join("")}</div></div>`
-  : `<div class="cal" style="grid-template-columns:56px repeat(${v === "day" ? 1 : 7},1fr)"><div class="hd"></div>${(v === "day" ? [today] : [0, 1, 2, 3, 4, 5, 6]).map((i) => `<div class="hd ${i === today ? "today" : ""}">${days[i].split(" ")[1]}<b>${days[i].split("/")[1].split(" ")[0]}</b></div>`).join("")}
+  const ov = role === "client" ? overlaps() : [];
+  const cols = v === "day" ? [dayIdx] : [0, 1, 2, 3, 4, 5, 6];
+  const totalH = avail.reduce((a, x) => a + (x.e - x.s), 0);
+  return `<div class="between" style="margin-bottom:14px"><div><div class="xs muted">인터뷰</div><div class="h1">일정 · 가능 시간</div><p class="muted small" style="margin-top:4px">${role === "expert" ? "확정된 인터뷰(색 블록)와 내가 올려 둔 가능 시간(점선)을 함께 봅니다." : "확정된 인터뷰 · 자문과 우리 팀 가능 시간을 함께 봅니다."} <b>빈 칸을 누르면 가능 시간을 추가</b>하고, 점선 블록을 누르면 수정 · 삭제합니다.</p></div>
+    <div class="row"><button class="btn primary sm" onclick="availModal('${role}')">+ 가능 시간 추가</button>${v === "day" ? `<button class="btn sm" onclick="S.calDay=Math.max(0,${dayIdx}-1);save();render()">‹</button><button class="btn sm" onclick="S.calDay=Math.min(6,${dayIdx}+1);save();render()">›</button>` : ""}<b style="font-size:16px;margin:0 6px">${v === "month" ? "2026년 12월" : v === "day" ? days[dayIdx] : "다음 주 · 12월 6일 – 12일"}</b><div class="tabs">${[["day", "일"], ["week", "주"], ["month", "월"]].map(([k, l]) => `<button class="${v === k ? "on" : ""}" onclick="S.calView='${k}';save();render()">${l}</button>`).join("")}</div></div></div>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 290px;align-items:start">
+  ${v === "month" ? `<div class="card" style="padding:0;overflow:hidden"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr))">${["일", "월", "화", "수", "목", "금", "토"].map((d) => `<div class="hd xs muted" style="padding:8px;text-align:center;background:#fafbfc;border-bottom:1px solid var(--line)">${d}</div>`).join("")}${Array.from({ length: 35 }, (_, i) => { const n = i - 2; const dd = n + 1; const inM = n >= 0 && n < 31; const off = dd - 6; const wk = inM && off >= 0 && off < 7; const evs = wk ? list.filter((x) => x.d === off) : []; const av = wk ? avail.filter((x) => x.d === off) : []; return `<div style="min-height:92px;border-top:1px solid #eef0f3;border-left:1px solid #eef0f3;padding:6px;cursor:${wk ? "pointer" : "default"};${inM ? "" : "background:#fafbfc"}" ${wk ? `onclick="S.calView='day';S.calDay=${off};save();render()"` : ""}><span class="xs ${inM ? "" : "muted"}">${inM ? dd : ""}</span>${evs.map((x) => `<div class="xs" style="margin-top:3px;padding:2px 4px;border-radius:4px;background:${x.k === "int" ? "#e3f4ea" : x.k === "res" ? "#efe9fb" : "#fdeedf"}">${hm(x.s)} ${x.t.split(" · ")[0]}</div>`).join("")}${av.length ? `<div class="xs" style="margin-top:3px;padding:2px 4px;border-radius:4px;border:1px dashed #9fb3e8;background:#f3f6fd;color:#2b4aa0">가능 ${av.length}건</div>` : ""}</div>`; }).join("")}</div></div>`
+  : `<div class="cal" style="grid-template-columns:56px repeat(${cols.length},1fr)"><div class="hd"></div>${cols.map((i) => `<div class="hd">${days[i].split(" ")[1]}<b>${days[i].split("/")[1].split(" ")[0]}</b></div>`).join("")}
     <div>${Array.from({ length: H1 - H0 }, (_, i) => `<div class="tm" style="height:${hh}px">${H0 + i}:00</div>`).join("")}</div>
-    ${(v === "day" ? [today] : [0, 1, 2, 3, 4, 5, 6]).map((d) => `<div class="day">${Array.from({ length: H1 - H0 }, () => `<div class="hr"></div>`).join("")}
-      ${avail.filter((a) => a[0] === d).map(([, s, e]) => `<div class="ev av" style="top:${y(s)}px;height:${y(e) - y(s) - 2}px">가능 시간</div>`).join("")}
-      ${list.filter((x) => x.d === d).map((x) => `<div class="ev iv ${x.k}" style="top:${y(x.s)}px;height:${y(x.e) - y(x.s) - 2}px" onclick="toast('인터뷰 룸 입장은 시작 10분 전부터 가능합니다')"><b>${String(Math.floor(x.s)).padStart(2, "0")}:${x.s % 1 ? "30" : "00"}</b> ${x.t}</div>`).join("")}</div>`).join("")}</div>`}
-  <aside class="card tight col" style="gap:10px"><span class="h3">확정된 일정 <span class="muted small">${list.length}건</span></span>
-    ${list.map((x) => `<div class="col" style="gap:2px;border-top:1px solid #eef0f3;padding-top:8px"><span class="row small"><span class="dot" style="background:${x.k === "int" ? "var(--ok)" : x.k === "res" ? "var(--purple)" : "var(--orange)"}"></span><b>${days[x.d]} ${String(Math.floor(x.s)).padStart(2, "0")}:${x.s % 1 ? "30" : "00"}</b></span><span class="small">${x.t}</span>${role === "expert" ? `<span class="xs muted">${x.k === "int" ? "인터뷰 룸 · 시작 10분 전 입장" : x.k === "adv" ? "현장 주소는 하루 전 안내" : "결과 제출 마감"}</span>` : ""}</div>`).join("")}
-    <div class="sep"></div><span class="legend"><span><i class="dot" style="background:var(--ok)"></i>인터뷰</span><span><i class="dot" style="background:var(--purple)"></i>리서치</span><span><i class="dot" style="background:var(--orange)"></i>현장 자문</span><span><i class="dot" style="background:#e3eafb;border:1px dashed #9fb3e8"></i>가능 시간</span></span></aside></div>`;
+    ${cols.map((d) => `<div class="day">${Array.from({ length: H1 - H0 }, (_, i) => `<div class="hr addable" title="${days[d]} ${H0 + i}:00 가능 시간 추가" onclick="availModal('${role}',${d},${H0 + i})"></div>`).join("")}
+      ${ov.filter((a) => a.d === d).map(({ s, e }) => `<div class="ev" style="top:${y(s)}px;height:${y(e) - y(s) - 2}px;left:auto;right:2px;width:6px;padding:0;background:var(--ok);border-radius:3px;pointer-events:none" title="전문가와 겹치는 시간"></div>`).join("")}
+      ${avail.filter((a) => a.d === d).map((a) => `<div class="ev av" style="top:${y(a.s)}px;height:${y(a.e) - y(a.s) - 2}px;cursor:pointer" onclick="event.stopPropagation();availModal('${role}',null,null,'${a.id}')">가능 시간${a.who ? ` · ${a.who}` : ""}<div class="xs" style="opacity:.8">${hm(a.s)}–${hm(a.e)}</div></div>`).join("")}
+      ${list.filter((x) => x.d === d).map((x) => `<div class="ev iv ${x.k}" style="top:${y(x.s)}px;height:${y(x.e) - y(x.s) - 2}px" onclick="event.stopPropagation();toast('인터뷰 룸 입장은 시작 10분 전부터 가능합니다')"><b>${hm(x.s)}</b> ${x.t}</div>`).join("")}</div>`).join("")}</div>`}
+  <aside class="col" style="gap:12px">
+    <div class="card tight col" style="gap:8px"><div class="between"><span class="h3">${role === "client" ? "우리 팀 가능 시간" : "내 가능 시간"} <span class="muted small">${avail.length}건 · ${totalH}시간</span></span><button class="btn sm" onclick="availModal('${role}')">+ 추가</button></div>
+      ${avail.slice().sort((a, b) => a.d - b.d || a.s - b.s).map((a) => `<div class="row small" style="border-top:1px solid #eef0f3;padding-top:6px"><span style="flex:1"><b>${days[a.d]}</b> ${hm(a.s)}–${hm(a.e)}${a.who ? `<span class="xs muted"> · ${a.who}</span>` : ""}</span><button class="btn sm" onclick="availModal('${role}',null,null,'${a.id}')">수정</button></div>`).join("") || `<span class="xs muted">아직 올린 가능 시간이 없습니다.</span>`}
+      ${role === "client" ? `<div class="notice ${ov.length ? "n-ok" : "n-warn"} xs" style="margin-top:4px">${ov.length ? `전문가 가능 시간과 겹치는 시간 <b>${ov.length}개</b> (초록 막대) — 매니저가 이 중에서 인터뷰 일정을 제안합니다.` : "아직 전문가와 겹치는 시간이 없습니다. 시간을 더 올려 주시면 일정이 빨리 잡힙니다."}</div>${ov.slice(0, 4).map((o) => `<span class="xs">✓ ${days[o.d]} ${hm(o.s)}–${hm(o.e)}</span>`).join("")}` : ""}</div>
+    <div class="card tight col" style="gap:10px"><span class="h3">확정된 일정 <span class="muted small">${list.length}건</span></span>
+    ${list.map((x) => `<div class="col" style="gap:2px;border-top:1px solid #eef0f3;padding-top:8px"><span class="row small"><span class="dot" style="background:${x.k === "int" ? "var(--ok)" : x.k === "res" ? "var(--purple)" : "var(--orange)"}"></span><b>${days[x.d]} ${hm(x.s)}</b></span><span class="small">${x.t}</span>${role === "expert" ? `<span class="xs muted">${x.k === "int" ? "인터뷰 룸 · 시작 10분 전 입장" : x.k === "adv" ? "현장 주소는 하루 전 안내" : "결과 제출 마감"}</span>` : ""}</div>`).join("")}
+    <div class="sep"></div><span class="legend"><span><i class="dot" style="background:var(--ok)"></i>인터뷰</span><span><i class="dot" style="background:var(--purple)"></i>리서치</span><span><i class="dot" style="background:var(--orange)"></i>현장 자문</span><span><i class="dot" style="background:#e3eafb;border:1px dashed #9fb3e8"></i>가능 시간</span></span></div></aside></div>`;
 }
 
 // ───────────────────────────── 전문가 화면 ─────────────────────────────
@@ -1052,12 +1088,33 @@ function aQuick() {
 }
 
 // ───────────────────────────── 라우터 ─────────────────────────────
+function startPage() {
+  const roles = [["client", "고객사", "PE · 기업 담당자", "#1e46b8", ["홈 대시보드 · 프로젝트(유형별)", "전문가 직접 찾기 · 제외 기업 목록", "일정 · 가능 시간 추가", "인터뷰 노트 · 전체 검색 · 내보내기", "Quick Ask · 리서치 주문"]],
+    ["expert", "전문가", "현직 · 퇴직 전문가", "#1F8A8A", ["홈 · 요청 수락", "Quick Ask 답변 작성", "인터뷰 노트 공동 수정", "일정 · 가능 시간", "활동 등급 · 보상"]],
+    ["admin", "관리자", "룩센트 운영팀", "#B8860B", ["대시보드", "Quick Ask 검수", "이해상충 검사", "리서치 주문 처리", "활동 등급 정책"]]];
+  return `<div style="max-width:1080px;margin:0 auto;padding:56px 24px">
+    <div class="row" style="gap:10px">${LOGO("")}<span class="chip c-gray">클릭형 프로토타입</span></div>
+    <div class="h1" style="font-size:30px;margin-top:18px">Expert X 클릭형 프로토타입</div>
+    <p class="muted" style="margin:8px 0 28px;line-height:1.7">고객사 · 전문가 · 관리자 세 화면이 하나로 연결되어 있습니다. 역할을 골라 들어가고, 화면 오른쪽 아래 버튼으로 언제든 역할을 바꿀 수 있습니다.<br>한쪽에서 한 일(질문 등록, 답변 제출, 가능 시간 추가 등)이 다른 역할 화면에 바로 반영됩니다. 모든 데이터는 가상입니다.</p>
+    <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">${roles.map(([k, l, sub, c, items]) => `<a class="card col" href="#/${k}" style="gap:10px;border-top:4px solid ${c}"><div class="between"><b style="font-size:20px;color:${c}">${l}</b><span class="xs muted">${sub}</span></div>${items.map((x) => `<span class="small">· ${x}</span>`).join("")}<span class="btn primary" style="margin-top:8px;background:${c};border-color:${c};justify-content:center">${l} 화면으로 →</span></a>`).join("")}</div>
+    <div class="card tight" style="margin-top:20px;background:#fafbfc"><b class="small">따라가 보기</b><div class="col small" style="gap:4px;margin-top:6px">
+      <span>① 고객사 › 인터뷰 › 일정 · 가능 시간 — 빈 칸을 눌러 가능 시간 추가 → 전문가와 겹치는 시간 확인</span>
+      <span>② 전문가 › Quick Ask — 질문에 답변 제출 → 관리자 › Quick Ask 검수에서 통과 → 고객사 › Quick Ask에서 채택</span>
+      <span>③ 고객사 › 노트 보관함 — '리드타임' 검색 → 노트 열기 → 내보내기(Word · Excel · PDF)</span>
+      <span>④ 고객사 › 전문가 찾기 › 제외 기업 목록 — 회사 추가 → 직접 찾기 후보에서 자동 제외 → 관리자 › 이해상충 검사</span></div></div>
+  </div>`;
+}
 function render() {
-  const raw = location.hash.slice(1) || "/client";
+  const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
   const role = path.startsWith("/admin") ? "admin" : path.startsWith("/expert") ? "expert" : "client";
   const seg = path.split("/");
   let body;
+  if (path === "/start" || path === "/") {
+    $("#app").innerHTML = startPage();
+    $("#roles").innerHTML = `<span>역할 선택</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}">${l}</a>`).join("")}`;
+    document.title = "Expert X · 클릭형 프로토타입"; window.scrollTo(0, 0); render.last = path; return;
+  }
   if (role === "client") {
     body = path === "/client" ? cHome() : path === "/client/projects" ? cProjects(q) : path === "/client/find" ? cFind() : path === "/client/exclude" ? cExclude() : path === "/client/request" ? cRequest()
       : path === "/client/schedule" ? cSchedule() : path === "/client/notes" ? cNotes() : seg[2] === "notes" ? noteView(seg[3], "client")
@@ -1072,7 +1129,7 @@ function render() {
     body = path === "/admin/tiers" ? aTiers() : path === "/admin/conflicts" ? aConflicts() : path === "/admin/research" ? aResearch() : path === "/admin/quickask" ? aQuick() : aHome();
     $("#app").innerHTML = shellAdmin(path, body);
   }
-  $("#roles").innerHTML = `<span>클릭형 프로토타입</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}" class="${role === k ? "on" : ""}">${l}</a>`).join("")}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
+  $("#roles").innerHTML = `<a href="#/start" title="처음 화면" style="font-weight:600">⌂ 처음</a><span>역할</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}" class="${role === k ? "on" : ""}">${l}</a>`).join("")}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
   document.title = `Expert X · ${role === "client" ? "고객사" : role === "expert" ? "전문가" : "관리자"} · 클릭형 프로토타입`;
   if ($("#ea-pv")) eaPreview();
   const hl = q.get("hl"); if (hl && (seg[2] === "notes") && seg[3]) setTimeout(() => hlNote(hl), 30);
