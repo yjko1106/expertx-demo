@@ -1818,13 +1818,13 @@ function render() {
   let body;
   if (path === "/home") {
     $("#app").innerHTML = homePage();
-    $("#roles").innerHTML = `<span>데모</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}">${l}</a>`).join("")}`;
+    $("#roles").innerHTML = `<a href="#/home" class="on">홈페이지</a><span>데모</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}">${l}</a>`).join("")}`;
     if (location.search.includes("shot")) $("#roles").style.display = "none";
     document.title = "Expert X · 검증된 산업 전문가 네트워크"; window.scrollTo(0, 0); render.last = path; return;
   }
   if (path === "/start" || path === "/") {
     $("#app").innerHTML = startPage();
-    $("#roles").innerHTML = `<span>역할 선택</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}">${l}</a>`).join("")}`;
+    $("#roles").innerHTML = `<a href="#/home">홈페이지</a><span>역할 선택</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}">${l}</a>`).join("")}`;
     document.title = "Expert X · 클릭형 프로토타입"; window.scrollTo(0, 0); render.last = path; return;
   }
   if (role === "client") {
@@ -1846,7 +1846,7 @@ function render() {
       : path === "/admin/by-expert" ? aByExpert() : path === "/admin/settings" ? aSettings() : path.startsWith("/admin/users") ? aUsers() : path === "/admin/industries" ? aIndustries() : aHome();
     $("#app").innerHTML = shellAdmin(path, body);
   }
-  $("#roles").innerHTML = `<a href="#/home" title="홈페이지">🌐</a><a href="#/start" title="처음 화면" style="font-weight:600">⌂ 처음</a><span>역할</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}" class="${role === k ? "on" : ""}">${l}</a>`).join("")}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
+  $("#roles").innerHTML = `<a href="#/home" title="홈페이지">홈페이지</a><a href="#/start" title="처음 화면" style="font-weight:600">⌂ 처음</a><span>역할</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}" class="${role === k ? "on" : ""}">${l}</a>`).join("")}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
   document.title = `Expert X · ${role === "client" ? "고객사" : role === "expert" ? "전문가" : "관리자"} · 클릭형 프로토타입`;
   if ($("#ea-pv")) eaPreview();
   const hl = q.get("hl"); if (hl && (seg[2] === "notes") && seg[3]) setTimeout(() => hlNote(hl), 30);
