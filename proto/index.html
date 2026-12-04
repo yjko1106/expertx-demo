@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expert X · 클릭형 프로토타입 (2026-12-04)</title>
+<title>Expert X · 클릭형 프로토타입 (2026-12-04)</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231F7A4D'/%3E%3Cpath d='M4 4h4.5l11.5 16h-4.5z' fill='%23fff'/%3E%3Cpath d='M15.5 4H20l-5.5 8H10z' fill='%23fff'/%3E%3Cpath d='M10 12h4.5L8.5 20H4z' fill='%233BA3F0'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -79,6 +79,9 @@ table.t tr.click:hover td{background:var(--brand-soft);cursor:pointer}
 .subnav a.on{border-color:var(--brand);color:var(--brand);font-weight:500}
 .logo{display:flex;align-items:center;gap:10px}
 .logo .w{font-family:Montserrat,'Arial Black',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em;line-height:1}
+.logo .lt{background:#1F7A4D;border-radius:7px;padding:5px 11px 4px;display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
+.logo .lt .w{color:#fff;font-size:17px;display:flex;align-items:center}
+.logo .lt .tg{font-family:Georgia,'Times New Roman',serif;font-size:9.5px;color:#fff;align-self:flex-end;white-space:nowrap;line-height:1}
 .logo .sub{background:#eef0f3;color:var(--muted);font-size:11px;border-radius:6px;padding:2px 6px;font-weight:500}
 .badge-n{background:var(--orange);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 6px;line-height:17px}
 /* admin */
@@ -504,7 +507,8 @@ const tierChip = (k) => { const t = tierOf(k); return `<span class="chip" style=
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400); }
 function modal(html) { $("#modal").innerHTML = html ? `<div class="modal-bg" onclick="if(event.target===this)modal('')"><div class="modal">${html}</div></div>` : ""; }
 const go = (h) => { location.hash = h; };
-const LOGO = (sub, dark) => `<a class="logo" href="#/${sub === "관리자" ? "admin" : sub === "전문가" ? "expert" : "client"}"><span class="row" style="gap:3px"><span class="w" style="color:${dark ? "#fff" : "#111318"}">EXPERT</span><svg height="17" viewBox="0 0 22 24"><path d="M2.2 1.5H8.4L19.8 22.5H13.6Z" fill="#9CCBF5"/><path d="M13.6 1.5H19.8L8.4 22.5H2.2Z" fill="#4DA3EE"/></svg></span>${sub ? `<span class="sub" style="${dark ? "background:rgba(255,255,255,.1);color:#c9ced8" : ""}">${sub}</span>` : ""}</a>`;
+const XMARK = (h) => `<svg height="${h}" viewBox="0 0 24 24" style="margin-left:2px"><path d="M2 2h6l14 20h-6z" fill="#fff"/><path d="M16 2h6l-7 10H9z" fill="#fff"/><path d="M9 12h6L8 22H2z" fill="#3BA3F0"/></svg>`;
+const LOGO = (sub, dark) => `<a class="logo" href="#/${sub === "관리자" ? "admin" : sub === "전문가" ? "expert" : "client"}"><span class="lt"><span class="w">EXPERT${XMARK(15)}</span><span class="tg">Expert Network</span></span>${sub ? `<span class="sub" style="${dark ? "background:rgba(255,255,255,.1);color:#c9ced8" : ""}">${sub}</span>` : ""}</a>`;
 
 // ───────────────────────────── 레이아웃 ─────────────────────────────
 const CNAV = [
@@ -528,7 +532,7 @@ const ENAV = [
 const ANAV = [
   { t: "", items: [["/admin", "대시보드"]] },
   { t: "처리 대기", items: [["/admin/requests", "고객 요청"], ["/admin/exceptions", "예외 대기열"], ["/admin/quickask", "Quick Ask 검수"], ["/admin/conflicts", "이해상충 검사"], ["/admin/briefs", "인터뷰 설계서 검수"]] },
-  { t: "고객 · 프로젝트", items: [["/admin/projects", "고객별 현황"], ["/admin/schedule", "스케줄"]] },
+  { t: "고객 · 프로젝트", items: [["/admin/projects", "고객별 현황"], ["/admin/angles", "섭외 앵글 현황"], ["/admin/schedule", "스케줄"]] },
   { t: "서비스 진행", items: [["/admin/meetings", "인터뷰 · 노트"], ["/admin/transcribe", "녹음 전사"], ["/admin/research", "리서치 주문"], ["/admin/deliverables", "전문가 제출물"], ["/admin/hypotheses", "가설 검증 · IC 메모"]] },
   { t: "전문가", items: [["/admin/experts", "전문가 DB"], ["/admin/referrals", "추천 네트워크"], ["/admin/tiers", "활동 등급 정책"]] },
   { t: "정산", items: [["/admin/by-expert", "전문가별 정산"], ["/admin/settings", "과금 정책"]] },
@@ -1212,7 +1216,7 @@ function cRequest() {
     <div class="card col" style="gap:12px"><span class="h2">1. 유형</span><div class="grid g3" style="gap:10px">${RQ_TYPES.map(([k, l, d, c]) => `<button class="opt ${r.type === k ? "on" : ""}" style="${r.type === k ? `border-color:${c}` : ""}" onclick="S.rq.type='${k}';save();render()"><b style="color:${c}">${l}</b><span class="xs muted">${d}</span></button>`).join("")}</div></div>
     <div class="card col" style="gap:12px"><span class="h2">2. 찾는 전문가</span>
       <label class="f">찾는 전문가 (문장으로)${ta("need", 3, "예: 이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외")}</label>
-      <div class="grid g2"><label class="f">프로젝트<select class="input" onchange="S.rq.txt.proj=this.value;const m=metaOf(this.value);S.rq.sel.stage=m.stage?[m.stage]:[];S.rq.sel.role=m.rel?[m.rel]:[];S.rq.txt.from='';save();render();toast('프로젝트에 저장된 단계 · 관계 · 제외 기업을 불러왔습니다')">${PROJECTS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? "selected" : ""}>${p.name} · ${p.topic}</option>`).join("")}</select></label><label class="f">유형<select class="input" onchange="S.rq.type=this.value;save();render()">${RQ_TYPES.map(([k, l]) => `<option value="${k}" ${r.type === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div></div>
+      <div class="grid g2"><label class="f">프로젝트<select class="input" onchange="S.rq.txt.proj=this.value;const m=metaOf(this.value);S.rq.sel.stage=m.stage?[m.stage]:[];S.rq.sel.role=m.rel?[m.rel]:[];S.rq.txt.from='';save();render();toast('프로젝트에 저장된 단계 · 관계 · 제외 기업을 불러왔습니다')">${PROJECTS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? "selected" : ""}>${p.name} · ${p.topic}</option>`).join("")}</select></label><label class="f">유형<select class="input" onchange="S.rq.type=this.value;save();render()">${RQ_TYPES.map(([k, l]) => `<option value="${k}" ${r.type === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>${angOf(proj.id).length ? `<label class="f">섭외 앵글 <span class="xs muted" style="font-weight:400">선택 시 대상 회사 · 직책 · Vetting Questions가 함께 전달됩니다</span><select class="input" onchange="rqAngle(this.value)"><option value="">선택 안 함</option>${angOf(proj.id).map((a) => `<option value="${a.id}" ${r.txt.angle === a.id ? "selected" : ""}>#${a.no} ${esc(a.name)} · 확보 ${cnt(proj.id, a.id)}/${a.need}</option>`).join("")}</select>${r.txt.angle && angOf(proj.id).find((a) => a.id === r.txt.angle) ? `<span class="xs muted">VQ: ${angOf(proj.id).find((a) => a.id === r.txt.angle).vq.map((q, i) => `${i + 1}) ${esc(q)}`).join(" ")}</span>` : ""}</label>` : ""}</div>
     <div class="card col" style="gap:0"><div class="between" style="margin-bottom:6px"><span class="h2">3. 프로젝트 · 니즈 이해를 돕는 정보</span><span class="xs muted">공통 · 모든 유형</span></div>
       <label class="f" style="padding:10px 0">대상 회사 사업 영역 <span class="xs muted" style="font-weight:400">회사명 없이 · 예: 하이니켈 NCM 양극재, 국내 2개 공장</span><input class="input" value="${esc(r.txt.biz || "")}" placeholder="회사명은 적지 않아도 됩니다" onchange="S.rq.txt.biz=this.value;save();render()"></label>
       <label class="f" style="padding:10px 0;border-top:1px solid #eef0f3">검증하고 싶은 가설 · 핵심 질문 <span class="xs muted" style="font-weight:400">최대 3개 · 인터뷰 설계와 후보 선정에 씁니다</span>${ta("hyp", 3, "H1. 대상 회사는 원료 조달 단가에서 경쟁사 대비 우위가 있다&#10;H2. …")}</label>
@@ -1225,7 +1229,7 @@ function cRequest() {
   <aside class="col" style="gap:12px;position:sticky;top:120px">
     <div class="card col" style="gap:10px"><span class="h3">요청 요약 · 매니저가 받는 내용</span>
       <div class="col" style="gap:4px"><div class="row xs"><span class="muted">정보 충실도</span><b style="margin-left:auto;color:${pc >= 60 ? "var(--ok)" : "var(--warn)"}">${pc}%</b></div><div class="bar"><span style="width:${pc}%;background:${pc >= 60 ? "var(--ok)" : "var(--orange)"}"></span></div><span class="xs muted">${pc >= 60 ? "충분합니다 · 추천 정확도가 높아집니다" : "가설 · 단계 · 관점을 더 알려 주시면 후보가 더 정확해집니다"}</span></div>
-      <div class="small"><span class="chip ${SVC[r.type].c}">${T[1]}</span> <b>${proj.name}</b></div>
+      <div class="small"><span class="chip ${SVC[r.type].c}">${T[1]}</span> <b>${proj.name}</b>${r.txt.angle && angOf(proj.id).find((a) => a.id === r.txt.angle) ? ` <span class="chip c-gray">앵글 #${angOf(proj.id).find((a) => a.id === r.txt.angle).no}</span>` : ""}</div>
       <span class="small" style="line-height:1.6">${esc(r.txt.need) || '<span class="muted">찾는 전문가를 적어 주세요</span>'}</span>
       ${r.txt.biz ? `<span class="xs"><b>사업 영역</b> ${esc(r.txt.biz)}</span>` : ""}${r.txt.hyp ? `<span class="xs" style="white-space:pre-wrap"><b>가설</b> ${esc(r.txt.hyp)}</span>` : ""}
       ${lines.map(([t, v]) => `<span class="xs"><b>${t}</b> ${v.join(" · ")}</span>`).join("")}
@@ -2021,7 +2025,7 @@ function bLiveGo(bid, i, j) { bLiveKeep(bid, i); if (j === -99) { modal(""); ren
 function eBriefs() {
   const bs = allBriefs().filter((b) => ["shared", "done"].includes(b.st) && (b.me || b.id.startsWith("n")));
   return `<div class="xs muted">인터뷰</div><div class="h1">인터뷰 준비 자료</div><p class="muted small" style="margin:4px 0 16px">인터뷰 전에 Scope와 질문을 미리 보고, 데이터 시트를 채워 주시면 인터뷰가 짧고 정확해집니다. 데이터 시트를 제출하면 사례비가 가산됩니다.</p>
-  <div class="col" style="gap:10px">${bs.map((b) => `<a class="card row" style="gap:14px;justify-content:space-between" href="#/expert/briefs/${b.id}"><div class="col" style="gap:3px"><b>${PROJECTS.find((p) => p.id === b.p).topic}</b><span class="xs muted">고객 유형 · 투자사 (고객사명 비공개) · ${b.at} · 질문 ${qsOf(b).length}개</span></div><div class="row" style="gap:6px">${(S.sheetSent || {})[b.id] ? `<span class="chip c-ok">데이터 시트 제출</span>` : `<span class="chip c-warn">데이터 시트 입력 대기 · +${won(150000)}</span>`}<span class="chip ${BST[b.st][1]}">${b.st === "done" ? "인터뷰 완료" : "준비 중"}</span></div></a>`).join("") || `<div class="empty">공유된 준비 자료가 없습니다.</div>`}</div>`;
+  <div class="col" style="gap:10px">${bs.map((b) => `<a class="card row" style="gap:14px;justify-content:space-between" href="#/expert/briefs/${b.id}"><div class="col" style="gap:3px"><b>${PROJECTS.find((p) => p.id === b.p).topic}</b><span class="xs muted">고객 유형 · 투자사 (고객사명 비공개) · ${b.at} · 질문 ${qsOf(b).length}개</span></div><div class="row" style="gap:6px">${(S.sheetSent || {})[b.id] ? `<span class="chip c-ok">데이터 시트 제출</span>` : `<span class="chip c-warn">데이터 시트 입력 대기 · +${won(150000)}</span>`}<span class="chip ${BST[b.st][1]}">${b.st === "done" ? "인터뷰 완료" : "준비 중"}</span></div></a>`).join("") || `<div class="empty">공유된 준비 자료가 없습니다.</div>`}</div>${eWritten()}`;
 }
 function eBrief(id) {
   const b = briefOf(id); if (!b || !["shared", "done"].includes(b.st)) return `<a class="small" style="color:var(--brand)" href="#/expert/briefs">← 인터뷰 준비 자료</a><div class="empty" style="margin-top:12px">아직 공유되지 않은 자료입니다.</div>`;
@@ -2052,6 +2056,204 @@ function aBriefs() {
     <div class="row" style="justify-content:flex-end;gap:6px">${(S.bCustom || {})[b.id] ? `<span class="chip c-ok">맞춤 설계 주문 포함</span>` : ""}<button class="btn sm primary" onclick="S.bst={...(S.bst||{}),'${b.id}':'confirm'};save();render();toast('검수 완료 · 고객에게 확인을 요청했습니다')">검수 완료 → 고객 확인 요청</button></div></div>`; }).join("") || `<div class="empty">검수 대기 중인 설계서가 없습니다.</div>`}</div>
   ${cus.length ? `<div class="h2" style="margin:20px 0 10px">컨설턴트 맞춤 설계 주문</div><div class="card" style="padding:0;overflow:hidden"><table class="t"><tbody>${cus.map(([id, st]) => { const b = briefOf(id); return b ? `<tr><td><b>${PROJECTS.find((x) => x.id === b.p).name}</b> · ${b.who}</td><td class="small">${krw(0.5)}</td><td><span class="chip c-brand">${st}</span></td><td style="text-align:right"><button class="btn sm" onclick="S.bCustom['${id}']='완료';save();render()">완료 처리</button></td></tr>` : ""; }).join("")}</tbody></table></div>` : ""}
   ${sheets.length ? `<div class="h2" style="margin:20px 0 10px">전문가 데이터 시트</div><div class="card" style="padding:0;overflow:hidden"><table class="t"><tbody>${sheets.map(([id, at]) => { const b = briefOf(id); return b ? `<tr><td><b>${b.who}</b> · ${PROJECTS.find((x) => x.id === b.p).name}</td><td class="xs">${BSHEET.map(([k, l]) => (S.sheet[id] || {})[k + "_0"] ? `${l.split(" (")[0]} ${S.sheet[id][k + "_0"]}` : "").filter(Boolean).join(" · ")}</td><td class="xs muted">제출 ${at}</td><td><span class="chip c-ok">사례비 +${won(150000)}</span></td></tr>` : ""; }).join("")}</tbody></table></div>` : ""}`;
+}
+
+// ═════════════════════ 섭외 앵글 · 후보 풀 · 정산 · 서면 후속 질문 · 확인 필요 사항 ═════════════════════
+// 엑셀 'Expert Pool List' 구조(앵글 Scope · 전문가 풀 · 정산 · 서면답변 · 인터뷰 필요사항)를 웹으로 · 모든 내용은 가상
+const FX = { usd: 1400, date: "2026-12-01" };
+const ANGLES_INIT = {
+  falcon: [
+    { id: "a1", no: "1", name: "셀사 구매 (최종 고객)", view: "cu", hyp: [0, 1], need: 3, cos: ["다온배터리", "셀사 B", "해외 셀사 C"], pos: "양극재 구매 · SCM 팀장급 이상, R&D 스펙 승인 담당", vq: ["전체 양극재 구매 중 공급사별 비중은 어느 정도이며, 최근 3년간 어떻게 바뀌었나요?", "국내 양극재 업체 중 실제 매입 경험이 있는 곳과 거래 경험(품질 · 납기 · 가격)은 어떠셨나요?", "공급사 교체 시 인증 절차와 기간은 어떻게 되나요?"] },
+    { id: "a2", no: "2", name: "양극재 경쟁사", view: "ob", hyp: [0], need: 3, cos: ["한결케미칼", "경쟁사 B", "경쟁사 C"], pos: "생산기술 · 기술영업 · 사업기획", vq: ["국내 양극재 업계의 원료 장기계약 비중과 업체별 차이는 어떻게 되나요?", "하이니켈 소성 공정의 수율 차이는 어디서 생기나요?", "최근 증설 · 라인 정리 사례와 그 배경은 무엇인가요?", "업계 전반의 가공 마진 방향은 어떻게 보시나요?"] },
+    { id: "a3", no: "3", name: "전구체 공급사", view: "su", hyp: [2], need: 2, cos: ["세온머티리얼즈", "전구체 공급사 Y", "중국 전구체사"], pos: "영업 · 사업기획", vq: ["'27년까지 국내 양극재사 대상 전구체 공급 여력은 충분한가요?", "전구체 외부 조달 단가는 내재화 대비 어느 정도 차이가 나나요?", "장기 공급계약의 물량 보장 조건은 어떻게 되나요?"] },
+    { id: "a4", no: "4", name: "원료 트레이더 · 수입사", view: "su", hyp: [0], need: 2, cos: ["리튬 트레이딩사", "니켈 MHP 수입사"], pos: "구매 · 소싱", vq: ["리튬 · 니켈 장기계약과 스팟 가격 차이는 최근 어떻게 움직였나요?", "메탈 연동 공식(지표 · 래그)은 업계에서 어떻게 정해지나요?"] },
+    { id: "a5", no: "5", name: "대상 회사 전직 (내부자)", view: "in", hyp: [0, 2], need: 2, cos: ["누리머티리얼즈"], pos: "구매 · 생산 · 사업기획 (퇴직 3년 초과만)", vq: ["재직 당시 원료 조달 구조와 경쟁사 대비 강약점은 무엇이었나요?", "증설 계획 수립 시 가장 큰 제약은 무엇이었나요?"] },
+    { id: "a6", no: "6", name: "해외 수요처", view: "cu", hyp: [1], need: 1, cos: ["유럽 셀사 D", "북미 셀사 E"], pos: "Procurement · Quality", vq: ["Are you able to discuss how Korean cathode suppliers compare with Chinese suppliers on quality and price?"] },
+  ],
+};
+const ANG_NOTE_INIT = { falcon: "제품 타깃: 하이니켈 NCM 양극재 · 전문가 요건: 현직 또는 최근 2–3년 이내 재직 경험 우선 · 대상 회사명은 전문가에게 말하지 않음" };
+const CSRC = { x: ["Expert X", "c-brand"], nb: ["Northbridge (외부)", "c-gray"], pv: ["Peakview (외부)", "c-gray"] };
+const CST = [["cand", "후보", "c-gray"], ["pick", "선택 · 섭외 중", "c-warn"], ["sched", "일정 확정", "c-brand"], ["done", "완료", "c-ok"], ["2nd", "완료 · 2차 요청", "c-ok"], ["drop", "제외", "c-gray"]];
+const CANDS_INIT = [
+  { id: "c1", p: "falcon", ang: "a1", src: "x", code: "EX-0003", co: "다온배터리", yrs: 4, pos: "구매본부 상무", cost: [0.9, "cr"], date: "11/24", prev: 1, st: "done", min: 62, bio: "국내 대형 셀사 구매본부에서 양극재 · 원료 장기계약 협상을 10년 이상 총괄. 공급사 인증 위원.", vqa: ["1순위 공급사 50–60%, 2순위 25–30%. 3년 전보다 1순위 비중이 10%p 낮아짐", "국내 3사와 거래. 품질은 대등, 납기 안정성에서 차이", "인증 18–24개월, 라인 재검증 비용 커서 교체 드묾"] },
+  { id: "c2", p: "falcon", ang: "a1", src: "x", code: "EX-0164", co: "다온배터리", yrs: 2, pos: "SCM 기획 차장", cost: [0.6, "cr"], date: "12/02", prev: 0, st: "pick", bio: "셀사 SCM 기획 · 양극재 수급 계획 담당 (전문가 E).", vqa: ["논의 가능", "논의 가능", "논의 가능"] },
+  { id: "c3", p: "falcon", ang: "a1", src: "nb", code: "NB-2231", co: "셀사 B", yrs: 0, pos: "구매팀장", cost: [1000, "usd"], date: "12/03", prev: 0, st: "cand", bio: "Currently Head of Cathode Procurement at a Korean cell maker (since 2021). Previously materials sourcing at a chemical company.", vqa: ["공급사 3곳 운영, 비중은 대략 논의 가능", "논의 가능", "인증 기간 · 절차 상세 논의 가능"] },
+  { id: "c4", p: "falcon", ang: "a1", src: "pv", code: "PV-118", co: "해외 셀사 C", yrs: 1, pos: "Procurement Manager", cost: [1.25, "cu"], date: "12/03", prev: 0, st: "cand", bio: "Former procurement manager at a European cell plant (2019–2025), responsible for cathode supplier qualification.", vqa: ["Can discuss supplier share ranges", "Experience with two Korean suppliers", "Qualification takes 12–18 months in EU plants"] },
+  { id: "c5", p: "falcon", ang: "a2", src: "x", code: "EX-0211", co: "경쟁사 B", yrs: 5, pos: "구매팀장", cost: [1.2, "cr"], date: "11/28", prev: 0, st: "done", min: 61, bio: "양극재 기업 구매 · 원료 전략 15년 (전문가 C).", vqa: ["대형사 70% 안팎, 중견사 60% 이하", "소성 온도 관리 · 원료 품위 차이가 수율 2–3%p 차이로", "'24년 미드니켈 라인 1개를 하이니켈로 전환", "소폭 축소 (10% 이내)"] },
+  { id: "c6", p: "falcon", ang: "a2", src: "x", code: "EX-0137", co: "한결케미칼", yrs: 0, pos: "공정기술 팀장", cost: [0.8, "cr"], date: "11/26", prev: 0, st: "cand", bio: "하이니켈 소성 공정 수율 개선 담당 (현직).", vqa: ["—", "—", "—", "—"] },
+  { id: "c7", p: "falcon", ang: "a2", src: "nb", code: "NB-2307", co: "한결케미칼", yrs: 4, pos: "생산팀장", cost: [1100, "usd"], date: "12/01", prev: 0, st: "sched", at: "12/09 (수) 15:00", bio: "Former production team leader at a Korean cathode maker (2010–2022). Led high-nickel line ramp-up.", vqa: ["논의 가능", "소성 수율 상세 논의 가능", "'21–'22 증설 경험", "논의 가능"] },
+  { id: "c8", p: "falcon", ang: "a2", src: "pv", code: "PV-131", co: "한결케미칼", yrs: 4, pos: "생산팀장 (前)", cost: [90, "man"], date: "12/02", prev: 0, st: "cand", dup: "c7", bio: "한결케미칼 생산팀장 출신 (2010–2022). 하이니켈 라인 증설 담당.", vqa: ["논의 가능", "논의 가능", "논의 가능", "논의 가능"] },
+  { id: "c9", p: "falcon", ang: "a3", src: "x", code: "EX-0004", co: "세온머티리얼즈", yrs: 2, pos: "원자재 구매 팀장", cost: [1.2, "cr"], date: "12/01", prev: 0, st: "sched", at: "12/10 (목) 10:00", bio: "전구체 · 니켈 MHP 조달 경험 10년 이상.", vqa: ["'27년 국내 수요 대비 70–80% 수준으로 빠듯", "외부 조달이 톤당 5–8% 비쌈 (추정)", "3년 계약 · 물량 80% 보장 관행"] },
+  { id: "c10", p: "falcon", ang: "a3", src: "pv", code: "PV-140", co: "중국 전구체사", yrs: 0, pos: "Overseas Sales Director", cost: [900, "usd"], date: "12/03", prev: 0, st: "cand", bio: "Overseas sales director at a Chinese precursor maker, covering Korean customers (English only).", vqa: ["논의 가능 (영어)", "가격 범위 논의 가능", "—"] },
+  { id: "c11", p: "falcon", ang: "a4", src: "x", code: "EX-0298", co: "리튬 트레이딩사", yrs: 5, pos: "원료 구매 이사", cost: [0.97, "cr"], date: "11/20", prev: 1, st: "2nd", min: 58, note: "falcon-d", bio: "배터리 원료 구매 20년 · 리튬 / 전구체 장기계약 협상 담당 (전문가 D).", vqa: ["장기계약가가 스팟 대비 '23년 +15%, '25년 −5% 안팎", "분기 평균 LME 연동, 래그 1개월"] },
+  { id: "c12", p: "falcon", ang: "a5", src: "x", code: "EX-0118", co: "누리머티리얼즈", yrs: 2, pos: "사업기획 상무", cost: [1.5, "cr"], date: "11/25", prev: 0, st: "cand", bio: "양극재 사업 전략 · 증설 의사결정 경험.", vqa: ["—", "—"] },
+  { id: "c13", p: "falcon", ang: "a5", src: "nb", code: "NB-2410", co: "누리머티리얼즈", yrs: 5, pos: "생산부장", cost: [1.25, "cu"], date: "12/02", prev: 0, st: "pick", bio: "Former production manager at the target-like company (2008–2021).", vqa: ["원료 구조 일반론 논의 가능", "증설 제약 논의 가능"] },
+];
+const GAPS_INIT = [
+  { id: "g1", p: "falcon", topic: "경쟁사 생산 이력", bg: "국내 양극재 3사 증설 · 라인 정리 시기와 사유", need: "경쟁사 B '24년 미드니켈 라인 전환 사유 확인", ang: "a2", owner: "김서연", st: "solved", ev: "전문가 C(EX-0211): 하이니켈 수요 이동 대응 · 가동률 60% 미만 라인 전환" },
+  { id: "g2", p: "falcon", topic: "원료 조달 단가", bg: "대상 회사 원가 우위(H1) 검증", need: "전구체 외부 조달 단가 차이 (내재화 대비 %)", ang: "a3", owner: "김서연", st: "sent" },
+  { id: "g3", p: "falcon", topic: "고객 구조", bg: "고객 락인(H2) 검증", need: "셀사별 2순위 공급사 비중 변화 ('23–'26)", ang: "a1", owner: "박지훈", st: "open" },
+  { id: "g4", p: "falcon", topic: "증설 실현성", bg: "'27년 증설(H3) — 미확인 가설", need: "대상 회사 소성 라인 수율 · 증설 시 전구체 확보 계획", ang: "a5", owner: "김서연", st: "open" },
+];
+const WRIT_INIT = [{ id: "w1", c: "c11", q: "인터뷰에서 말씀하신 장기계약 · 스팟 비중을 원료별로 적어 주실 수 있을까요?", rows: ["리튬 (수산화리튬)", "니켈 (MHP · 황산니켈)", "코발트"], cols: ["장기계약 비중", "스팟 비중", "비고"], ans: { "0_0": "65%", "0_1": "35%", "0_2": "'25 하반기 스팟 확대", "1_0": "70%", "1_1": "30%", "2_0": "80%", "2_1": "20%" }, st: "answered", at: "12/02" }];
+const angOf = (pid) => [...(ANGLES_INIT[pid] || []), ...((S.angAdd || {})[pid] || [])].map((a) => ({ ...a, ...((S.angEd || {})[a.id] || {}) }));
+const candsOf = (pid) => [...CANDS_INIT, ...(S.cands || [])].filter((c) => c.p === pid).map((c) => ({ ...c, ...((S.cEd || {})[c.id] || {}) }));
+const gapsOf = (pid) => [...GAPS_INIT, ...(S.gaps || [])].filter((g) => g.p === pid).map((g) => ({ ...g, ...((S.gEd || {})[g.id] || {}) }));
+const writsOf = () => [...WRIT_INIT, ...(S.writs || [])].map((w) => ({ ...w, ...((S.wEd || {})[w.id] || {}) }));
+const costKrw = (c) => { const [v, u] = c.cost; return u === "cr" ? v * KRW_PER_CR : u === "cu" ? v * KRW_PER_CR : u === "usd" ? v * FX.usd : v * 1e4; };
+const costOrig = (c) => { const [v, u] = c.cost; return u === "cr" ? `${v} cr/h` : u === "cu" ? `${v} CU/h` : u === "usd" ? `$${v.toLocaleString()}/h` : `${v}만원/h`; };
+const manw = (n) => `${Math.round(n / 1e4).toLocaleString()}만원`;
+const yrsKo = (y) => (y === 0 ? "현직" : `전직 · 퇴직 ${y}년`);
+function candConflict(c) { const r = exclRules(c.p).find((x) => x.co === c.co); if (!r) return null; const s = EXCL_SCOPES.find((x) => x[0] === r.scope); return c.yrs <= s[2] ? `제외 기업 (${r.co} · ${s[1]})` : null; }
+function angConflict(a, pid) { return a.cos.map((co) => { const r = exclRules(pid).find((x) => x.co === co); return r ? [co, EXCL_SCOPES.find((x) => x[0] === r.scope)[1]] : null; }).filter(Boolean); }
+const cnt = (pid, aid) => candsOf(pid).filter((c) => c.ang === aid && ["pick", "sched", "done", "2nd"].includes(c.st) && !candConflict(c)).length;
+const projQ = () => new URLSearchParams(location.hash.split("?")[1] || "");
+
+function cProjectTabs(id) {
+  const full = cProject(id); const mk = '<div class="grid g4" style="margin-bottom:14px">'; const k = full.indexOf(mk); if (k < 0) return full;
+  const tab = projQ().get("tab") || "board"; const nA = angOf(id).length, nC = candsOf(id).length, nG = gapsOf(id).filter((g) => g.st !== "solved").length;
+  const bar = `<div class="tabs" style="margin-bottom:14px">${[["board", "보드"], ["angles", `섭외 앵글 · 후보 풀 <span class="xs muted">${nA} · ${nC}</span>`], ["gaps", `확인 필요 · 서면 질문${nG ? ` <span class="badge-n">${nG}</span>` : ""}`], ["bill", "정산"]].map(([t, l]) => `<a class="${tab === t ? "on" : ""}" href="#/client/projects/${id}${t === "board" ? "" : `?tab=${t}`}">${l}</a>`).join("")}</div>`;
+  if (tab === "board") return full.slice(0, k) + bar + full.slice(k);
+  return full.slice(0, k) + bar + (tab === "angles" ? pAngles(id) : tab === "gaps" ? pGaps(id) : pBill(id));
+}
+function pAngles(pid) {
+  const as = angOf(pid); const cs = candsOf(pid); const ext = cs.filter((c) => c.src !== "x").length; const sel = S.cmp || [];
+  if (!as.length) return `<div class="card empty" style="padding:40px;text-align:center">아직 섭외 앵글이 없습니다. 가설과 대상 회사로 AI가 앵글 · Vetting Question 초안을 만들어 드립니다.<div style="margin-top:12px"><button class="btn primary" onclick="angAI('${pid}')">AI로 앵글 초안 만들기</button></div></div>`;
+  const note = (S.angNote || {})[pid] ?? ANG_NOTE_INIT[pid] ?? "";
+  return `<div class="grid g4" style="margin-bottom:12px">${kpi("섭외 앵글", `${as.length}개`, `충족 ${as.filter((a) => cnt(pid, a.id) >= a.need).length} · 부족 ${as.filter((a) => cnt(pid, a.id) < a.need).length}`)}${kpi("후보 풀", `${cs.length}명`, `Expert X ${cs.length - ext} · 외부 ENS ${ext}`)}${kpi("인터뷰 완료", `${cs.filter((c) => ["done", "2nd"].includes(c.st)).length}건`, `일정 확정 ${cs.filter((c) => c.st === "sched").length}건`)}${kpi("확인 필요", `${cs.filter((c) => candConflict(c) || c.dup).length}건`, "제외 기업 · 중복 후보")}</div>
+  <div class="card tight row" style="gap:10px;margin-bottom:12px;font-size:12.5px"><span class="chip c-gray">공통사항 · 전문가에게 보내지 않음</span><input class="input" style="flex:1;padding:6px 10px" value="${esc(note)}" onchange="S.angNote={...(S.angNote||{}),'${pid}':this.value};save()"><button class="btn sm" onclick="angEdit('${pid}','')">+ 앵글</button><button class="btn sm" onclick="angAI('${pid}')">AI 앵글 제안</button><button class="btn sm" onclick="candPaste('${pid}')">⬆ 외부 ENS 후보 붙여넣기</button><button class="btn sm" onclick="angExport('${pid}')">⬇ 엑셀</button></div>
+  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:16px">${as.map((a) => { const n = cnt(pid, a.id); const cf = angConflict(a, pid); return `<div class="card tight col" style="gap:5px;border-top:3px solid ${n >= a.need ? "var(--ok)" : "var(--orange)"}"><div class="between"><b class="small">#${a.no} ${esc(a.name)}</b><button class="btn sm ghost" onclick="angEdit('${pid}','${a.id}')">수정</button></div>
+    <div class="row" style="gap:4px;flex-wrap:wrap"><span class="chip c-gray">${(VIEWS.find((v) => v[0] === a.view) || ["", "—"])[1]}</span>${(a.hyp || []).map((h) => `<span class="chip c-brand">H${h + 1}</span>`).join("")}<span class="chip ${n >= a.need ? "c-ok" : "c-warn"}" style="margin-left:auto">확보 ${n}/${a.need}</span></div>
+    <span class="xs"><span class="muted">대상 회사</span> ${a.cos.map((co) => cf.some((x) => x[0] === co) ? `<span style="color:var(--bad)" title="제외 기업 규칙">${esc(co)}⚠</span>` : esc(co)).join(", ")}</span>${cf.length ? `<span class="xs" style="color:var(--bad)">⚠ 제외 기업 규칙 적용: ${cf.map(([co, s]) => `${co} ${s}`).join(" · ")} — 해당 후보는 자동 제외</span>` : ""}
+    <span class="xs"><span class="muted">대상 직책</span> ${esc(a.pos)}</span>
+    <details><summary class="xs" style="cursor:pointer;color:var(--brand)">Vetting Questions ${a.vq.length}개</summary><ol class="xs" style="margin:4px 0 0;padding-left:16px;line-height:1.6">${a.vq.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></details>
+    <div class="row" style="gap:6px;margin-top:2px"><button class="btn sm" onclick="angReq('${pid}','${a.id}')">이 앵글로 전문가 요청</button><a class="xs" style="color:var(--brand);margin-left:auto" href="javascript:void(0)" onclick="document.getElementById('ang-${a.id}').scrollIntoView({behavior:'smooth'})">후보 ${cs.filter((c) => c.ang === a.id).length}명 ↓</a></div></div>`; }).join("")}</div>
+  <div class="between" style="margin-bottom:8px"><span class="h2">후보 풀</span><div class="row" style="gap:6px">${sel.length ? `<span class="xs muted">${sel.length}명 선택</span><button class="btn sm primary" onclick="candCompare('${pid}')">VQ 답변 비교</button><button class="btn sm ghost" onclick="S.cmp=[];save();render()">선택 해제</button>` : `<span class="xs muted">체크하면 VQ 답변을 나란히 비교합니다 · 비용은 원화 기준 (환율 ${FX.date} · 1 USD = ${FX.usd.toLocaleString()}원 · 1 cr = 1 CU = ${manw(KRW_PER_CR)})</span>`}</div></div>
+  <div class="card" style="padding:0;overflow:auto"><table class="t" style="font-size:12.5px"><thead><tr><th style="width:28px"></th><th>출처 · 후보</th><th>관련 회사 · 직책</th><th>전/현직</th><th>비용 (시간당)</th><th>전 실사</th><th>VQ1 답변</th><th>상태</th></tr></thead><tbody>
+  ${as.map((a) => { const list = cs.filter((c) => c.ang === a.id); return `<tr id="ang-${a.id}" style="background:#f7f8fa"><td colspan="8" class="small"><b>#${a.no} ${esc(a.name)}</b> <span class="xs muted">· ${list.length}명 · 확보 ${cnt(pid, a.id)}/${a.need}</span></td></tr>${list.map((c) => { const cf = candConflict(c); const open = S.cOpen === c.id; return `<tr style="${cf || c.st === "drop" ? "opacity:.55" : ""}"><td><input type="checkbox" ${sel.includes(c.id) ? "checked" : ""} onchange="candSel('${c.id}')"></td>
+    <td><span class="chip ${CSRC[c.src][1]}">${CSRC[c.src][0]}</span><div style="margin-top:3px"><a href="javascript:void(0)" style="font-weight:600" onclick="S.cOpen=S.cOpen==='${c.id}'?'':'${c.id}';save();render()">${c.code} ${open ? "▴" : "▾"}</a>${c.dup ? ` <span class="chip c-warn" title="같은 인물로 보이는 후보가 다른 경로로 있음">중복? ${candsOf(pid).find((x) => x.id === c.dup)?.code || ""}</span>` : ""}</div><div class="xs muted">${c.date} 추천</div></td>
+    <td>${esc(c.co)}<div class="xs muted">${esc(c.pos)}</div>${cf ? `<span class="chip c-bad" style="margin-top:3px">⚠ ${cf}</span>` : ""}</td><td class="small">${yrsKo(c.yrs)}</td>
+    <td><b class="small">${manw(costKrw(c))}</b><div class="xs muted">${costOrig(c)}</div></td><td class="small">${c.prev ? "✓ 있음" : "—"}</td>
+    <td class="xs" style="max-width:240px">${esc(c.vqa[0] || "—")}</td>
+    <td><select class="input" style="padding:4px 6px;font-size:12px;width:auto" onchange="candSt('${c.id}',this.value)">${CST.map(([k, l]) => `<option value="${k}" ${c.st === k ? "selected" : ""}>${l}</option>`).join("")}</select>${c.at ? `<div class="xs muted">${c.at}</div>` : ""}</td></tr>
+    ${open ? `<tr><td></td><td colspan="7" style="background:#fbfcfd"><div class="grid" style="grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;padding:6px 0"><div class="col" style="gap:6px"><b class="xs muted">경력 (Biography)</b><span class="small" style="line-height:1.65">${esc(c.bio)}</span><span class="xs">${c.src === "x" ? `<span class="chip c-ok">✓ 이해상충 검사 완료</span> <span class="chip c-gray">Expert X 검증</span>` : `<span class="chip c-gray">외부 ENS 후보 · 고객만 열람 · Expert X 전문가 풀에 넣지 않음</span>`}</span></div>
+      <div class="col" style="gap:6px"><b class="xs muted">Vetting Questions 답변</b>${a.vq.map((q, i) => `<div class="xs"><b>VQ${i + 1}.</b> <span class="muted">${esc(q)}</span><div style="margin:2px 0 0 0;padding:3px 8px;border-left:3px solid var(--brand);background:#f3f6fd">${esc(c.vqa[i] || "—")}</div></div>`).join("")}
+      <div class="row" style="gap:6px;justify-content:flex-end;margin-top:4px">${c.note ? `<a class="btn sm" href="#/client/notes/${c.note}">인터뷰 노트</a>` : ""}${["done", "2nd"].includes(c.st) ? `<button class="btn sm" onclick="writNew('${c.id}')">서면 후속 질문</button><button class="btn sm" onclick="candSt('${c.id}','2nd')">2차 인터뷰 요청</button>` : c.st === "cand" && !cf ? `<button class="btn sm primary" onclick="candSt('${c.id}','pick')">선택 · 섭외 요청</button>` : ""}</div></div></div></td></tr>` : ""}`; }).join("") || `<tr><td></td><td colspan="7" class="xs muted">후보 없음 · <a style="color:var(--brand)" href="javascript:void(0)" onclick="angReq('${pid}','${a.id}')">이 앵글로 전문가 요청</a></td></tr>`}`; }).join("")}
+  </tbody></table></div>`;
+}
+function candSel(id) { const s = S.cmp || []; S.cmp = s.includes(id) ? s.filter((x) => x !== id) : [...s, id]; save(); render(); }
+function candSt(id, st) { S.cEd = S.cEd || {}; S.cEd[id] = { ...(S.cEd[id] || {}), st }; save(); render(); toast(st === "pick" ? "선택했습니다 · 매니저가 섭외를 시작합니다" : st === "2nd" ? "2차 인터뷰를 요청했습니다" : `상태: ${CST.find((x) => x[0] === st)[1]}`); }
+function candCompare(pid) {
+  const cs = candsOf(pid).filter((c) => (S.cmp || []).includes(c.id)); const angs = [...new Set(cs.map((c) => c.ang))].map((a) => angOf(pid).find((x) => x.id === a));
+  modal(`<div class="between"><span class="h2">VQ 답변 비교 · ${cs.length}명</span><button class="btn sm ghost" onclick="modal('')">✕</button></div>${angs.map((a) => { const l = cs.filter((c) => c.ang === a.id); return `<b class="small">#${a.no} ${esc(a.name)}</b><div style="overflow:auto"><table class="t" style="font-size:12px"><thead><tr><th style="width:160px">질문</th>${l.map((c) => `<th>${c.code}<div class="xs muted" style="font-weight:400">${esc(c.co)} · ${yrsKo(c.yrs)} · ${manw(costKrw(c))}</div></th>`).join("")}</tr></thead><tbody>${a.vq.map((q, i) => `<tr><td class="xs muted">VQ${i + 1}. ${esc(q)}</td>${l.map((c) => `<td class="xs">${esc(c.vqa[i] || "—")}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`; }).join("")}
+  <span class="xs muted">"논의 가능"만 적힌 후보는 구체 답변이 없는 경우입니다 — 수치 · 사례가 있는 후보를 우선 권장합니다.</span>`);
+  document.querySelector(".modal").style.maxWidth = "960px";
+}
+function angEdit(pid, aid) {
+  const a = aid ? angOf(pid).find((x) => x.id === aid) : { no: String(angOf(pid).length + 1), name: "", view: "in", hyp: [], need: 2, cos: [], pos: "", vq: [] };
+  modal(`<div class="between"><span class="h2">${aid ? "섭외 앵글 수정" : "섭외 앵글 추가"}</span><button class="btn sm ghost" onclick="modal('')">✕</button></div>
+  <div class="grid" style="grid-template-columns:80px minmax(0,1fr);gap:10px"><label class="f">번호<input id="ag-no" class="input" value="${esc(a.no)}"></label><label class="f">앵글 이름<input id="ag-n" class="input" value="${esc(a.name)}" placeholder="예: 국내 고객사 — Converter"></label></div>
+  <div class="grid g3" style="gap:10px"><label class="f">관점<select id="ag-v" class="input">${VIEWS.map(([v, , l]) => `<option value="${v}" ${a.view === v ? "selected" : ""}>${l}</option>`).join("")}</select></label><label class="f">목표 인원<input id="ag-need" class="input" type="number" value="${a.need}"></label><label class="f">연결 가설<div class="row" style="gap:8px;padding-top:6px">${(HYPS[pid] || []).map((_, i) => `<label class="row small" style="gap:3px"><input type="checkbox" class="ag-h" value="${i}" ${(a.hyp || []).includes(i) ? "checked" : ""}>H${i + 1}</label>`).join("")}</div></label></div>
+  <label class="f">대상 회사 <span class="xs muted" style="font-weight:400">쉼표로 구분 · 제외 기업 목록과 자동 대조</span><input id="ag-cos" class="input" value="${esc(a.cos.join(", "))}"></label>
+  <label class="f">대상 직책<input id="ag-pos" class="input" value="${esc(a.pos)}"></label>
+  <label class="f">Vetting Questions <span class="xs muted" style="font-weight:400">줄마다 하나 · 후보가 요청 수락 시 직접 답변</span><textarea id="ag-vq" class="input" rows="4">${esc(a.vq.join("\n"))}</textarea></label>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="angSave('${pid}','${aid}')">저장</button></div>`);
+}
+function angSave(pid, aid) {
+  const o = { no: $("#ag-no").value.trim(), name: $("#ag-n").value.trim(), view: $("#ag-v").value, need: Number($("#ag-need").value) || 1, hyp: [...document.querySelectorAll(".ag-h:checked")].map((x) => Number(x.value)), cos: $("#ag-cos").value.split(",").map((x) => x.trim()).filter(Boolean), pos: $("#ag-pos").value.trim(), vq: $("#ag-vq").value.split("\n").map((x) => x.trim()).filter(Boolean) };
+  if (!o.name) { toast("앵글 이름을 적어 주세요"); return; }
+  if (aid) { S.angEd = { ...(S.angEd || {}), [aid]: o }; } else { S.angAdd = S.angAdd || {}; S.angAdd[pid] = [...(S.angAdd[pid] || []), { id: "ua" + Date.now().toString(36), ...o }]; }
+  save(); modal(""); render(); const cf = angConflict(o, pid); toast(cf.length ? `저장 · 제외 기업 ${cf.length}곳이 대상 회사에 있어 규칙이 자동 적용됩니다` : "앵글을 저장했습니다");
+}
+function angAI(pid) {
+  const hs = (HYPS[pid] || []).map((_, i) => hypState(pid, i)); const p = PROJECTS.find((x) => x.id === pid); const have = angOf(pid).map((a) => a.view);
+  const draft = VIEWS.filter(([v]) => !have.includes(v) || !angOf(pid).length).map(([v, l, full], j) => ({ id: "ua" + Date.now().toString(36) + j, no: String(angOf(pid).length + j + 1), name: `${full.split(" (")[0]} 관점 · AI 초안`, view: v, need: 2, hyp: hs.map((_, i) => i).filter((i) => (i + j) % 2 === 0 || hs.length === 1), cos: [v === "in" ? "[대상 회사]" : v === "cu" ? "주요 고객사 2–3곳" : v === "su" ? "핵심 공급사 2곳" : "애널리스트 · 업계 협회"], pos: v === "in" ? "사업기획 · 생산 (퇴직 3년 초과)" : v === "cu" ? "구매 · 품질 팀장급" : v === "su" ? "영업 · 기술영업" : "산업 담당 애널리스트 · 컨설턴트", vq: hs.slice(0, 2).map((h) => `다음 주제에 대해 경험 기반으로 논의 가능하십니까? — ${h.text.replace(/대상 회사는?/, "업계 업체들은")}`).concat([`${p.topic} 관련 최근 3년간 가장 큰 변화는 무엇이라고 보시나요?`]) }));
+  if (!draft.length) { toast("4관점 앵글이 이미 모두 있습니다"); return; }
+  S.angAdd = S.angAdd || {}; S.angAdd[pid] = [...(S.angAdd[pid] || []), ...draft]; save(); render(); toast(`AI가 빠진 관점의 앵글 ${draft.length}개와 VQ 초안을 만들었습니다 · 수정해 주세요`);
+}
+function angReq(pid, aid) {
+  const a = angOf(pid).find((x) => x.id === aid); const base = S.rq || { type: "interview", sel: {}, txt: {} };
+  S.rq = { ...base, type: "interview", sel: { ...base.sel, view: [(VIEWS.find((v) => v[0] === a.view) || [, , "전직 내부자"])[2]] }, txt: { ...base.txt, proj: pid, angle: aid, need: `[앵글 #${a.no}] ${a.name} — 대상 회사: ${a.cos.join(", ")} / 대상 직책: ${a.pos}`, from: "" } };
+  save(); go("/client/request"); toast(`앵글 #${a.no} 내용으로 요청서를 채웠습니다 · VQ ${a.vq.length}개가 함께 전달됩니다`);
+}
+function rqAngle(v) { S.rq.txt.angle = v; const a = angOf(S.rq.txt.proj).find((x) => x.id === v); if (a) S.rq.txt.need = `[앵글 #${a.no}] ${a.name} — 대상 회사: ${a.cos.join(", ")} / 대상 직책: ${a.pos}`; save(); render(); if (a) toast(`앵글 #${a.no}의 대상 회사 · 직책 · VQ ${a.vq.length}개를 넣었습니다`); }
+function angExport(pid) {
+  const rows = [["Angle", "No.", "출처", "Expert #", "관련 회사", "전/현직", "직책", "비용(원/h)", "원래 단위", "전 실사", "상태", ...[1, 2, 3, 4].map((i) => `VQ${i}`)]];
+  angOf(pid).forEach((a) => candsOf(pid).filter((c) => c.ang === a.id).forEach((c, i) => rows.push([`#${a.no} ${a.name}`, i + 1, CSRC[c.src][0], c.code, c.co, yrsKo(c.yrs), c.pos, Math.round(costKrw(c)), costOrig(c), c.prev ? "O" : "X", CST.find((x) => x[0] === c.st)[1], ...[0, 1, 2, 3].map((j) => c.vqa[j] || "")])));
+  const csv = "\ufeff" + rows.map((r) => r.map((x) => `"${String(x ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); el.download = `${PROJECTS.find((x) => x.id === pid).name}_Expert Pool List.csv`; el.click(); toast("앵글별 후보 풀을 엑셀(CSV)로 내려받았습니다");
+}
+const PASTE_SAMPLE = `Expert #: NB-2455
+Company: 셀사 B
+Position: 품질팀 부장 (前)
+Tenure: 2012–2024 (퇴직 2년)
+Rate: $950/hr
+Biography: 셀사 B 양극재 수입검사 · 공급사 품질 감사 총괄. 신규 공급사 인증 위원 5년.
+VQ1: 공급사별 비중은 범위로 논의 가능
+VQ2: 국내 2사 품질 감사 경험, 납기 이슈 사례 논의 가능
+VQ3: 인증 절차 · 기간(약 20개월) 상세 논의 가능`;
+function candPaste(pid) {
+  modal(`<div class="between"><span class="h2">외부 ENS 후보 붙여넣기</span><button class="btn sm ghost" onclick="modal('')">✕</button></div><p class="small muted">다른 ENS가 보낸 후보 프로필(메일 · 엑셀)을 그대로 붙여넣으면 AI가 회사 · 직책 · 전/현직 · 비용 · VQ 답변으로 칸을 나눕니다. 외부 후보는 <b>고객만 열람</b>하고 Expert X 전문가 풀에는 넣지 않습니다.</p>
+  <div class="grid g2" style="gap:10px"><label class="f">출처<select id="cp-src" class="input"><option value="nb">Northbridge (외부)</option><option value="pv">Peakview (외부)</option></select></label><label class="f">앵글<select id="cp-ang" class="input">${angOf(pid).map((a) => `<option value="${a.id}">#${a.no} ${esc(a.name)}</option>`).join("")}</select></label></div>
+  <textarea id="cp-t" class="input" rows="9" style="font-family:ui-monospace,monospace;font-size:12px">${PASTE_SAMPLE}</textarea>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="candParse('${pid}')">AI로 칸 나누기 → 추가</button></div>`);
+}
+function candParse(pid) {
+  const t = $("#cp-t").value; const g = (re) => (t.match(re) || [])[1]?.trim() || "";
+  const rate = g(/Rate\s*:\s*(.+)/i); const usd = rate.match(/\$\s*([\d,]+)/), cu = rate.match(/([\d.]+)\s*(?:CU|cr)/i), man = rate.match(/([\d.]+)\s*만원/);
+  const ten = g(/Tenure\s*:\s*(.+)/i); const ym = ten.match(/퇴직\s*(\d+)/); const cur = /present|현재|현직/i.test(ten);
+  const c = { id: "uc" + Date.now().toString(36), p: pid, ang: $("#cp-ang").value, src: $("#cp-src").value, code: g(/Expert\s*#\s*:\s*(.+)/i) || "EXT-" + Math.floor(Math.random() * 900 + 100), co: g(/Company\s*:\s*(.+)/i) || "—", pos: g(/Position\s*:\s*(.+)/i) || "—", yrs: cur ? 0 : ym ? Number(ym[1]) : 3, cost: usd ? [Number(usd[1].replace(/,/g, "")), "usd"] : cu ? [Number(cu[1]), "cu"] : man ? [Number(man[1]), "man"] : [100, "man"], date: "12/04", prev: 0, st: "cand", bio: g(/Biography\s*:\s*(.+)/i), vqa: [1, 2, 3, 4, 5].map((i) => g(new RegExp(`VQ${i}\\s*:\\s*(.+)`, "i"))).filter(Boolean) };
+  const d = candsOf(pid).find((x) => x.co === c.co && x.pos.replace(/\s|\(前\)/g, "").slice(0, 4) === c.pos.replace(/\s|\(前\)/g, "").slice(0, 4)); if (d) c.dup = d.id;
+  S.cands = [...(S.cands || []), c]; S.cOpen = c.id; save(); modal(""); render();
+  toast(`${c.code} 추가 · ${c.co} · ${manw(costKrw(c))}/h${candConflict(c) ? " · ⚠ 제외 기업 규칙 해당" : ""}${d ? " · 중복 의심 후보 있음" : ""}`);
+}
+// ── 확인 필요 사항 · 서면 후속 질문
+function pGaps(pid) {
+  const gs = gapsOf(pid); const as = angOf(pid); const ws = writsOf().filter((w) => candsOf(pid).some((c) => c.id === w.c)); const GST = { open: ["확인 필요", "c-warn"], sent: ["설계서에 질문 보냄", "c-brand"], solved: ["해결", "c-ok"] };
+  return `<div class="between" style="margin-bottom:8px"><span class="h2">확인 필요 사항</span><button class="btn sm" onclick="gapNew('${pid}')">+ 추가</button></div><p class="xs muted" style="margin:-4px 0 10px">실사 중 아직 답을 못 얻은 정보입니다. 앵글과 연결해 다음 인터뷰 설계서에 질문으로 보내고, 답을 얻으면 근거와 함께 해결 처리합니다.</p>
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:22px"><table class="t"><thead><tr><th>주제</th><th>배경</th><th>세부 필요 정보</th><th>앵글</th><th>담당</th><th>상태</th><th></th></tr></thead><tbody>${gs.map((g) => { const a = as.find((x) => x.id === g.ang); return `<tr><td><b class="small">${esc(g.topic)}</b></td><td class="xs">${esc(g.bg)}</td><td class="small">${esc(g.need)}${g.ev ? `<div class="xs" style="color:var(--ok);margin-top:3px">✓ ${esc(g.ev)}</div>` : ""}</td><td class="xs">${a ? `#${a.no} ${esc(a.name)}` : "—"}</td><td class="xs">${esc(g.owner)}</td><td><span class="chip ${GST[g.st][1]}">${GST[g.st][0]}</span></td>
+    <td style="text-align:right;white-space:nowrap">${g.st === "open" ? `<button class="btn sm" onclick="gapToBrief('${pid}','${g.id}')">설계서에 질문으로</button>` : ""}${g.st !== "solved" ? `<button class="btn sm" onclick="gapSolve('${g.id}')">해결</button>` : ""}</td></tr>`; }).join("")}</tbody></table></div>
+  <div class="between" style="margin-bottom:8px"><span class="h2">서면 후속 질문</span><span class="xs muted">인터뷰를 마친 전문가에게 질문과 입력 표를 보내 서면으로 받습니다 · 후보 풀에서 "서면 후속 질문"</span></div>
+  <div class="col" style="gap:10px">${ws.map((w) => { const c = candsOf(pid).find((x) => x.id === w.c); return `<div class="card col" style="gap:8px"><div class="between"><span class="small"><b>${c.code}</b> · ${esc(c.co)} · ${esc(c.pos)}</span><span class="chip ${w.st === "answered" ? "c-ok" : "c-warn"}">${w.st === "answered" ? `답변 도착 ${w.at}` : `발송 ${w.at} · 답변 대기`}</span></div><span class="small">${esc(w.q)}</span>
+    ${w.rows.length ? `<table class="t" style="font-size:12px"><thead><tr><th></th>${w.cols.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${w.rows.map((r, i) => `<tr><td class="xs">${esc(r)}</td>${w.cols.map((_, j) => `<td class="xs" style="${w.ans[i + "_" + j] ? "" : "background:#fff7c2"}">${esc(w.ans[i + "_" + j] || "")}</td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}${w.txt ? `<div class="xs" style="border-left:3px solid var(--ok);padding:3px 8px">${esc(w.txt)}</div>` : ""}</div>`; }).join("") || `<div class="empty">보낸 서면 질문이 없습니다.</div>`}</div>`;
+}
+function gapNew(pid) { modal(`<div class="h2">확인 필요 사항 추가</div><label class="f">주제<input id="gp-t" class="input" placeholder="예: 경쟁사 생산 이력"></label><label class="f">배경<input id="gp-b" class="input"></label><label class="f">세부 필요 정보<textarea id="gp-n" class="input" rows="2"></textarea></label><div class="grid g2" style="gap:10px"><label class="f">앵글<select id="gp-a" class="input">${angOf(pid).map((a) => `<option value="${a.id}">#${a.no} ${esc(a.name)}</option>`).join("")}</select></label><label class="f">담당<input id="gp-o" class="input" value="${CLIENT.name}"></label></div><div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="if(!$('#gp-n').value.trim()){toast('필요 정보를 적어 주세요');return}S.gaps=[...(S.gaps||[]),{id:'ug'+Date.now(),p:'${pid}',topic:$('#gp-t').value,bg:$('#gp-b').value,need:$('#gp-n').value,ang:$('#gp-a').value,owner:$('#gp-o').value,st:'open'}];save();modal('');render()">추가</button></div>`); }
+function gapToBrief(pid, gid) {
+  const g = gapsOf(pid).find((x) => x.id === gid); const b = allBriefs().filter((x) => x.p === pid && x.st !== "done").pop();
+  if (!b) { toast("진행 중인 인터뷰 설계서가 없습니다 · 새 설계서를 만들어 주세요"); return; }
+  bqEdit(b.id).push({ k: "u" + Date.now(), t: "마무리", s: `확인 필요 · ${g.topic}`, q: `${g.need}에 대해 아시는 범위에서 말씀해 주실 수 있을까요?`, en: "", subs: [], star: 1, h: null, ref: null, memo: `확인 필요 사항에서 추가 · 배경: ${g.bg}` });
+  S.gEd = { ...(S.gEd || {}), [gid]: { st: "sent" } }; save(); render(); toast(`${b.who} 인터뷰 설계서에 ★ 질문으로 추가했습니다`);
+}
+function gapSolve(gid) { modal(`<div class="h2">해결 처리</div><label class="f">근거 (누가 · 무엇을)<textarea id="gs-e" class="input" rows="2" placeholder="예: 전문가 EX-0004 — 외부 조달이 톤당 5–8% 비쌈"></textarea></label><div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="S.gEd={...(S.gEd||{}),'${gid}':{st:'solved',ev:$('#gs-e').value||'근거 기록 없음'}};save();modal('');render()">해결</button></div>`); }
+function writNew(cid) {
+  modal(`<div class="h2">서면 후속 질문</div><p class="small muted">인터뷰를 마친 전문가에게 질문과 입력 표를 보냅니다. Expert X 전문가는 전문가 화면에서 바로 답하고, 외부 ENS 후보는 해당 ENS 담당자에게 메일로 전달됩니다.</p><label class="f">질문<textarea id="wq-q" class="input" rows="2">인터뷰에서 말씀하신 내용을 표로 정리해 주실 수 있을까요?</textarea></label><div class="grid g2" style="gap:10px"><label class="f">표 행 <span class="xs muted" style="font-weight:400">쉼표</span><input id="wq-r" class="input" value="범용 제품, 고부가 제품"></label><label class="f">표 열 <span class="xs muted" style="font-weight:400">쉼표</span><input id="wq-c" class="input" value="비중 (%), 주요 품목"></label></div>
+  <div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="S.writs=[...(S.writs||[]),{id:'uw'+Date.now(),c:'${cid}',q:$('#wq-q').value,rows:$('#wq-r').value.split(',').map(x=>x.trim()).filter(Boolean),cols:$('#wq-c').value.split(',').map(x=>x.trim()).filter(Boolean),ans:{},st:'sent',at:'12/04'}];save();modal('');go(location.hash.split('?')[0]+'?tab=gaps');toast('서면 질문을 보냈습니다')">보내기</button></div>`);
+}
+// ── 정산 (엑셀 '정산' 시트)
+function pBill(pid) {
+  const cs = candsOf(pid).filter((c) => ["done", "2nd"].includes(c.st)); const extra = (S.sess || []).filter((s) => cs.some((c) => c.id === s.c));
+  const rows = [...cs.map((c) => ({ c, n: 1, date: c.date, min: (S.cMin || {})[c.id] ?? c.min ?? 60, key: c.id })), ...(pid === "falcon" ? [{ c: cs.find((x) => x.id === "c11"), n: 2, date: "12/02", min: 45, key: "c11-2", fixed: 1 }] : []).filter((r) => r.c), ...extra.map((s) => ({ c: cs.find((x) => x.id === s.c), n: s.n, date: s.date, min: s.min, key: s.id }))].sort((a, b) => a.date.localeCompare(b.date));
+  const amt = (r) => (costKrw(r.c) * r.min) / 60; const tot = rows.reduce((a, r) => a + amt(r), 0);
+  const by = (f) => { const m = {}; rows.forEach((r) => { const k = f(r); m[k] = (m[k] || 0) + amt(r); }); return Object.entries(m).sort((a, b) => b[1] - a[1]); };
+  const as = angOf(pid); const bars = (l) => l.map(([k, v]) => `<div class="row small" style="gap:8px"><span style="width:170px">${k}</span><div class="bar" style="flex:1;height:10px"><span style="width:${(v / tot) * 100}%"></span></div><b style="width:80px;text-align:right">${manw(v)}</b></div>`).join("");
+  return `<div class="grid g4" style="margin-bottom:12px">${kpi("총 비용", manw(tot), `인터뷰 ${rows.length}건 · ${Math.round(rows.reduce((a, r) => a + r.min, 0) / 6) / 10}시간`)}${kpi("Expert X", manw(rows.filter((r) => r.c.src === "x").reduce((a, r) => a + amt(r), 0)), "크레딧 차감")}${kpi("외부 ENS", manw(rows.filter((r) => r.c.src !== "x").reduce((a, r) => a + amt(r), 0)), "기록용 · 각 ENS 청구")}${kpi("환율 기준", `${FX.usd.toLocaleString()}원/USD`, `${FX.date} 고정 · 1 cr = ${manw(KRW_PER_CR)}`)}</div>
+  <div class="grid" style="grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:14px;align-items:start"><div class="card" style="padding:0;overflow:auto"><table class="t" style="font-size:12.5px"><thead><tr><th>일자</th><th>출처</th><th>전문가</th><th>앵글</th><th>시간 (분)</th><th>단가</th><th style="text-align:right">비용</th></tr></thead><tbody>${rows.map((r) => { const a = as.find((x) => x.id === r.c.ang); return `<tr><td class="small">${r.date}</td><td><span class="chip ${CSRC[r.c.src][1]}">${CSRC[r.c.src][0].replace(" (외부)", "")}</span></td><td class="small">${r.c.code}${r.n > 1 ? ` <span class="chip c-gray">${r.n}차</span>` : ""}<div class="xs muted">${esc(r.c.co)} · ${esc(r.c.pos)}</div></td><td class="xs">#${a ? a.no : "—"}</td><td>${r.fixed || r.n > 1 ? `<span class="small">${r.min}</span>` : `<input class="input" type="number" style="width:70px;padding:4px 6px" value="${r.min}" onchange="S.cMin={...(S.cMin||{}),'${r.key}':Number(this.value)};save();render()">`}</td><td class="xs muted">${costOrig(r.c)}</td><td style="text-align:right"><b class="small">${won(Math.round(amt(r) / 10) * 10)}</b></td></tr>`; }).join("")}<tr style="background:#f7f8fa"><td colspan="6"><b>합계</b></td><td style="text-align:right"><b>${won(Math.round(tot / 10) * 10)}</b></td></tr></tbody></table></div>
+  <div class="col" style="gap:12px"><div class="card col" style="gap:8px"><b class="small">출처별</b>${bars(by((r) => CSRC[r.c.src][0]))}</div><div class="card col" style="gap:8px"><b class="small">앵글별</b>${bars(by((r) => { const a = as.find((x) => x.id === r.c.ang); return a ? `#${a.no} ${a.name}` : "—"; }))}</div><span class="xs muted">진행 시간(분)만 고치면 비용이 다시 계산됩니다. 2차 · 3차 인터뷰는 같은 전문가 아래로 묶입니다.</span></div></div>`;
+}
+// ── 전문가: 서면 후속 질문 답변 (Expert X 전문가 = 민연우 EX-0003)
+function eWritten() {
+  const ws = writsOf().filter((w) => [...CANDS_INIT, ...(S.cands || [])].find((c) => c.id === w.c)?.code === ME_EXPERT.code);
+  if (!ws.length) return "";
+  return `<div class="h2" style="margin:22px 0 10px">서면 후속 질문</div><div class="col" style="gap:10px">${ws.map((w) => `<div class="card col" style="gap:8px"><div class="between"><span class="small">${esc(w.q)}</span><span class="chip ${w.st === "answered" ? "c-ok" : "c-warn"}">${w.st === "answered" ? "제출 완료" : "답변 요청"}</span></div>
+    ${w.rows.length ? `<table class="t" style="font-size:12px"><thead><tr><th></th>${w.cols.map((x) => `<th>${esc(x)}</th>`).join("")}</tr></thead><tbody>${w.rows.map((r, i) => `<tr><td class="xs">${esc(r)}</td>${w.cols.map((_, j) => `<td style="padding:3px"><input id="wa-${w.id}-${i}-${j}" class="input" style="padding:5px 6px;font-size:12px;background:${w.st === "answered" ? "#fff" : "#fff7c2"}" value="${esc(w.ans[i + "_" + j] || "")}" ${w.st === "answered" ? "disabled" : ""}></td>`).join("")}</tr>`).join("")}</tbody></table>` : ""}
+    ${w.st === "answered" ? "" : `<div class="row" style="justify-content:flex-end"><button class="btn sm primary" onclick="eWritSend('${w.id}')">제출</button></div>`}</div>`).join("")}</div>`;
+}
+function eWritSend(id) { const w = writsOf().find((x) => x.id === id); const ans = {}; w.rows.forEach((_, i) => w.cols.forEach((_, j) => { const v = $(`#wa-${id}-${i}-${j}`).value.trim(); if (v) ans[i + "_" + j] = v; })); S.wEd = { ...(S.wEd || {}), [id]: { ans, st: "answered", at: "12/04" } }; save(); render(); toast("서면 답변을 제출했습니다 · 고객 화면에 바로 반영됩니다"); }
+// ── 관리자: 앵글별 섭외 현황 (외부 ENS 후보는 건수만, 내용 비공개)
+function aAngles() {
+  const ps = PROJECTS.filter((p) => angOf(p.id).length);
+  return `<div class="h1">섭외 앵글 현황</div><p class="muted small" style="margin:4px 0 16px">고객 프로젝트의 섭외 앵글별 목표 인원 대비 확보 현황입니다. 부족한 앵글부터 소싱합니다. 고객이 외부 ENS에서 받은 후보는 <b>건수만</b> 보이고 내용은 보이지 않습니다 (외부 비중이 높은 앵글 = Expert X 소싱 보강 대상).</p>
+  ${ps.map((p) => `<div class="card" style="padding:0;overflow:hidden;margin-bottom:12px"><div class="between" style="padding:12px 14px"><b>${p.name} <span class="xs muted" style="font-weight:400">${CLIENT.org} · ${p.topic}</span></b><a class="btn sm" href="#/admin/sourcing">소싱 시작 →</a></div><table class="t"><thead><tr><th>앵글</th><th>대상 회사 · 직책</th><th>확보 / 목표</th><th>Expert X 후보</th><th>외부 ENS 후보</th><th>VQ</th><th>제외 기업</th></tr></thead><tbody>${angOf(p.id).map((a) => { const cs = candsOf(p.id).filter((c) => c.ang === a.id); const n = cnt(p.id, a.id); const cf = angConflict(a, p.id); return `<tr><td><b class="small">#${a.no} ${esc(a.name)}</b></td><td class="xs">${esc(a.cos.join(", "))}<div class="muted">${esc(a.pos)}</div></td><td><span class="chip ${n >= a.need ? "c-ok" : "c-warn"}">${n} / ${a.need}</span></td><td class="small">${cs.filter((c) => c.src === "x").length}명</td><td class="small">${cs.filter((c) => c.src !== "x").length}명 <span class="xs muted">(내용 비공개)</span></td><td class="small">${a.vq.length}개</td><td class="xs" style="color:${cf.length ? "var(--bad)" : "var(--muted)"}">${cf.map(([co, s]) => `${co} ${s}`).join(", ") || "—"}</td></tr>`; }).join("")}</tbody></table></div>`).join("")}`;
 }
 
 function cRecordings() {
@@ -2551,7 +2753,7 @@ function render() {
     document.title = "Expert X · 클릭형 프로토타입"; window.scrollTo(0, 0); render.last = path; return;
   }
   if (role === "client") {
-    body = path === "/client" ? cHome() : path === "/client/projects" ? cProjects(q) : path === "/client/find" ? cFind() : path === "/client/network" ? cNetwork() : seg[2] === "experts" ? cExpert(seg[3]) : path === "/client/room" ? cRoom() : path === "/client/design" ? cDesign() : path === "/client/briefs" ? cBriefs(q) : path === "/client/recordings" || path === "/client/transcribe" ? cNotesHub() : path === "/client/report" ? cReport() : seg[2] === "projects" && seg[3] ? cProject(seg[3]) : path === "/client/exclude" ? cExclude() : path === "/client/request" ? cRequest()
+    body = path === "/client" ? cHome() : path === "/client/projects" ? cProjects(q) : path === "/client/find" ? cFind() : path === "/client/network" ? cNetwork() : seg[2] === "experts" ? cExpert(seg[3]) : path === "/client/room" ? cRoom() : path === "/client/design" ? cDesign() : path === "/client/briefs" ? cBriefs(q) : path === "/client/recordings" || path === "/client/transcribe" ? cNotesHub() : path === "/client/report" ? cReport() : seg[2] === "projects" && seg[3] ? cProjectTabs(seg[3]) : path === "/client/exclude" ? cExclude() : path === "/client/request" ? cRequest()
       : path === "/client/schedule" ? cSchedule() : path === "/client/notes" ? cNotesHub() : seg[2] === "notes" ? noteView(seg[3], "client")
       : path === "/client/quickask" ? cQuick(q) : seg[2] === "quickask" ? cQuickDetail(seg[3]) : path === "/client/research" ? cResearch(q) : cHome();
     $("#app").innerHTML = shellTop("client", path, body);
@@ -2562,7 +2764,7 @@ function render() {
       : path === "/expert/schedule" ? calendar("expert") : path === "/expert/tier" ? eTier() : path === "/expert/profile" ? eProfile() : eHome();
     $("#app").innerHTML = shellTop("expert", path, body);
   } else {
-    body = path === "/admin/tiers" ? aTiers() : path === "/admin/conflicts" ? aConflicts() : path === "/admin/research" ? aResearch() : path === "/admin/deliverables" ? aDeliver() : path === "/admin/hypotheses" ? aHyp() : path === "/admin/briefs" ? aBriefs() : path === "/admin/quickask" ? aQuick()
+    body = path === "/admin/tiers" ? aTiers() : path === "/admin/conflicts" ? aConflicts() : path === "/admin/research" ? aResearch() : path === "/admin/deliverables" ? aDeliver() : path === "/admin/hypotheses" ? aHyp() : path === "/admin/briefs" ? aBriefs() : path === "/admin/angles" ? aAngles() : path === "/admin/quickask" ? aQuick()
       : path === "/admin/requests" ? aRequests() : path === "/admin/exceptions" ? aExceptions() : path === "/admin/projects" ? aProjects() : seg[2] === "projects" ? aProject(seg[3])
       : path === "/admin/schedule" ? calendar("admin") : path === "/admin/meetings" || path === "/admin/notes" ? aMeetings() : seg[2] === "notes" ? noteView(seg[3], "admin") : path === "/admin/transcribe" ? transcribePage("admin")
       : path === "/admin/experts" ? aExperts() : seg[2] === "experts" ? aExpert(seg[3]) : path === "/admin/sourcing" ? aSourcing() : path === "/admin/referrals" ? aReferrals()
