@@ -226,6 +226,7 @@ mark{background:#ffe88a;color:inherit;border-radius:2px;padding:0 1px}
 .ev.av.drag{box-shadow:0 6px 18px rgba(30,70,184,.25);background:#d4e0fb;z-index:5}
 body.caldrag,body.caldrag *{cursor:grabbing!important;user-select:none!important}
 body.calrz,body.calrz *{cursor:ns-resize!important;user-select:none!important}
+#calpop{position:fixed;z-index:95;width:240px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:3px}
 </style>
 </head>
 <body>
@@ -1097,7 +1098,7 @@ const CALH = { H0: 8, H1: 22, hh: 44 };
 const half = (h) => Math.round(h * 2) / 2;
 function calHourAt(day, cy) { const r = day.getBoundingClientRect(); return (cy - r.top) / CALH.hh + CALH.H0; }
 document.addEventListener("pointerdown", (ev) => {
-  if (ev.button !== 0) return; const day = ev.target.closest(".day[data-role]"); if (!day || ev.target.closest(".ev.iv")) return;
+  if (ev.button !== 0 || calPend) return; const day = ev.target.closest(".day[data-role]"); if (!day || ev.target.closest(".ev.iv")) return;
   const role = day.dataset.role, blk = ev.target.closest(".ev.av");
   if (blk) { const a = S.avail[role].find((x) => x.id === blk.dataset.id); if (!a) return; const rz = ev.target.closest(".rz"); calDrag = { role, a, orig: { ...a }, mode: rz ? (rz.dataset.e === "t" ? "top" : "bot") : "move", x0: ev.clientX, y0: ev.clientY, grab: calHourAt(day, ev.clientY) - a.s, moved: false }; }
   else { const s0 = Math.floor(calHourAt(day, ev.clientY) * 2) / 2; calDrag = { role, mode: "new", d: Number(day.dataset.d), s0, x0: ev.clientX, y0: ev.clientY, moved: false, a: null }; }
@@ -1120,13 +1121,27 @@ document.addEventListener("pointermove", (ev) => {
   else g.a.e = Math.min(CALH.H1, Math.max(g.orig.s + 0.5, half(h)));
   render(); const b = document.querySelector(`.ev.av[data-id="${g.a.id}"]`); if (b) b.classList.add("drag");
 });
-document.addEventListener("pointerup", () => {
+let calPend = null;
+document.addEventListener("pointerup", (ev) => {
   const g = calDrag; calDrag = null; document.body.classList.remove("caldrag", "calrz"); if (!g || !g.moved || !g.a) return;
   calNoClick = true; setTimeout(() => (calNoClick = false), 80);
-  save(); render();
-  const t = `${DAYS[g.a.d]} ${hm(g.a.s)}–${hm(g.a.e)}`; const ov = g.role === "client" ? overlaps().length : 0;
-  toast(g.mode === "new" ? `가능 시간을 추가했습니다 · ${t}${g.role === "client" ? ` · 전문가와 겹치는 시간 ${ov}개` : ""}` : `가능 시간을 ${t}(으)로 바꿨습니다`);
+  calPend = g; render(); calAsk(ev.clientX, ev.clientY);
 });
+function calAsk(x, y) {
+  const g = calPend; if (!g) return; const b = document.querySelector(`.ev.av[data-id="${g.a.id}"]`); if (b) b.classList.add("drag");
+  const after = `${DAYS[g.a.d]} ${hm(g.a.s)}–${hm(g.a.e)}`; const before = g.orig ? `${DAYS[g.orig.d]} ${hm(g.orig.s)}–${hm(g.orig.e)}` : "";
+  const ov = g.role === "client" ? overlaps().filter((o) => o.d === g.a.d && o.s < g.a.e && o.e > g.a.s).length : 0;
+  const t = { new: "가능 시간 추가", move: "가능 시간 이동", top: "시작 시간 변경", bot: "끝 시간 변경" }[g.mode];
+  let el = $("#calpop"); if (!el) { el = document.createElement("div"); el.id = "calpop"; document.body.appendChild(el); }
+  el.innerHTML = `<b class="small">${t}</b>${before ? `<div class="xs muted" style="text-decoration:line-through">${before}</div>` : ""}<div class="small" style="color:var(--brand);font-weight:700">${after} <span class="xs muted" style="font-weight:400">(${g.a.e - g.a.s}시간)</span></div>${g.role === "client" ? `<div class="xs ${ov ? "" : "muted"}" style="${ov ? "color:var(--ok)" : ""}">${ov ? `✓ 전문가 가능 시간과 겹침 ${ov}곳` : "전문가 가능 시간과 겹치지 않음"}</div>` : ""}<div class="row" style="justify-content:flex-end;margin-top:6px"><button class="btn sm" onclick="calCancel()">취소</button><button class="btn sm primary" onclick="calOk()">확인</button></div>`;
+  const w = 240; el.style.left = Math.min(window.innerWidth - w - 12, Math.max(12, x + 14)) + "px"; el.style.top = Math.min(window.innerHeight - 150, Math.max(12, y - 20)) + "px";
+}
+function calClose() { calPend = null; $("#calpop")?.remove(); }
+function calOk() { const g = calPend; if (!g) return; calClose(); save(); render(); const t = `${DAYS[g.a.d]} ${hm(g.a.s)}–${hm(g.a.e)}`; const ov = g.role === "client" ? overlaps().length : 0;
+  toast(g.mode === "new" ? `가능 시간을 추가했습니다 · ${t}${g.role === "client" ? ` · 전문가와 겹치는 시간 ${ov}개` : ""}` : `가능 시간을 ${t}(으)로 바꿨습니다`); }
+function calCancel() { const g = calPend; if (!g) return; if (g.mode === "new") S.avail[g.role] = S.avail[g.role].filter((x) => x !== g.a); else Object.assign(g.a, g.orig); calClose(); render(); toast("변경을 취소했습니다"); }
+document.addEventListener("keydown", (ev) => { if (!calPend) return; if (ev.key === "Escape") calCancel(); else if (ev.key === "Enter") calOk(); });
+window.addEventListener("hashchange", () => { if (calPend) calCancel(); });
 window.addEventListener("click", (ev) => { if (calNoClick) { ev.stopPropagation(); ev.preventDefault(); calNoClick = false; } }, true);
 
 // ───────────────────────────── 전문가 화면 ─────────────────────────────
