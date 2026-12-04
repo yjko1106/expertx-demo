@@ -2109,11 +2109,25 @@ function angConflict(a, pid) { return a.cos.map((co) => { const r = exclRules(pi
 const cnt = (pid, aid) => candsOf(pid).filter((c) => c.ang === aid && ["pick", "sched", "done", "2nd"].includes(c.st) && !candConflict(c)).length;
 const projQ = () => new URLSearchParams(location.hash.split("?")[1] || "");
 
+const BRIEF_ANG = { b1: "a4", b2: "a2", b3: "a1" };
+function angPlan(pid) {
+  const as = angOf(pid); if (!as.length) return "";
+  const bq = (aid) => allBriefs().filter((b) => b.p === pid && (BRIEF_ANG[b.id] || b.ang) === aid);
+  return `<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px"><div class="between" style="padding:12px 16px;border-bottom:1px solid var(--line)"><div><span class="h3">섭외 계획 · 어떤 앵글로, 어떤 회사 분께, 무엇을 묻는지</span><div class="xs muted" style="margin-top:2px">앵글 ${as.length}개 · 대상 회사 ${as.reduce((n, a) => n + a.cos.length, 0)}곳 · Vetting Questions ${as.reduce((n, a) => n + a.vq.length, 0)}개</div></div><a class="btn sm" href="#/client/projects/${pid}?tab=angles">앵글 · 후보 풀 편집 →</a></div>
+  <table class="t" style="font-size:12.5px"><thead><tr><th style="width:190px">앵글</th><th style="width:230px">대상 회사 · 직책</th><th>무엇을 물을지</th><th style="width:110px">확보</th></tr></thead><tbody>
+  ${as.map((a) => { const n = cnt(pid, a.id); const cf = angConflict(a, pid); const bs = bq(a.id); const iq = bs.flatMap((b) => qsOf(b).filter((x) => x.star).map((x) => [b, x])).slice(0, 3);
+    return `<tr><td><b>#${a.no} ${esc(a.name)}</b><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px"><span class="chip c-gray">${(VIEWS.find((v) => v[0] === a.view) || ["", "—"])[1]}</span>${(a.hyp || []).map((h) => `<span class="chip c-brand" title="${esc(hypState(pid, h).text)}">H${h + 1}</span>`).join("")}</div></td>
+    <td><div class="row" style="gap:4px;flex-wrap:wrap">${a.cos.map((co) => { const c = cf.find((x) => x[0] === co); return `<span class="chip ${c ? "c-bad" : "c-gray"}" title="${c ? `제외 기업 규칙: ${c[1]}` : ""}">${esc(co)}${c ? " ⚠" : ""}</span>`; }).join("")}</div><div class="xs muted" style="margin-top:4px">${esc(a.pos)}</div></td>
+    <td><div class="xs muted" style="font-weight:600">섭외 시 확인 (Vetting Questions)</div><ol class="xs" style="margin:2px 0 0;padding-left:16px;line-height:1.6">${a.vq.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>
+      ${iq.length ? `<div class="xs muted" style="font-weight:600;margin-top:6px">인터뷰 핵심 질문 ★ <a style="color:var(--brand);font-weight:400" href="#/client/briefs?p=${pid}&b=${iq[0][0].id}">설계서 ${bs.length}건 →</a></div><ul class="xs" style="margin:2px 0 0;padding-left:16px;line-height:1.6">${iq.map(([, x]) => `<li>${esc(x.q)}</li>`).join("")}</ul>` : `<div class="xs muted" style="margin-top:6px">인터뷰 설계서 없음 · <a style="color:var(--brand)" href="javascript:void(0)" onclick="bNew('${pid}')">만들기</a></div>`}</td>
+    <td><span class="chip ${n >= a.need ? "c-ok" : "c-warn"}">${n} / ${a.need}명</span><div class="xs muted" style="margin-top:4px">후보 ${candsOf(pid).filter((c) => c.ang === a.id).length}명</div></td></tr>`; }).join("")}
+  </tbody></table></div>`;
+}
 function cProjectTabs(id) {
   const full = cProject(id); const mk = '<div class="grid g4" style="margin-bottom:14px">'; const k = full.indexOf(mk); if (k < 0) return full;
   const tab = projQ().get("tab") || "board"; const nA = angOf(id).length, nC = candsOf(id).length, nG = gapsOf(id).filter((g) => g.st !== "solved").length;
   const bar = `<div class="tabs" style="margin-bottom:14px">${[["board", "보드"], ["angles", `섭외 앵글 · 후보 풀 <span class="xs muted">${nA} · ${nC}</span>`], ["gaps", `확인 필요 · 서면 질문${nG ? ` <span class="badge-n">${nG}</span>` : ""}`], ["bill", "정산"]].map(([t, l]) => `<a class="${tab === t ? "on" : ""}" href="#/client/projects/${id}${t === "board" ? "" : `?tab=${t}`}">${l}</a>`).join("")}</div>`;
-  if (tab === "board") return full.slice(0, k) + bar + full.slice(k);
+  if (tab === "board") return full.slice(0, k) + bar + angPlan(id) + full.slice(k);
   return full.slice(0, k) + bar + (tab === "angles" ? pAngles(id) : tab === "gaps" ? pGaps(id) : pBill(id));
 }
 function pAngles(pid) {
@@ -2126,7 +2140,7 @@ function pAngles(pid) {
     <div class="row" style="gap:4px;flex-wrap:wrap"><span class="chip c-gray">${(VIEWS.find((v) => v[0] === a.view) || ["", "—"])[1]}</span>${(a.hyp || []).map((h) => `<span class="chip c-brand">H${h + 1}</span>`).join("")}<span class="chip ${n >= a.need ? "c-ok" : "c-warn"}" style="margin-left:auto">확보 ${n}/${a.need}</span></div>
     <span class="xs"><span class="muted">대상 회사</span> ${a.cos.map((co) => cf.some((x) => x[0] === co) ? `<span style="color:var(--bad)" title="제외 기업 규칙">${esc(co)}⚠</span>` : esc(co)).join(", ")}</span>${cf.length ? `<span class="xs" style="color:var(--bad)">⚠ 제외 기업 규칙 적용: ${cf.map(([co, s]) => `${co} ${s}`).join(" · ")} — 해당 후보는 자동 제외</span>` : ""}
     <span class="xs"><span class="muted">대상 직책</span> ${esc(a.pos)}</span>
-    <details><summary class="xs" style="cursor:pointer;color:var(--brand)">Vetting Questions ${a.vq.length}개</summary><ol class="xs" style="margin:4px 0 0;padding-left:16px;line-height:1.6">${a.vq.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></details>
+    <details open><summary class="xs" style="cursor:pointer;color:var(--brand)">Vetting Questions ${a.vq.length}개</summary><ol class="xs" style="margin:4px 0 0;padding-left:16px;line-height:1.6">${a.vq.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></details>
     <div class="row" style="gap:6px;margin-top:2px"><button class="btn sm" onclick="angReq('${pid}','${a.id}')">이 앵글로 전문가 요청</button><a class="xs" style="color:var(--brand);margin-left:auto" href="javascript:void(0)" onclick="document.getElementById('ang-${a.id}').scrollIntoView({behavior:'smooth'})">후보 ${cs.filter((c) => c.ang === a.id).length}명 ↓</a></div></div>`; }).join("")}</div>
   <div class="between" style="margin-bottom:8px"><span class="h2">후보 풀</span><div class="row" style="gap:6px">${sel.length ? `<span class="xs muted">${sel.length}명 선택</span><button class="btn sm primary" onclick="candCompare('${pid}')">VQ 답변 비교</button><button class="btn sm ghost" onclick="S.cmp=[];save();render()">선택 해제</button>` : `<span class="xs muted">체크하면 VQ 답변을 나란히 비교합니다 · 비용은 원화 기준 (환율 ${FX.date} · 1 USD = ${FX.usd.toLocaleString()}원 · 1 cr = 1 CU = ${manw(KRW_PER_CR)})</span>`}</div></div>
   <div class="card" style="padding:0;overflow:auto"><table class="t" style="font-size:12.5px"><thead><tr><th style="width:28px"></th><th>출처 · 후보</th><th>관련 회사 · 직책</th><th>전/현직</th><th>비용 (시간당)</th><th>전 실사</th><th>VQ1 답변</th><th>상태</th></tr></thead><tbody>
