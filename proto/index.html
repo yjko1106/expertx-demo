@@ -219,6 +219,13 @@ mark{background:#ffe88a;color:inherit;border-radius:2px;padding:0 1px}
 .rq-o.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:500}
 .rq-g{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid #eef0f3}
 .rq-g:first-of-type{border-top:0}
+.ev.av .rz{position:absolute;left:0;right:0;height:7px;cursor:ns-resize;display:block}
+.ev.av .rz:after{content:"";position:absolute;left:50%;top:2px;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#9fb3e8;opacity:0;transition:opacity .15s}
+.ev.av:hover .rz:after{opacity:1}
+.ev.av{touch-action:none;user-select:none}
+.ev.av.drag{box-shadow:0 6px 18px rgba(30,70,184,.25);background:#d4e0fb;z-index:5}
+body.caldrag,body.caldrag *{cursor:grabbing!important;user-select:none!important}
+body.calrz,body.calrz *{cursor:ns-resize!important;user-select:none!important}
 </style>
 </head>
 <body>
@@ -1065,15 +1072,15 @@ function calendar(role) {
   const ov = role === "client" ? overlaps() : [];
   const cols = v === "day" ? [dayIdx] : [0, 1, 2, 3, 4, 5, 6];
   const totalH = avail.reduce((a, x) => a + (x.e - x.s), 0);
-  return `<div class="between" style="margin-bottom:14px"><div><div class="xs muted">인터뷰</div><div class="h1">일정 · 가능 시간</div><p class="muted small" style="margin-top:4px">${role === "expert" ? "확정된 인터뷰(색 블록)와 내가 올려 둔 가능 시간(점선)을 함께 봅니다." : "확정된 인터뷰 · 자문과 우리 팀 가능 시간을 함께 봅니다."} <b>빈 칸을 누르면 가능 시간을 추가</b>하고, 점선 블록을 누르면 수정 · 삭제합니다.</p></div>
+  return `<div class="between" style="margin-bottom:14px"><div><div class="xs muted">인터뷰</div><div class="h1">일정 · 가능 시간</div><p class="muted small" style="margin-top:4px">${role === "expert" ? "확정된 인터뷰(색 블록)와 내가 올려 둔 가능 시간(점선)을 함께 봅니다." : "확정된 인터뷰 · 자문과 우리 팀 가능 시간을 함께 봅니다."} ${role !== "admin" ? `<b>빈 칸을 위아래로 드래그해 가능 시간을 추가</b>하고, 점선 블록을 <b>끌어서 옮기거나 위 · 아래 끝을 끌어 시간을 늘리고 줄일 수</b> 있습니다. 블록을 누르면 수정 · 삭제합니다.` : `<b>빈 칸을 누르면 가능 시간을 추가</b>하고, 점선 블록을 누르면 수정 · 삭제합니다.`}</p></div>
     <div class="row"><button class="btn primary sm" onclick="availModal('${role}')">+ 가능 시간 추가</button>${v === "day" ? `<button class="btn sm" onclick="S.calDay=Math.max(0,${dayIdx}-1);save();render()">‹</button><button class="btn sm" onclick="S.calDay=Math.min(6,${dayIdx}+1);save();render()">›</button>` : ""}<b style="font-size:16px;margin:0 6px">${v === "month" ? "2026년 12월" : v === "day" ? days[dayIdx] : "다음 주 · 12월 6일 – 12일"}</b><div class="tabs">${[["day", "일"], ["week", "주"], ["month", "월"]].map(([k, l]) => `<button class="${v === k ? "on" : ""}" onclick="S.calView='${k}';save();render()">${l}</button>`).join("")}</div></div></div>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 290px;align-items:start">
   ${v === "month" ? `<div class="card" style="padding:0;overflow:hidden"><div style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr))">${["일", "월", "화", "수", "목", "금", "토"].map((d) => `<div class="hd xs muted" style="padding:8px;text-align:center;background:#fafbfc;border-bottom:1px solid var(--line)">${d}</div>`).join("")}${Array.from({ length: 35 }, (_, i) => { const n = i - 2; const dd = n + 1; const inM = n >= 0 && n < 31; const off = dd - 6; const wk = inM && off >= 0 && off < 7; const evs = wk ? list.filter((x) => x.d === off) : []; const av = wk ? avail.filter((x) => x.d === off) : []; return `<div style="min-height:92px;border-top:1px solid #eef0f3;border-left:1px solid #eef0f3;padding:6px;cursor:${wk ? "pointer" : "default"};${inM ? "" : "background:#fafbfc"}" ${wk ? `onclick="S.calView='day';S.calDay=${off};save();render()"` : ""}><span class="xs ${inM ? "" : "muted"}">${inM ? dd : ""}</span>${evs.map((x) => `<div class="xs" style="margin-top:3px;padding:2px 4px;border-radius:4px;background:${x.k === "int" ? "#e3f4ea" : x.k === "res" ? "#efe9fb" : "#fdeedf"}">${hm(x.s)} ${x.t.split(" · ")[0]}</div>`).join("")}${av.length ? `<div class="xs" style="margin-top:3px;padding:2px 4px;border-radius:4px;border:1px dashed #9fb3e8;background:#f3f6fd;color:#2b4aa0">가능 ${av.length}건</div>` : ""}</div>`; }).join("")}</div></div>`
   : `<div class="cal" style="grid-template-columns:56px repeat(${cols.length},1fr)"><div class="hd"></div>${cols.map((i) => `<div class="hd">${days[i].split(" ")[1]}<b>${days[i].split("/")[1].split(" ")[0]}</b></div>`).join("")}
     <div>${Array.from({ length: H1 - H0 }, (_, i) => `<div class="tm" style="height:${hh}px">${H0 + i}:00</div>`).join("")}</div>
-    ${cols.map((d) => `<div class="day">${Array.from({ length: H1 - H0 }, (_, i) => `<div class="hr addable" title="${days[d]} ${H0 + i}:00 가능 시간 추가" onclick="availModal('${role}',${d},${H0 + i})"></div>`).join("")}
+    ${cols.map((d) => `<div class="day" ${role !== "admin" ? `data-role="${role}" data-d="${d}"` : ""}>${Array.from({ length: H1 - H0 }, (_, i) => `<div class="hr addable" title="${days[d]} ${H0 + i}:00 가능 시간 추가" onclick="availModal('${role}',${d},${H0 + i})"></div>`).join("")}
       ${ov.filter((a) => a.d === d).map(({ s, e }) => `<div class="ev" style="top:${y(s)}px;height:${y(e) - y(s) - 2}px;left:auto;right:2px;width:6px;padding:0;background:var(--ok);border-radius:3px;pointer-events:none" title="전문가와 겹치는 시간"></div>`).join("")}
-      ${avail.filter((a) => a.d === d).map((a) => `<div class="ev av" style="top:${y(a.s)}px;height:${y(a.e) - y(a.s) - 2}px;cursor:pointer" onclick="event.stopPropagation();availModal('${role}',null,null,'${a.id}')">가능 시간${a.who ? ` · ${a.who}` : ""}<div class="xs" style="opacity:.8">${hm(a.s)}–${hm(a.e)}</div></div>`).join("")}
+      ${avail.filter((a) => a.d === d).map((a) => `<div class="ev av" data-id="${a.id}" style="top:${y(a.s)}px;height:${y(a.e) - y(a.s) - 2}px;cursor:${role !== "admin" ? "grab" : "pointer"}" onclick="event.stopPropagation();availModal('${role}',null,null,'${a.id}')">${role !== "admin" ? `<i class="rz" data-e="t" style="top:0"></i><i class="rz" data-e="b" style="bottom:0"></i>` : ""}가능 시간${a.who ? ` · ${a.who}` : ""}<div class="xs" style="opacity:.8">${hm(a.s)}–${hm(a.e)}</div></div>`).join("")}
       ${list.filter((x) => x.d === d).map((x) => `<div class="ev iv ${x.k}" style="top:${y(x.s)}px;height:${y(x.e) - y(x.s) - 2}px" onclick="event.stopPropagation();toast('인터뷰 룸 입장은 시작 10분 전부터 가능합니다')"><b>${hm(x.s)}</b> ${x.t}</div>`).join("")}</div>`).join("")}</div>`}
   <aside class="col" style="gap:12px">
     <div class="card tight col" style="gap:8px"><div class="between"><span class="h3">${role === "client" ? "우리 팀 가능 시간" : "내 가능 시간"} <span class="muted small">${avail.length}건 · ${totalH}시간</span></span><button class="btn sm" onclick="availModal('${role}')">+ 추가</button></div>
@@ -1083,6 +1090,44 @@ function calendar(role) {
     ${list.map((x) => `<div class="col" style="gap:2px;border-top:1px solid #eef0f3;padding-top:8px"><span class="row small"><span class="dot" style="background:${x.k === "int" ? "var(--ok)" : x.k === "res" ? "var(--purple)" : "var(--orange)"}"></span><b>${days[x.d]} ${hm(x.s)}</b></span><span class="small">${x.t}</span>${role === "expert" ? `<span class="xs muted">${x.k === "int" ? "인터뷰 룸 · 시작 10분 전 입장" : x.k === "adv" ? "현장 주소는 하루 전 안내" : "결과 제출 마감"}</span>` : ""}</div>`).join("")}
     <div class="sep"></div><span class="legend"><span><i class="dot" style="background:var(--ok)"></i>인터뷰</span><span><i class="dot" style="background:var(--purple)"></i>리서치</span><span><i class="dot" style="background:var(--orange)"></i>현장 자문</span><span><i class="dot" style="background:#e3eafb;border:1px dashed #9fb3e8"></i>가능 시간</span></span></div></aside></div>`;
 }
+
+// ───────────── 캘린더 드래그 (고객 · 전문가 가능 시간) ─────────────
+let calDrag = null, calNoClick = false;
+const CALH = { H0: 8, H1: 22, hh: 44 };
+const half = (h) => Math.round(h * 2) / 2;
+function calHourAt(day, cy) { const r = day.getBoundingClientRect(); return (cy - r.top) / CALH.hh + CALH.H0; }
+document.addEventListener("pointerdown", (ev) => {
+  if (ev.button !== 0) return; const day = ev.target.closest(".day[data-role]"); if (!day || ev.target.closest(".ev.iv")) return;
+  const role = day.dataset.role, blk = ev.target.closest(".ev.av");
+  if (blk) { const a = S.avail[role].find((x) => x.id === blk.dataset.id); if (!a) return; const rz = ev.target.closest(".rz"); calDrag = { role, a, orig: { ...a }, mode: rz ? (rz.dataset.e === "t" ? "top" : "bot") : "move", x0: ev.clientX, y0: ev.clientY, grab: calHourAt(day, ev.clientY) - a.s, moved: false }; }
+  else { const s0 = Math.floor(calHourAt(day, ev.clientY) * 2) / 2; calDrag = { role, mode: "new", d: Number(day.dataset.d), s0, x0: ev.clientX, y0: ev.clientY, moved: false, a: null }; }
+  ev.preventDefault();
+});
+document.addEventListener("pointermove", (ev) => {
+  const g = calDrag; if (!g) return;
+  if (!g.moved) { if (Math.abs(ev.clientY - g.y0) < 5 && Math.abs(ev.clientX - g.x0) < 5) return; g.moved = true; document.body.classList.add(g.mode === "move" ? "caldrag" : "calrz"); }
+  const under = document.elementsFromPoint(ev.clientX, ev.clientY).find((el) => el.matches && el.matches(".day[data-role]"));
+  const dayEl = under || document.querySelector(`.day[data-role][data-d="${g.mode === "new" ? g.d : g.a.d}"]`); if (!dayEl) return;
+  const h = calHourAt(dayEl, ev.clientY);
+  if (g.mode === "new") {
+    const cur = half(h); const s = Math.max(CALH.H0, Math.min(g.s0, cur)), e = Math.min(CALH.H1, Math.max(g.s0 + 0.5, cur));
+    if (!g.a) { g.a = { id: g.role[0] + Date.now(), d: g.d, s, e, who: g.role === "client" ? TEAM[0] : undefined }; S.avail[g.role].push(g.a); }
+    Object.assign(g.a, { s, e });
+  } else if (g.mode === "move") {
+    const dur = g.orig.e - g.orig.s; const s = Math.max(CALH.H0, Math.min(CALH.H1 - dur, half(h - g.grab)));
+    Object.assign(g.a, { s, e: s + dur, d: under ? Number(under.dataset.d) : g.a.d });
+  } else if (g.mode === "top") g.a.s = Math.max(CALH.H0, Math.min(g.orig.e - 0.5, half(h)));
+  else g.a.e = Math.min(CALH.H1, Math.max(g.orig.s + 0.5, half(h)));
+  render(); const b = document.querySelector(`.ev.av[data-id="${g.a.id}"]`); if (b) b.classList.add("drag");
+});
+document.addEventListener("pointerup", () => {
+  const g = calDrag; calDrag = null; document.body.classList.remove("caldrag", "calrz"); if (!g || !g.moved || !g.a) return;
+  calNoClick = true; setTimeout(() => (calNoClick = false), 80);
+  save(); render();
+  const t = `${DAYS[g.a.d]} ${hm(g.a.s)}–${hm(g.a.e)}`; const ov = g.role === "client" ? overlaps().length : 0;
+  toast(g.mode === "new" ? `가능 시간을 추가했습니다 · ${t}${g.role === "client" ? ` · 전문가와 겹치는 시간 ${ov}개` : ""}` : `가능 시간을 ${t}(으)로 바꿨습니다`);
+});
+window.addEventListener("click", (ev) => { if (calNoClick) { ev.stopPropagation(); ev.preventDefault(); calNoClick = false; } }, true);
 
 // ───────────────────────────── 전문가 화면 ─────────────────────────────
 function tierNeeds() {
