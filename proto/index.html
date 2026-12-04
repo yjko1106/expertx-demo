@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expert X · 클릭형 프로토타입 (2026-12-04)</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231F7A4D'/%3E%3Cpath d='M4 4h4.5l11.5 16h-4.5z' fill='%23fff'/%3E%3Cpath d='M15.5 4H20l-5.5 8H10z' fill='%23fff'/%3E%3Cpath d='M10 12h4.5L8.5 20H4z' fill='%233BA3F0'/%3E%3C/svg%3E">
+<title>Expert X · 클릭형 프로토타입 (2026-12-04)</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect width='24' height='24' rx='5' fill='%231B2F45'/%3E%3Cpath d='M4 4h4.5l11.5 16h-4.5z' fill='%234DA6E8'/%3E%3Cpath d='M15.5 4H20l-5.5 8H10z' fill='%234DA6E8'/%3E%3Cpath d='M10 12h4.5L8.5 20H4z' fill='%234DA6E8'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -79,9 +79,10 @@ table.t tr.click:hover td{background:var(--brand-soft);cursor:pointer}
 .subnav a.on{border-color:var(--brand);color:var(--brand);font-weight:500}
 .logo{display:flex;align-items:center;gap:10px}
 .logo .w{font-family:Montserrat,'Arial Black',sans-serif;font-weight:800;font-size:19px;letter-spacing:-.01em;line-height:1}
-.logo .lt{background:#1F7A4D;border-radius:7px;padding:5px 11px 4px;display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
+.logo .lt{background:#1B2F45;border-radius:7px;padding:5px 11px 4px;display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px}
 .logo .lt .w{color:#fff;font-size:17px;display:flex;align-items:center}
 .logo .lt .tg{font-family:Georgia,'Times New Roman',serif;font-size:9.5px;color:#fff;align-self:flex-end;white-space:nowrap;line-height:1}
+.side .logo .lt{box-shadow:0 0 0 1px rgba(255,255,255,.22)}
 .logo .sub{background:#eef0f3;color:var(--muted);font-size:11px;border-radius:6px;padding:2px 6px;font-weight:500}
 .badge-n{background:var(--orange);color:#fff;border-radius:999px;font-size:11px;font-weight:700;padding:0 6px;line-height:17px}
 /* admin */
@@ -507,7 +508,7 @@ const tierChip = (k) => { const t = tierOf(k); return `<span class="chip" style=
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2400); }
 function modal(html) { $("#modal").innerHTML = html ? `<div class="modal-bg" onclick="if(event.target===this)modal('')"><div class="modal">${html}</div></div>` : ""; }
 const go = (h) => { location.hash = h; };
-const XMARK = (h) => `<svg height="${h}" viewBox="0 0 24 24" style="margin-left:2px"><path d="M2 2h6l14 20h-6z" fill="#fff"/><path d="M16 2h6l-7 10H9z" fill="#fff"/><path d="M9 12h6L8 22H2z" fill="#3BA3F0"/></svg>`;
+const XMARK = (h) => `<svg height="${h}" viewBox="0 0 24 24" style="margin-left:2px"><path d="M2 2h6l14 20h-6z" fill="#4DA6E8"/><path d="M16 2h6l-7 10H9z" fill="#4DA6E8"/><path d="M9 12h6L8 22H2z" fill="#4DA6E8"/></svg>`;
 const LOGO = (sub, dark) => `<a class="logo" href="#/${sub === "관리자" ? "admin" : sub === "전문가" ? "expert" : "client"}"><span class="lt"><span class="w">EXPERT${XMARK(15)}</span><span class="tg">Expert Network</span></span>${sub ? `<span class="sub" style="${dark ? "background:rgba(255,255,255,.1);color:#c9ced8" : ""}">${sub}</span>` : ""}</a>`;
 
 // ───────────────────────────── 레이아웃 ─────────────────────────────
