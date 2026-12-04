@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expert X · 클릭형 프로토타입 (2026-12-03)</title>
+<title>Expert X · 클릭형 프로토타입 (2026-12-04)</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@800&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -156,6 +156,69 @@ mark{background:#ffe88a;color:inherit;border-radius:2px;padding:0 1px}
 .vbar .c .stack{width:100%;max-width:34px;display:flex;flex-direction:column-reverse;border-radius:4px 4px 0 0;overflow:hidden}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
 .legend span{display:flex;align-items:center;gap:4px}
+
+/* ── 홈페이지 (#/home) ── */
+.hp{background:#fff;color:#0f1730;font-size:15px}
+.hp .in{max-width:1200px;margin:0 auto;padding:0 32px}
+.hp-nav{position:sticky;top:0;z-index:40;background:rgba(255,255,255,.86);backdrop-filter:saturate(180%) blur(14px);border-bottom:1px solid rgba(15,23,48,.06)}
+.hp-nav .in{display:flex;align-items:center;gap:28px;height:68px}
+.hp-nav nav{display:flex;gap:26px;margin-left:24px;font-size:14px;color:#47506a}
+.hp-nav nav a:hover{color:#0f1730}
+.hp-btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 22px;font-size:14px;font-weight:500;border:1px solid transparent;transition:all .15s}
+.hp-btn.pri{background:#0f1730;color:#fff}.hp-btn.pri:hover{background:#1e46b8}
+.hp-btn.sec{border-color:#d5dae6;color:#0f1730;background:#fff}.hp-btn.sec:hover{border-color:#0f1730}
+.hp-btn.lg{padding:15px 28px;font-size:15px}
+.hp-hero{position:relative;overflow:hidden;padding:96px 0 140px;background:radial-gradient(1200px 500px at 85% -10%,#e3ebff 0,rgba(227,235,255,0) 60%),radial-gradient(800px 400px at -10% 110%,#eef6ff 0,rgba(238,246,255,0) 60%)}
+.hp-eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#1e46b8;background:#eef2fd;border-radius:999px;padding:6px 14px;font-weight:500}
+.hp h1{font-size:54px;line-height:1.18;letter-spacing:-.035em;font-weight:700;margin:22px 0 20px}
+.hp h1 em{font-style:normal;background:linear-gradient(90deg,#1e46b8,#4DA3EE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hp h2{font-size:38px;line-height:1.25;letter-spacing:-.03em;font-weight:700;margin:12px 0 14px}
+.hp .lead{font-size:18px;line-height:1.75;color:#47506a}
+.hp .kick{font-size:13px;font-weight:700;letter-spacing:.12em;color:#1e46b8;text-transform:uppercase}
+.hp section{padding:104px 0}
+.hp .muted2{color:#6b7389}
+.hp-card{background:#fff;border:1px solid #e7eaf2;border-radius:20px;padding:28px;transition:transform .2s,box-shadow .2s}
+.hp-card:hover{transform:translateY(-3px);box-shadow:0 18px 40px rgba(15,23,48,.08)}
+.hp-mock{background:#fff;border:1px solid #e3e8f3;border-radius:22px;box-shadow:0 30px 80px rgba(20,40,100,.16);padding:20px;position:relative}
+.hp-stat b{display:block;font-size:40px;letter-spacing:-.03em;font-weight:700}
+.hp-dark{background:#0b1226;color:#e8ecf6}
+.hp-dark .lead,.hp-dark .muted2{color:#9aa4bd}
+.hp-ic{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:20px}
+.hp-step{position:relative;padding-top:28px;border-top:2px solid #e7eaf2}
+.hp-step.on{border-color:#1e46b8}
+.hp-step .n{font-size:13px;font-weight:700;color:#1e46b8}
+.hp-faq details{border-bottom:1px solid #e7eaf2;padding:20px 0}
+.hp-faq summary{cursor:pointer;font-weight:500;font-size:16px;list-style:none;display:flex;justify-content:space-between}
+.hp-faq summary:after{content:"+";color:#6b7389;font-size:20px}
+.hp-faq details[open] summary:after{content:"–"}
+.hp-faq p{color:#47506a;margin-top:10px;line-height:1.75}
+@media(max-width:980px){.hp h1{font-size:38px}.hp h2{font-size:28px}.hp-nav nav{display:none}.hp .g2,.hp .g3,.hp .g4{grid-template-columns:1fr}}
+/* ── 고객 홈 대시보드 ── */
+.dh-hero{border-radius:18px;padding:26px 28px;color:#fff;background:linear-gradient(120deg,#132c74 0%,#1e46b8 55%,#3f7fe0 100%);position:relative;overflow:hidden}
+.dh-hero:after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:rgba(255,255,255,.07)}
+.dh-hero .seg{height:12px;border-radius:999px;background:rgba(255,255,255,.18);display:flex;overflow:hidden}
+.dh-k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;display:flex;gap:14px;align-items:center}
+.dh-k .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:18px;flex-shrink:0}
+.dh-k .v{font-size:22px;font-weight:700;letter-spacing:-.01em;line-height:1.2}
+.dh-act{display:flex;gap:12px;align-items:center;padding:14px;border-radius:12px;background:#fff;border:1px solid var(--line);transition:all .15s}
+.dh-act:hover{border-color:var(--brand);box-shadow:0 6px 16px rgba(30,70,184,.08)}
+.dh-act .n{width:38px;height:38px;border-radius:10px;display:grid;place-items:center;font-weight:700;font-size:17px}
+.tl{position:relative;padding-left:18px}
+.tl:before{content:"";position:absolute;left:5px;top:6px;bottom:6px;width:2px;background:#e7eaf2}
+.tl .it{position:relative;padding:0 0 14px}
+.tl .it:before{content:"";position:absolute;left:-17px;top:5px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid var(--brand)}
+/* ── 리포트 샘플 ── */
+.rp-toc a{display:block;padding:6px 10px;border-radius:6px;font-size:12px;color:var(--ink2)}
+.rp-toc a:hover{background:var(--brand-soft);color:var(--brand)}
+.rp h3{font-size:17px;font-weight:700;margin:0 0 4px}
+.rp .sec{scroll-margin-top:90px;padding-top:26px;border-top:1px solid var(--line)}
+.rp .box{border-radius:10px;padding:14px;background:#f7f9fc}
+.rp .kn b{display:block;font-size:22px;color:var(--brand);letter-spacing:-.01em}
+/* ── 전문가 요청 ── */
+.rq-o{border:1px solid var(--line2);background:#fff;border-radius:999px;padding:6px 12px;font-size:12.5px;color:var(--ink2)}
+.rq-o.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:500}
+.rq-g{display:flex;flex-direction:column;gap:8px;padding:14px 0;border-top:1px solid #eef0f3}
+.rq-g:first-of-type{border-top:0}
 </style>
 </head>
 <body>
@@ -439,7 +502,7 @@ const CNAV = [
   { h: "/client", l: "홈" },
   { h: "/client/projects", l: "프로젝트" },
   { l: "전문가 찾기", items: [{ h: "/client/find", l: "전문가 직접 찾기" }, { h: "/client/request", l: "전문가 요청" }, { h: "/client/network", l: "전문가 네트워크" }, { h: "/client/exclude", l: "제외 기업 목록" }] },
-  { l: "인터뷰", items: [{ h: "/client/schedule", l: "일정 · 가능 시간" }, { h: "/client/room", l: "인터뷰 룸" }, { h: "/client/design", l: "인터뷰 설계" }, { h: "/client/recordings", l: "녹음 · 노트" }, { h: "/client/notes", l: "노트 보관함" }, { h: "/client/transcribe", l: "녹음 전사" }] },
+  { l: "인터뷰", items: [{ h: "/client/schedule", l: "일정 · 가능 시간" }, { h: "/client/room", l: "인터뷰 룸" }, { h: "/client/design", l: "인터뷰 설계" }, { h: "/client/notes", l: "녹음 · 노트" }] },
   { h: "/client/quickask", l: "Quick Ask" },
   { l: "리서치", items: [{ h: "/client/research", l: "리서치 주문" }, { h: "/client/report", l: "리포트 샘플" }] },
 ];
@@ -483,57 +546,66 @@ function shellAdmin(path, body) {
 }
 
 // ───────────────────────────── 고객 화면 ─────────────────────────────
+const KRW_PER_USD = 1400, KRW_PER_CR = 1000 * KRW_PER_USD;
+const krw = (c) => { const n = Math.round(c * KRW_PER_CR); const eok = Math.floor(n / 1e8), man = Math.round((n % 1e8) / 1e4); return eok ? `${eok}억${man ? ` ${man.toLocaleString()}만` : ""}원` : `${man.toLocaleString()}만원`; };
 function cHome() {
   const live = WORK.filter((w) => w.st === "prep" || w.st === "sched");
   const done = WORK.filter((w) => w.st === "done");
   const used = PROJECTS.reduce((a, p) => a + p.used, 0), planned = PROJECTS.reduce((a, p) => a + p.planned, 0), budget = PROJECTS.reduce((a, p) => a + p.budget, 0);
+  const left = budget - used - planned;
   const next = WORK.filter((w) => w.st === "sched").sort((a, b) => a.at.localeCompare(b.at));
   const months = [["7월", [2, 1, 0]], ["8월", [1, 1, 0]], ["9월", [2, 0, 1]], ["10월", [2, 1, 0]], ["11월", [3, 1, 1]], ["12월", [5, 2, 1]]];
   const mx = Math.max(...months.map((m) => m[1].reduce((a, b) => a + b, 0)));
   const qaWaiting = QA.filter((q) => q.status === "open").reduce((a, q) => a + q.answers.length, 0);
+  const pcol = ["#1e46b8", "#4DA3EE", "#7C5CC4", "#E0761F", "#1F8A8A"];
+  // 도넛: 프로젝트별 사용(확정+예정)
+  let acc = 0; const R = 54, C = 2 * Math.PI * R;
+  const donut = PROJECTS.map((p, i) => { const v = (p.used + p.planned) / budget; const seg = `<circle r="${R}" cx="70" cy="70" fill="none" stroke="${pcol[i]}" stroke-width="16" stroke-dasharray="${v * C} ${C}" stroke-dashoffset="${-acc * C}" transform="rotate(-90 70 70)"/>`; acc += v; return seg; }).join("");
+  const today = new Date(2026, 11, 4);
   return `
-  <div class="between" style="margin-bottom:18px"><div><div class="h1">${CLIENT.name}님, 안녕하세요</div><p class="muted" style="margin-top:4px">${CLIENT.org} · 진행 중 프로젝트 ${PROJECTS.length}개</p></div>
-    <div class="row"><a class="btn" href="#/client/quickask">Quick Ask 질문하기</a><a class="btn primary" href="#/client/find">전문가 찾기</a></div></div>
+  <div class="between" style="margin-bottom:18px"><div><span class="xs muted">${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 (금)</span><div class="h1" style="margin-top:2px">${CLIENT.name}님, 안녕하세요</div><p class="muted small" style="margin-top:2px">${CLIENT.org} · 진행 중 프로젝트 ${PROJECTS.length}개</p></div>
+    <div class="row"><a class="btn" href="#/client/quickask">Quick Ask 질문하기</a><a class="btn" href="#/client/request">전문가 요청</a><a class="btn primary" href="#/client/find">전문가 찾기</a></div></div>
 
-  <div class="card tight" style="margin-bottom:16px"><div class="h3" style="margin-bottom:10px">지금 확인할 것</div>
-    <div class="grid g4" style="gap:10px">
-      <a class="act" href="#/client/notes/atlas-a"><span class="num" style="color:var(--brand)">2</span><span class="col" style="gap:0"><b>새 인터뷰 노트</b><span class="xs muted">Atlas 전문가 A · C</span></span></a>
-      <a class="act" href="#/client/quickask/q1"><span class="num" style="color:var(--brand)">${qaWaiting}</span><span class="col" style="gap:0"><b>Quick Ask 답변 도착</b><span class="xs muted">채택하면 크레딧 차감</span></span></a>
-      <a class="act" href="#/client/schedule"><span class="num" style="color:var(--ok)">${next.length}</span><span class="col" style="gap:0"><b>다가오는 인터뷰</b><span class="xs muted">가장 빠른 ${next[0]?.at ?? "—"}</span></span></a>
-      <a class="act" href="#/client/projects"><span class="num" style="color:var(--orange)">1</span><span class="col" style="gap:0"><b>크레딧 50% 이상 사용</b><span class="xs muted">Project Atlas</span></span></a>
-    </div></div>
+  <div class="dh-hero" style="margin-bottom:16px"><div class="grid" style="grid-template-columns:1.25fr 1fr;gap:28px;position:relative;z-index:1">
+    <div class="col" style="gap:10px"><span style="font-size:13px;opacity:.8">사용 가능한 크레딧</span>
+      <div class="row" style="align-items:baseline;gap:12px;flex-wrap:wrap"><b style="font-size:38px;letter-spacing:-.02em;line-height:1.1">${krw(left)}</b><span style="font-size:16px;opacity:.85">${cr(left)}</span></div>
+      <div class="seg"><span style="width:${(used / budget) * 100}%;background:#7ee2a8"></span><span style="width:${(planned / budget) * 100}%;background:#ffc078"></span></div>
+      <div class="row" style="gap:18px;font-size:12.5px;flex-wrap:wrap"><span><i class="dot" style="background:#7ee2a8"></i> 사용 확정 <b>${krw(used)}</b> <span style="opacity:.7">(${cr(used)})</span></span><span><i class="dot" style="background:#ffc078"></i> 예정 <b>${krw(planned)}</b> <span style="opacity:.7">(${cr(planned)})</span></span><span><i class="dot" style="background:rgba(255,255,255,.35)"></i> 계약 <b>${krw(budget)}</b> <span style="opacity:.7">(${cr(budget)})</span></span></div>
+      <span style="font-size:11px;opacity:.65">1 credit = 1,000 USD ≈ ${(KRW_PER_CR / 1e4).toLocaleString()}만원 (환율 ${KRW_PER_USD.toLocaleString()}원/USD 가정 · 실제 청구는 계약 통화 기준)</span></div>
+    <div class="grid g2" style="gap:10px">${[["진행 중", `${live.length}건`, `일정 확정 ${live.filter((w) => w.st === "sched").length} · 섭외 중 ${live.filter((w) => w.st === "prep").length}`], ["완료", `${done.length}건`, "누적 12시간 38분"], ["함께한 전문가", "14명", "평균 만족도 4.6 / 5"], ["다음 인터뷰", next[0]?.at.split(" ")[0] ?? "—", next[0] ? `${next[0].at.split(" ")[1]} · ${next[0].a}` : "예정 없음"]].map(([l, v, s]) => `<div style="background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.14);border-radius:12px;padding:12px 14px"><span style="font-size:12px;opacity:.75">${l}</span><b style="display:block;font-size:22px">${v}</b><span style="font-size:11px;opacity:.7">${s}</span></div>`).join("")}</div>
+  </div></div>
 
-  <div class="grid g4" style="margin-bottom:16px">
-    ${[["진행 중", `${live.length}건`, `일정 확정 ${live.filter((w) => w.st === "sched").length} · 섭외 중 ${live.filter((w) => w.st === "prep").length}`, "var(--brand)"],
-       ["완료", `${done.length}건`, "누적 12시간 38분", "var(--ok)"],
-       ["크레딧 사용", cr(used), `계약 ${cr(budget)} 중 ${Math.round((used / budget) * 100)}% · 예정 ${cr(planned)}`, "var(--ink)"],
-       ["함께한 전문가", "14명", "평균 만족도 4.6 / 5", "var(--ink)"]].map(([l, v, s, c]) => `<div class="card kpi"><span class="l">${l}</span><span class="v" style="color:${c}">${v}</span><span class="xs muted">${s}</span></div>`).join("")}
+  <div class="grid g4" style="margin-bottom:16px;gap:12px">
+    <a class="dh-act" href="#/client/notes/atlas-a"><span class="n" style="background:var(--brand-soft);color:var(--brand)">2</span><span class="col" style="gap:0"><b class="small">새 인터뷰 노트</b><span class="xs muted">Atlas 전문가 A · C</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
+    <a class="dh-act" href="#/client/quickask/q1"><span class="n" style="background:#fff4e8;color:var(--orange)">${qaWaiting}</span><span class="col" style="gap:0"><b class="small">Quick Ask 답변 도착</b><span class="xs muted">채택하면 크레딧 차감</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
+    <a class="dh-act" href="#/client/schedule"><span class="n" style="background:var(--ok-soft);color:var(--ok)">${next.length}</span><span class="col" style="gap:0"><b class="small">다가오는 인터뷰</b><span class="xs muted">가장 빠른 ${next[0]?.at ?? "—"}</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
+    <a class="dh-act" href="#/client/projects/atlas"><span class="n" style="background:var(--warn-soft);color:var(--warn)">1</span><span class="col" style="gap:0"><b class="small">크레딧 50% 이상 사용</b><span class="xs muted">Project Atlas · ${krw(7.91)}</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
+  </div>
+
+  <div class="grid" style="grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;margin-bottom:16px">
+    <div class="card col" style="gap:14px"><div class="between"><span class="h2">프로젝트별 크레딧</span><a class="xs" style="color:var(--brand)" href="#/client/projects">프로젝트 전체 →</a></div>
+      <div class="row" style="gap:24px;align-items:center"><div style="position:relative;width:140px;height:140px;flex-shrink:0"><svg width="140" height="140"><circle r="${R}" cx="70" cy="70" fill="none" stroke="#eef0f3" stroke-width="16"/>${donut}</svg><div style="position:absolute;inset:0;display:grid;place-items:center;text-align:center"><div><b style="font-size:20px">${Math.round(((used + planned) / budget) * 100)}%</b><div class="xs muted">사용 · 예정</div></div></div></div>
+        <table class="t" style="flex:1"><thead><tr><th>프로젝트</th><th style="text-align:right">사용 · 예정</th><th style="text-align:right">남음</th><th style="width:28%">진행률</th></tr></thead><tbody>${PROJECTS.map((p, i) => { const pc = (n) => Math.min(100, (n / p.budget) * 100); const hot = (p.used + p.planned) / p.budget > 0.5; const l = p.budget - p.used - p.planned; return `<tr class="click" onclick="go('/client/projects/${p.id}')"><td><span class="row" style="gap:6px"><i class="dot" style="background:${pcol[i]}"></i><b class="small">${p.name}</b>${hot ? `<span class="chip c-warn">50%+</span>` : ""}</span><div class="xs muted" style="padding-left:16px">마감 ${p.due.slice(5).replace("-", "/")}</div></td><td style="text-align:right"><b class="small">${krw(p.used + p.planned)}</b><div class="xs muted">${cr(p.used + p.planned)}</div></td><td style="text-align:right"><span class="small">${krw(l)}</span><div class="xs muted">${cr(l)}</div></td><td><div class="bar"><span style="width:${pc(p.used)}%;background:var(--ok)"></span><span style="width:${pc(p.planned)}%;background:var(--orange)"></span></div></td></tr>`; }).join("")}</tbody></table></div>
+      <span class="legend"><span><i class="dot" style="background:var(--ok)"></i>사용 확정</span><span><i class="dot" style="background:var(--orange)"></i>예정</span><span><i class="dot" style="background:#eef0f3"></i>남음</span><span>금액은 원화 환산 (≈)</span></span></div>
+    <div class="card col" style="gap:12px"><div class="between"><span class="h2">다가오는 일정</span><a class="xs" style="color:var(--brand)" href="#/client/schedule">캘린더 →</a></div>
+      <div class="tl">${next.map((w) => `<div class="it"><div class="row" style="gap:6px"><b class="small">${w.at}</b><span class="chip ${SVC[w.svc].c}">${SVC[w.svc].ko}</span></div><div class="small">${w.a} <span class="muted xs">· ${PROJECTS.find((p) => p.id === w.p).name}</span></div><div class="xs muted">${w.label} · ${krw(w.cr)} (${cr(w.cr)})</div></div>`).join("") || `<span class="xs muted">예정된 일정이 없습니다.</span>`}</div>
+      <a class="btn sm" style="align-self:flex-start" href="#/client/room">인터뷰 룸 →</a></div>
   </div>
 
   <div class="grid g3" style="margin-bottom:16px">
     <div class="card col" style="gap:14px"><div class="between"><span class="h2">진행 단계</span><span class="xs muted">전체 ${WORK.length}건</span></div>
       ${(() => { const c = { prep: 0, sched: 0, done: 0, declined: 0 }; WORK.forEach((w) => c[w.st]++); const col = { prep: "#E9B44C", sched: "var(--brand)", done: "var(--ok)", declined: "#C3C8D1" };
         return `<div class="bar" style="height:14px">${Object.keys(c).map((k) => `<span style="width:${(c[k] / WORK.length) * 100}%;background:${col[k]}"></span>`).join("")}</div>
-        <div class="grid g2" style="gap:8px">${Object.keys(c).map((k) => `<div class="row small"><span class="dot" style="background:${col[k]}"></span>${ST[k].ko}<b style="margin-left:auto">${c[k]}</b></div>`).join("")}</div>`; })()}
-      <div class="sep"></div><span class="h3">유형별</span>
-      ${Object.keys(SVC).map((k) => { const n = WORK.filter((w) => w.svc === k && w.st !== "declined"); const d = n.filter((w) => w.st === "done").length; return `<div class="col" style="gap:4px"><div class="row small"><span class="dot ${SVC[k].d}"></span>${SVC[k].ko}<span class="muted" style="margin-left:auto">완료 ${d} / ${n.length}건</span></div><div class="bar"><span style="width:${n.length ? (d / n.length) * 100 : 0}%;background:${SVC[k].col}"></span></div></div>`; }).join("")}
-    </div>
+        <div class="grid g2" style="gap:8px">${Object.keys(c).map((k) => `<div class="row small"><span class="dot" style="background:${col[k]}"></span>${ST[k].ko}<b style="margin-left:auto">${c[k]}</b></div>`).join("")}</div>`; })()}</div>
+    <div class="card col" style="gap:12px"><span class="h2">유형별 진행</span>
+      ${Object.keys(SVC).map((k) => { const n = WORK.filter((w) => w.svc === k && w.st !== "declined"); const d = n.filter((w) => w.st === "done").length; const c = n.reduce((a, w) => a + (w.cr || 0), 0); return `<div class="col" style="gap:4px"><div class="row small"><span class="dot ${SVC[k].d}"></span>${SVC[k].ko}<span class="muted" style="margin-left:auto">완료 ${d} / ${n.length}건 · ${krw(c)}</span></div><div class="bar"><span style="width:${n.length ? (d / n.length) * 100 : 0}%;background:${SVC[k].col}"></span></div></div>`; }).join("")}</div>
     <div class="card col" style="gap:12px"><div class="between"><span class="h2">월별 요청</span><span class="legend">${Object.keys(SVC).map((k) => `<span><i class="dot ${SVC[k].d}"></i>${SVC[k].ko}</span>`).join("")}</span></div>
       <div class="vbar">${months.map(([m, v]) => { const t = v.reduce((a, b) => a + b, 0); return `<div class="c"><span class="xs muted">${t}</span><div class="stack" style="height:${(t / mx) * 100}%">${v.map((n, i) => `<span style="height:${(n / t) * 100}%;background:${Object.values(SVC)[i].col}"></span>`).join("")}</div></div>`; }).join("")}</div>
-      <div class="row xs muted" style="gap:10px;border-top:1px solid var(--line);padding-top:4px">${months.map(([m]) => `<span style="flex:1;text-align:center">${m}</span>`).join("")}</div>
-    </div>
-    <div class="card col" style="gap:12px"><div class="between"><span class="h2">프로젝트별 크레딧</span><a class="xs" style="color:var(--brand)" href="#/client/projects">전체 →</a></div>
-      ${PROJECTS.map((p) => { const pc = (n) => Math.min(100, (n / p.budget) * 100); const hot = (p.used + p.planned) / p.budget > 0.5; return `<div class="col" style="gap:4px"><div class="row small"><b>${p.name}</b><span class="muted xs" style="margin-left:auto">${cr(p.used + p.planned)} / ${cr(p.budget)}</span>${hot ? `<span class="chip c-warn">50%+</span>` : ""}</div><div class="bar"><span style="width:${pc(p.used)}%;background:var(--ok)"></span><span style="width:${pc(p.planned)}%;background:var(--orange)"></span></div></div>`; }).join("")}
-      <span class="legend"><span><i class="dot" style="background:var(--ok)"></i>사용 확정</span><span><i class="dot" style="background:var(--orange)"></i>예정</span><span><i class="dot" style="background:#eef0f3"></i>남음</span></span>
-    </div>
+      <div class="row xs muted" style="gap:10px;border-top:1px solid var(--line);padding-top:4px">${months.map(([m]) => `<span style="flex:1;text-align:center">${m}</span>`).join("")}</div></div>
   </div>
 
-  <div class="grid g2">
-    <div class="card col" style="gap:10px"><div class="between"><span class="h2">다가오는 인터뷰 · 자문</span><a class="xs" style="color:var(--brand)" href="#/client/schedule">일정 →</a></div>
-      ${next.map((w) => `<div class="row" style="padding:8px 0;border-top:1px solid #eef0f3"><span class="chip ${SVC[w.svc].c}">${SVC[w.svc].ko}</span><b class="small">${w.at}</b><span class="small">${w.a}</span><span class="xs muted" style="margin-left:auto">${PROJECTS.find((p) => p.id === w.p).name}</span></div>`).join("")}</div>
-    <div class="card col" style="gap:10px"><div class="between"><span class="h2">최근 인터뷰 노트</span><a class="xs" style="color:var(--brand)" href="#/client/notes">노트 보관함 →</a></div>
-      ${Object.entries(NOTES).map(([id, n]) => `<a href="#/client/notes/${id}" class="row" style="padding:8px 0;border-top:1px solid #eef0f3"><span class="small"><b>${n.project}</b> · ${n.who}</span><span class="xs muted" style="flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(noteOf(id).es[0][0])}</span><span class="xs muted">${n.at.slice(5, 10)}</span></a>`).join("")}</div>
-  </div>`;
+  <div class="card col" style="gap:10px"><div class="between"><span class="h2">최근 인터뷰 노트</span><a class="xs" style="color:var(--brand)" href="#/client/notes">녹음 · 노트 전체 →</a></div>
+    <div class="grid g3" style="gap:12px">${Object.entries(NOTES).map(([id, n]) => `<a href="#/client/notes/${id}" class="col" style="gap:6px;border:1px solid var(--line);border-radius:12px;padding:14px"><div class="row" style="gap:6px"><b class="small">${n.project}</b><span class="xs muted">· ${n.who}</span><span class="xs muted" style="margin-left:auto">${n.at.slice(5, 10).replace("-", "/")}</span></div><span class="small" style="line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(noteOf(id).es[0][0])}</span><span class="xs" style="color:var(--brand)">노트 열기 →</span></a>`).join("")}</div></div>`;
 }
 
 function cProjects(q) {
@@ -651,6 +723,36 @@ function cNotes() {
   </tbody></table></div>`}`;
 }
 function nselToggle(id, on) { S.nsel = on ? [...new Set([...S.nsel, id])] : S.nsel.filter((x) => x !== id); save(); render(); }
+
+// ───────────── 녹음 · 노트 (녹음 · 노트 + 노트 보관함 + 녹음 전사 통합) ─────────────
+const PENDING_IV = [{ p: "Project Kestrel", who: "전문가 F", label: "오프라인 유통 × 전략 · 퇴직 4년 이상", at: () => DAYS[1] + " 14:00", st: "일정 확정", go: "/client/room" }, { p: "Project Atlas", who: "전문가 F", label: "후공정·패키징 × 생산 · 퇴직 4년 이상", at: () => DAYS[5] + " 10:00", st: "일정 확정", go: "/client/room" }, { p: "Project Orion", who: "전문가 E", label: "병원·의료 서비스 × 전략 · 현직", at: () => "11/22 10:00", min: "55분", st: "노트 정리 중", go: "" }];
+function cNotesHub() {
+  const ids = Object.keys(NOTES).filter((id) => noteMatch(NOTES[id]));
+  const hits = noteHits(); const q = S.nq.trim();
+  const byNote = {}; hits.forEach((h) => (byNote[h.id] = byNote[h.id] || []).push(h));
+  const views = [...new Set(Object.values(NOTES).map((n) => n.meta && n.meta.view).filter(Boolean))];
+  const sel = S.nsel.filter((x) => NOTES[x]);
+  if (!S.trs) S.trs = JSON.parse(JSON.stringify(TRS_INIT));
+  const pend = PENDING_IV.filter((r) => S.nf.p === "all" || r.p.toLowerCase().includes(S.nf.p));
+  const trs = eTranscribe(); const trsBody = trs.slice(trs.indexOf('<div class="grid"'));
+  return `<div class="between" style="margin-bottom:14px"><div><div class="xs muted">인터뷰</div><div class="h1">녹음 · 노트</div><p class="muted small" style="margin-top:4px">일정이 확정된 인터뷰부터 공개된 노트까지 한 곳에서 봅니다. 모든 노트의 요약 · 답변 · 수치 · 발언을 한 번에 검색하고 보고서용으로 내보낼 수 있으며, 따로 가진 녹음 파일은 아래에서 텍스트로 바꿀 수 있습니다.</p></div>
+    <div class="row"><button class="btn" ${hits.length ? "" : "disabled"} onclick="openExport(null, true)">검색 결과 ${hits.length}개 문장 내보내기</button><button class="btn primary" ${sel.length ? "" : "disabled"} onclick="openExport(S.nsel)">⬇ 선택한 노트 ${sel.length}건 내보내기</button></div></div>
+  <div class="grid g4" style="margin-bottom:14px;gap:12px">${[["노트 공개", `${Object.keys(NOTES).length}건`, "바로 열람 · 검색 · 내보내기", "var(--ok)"], ["노트 정리 중", `${PENDING_IV.filter((r) => r.st === "노트 정리 중").length}건`, "인터뷰 후 48시간 안에 공개", "var(--warn)"], ["예정 인터뷰", `${PENDING_IV.filter((r) => r.st === "일정 확정").length}건`, "인터뷰 룸에서 진행 · 자동 녹음", "var(--brand)"], ["내 전사 기록", `${S.trs.length}건`, "직접 올린 녹음 파일", "var(--ink)"]].map(([l, v, s, c]) => `<div class="card kpi"><span class="l">${l}</span><span class="v" style="color:${c}">${v}</span><span class="xs muted">${s}</span></div>`).join("")}</div>
+  <div class="card col" style="gap:10px;margin-bottom:14px">
+    <div class="row"><input id="nq" class="input" style="flex:1;font-size:15px;padding:11px 14px" placeholder="모든 노트에서 검색 — 예: 리드타임, 수율 12단, 래그, PB 마진" value="${esc(S.nq)}" onkeydown="if(event.key==='Enter'){S.nq=this.value;save();render()}"><button class="btn dark" onclick="S.nq=$('#nq').value;save();render()">검색</button>${q ? `<button class="btn" onclick="S.nq='';save();render()">지우기</button>` : ""}</div>
+    <div class="row" style="flex-wrap:wrap;gap:6px"><span class="xs muted">자주 찾는 말</span>${["리드타임", "수율", "가격", "마진", "래그", "확인 필요", "리스크"].map((w) => `<button class="btn sm" onclick="S.nq='${w}';save();render()">${w}</button>`).join("")}
+      <span class="xs muted" style="margin-left:12px">프로젝트</span><select class="input" style="width:auto;padding:5px 8px" onchange="S.nf.p=this.value;save();render()"><option value="all">전체</option>${PROJECTS.map((p) => `<option value="${p.id}" ${S.nf.p === p.id ? "selected" : ""}>${p.name}</option>`).join("")}</select>
+      <span class="xs muted">관점</span><select class="input" style="width:auto;padding:5px 8px" onchange="S.nf.v=this.value;save();render()"><option value="all">전체</option>${views.map((v) => `<option ${S.nf.v === v ? "selected" : ""}>${v}</option>`).join("")}</select></div></div>
+  ${q ? `<div class="col" style="gap:12px;margin-bottom:28px"><span class="small"><b>'${esc(q)}'</b> 검색 결과 · 노트 ${Object.keys(byNote).length}건 · 문장 ${hits.length}개</span>
+    ${Object.entries(byNote).map(([id, hs]) => { const n = NOTES[id]; return `<div class="card col" style="gap:8px"><div class="between"><label class="row"><input type="checkbox" ${S.nsel.includes(id) ? "checked" : ""} onchange="nselToggle('${id}',this.checked)"><b>${n.project} · ${n.topic}</b><span class="xs muted">${n.who} · ${n.label} · ${n.at.slice(0, 10)}</span></label><a class="xs" style="color:var(--brand)" href="#/client/notes/${id}?hl=${encodeURIComponent(q)}">노트 열기 →</a></div>
+      ${hs.slice(0, 6).map((h) => `<a href="#/client/notes/${id}?hl=${encodeURIComponent(q)}" class="col" style="gap:1px;border-top:1px solid #eef0f3;padding-top:6px"><span class="xs" style="color:var(--brand)">${esc(h.sec)}</span><span class="small" style="line-height:1.6">${hlText(h.text)}</span></a>`).join("")}${hs.length > 6 ? `<span class="xs muted">외 ${hs.length - 6}개 문장</span>` : ""}</div>`; }).join("") || `<div class="empty">검색 결과가 없습니다. 다른 단어로 찾아보세요.</div>`}</div>`
+  : `<div class="card" style="padding:0;overflow:hidden;margin-bottom:28px"><table class="t"><thead><tr><th style="width:36px"><input type="checkbox" ${sel.length === ids.length && ids.length ? "checked" : ""} onchange="S.nsel=this.checked?${JSON.stringify(ids).replace(/"/g, "'")}:[];save();render()"></th><th>프로젝트</th><th>전문가 · 관점</th><th>일시</th><th>상태</th><th>Executive Summary 첫 줄</th><th>분량</th><th></th></tr></thead><tbody>
+  ${ids.map((id) => { const n = noteOf(id); const l = n.log || []; return `<tr class="click"><td onclick="event.stopPropagation()"><input type="checkbox" ${S.nsel.includes(id) ? "checked" : ""} onchange="nselToggle('${id}',this.checked)"></td><td onclick="go('/client/notes/${id}')"><b>${n.project}</b><div class="xs muted">${n.topic}</div></td><td onclick="go('/client/notes/${id}')">${n.who} ${tierIcon(n.tier, 14)}<div class="xs muted">${n.label}</div>${n.meta ? `<span class="chip c-gray">${n.meta.view}</span>` : ""}</td><td class="small" onclick="go('/client/notes/${id}')">${n.at.slice(5, 16).replace("-", "/")}${n.at.split("· ")[1] ? `<div class="xs muted">${n.at.split("· ")[1]}</div>` : ""}</td><td onclick="go('/client/notes/${id}')"><span class="chip c-ok">노트 공개</span>${l.length ? `<div style="margin-top:4px"><span class="chip c-warn">${l.at(-1).who} 수정</span></div>` : ""}</td><td class="small" style="max-width:340px" onclick="go('/client/notes/${id}')">${esc(n.es[0][0])}</td><td class="xs muted" onclick="go('/client/notes/${id}')">요약 ${n.es.length} · 문항 ${n.qa.length}<br>수치 ${(n.nums || []).length} · 표 ${n.tables.length}</td><td style="text-align:right"><a class="btn sm primary" href="#/client/notes/${id}">노트 보기</a></td></tr>`; }).join("")}
+  ${pend.map((r) => `<tr><td></td><td><b>${r.p}</b></td><td>${r.who}<div class="xs muted">${r.label}</div></td><td class="small">${r.at()}${r.min ? `<div class="xs muted">${r.min}</div>` : ""}</td><td><span class="chip ${r.st === "일정 확정" ? "c-brand" : "c-warn"}">${r.st}</span></td><td class="small muted">${r.st === "일정 확정" ? "인터뷰가 끝나면 녹음을 바탕으로 노트가 정리됩니다." : "매니저가 녹음 전사를 바탕으로 노트를 정리하고 있습니다."}</td><td class="xs muted">—</td><td style="text-align:right">${r.go ? `<a class="btn sm" href="#${r.go}">인터뷰 룸</a>` : `<span class="xs muted">48시간 안 공개</span>`}</td></tr>`).join("")}
+  </tbody></table></div>`}
+  <div id="trs" class="between" style="margin-bottom:12px;padding-top:22px;border-top:1px solid var(--line)"><div><span class="h2">녹음 전사</span><p class="muted small" style="margin-top:4px">인터뷰 룸 밖에서 녹음한 파일(mp3 · m4a · wav)을 올리면 텍스트로 바꿔 드립니다. 13개 언어 · 화자 구분 · 시간 표시. 결과는 나에게만 보이고 음성 파일은 저장하지 않습니다.</p></div><span class="chip c-ok">● 네이버 CLOVA 연결됨 (데모)</span></div>
+  ${trsBody}`;
+}
 
 // ───────────── 보고서용 내보내기 ─────────────
 const EX_PARTS = [["meta", "인터뷰 개요 · 전문가 경력"], ["es", "Executive Summary"], ["nums", "핵심 수치 요약"], ["qa", "질문별 답변"], ["quotes", "주요 발언"], ["data", "데이터 표"], ["sowhat", "투자 시사점 (해석)"], ["views", "전망 · 확인 필요 · 후속"]];
@@ -855,7 +957,70 @@ function toggleOut(x) { const o = S.rdraft; o.out = o.out.includes(x) ? o.out.fi
 function orderR(est, days) { const o = S.rdraft; if (!o.q.trim()) { toast("핵심 질문을 적어 주세요"); go("/client/research?step=1"); return; } const T = RTYPES.find((r) => r.key === o.type); const d = new Date(Date.now() + days * 1.4 * 864e5); S.orders.unshift({ id: "R-" + (16 + S.orders.length), proj: o.proj, type: o.type, title: `${T.ko} · ${o.q.slice(0, 30)}`, step: 0, due: `${d.getMonth() + 1}/${d.getDate()}`, cr: est, ordered: "오늘" }); S.rdraft = null; save(); go("/client/research"); toast("주문을 접수했습니다 · 매니저가 1영업일 안에 범위를 확정합니다"); }
 
 function cSchedule() { return calendar("client"); }
-function cRequest() { return `<div class="h1">전문가 요청</div><p class="muted small" style="margin:4px 0 16px">찾는 전문가를 문장으로 적으면 담당 매니저가 후보를 추천합니다. 직접 고르고 싶다면 <a style="color:var(--brand)" href="#/client/find">전문가 직접 찾기</a>를 쓰세요.</p><div class="card col" style="gap:12px;max-width:720px"><label class="f">찾는 전문가<textarea class="input" rows="4">이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외</textarea></label><div class="grid g2"><label class="f">프로젝트<select class="input">${PROJECTS.map((p) => `<option>${p.name}</option>`).join("")}</select></label><label class="f">유형<select class="input"><option>인터뷰</option><option>현장 자문</option><option>리서치</option></select></label></div><button class="btn primary" style="align-self:flex-end" onclick="toast('요청을 보냈습니다 · 보통 1영업일 안에 후보가 도착합니다')">요청 보내기</button></div>`; }
+const RQ_TYPES = [["interview", "전문가 인터뷰", "30–90분 음성 인터뷰 · 노트 제공", "var(--brand)"], ["advisory", "현장 자문", "공장 실사 동행 · 경영진 미팅 · PMI 자문", "var(--orange)"], ["research", "리서치", "데스크 · 서베이 · 시장 규모 · 벤치마킹", "var(--purple)"]];
+// [키, 제목, 왜 묻는지, 선택지, 단일선택?]
+const RQ_COMMON = [
+  ["stage", "프로젝트 단계", "단계에 따라 필요한 전문가의 깊이와 보안 수준이 달라집니다", ["딜 소싱 · 초기 검토", "예비 실사 (LOI 전)", "본실사 (확인 실사)", "인수 후 PMI · 100일", "밸류업 · 엑시트 준비"], true],
+  ["role", "대상 회사와의 관계", "이해상충 범위를 정하는 데 씁니다", ["인수 검토 대상", "기존 포트폴리오", "경쟁사 · 업계 조사", "공급사 · 고객사 조사"], true],
+  ["size", "대상 회사 규모 (매출)", "비슷한 규모 회사 출신을 우선 추천합니다", ["500억 미만", "500억–2,000억", "2,000억–1조", "1조 이상", "공유 불가"], true],
+  ["view", "원하는 전문가 관점", "관점을 섞으면 한쪽에 치우치지 않은 검증이 됩니다", ["전직 내부자", "고객 (구매자)", "공급사", "경쟁사", "업계 관찰자 (애널리스트 · 컨설턴트)"]],
+  ["level", "직급", "", ["임원급", "관리자급", "실무급"]],
+  ["emp", "재직 조건", "현직자는 겸업 규정 · 주제 제한을 먼저 확인합니다", ["현직 가능", "퇴직자만", "퇴직 1년 이상", "퇴직 3년 이내 (최신성 중요)"], true],
+  ["lang", "지역 · 언어", "", ["국내", "일본", "중국", "미국 · 유럽", "영어 인터뷰 가능"]],
+  ["docs", "공유 가능한 자료", "매니저가 니즈를 정확히 이해하는 데만 쓰고, 전문가에게는 동의한 범위만 전달합니다", ["티저 · IM 요약", "산업 리포트 · 내부 메모", "재무 요약 (익명화)", "VDR 자료 목록", "기존 인터뷰 노트", "없음"]],
+  ["share", "자료 공유 방식", "", ["매니저만 열람", "익명화 후 전문가에게 공유", "공유 불가"], true],
+  ["eta", "첫 후보 희망 시점", "", ["24시간 안", "3일 안", "1주 안"], true],
+];
+const RQ_TYPE = {
+  interview: [["cnt", "인터뷰 인원", "", ["1–2명", "3–5명", "6–10명"], true], ["len", "인터뷰 길이", "", ["30분", "60분", "90분"], true], ["fmt", "진행 방식", "", ["인터뷰 룸 (음성 · 자동 녹음)", "화상", "대면"], true], ["intp", "통역", "", ["필요 없음", "영어", "일본어", "중국어"], true], ["out", "받고 싶은 결과물", "기본은 인터뷰 노트입니다", ["인터뷰 노트 (기본)", "전사문", "질문별 비교표 (여러 명)", "핵심 발언 모음"]]],
+  advisory: [["kind", "자문 형태", "", ["공장 · 현장 실사 동행", "경영진 미팅 동석", "PMI 100일 계획 자문", "이사회 · 운영위원회 자문", "파트타임 고문"]], ["dur", "기간", "", ["반나절", "1–2일", "2–4주", "3개월 이상"], true], ["place", "장소", "", ["국내 수도권", "국내 지방", "해외", "원격 가능"], true], ["out", "산출물", "", ["현장 체크리스트", "자문 메모", "주간 보고", "구두 자문만"]]],
+  research: [["rtype", "리서치 유형", "", RTYPES.map((r) => r.ko)], ["geo", "지역 범위", "", ["국내", "아시아", "글로벌"], true], ["period", "기간 범위", "", ["최근 3년", "최근 5년", "전망 포함 ('30년까지)"], true], ["out", "산출물 형식", "", ["PPT 보고서", "엑셀 데이터", "요약 메모 (2–3장)", "리서치 팩 (보고서 + 인터뷰 + 서베이)"]], ["due", "납기", "", ["1주", "2주", "3주 이상"], true]],
+};
+function rqT(k, v, single) { const r = S.rq; const cur = r.sel[k] || []; r.sel[k] = single ? (cur[0] === v ? [] : [v]) : cur.includes(v) ? cur.filter((x) => x !== v) : [...cur, v]; save(); render(); }
+function rqGroup([k, t, why, opts, single], pre) { const key = pre + k; const cur = S.rq.sel[key] || []; return `<div class="rq-g"><div class="row" style="gap:8px"><b class="small">${t}</b><span class="xs muted">${single ? "하나 선택" : "여러 개 선택"}</span></div>${why ? `<span class="xs muted" style="margin-top:-4px">${why}</span>` : ""}<div class="row" style="flex-wrap:wrap;gap:6px">${opts.map((o) => `<button class="rq-o ${cur.includes(o) ? "on" : ""}" onclick="rqT('${key}','${o.replace(/'/g, "\\'")}',${!!single})">${cur.includes(o) ? "✓ " : ""}${o}</button>`).join("")}</div></div>`; }
+function cRequest() {
+  const r = S.rq || (S.rq = { type: "interview", sel: { stage: ["본실사 (확인 실사)"], view: ["전직 내부자", "고객 (구매자)"], level: ["임원급"] }, txt: { need: "이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외", hyp: "", biz: "", proj: "falcon", extra: "" } });
+  const T = RQ_TYPES.find((x) => x[0] === r.type); const tg = RQ_TYPE[r.type];
+  const filled = [...RQ_COMMON.map((g) => g[0]), ...tg.map((g) => r.type + "." + g[0])].filter((k) => (r.sel[k] || []).length).length + ["need", "hyp", "biz"].filter((k) => (r.txt[k] || "").trim()).length;
+  const total = RQ_COMMON.length + tg.length + 3; const pc = Math.round((filled / total) * 100);
+  const lines = [...RQ_COMMON.map((g) => [g[1], r.sel[g[0]]]), ...tg.map((g) => [g[1], r.sel[r.type + "." + g[0]]])].filter(([, v]) => v && v.length);
+  const proj = PROJECTS.find((p) => p.id === r.txt.proj) || PROJECTS[0];
+  const ta = (k, rows, ph) => `<textarea class="input" rows="${rows}" placeholder="${ph}" onchange="S.rq.txt.${k}=this.value;save();render()">${esc(r.txt[k] || "")}</textarea>`;
+  return `<div class="h1">전문가 요청</div><p class="muted small" style="margin:4px 0 16px">찾는 전문가를 문장으로 적으면 담당 매니저가 후보를 추천합니다. 아래 정보를 함께 주실수록 프로젝트와 니즈를 정확히 이해해 더 맞는 후보를 빨리 드릴 수 있습니다 (모두 선택 사항). 직접 고르고 싶다면 <a style="color:var(--brand)" href="#/client/find">전문가 직접 찾기</a>를 쓰세요.</p>
+  <div class="grid" style="grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start"><div class="col" style="gap:14px">
+    <div class="card col" style="gap:12px"><span class="h2">1. 유형</span><div class="grid g3" style="gap:10px">${RQ_TYPES.map(([k, l, d, c]) => `<button class="opt ${r.type === k ? "on" : ""}" style="${r.type === k ? `border-color:${c}` : ""}" onclick="S.rq.type='${k}';save();render()"><b style="color:${c}">${l}</b><span class="xs muted">${d}</span></button>`).join("")}</div></div>
+    <div class="card col" style="gap:12px"><span class="h2">2. 찾는 전문가</span>
+      <label class="f">찾는 전문가 (문장으로)${ta("need", 3, "예: 이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외")}</label>
+      <div class="grid g2"><label class="f">프로젝트<select class="input" onchange="S.rq.txt.proj=this.value;save();render()">${PROJECTS.map((p) => `<option value="${p.id}" ${p.id === proj.id ? "selected" : ""}>${p.name} · ${p.topic}</option>`).join("")}</select></label><label class="f">유형<select class="input" onchange="S.rq.type=this.value;save();render()">${RQ_TYPES.map(([k, l]) => `<option value="${k}" ${r.type === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div></div>
+    <div class="card col" style="gap:0"><div class="between" style="margin-bottom:6px"><span class="h2">3. 프로젝트 · 니즈 이해를 돕는 정보</span><span class="xs muted">공통 · 모든 유형</span></div>
+      <label class="f" style="padding:10px 0">대상 회사 사업 영역 <span class="xs muted" style="font-weight:400">회사명 없이 · 예: 하이니켈 NCM 양극재, 국내 2개 공장</span><input class="input" value="${esc(r.txt.biz || "")}" placeholder="회사명은 적지 않아도 됩니다" onchange="S.rq.txt.biz=this.value;save();render()"></label>
+      <label class="f" style="padding:10px 0;border-top:1px solid #eef0f3">검증하고 싶은 가설 · 핵심 질문 <span class="xs muted" style="font-weight:400">최대 3개 · 인터뷰 설계와 후보 선정에 씁니다</span>${ta("hyp", 3, "H1. 대상 회사는 원료 조달 단가에서 경쟁사 대비 우위가 있다&#10;H2. …")}</label>
+      ${RQ_COMMON.map((g) => rqGroup(g, "")).join("")}
+      <div class="rq-g"><b class="small">제외 기업</b><span class="xs">현재 ${exclRules(proj.id).length}곳 적용 중 · ${exclRules(proj.id).map((x) => x.co).join(", ") || "없음"} <a style="color:var(--brand)" href="#/client/exclude">제외 기업 목록 관리 →</a></span><input class="input" value="${esc(r.txt.extra || "")}" placeholder="이번 요청에만 추가로 제외할 회사 (선택)" onchange="S.rq.txt.extra=this.value;save()"></div></div>
+    <div class="card col" style="gap:0;border-top:3px solid ${T[3]}"><div class="between" style="margin-bottom:6px"><span class="h2">4. ${T[1]} 세부 조건</span><span class="xs muted">${T[1]} 유형에만 해당</span></div>
+      ${tg.map((g) => rqGroup(g, r.type + ".")).join("")}
+      ${r.type === "interview" ? `<label class="f" style="padding:10px 0;border-top:1px solid #eef0f3">사전 질문 (선택)<textarea class="input" rows="2" placeholder="매니저 검토 후 전문가에게 전달됩니다">원료 장기계약의 가격 조정 주기와 메탈 연동 방식</textarea></label><a class="xs" style="color:var(--brand)" href="#/client/design">인터뷰 설계에서 질문 가이드 만들기 →</a>` : r.type === "research" ? `<label class="f" style="padding:10px 0;border-top:1px solid #eef0f3">서베이 대상 · 표본 (선택)<input class="input" placeholder="예: 셀사 구매 실무자 15명"></label><a class="xs" style="color:var(--brand)" href="#/client/report">리서치 팩 샘플 보기 →</a>` : `<label class="f" style="padding:10px 0;border-top:1px solid #eef0f3">방문 일정 · 동행 인원 (선택)<input class="input" placeholder="예: 12/15–16, 실사팀 3명"></label>`}</div>
+  </div>
+  <aside class="col" style="gap:12px;position:sticky;top:120px">
+    <div class="card col" style="gap:10px"><span class="h3">요청 요약 · 매니저가 받는 내용</span>
+      <div class="col" style="gap:4px"><div class="row xs"><span class="muted">정보 충실도</span><b style="margin-left:auto;color:${pc >= 60 ? "var(--ok)" : "var(--warn)"}">${pc}%</b></div><div class="bar"><span style="width:${pc}%;background:${pc >= 60 ? "var(--ok)" : "var(--orange)"}"></span></div><span class="xs muted">${pc >= 60 ? "충분합니다 · 추천 정확도가 높아집니다" : "가설 · 단계 · 관점을 더 알려 주시면 후보가 더 정확해집니다"}</span></div>
+      <div class="small"><span class="chip ${SVC[r.type].c}">${T[1]}</span> <b>${proj.name}</b></div>
+      <span class="small" style="line-height:1.6">${esc(r.txt.need) || '<span class="muted">찾는 전문가를 적어 주세요</span>'}</span>
+      ${r.txt.biz ? `<span class="xs"><b>사업 영역</b> ${esc(r.txt.biz)}</span>` : ""}${r.txt.hyp ? `<span class="xs" style="white-space:pre-wrap"><b>가설</b> ${esc(r.txt.hyp)}</span>` : ""}
+      ${lines.map(([t, v]) => `<span class="xs"><b>${t}</b> ${v.join(" · ")}</span>`).join("")}
+      <span class="xs muted">제외 기업 ${exclRules(proj.id).length}곳 자동 적용</span>
+      <div class="sep"></div>
+      <div class="row xs"><span class="muted">첫 후보 예상</span><b style="margin-left:auto">${(r.sel.eta || [])[0] === "24시간 안" ? "내일 오전" : "1영업일 안 (12/7 월)"}</b></div>
+      <button class="btn primary" style="justify-content:center" onclick="sendRq()">요청 보내기</button></div>
+    <div class="card tight col" style="gap:6px"><span class="h3">보안 안내</span><span class="xs">· 회사명 · 프로젝트명은 전문가에게 공개되지 않습니다</span><span class="xs">· 공유한 자료는 선택한 방식으로만 쓰입니다</span><span class="xs">· 비공개 정보(MNPI)를 묻는 내용은 매니저가 조정합니다</span></div></aside></div>`;
+}
+function sendRq() {
+  const r = S.rq; if (!(r.txt.need || "").trim()) { toast("찾는 전문가를 적어 주세요"); return; }
+  const proj = PROJECTS.find((p) => p.id === r.txt.proj) || PROJECTS[0]; const pid = (PRJ.find((x) => x.name === proj.name) || PRJ[0]).id;
+  const d = new Date(); const opt = Object.entries(r.sel).filter(([k, v]) => v.length && (!k.includes(".") || k.startsWith(r.type + "."))).map(([, v]) => v.join("/")).join(" · ");
+  S.myReqs = [{ id: "cr" + Date.now(), pid, q: `[${RQ_TYPES.find((x) => x[0] === r.type)[1]}] ${r.txt.need}${opt ? ` — ${opt}` : ""}`, at: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`, who: "김서연 (가상 PE 전략투자팀)" }, ...(S.myReqs || [])];
+  save(); toast("요청을 보냈습니다 · 보통 1영업일 안에 후보가 도착합니다 (관리자 › 고객 요청에 표시)");
+}
 
 // ───────────────────────────── 캘린더 (전문가 · 고객 공통) ─────────────────────────────
 const hm = (h) => `${String(Math.floor(h)).padStart(2, "0")}:${h % 1 ? "30" : "00"}`;
@@ -1187,7 +1352,7 @@ function cRoom() {
   const inv = [...roomInvites("client"), { when: DAYS[1] + " 14:00", title: "Project Kestrel · 전문가 F 인터뷰", len: "60분", soon: true }, { when: DAYS[5] + " 10:00", title: "Project Atlas · 전문가 F 인터뷰", len: "60분" }];
   return `<div class="xs muted">인터뷰</div><div class="h1">인터뷰 룸</div><p class="muted small" style="margin:4px 0 16px">담당 매니저가 보낸 전문가 음성 미팅 초대입니다. 시작 10분 전부터 입장할 수 있습니다 (마이크 필요). 녹음은 노트 작성에만 쓰입니다.</p>
   <div class="card" style="padding:0;overflow:hidden"><table class="t"><tbody>${inv.map((m, i) => `<tr><td style="width:170px"><b>${m.when}</b><div class="xs muted">${m.len}</div></td><td>${m.title}<div class="xs muted">진행: 룩센트 매니저 · 전문가 1명 (익명)</div></td><td style="text-align:right">${m.soon || i === 0 ? `<button class="btn primary sm" onclick="enterRoom()">입장</button>` : `<span class="xs muted">시작 10분 전 입장</span>`}</td></tr>`).join("")}</tbody></table></div>
-  <div class="row" style="margin-top:12px;gap:8px"><a class="btn" href="#/client/design">인터뷰 설계 →</a><a class="btn" href="#/client/recordings">녹음 · 노트 →</a></div>`;
+  <div class="row" style="margin-top:12px;gap:8px"><a class="btn" href="#/client/design">인터뷰 설계 →</a><a class="btn" href="#/client/notes">녹음 · 노트 →</a></div>`;
 }
 const DESIGN_PRESETS = [
   ["양극재 업체 인수 실사, 원료 조달 경쟁력 검증", "이차전지", ["대상 회사는 원료 조달 단가에서 경쟁사 대비 우위가 있다", "주요 셀사 고객의 공급사 교체 비용이 높아 매출이 안정적이다", "증설 계획은 원료 · 전구체 확보 측면에서 실현 가능하다"]],
@@ -1217,13 +1382,42 @@ function cRecordings() {
   <div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>프로젝트</th><th>전문가 (범주형 경력)</th><th>일시</th><th>상태</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td><b>${r.p}</b></td><td>${r.who}<div class="xs muted">${r.label}</div></td><td class="small">${r.at}${r.min ? `<div class="xs muted">${r.min}</div>` : ""}</td><td><span class="chip ${r.note ? "c-ok" : r.st.startsWith("일정") ? "c-brand" : "c-warn"}">${r.st}</span></td><td style="text-align:right">${r.note ? `<a class="btn sm primary" href="#/client/notes/${r.note}">노트 보기</a>` : r.st.startsWith("일정") ? `<a class="btn sm" href="#/client/room">인터뷰 룸</a>` : `<a class="btn sm" href="#/client/transcribe">녹음 전사</a>`}</td></tr>`).join("")}</tbody></table></div>`;
 }
 function cReport() {
-  return `<div class="xs muted">리서치</div><div class="between"><div><div class="h1">리포트 샘플 · 실사 착수 리서치 팩</div><p class="muted small" style="margin-top:4px">리서치 주문 시 받는 결과물 예시입니다. 실제 리포트는 납품 시 파일로 전달됩니다. (가상 예시)</p></div><a class="btn primary" href="#/client/research">+ 리서치 주문</a></div>
-  <div class="card note col" style="gap:20px;margin-top:14px"><div><b style="font-size:18px">국내 양극재 산업 · [대상 회사] 초기 리서치</b><div class="xs muted">실사 착수 리서치 팩 · 샘플</div></div>
-    <section><h4>요약</h4><ul class="es">${["원료 조달 경쟁력은 장기계약 비중과 광산 지분 투자 여부가 좌우하며, 대상 회사의 계약 구조 확인이 실사의 첫 과제입니다.", "셀사의 공급사 인증 기간이 길어 고객 락인은 강한 편이나, 상위 고객 의존도는 [X]%로 집중 리스크를 함께 봐야 합니다.", "증설 계획의 병목은 원료보다 전구체 확보일 가능성이 있어 전구체 공급 계약을 별도로 검증해야 합니다."].map((x) => `<li class="small">${x}</li>`).join("")}</ul></section>
-    <section><h4>1. 밸류체인</h4><div class="row" style="gap:6px;flex-wrap:wrap">${[["원료", "리튬 · 니켈 · 코발트"], ["제련 · 가공", "수산화리튬 · 황산니켈"], ["전구체", "증설 병목 가능성"], ["양극재", "대상 회사 위치"], ["셀 · 팩", "주요 고객사"]].map(([a, b], i) => `<div class="col" style="flex:1;min-width:140px;gap:2px;border-radius:8px;padding:10px;background:${i === 3 ? "var(--brand)" : "#f3f5f8"};color:${i === 3 ? "#fff" : "inherit"}"><b class="small">${a}</b><span class="xs" style="opacity:.8">${b}</span></div>`).join("<span style='align-self:center'>›</span>")}</div></section>
-    <section><h4>2. 주요 플레이어 비교</h4><table class="t"><thead><tr><th>회사</th><th>생산 능력</th><th>주요 고객</th><th>장기계약 비중</th><th>광산 지분</th></tr></thead><tbody>${[["[대상 회사]", "[ ] 톤", "[ ]", "VDR 확인 필요", "없음"], ["경쟁사 A", "[ ] 톤", "[ ]", "[ ]", "있음"], ["경쟁사 B", "[ ] 톤", "[ ]", "[ ]", "있음"]].map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody></table></section>
-    <section><h4>3. 전문가 인터뷰 시사점</h4>${["장기계약 비중이 절반을 넘는 업체들이 가격 변동기에 확실히 유리했다.", "셀사의 공급사 인증에만 1.5–2년이 걸려 품질 문제가 없으면 거의 바꾸지 않는다."].map((q) => `<div style="border-left:3px solid var(--brand);padding:4px 12px;margin-bottom:8px"><span class="small">“${q}”</span><div class="xs muted">前 화학사 구매 임원 · 인터뷰</div></div>`).join("")}</section>
-    <section><h4>4. 실사 이슈 · VDR 요청 자료</h4><table class="t"><tbody>${[["원료 계약 구조", "공급사별 장기계약 기간 · 가격 연동 조항 · 물량 보장 조건"], ["고객 집중도", "상위 3개 고객 매출 비중, 계약 잔여 기간, 인증 현황"], ["전구체 조달", "내재화 비율, 외부 조달 계약, 증설 일정과의 정합성"]].map(([a, b]) => `<tr><td style="width:140px"><b>${a}</b></td><td class="small">${b}</td></tr>`).join("")}</tbody></table></section></div>`;
+  const toc = [["sum", "요약 · 핵심 수치"], ["scope", "조사 범위 · 방법"], ["mkt", "1. 시장 규모 · 성장"], ["vc", "2. 밸류체인 · 마진 구조"], ["cost", "3. 원가 구조"], ["comp", "4. 경쟁 구도"], ["cust", "5. 고객 · 수요처"], ["price", "6. 가격 결정 구조"], ["iv", "7. 전문가 인터뷰 시사점"], ["survey", "8. 전문가 서베이 결과"], ["risk", "9. 리스크 매트릭스"], ["dd", "10. 실사 이슈 · VDR 요청"], ["mgmt", "11. 경영진 인터뷰 질문"], ["app", "부록 · 출처 · 용어"]];
+  const yrs = [["'22", 21], ["'23", 26], ["'24", 24], ["'25", 28], ["'26E", 33], ["'27E", 39], ["'28E", 45], ["'30E", 58]];
+  const ymx = 60;
+  const sec = (id, t, sub, body) => `<div class="sec" id="rp-${id}"><h3>${t}</h3>${sub ? `<p class="xs muted" style="margin-bottom:12px">${sub}</p>` : ""}${body}</div>`;
+  const tbl = (head, rows, w) => `<table class="t"><thead><tr>${head.map((h, i) => `<th ${w && w[i] ? `style="width:${w[i]}"` : ""}>${h}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => `<td class="small">${c}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  const sbar = (l, v, c) => `<div class="row small" style="gap:10px"><span style="width:150px">${l}</span><div class="bar" style="flex:1;height:12px"><span style="width:${v}%;background:${c || "var(--brand)"}"></span></div><b style="width:40px;text-align:right">${v}%</b></div>`;
+  return `<div class="xs muted">리서치</div><div class="between"><div><div class="h1">리포트 샘플 · 실사 착수 리서치 팩</div><p class="muted small" style="margin-top:4px">리서치 주문 시 받는 결과물 예시입니다. 실제 리포트는 PPT · 엑셀 파일로 납품되고, 이 화면에서도 열람할 수 있습니다. (모든 수치는 가상 예시)</p></div><div class="row"><button class="btn" onclick="window.print()">인쇄 · PDF</button><a class="btn primary" href="#/client/research">+ 리서치 주문</a></div></div>
+  <div class="grid" style="grid-template-columns:210px minmax(0,1fr);gap:20px;align-items:start;margin-top:14px">
+  <aside class="card tight rp-toc" style="position:sticky;top:120px;padding:10px"><b class="xs muted" style="display:block;padding:4px 10px 6px">목차</b>${toc.map(([id, t]) => `<a href="javascript:void(0)" onclick="document.getElementById('rp-${id}').scrollIntoView({behavior:'smooth'})">${t}</a>`).join("")}</aside>
+  <div class="card note rp col" style="gap:0;padding:28px 32px">
+    <div class="between" style="padding-bottom:18px"><div><span class="chip c-res">실사 착수 리서치 팩</span><div style="font-size:22px;font-weight:700;margin-top:8px">국내 양극재 산업 · [대상 회사] 초기 리서치</div><div class="small muted" style="margin-top:4px">Project Falcon · 납품 2026-11-20 · 분량 PPT 32장 + 엑셀 4시트 · 작성: Expert X 리서치팀 (검수: 담당 매니저)</div></div>
+      <div class="col" style="gap:4px;text-align:right"><span class="xs muted">구성</span><span class="small">데스크 리서치 + 전문가 인터뷰 6건 + 서베이 15명</span><span class="xs muted">비용 6.50 cr · 소요 9영업일</span></div></div>
+    ${sec("sum", "요약 · 핵심 수치", "", `<div class="grid g4" style="gap:10px;margin-bottom:16px">${[["국내 양극재 출하", "33만 톤", "'26E · CAGR '23–'28 12%"], ["하이니켈 비중", "68%", "'26E · '23년 61%"], ["가공 마진 (톤당)", "$1.8–2.6k", "메탈 제외 · 업계 범위"], ["셀사 인증 기간", "18–24개월", "신규 공급사 기준"]].map(([l, v, s]) => `<div class="box kn"><span class="xs muted">${l}</span><b>${v}</b><span class="xs muted">${s}</span></div>`).join("")}</div>
+      <ul class="es">${["<b>수익의 원천은 판가가 아니라 가공비와 가동률입니다.</b> 판가는 메탈 가격을 1개월 래그로 따라가므로, 메탈 급락기에 고가 재고 손실(래그 손실)이 생기는 구조입니다. 대상 회사의 재고 회전일수와 헤지 정책 확인이 필요합니다.", "<b>원료 장기계약 비중은 업계 평균 70–80%에서 60% 안팎으로 낮아졌습니다.</b> 스팟 비중이 커지면 원가 변동성이 커지는 반면 하락기에는 유리합니다. 대상 회사의 계약 구조(기간 · 가격 연동 · 물량 보장)가 실사의 첫 과제입니다.", "<b>고객 락인은 강하지만 집중 위험도 큽니다.</b> 셀사 인증에 18–24개월이 걸려 공급사 교체가 드물지만, 상위 1개 고객 비중이 50%를 넘는 업체가 다수입니다.", "<b>증설 병목은 원료보다 전구체입니다.</b> 전구체 내재화율이 낮은 업체는 증설 일정이 외부 조달 계약에 좌우되므로, '27년 증설 계획과 전구체 계약의 정합성을 검증해야 합니다.", "<b>LFP 전환은 국내 하이니켈 업체의 중기 리스크입니다.</b> 서베이 응답자 15명 중 9명이 '30년 국내 셀사 ESS · 보급형 EV에서 LFP 비중 30% 이상을 예상했습니다."].map((x) => `<li class="small">${x}</li>`).join("")}</ul>`)}
+    ${sec("scope", "조사 범위 · 방법", "", `<div class="grid g3" style="gap:12px">${[["조사 질문", ["대상 회사의 원료 조달 경쟁력은 경쟁사 대비 우위인가?", "주요 고객 매출은 얼마나 안정적인가?", "'27년 증설 계획은 실현 가능한가?"]], ["범위", ["제품: NCM · NCA · LFP 양극재", "지역: 국내 생산 · 국내외 고객", "기간: '22–'25 실적, '26–'30 전망"]], ["방법", ["데스크: 공시 · 협회 통계 · 증권사 리포트 18건", "전문가 인터뷰 6건 (구매 3 · 영업 2 · 생산 1)", "전문가 서베이 15명 (온라인 · 10문항)"]]].map(([t, l]) => `<div class="box col" style="gap:6px"><b class="small">${t}</b>${l.map((x) => `<span class="xs">· ${x}</span>`).join("")}</div>`).join("")}</div>`)}
+    ${sec("mkt", "1. 시장 규모 · 성장", "국내 양극재 출하량 (만 톤) · '26년 이후는 전망치", `<div class="grid" style="grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:20px;align-items:end"><div class="vbar" style="height:170px">${yrs.map(([y, v]) => `<div class="c"><span class="xs"><b>${v}</b></span><div class="stack" style="height:${(v / ymx) * 100}%;max-width:40px"><span style="height:100%;background:${y.includes("E") ? "#9fb3e8" : "var(--brand)"}"></span></div><span class="xs muted">${y}</span></div>`).join("")}</div>
+      ${tbl(["구분", "'25", "'28E", "CAGR"], [["NCM (하이니켈)", "17.0", "28.5", "18.8%"], ["NCM (미드니켈)", "7.5", "7.0", "-2.3%"], ["NCA", "2.0", "2.5", "7.7%"], ["LFP", "1.5", "7.0", "67.1%"], ["<b>합계</b>", "<b>28.0</b>", "<b>45.0</b>", "<b>17.1%</b>"]])}</div>
+      <div class="notice n-brand small" style="margin-top:12px">성장 동력: 북미 셀 공장 가동('26–'27) · 하이니켈 수요 · ESS용 LFP 국산화. 하방 요인: EV 수요 둔화, 중국산 LFP 가격 경쟁.</div>`)}
+    ${sec("vc", "2. 밸류체인 · 마진 구조", "단계별 대표 업체 수 · 영업이익률 범위 (업계 평균, '25)", `<div class="row" style="gap:6px;flex-wrap:wrap;align-items:stretch">${[["광산 · 원료", "리튬 · 니켈 · 코발트", "15–35%", "해외 메이저"], ["제련 · 가공", "수산화리튬 · 황산니켈", "8–15%", "국내 4–5곳"], ["전구체", "증설 병목 가능성", "4–8%", "국내 3곳 + 중국"], ["양극재", "대상 회사 위치", "3–7%", "국내 5곳"], ["셀 · 팩", "주요 고객사", "2–6%", "국내 3곳"]].map(([a, b, m, n], i) => `<div class="col" style="flex:1;min-width:150px;gap:4px;border-radius:10px;padding:12px;background:${i === 3 ? "var(--brand)" : "#f3f5f8"};color:${i === 3 ? "#fff" : "inherit"}"><b class="small">${a}</b><span class="xs" style="opacity:.8">${b}</span><span style="font-size:18px;font-weight:700;margin-top:4px">${m}</span><span class="xs" style="opacity:.75">영업이익률 · ${n}</span></div>`).join("<span style='align-self:center;color:var(--muted)'>›</span>")}</div>`)}
+    ${sec("cost", "3. 원가 구조", "하이니켈 NCM 양극재 1톤 기준 원가 구성 (%, 메탈 가격 '25 평균 가정)", `<div class="col" style="gap:8px">${[["리튬 (수산화리튬)", 34, "#1e46b8"], ["니켈 · 코발트 · 망간 (전구체)", 46, "#4DA3EE"], ["가공비 (소성 · 코팅)", 9, "#7C5CC4"], ["전력 · 유틸리티", 4, "#E0761F"], ["인건비 · 감가상각", 5, "#1F8A8A"], ["물류 · 기타", 2, "#9aa3b2"]].map(([l, v, c]) => sbar(l, v, c)).join("")}</div>
+      <div class="grid g2" style="gap:12px;margin-top:14px"><div class="box"><b class="small">시사점</b><p class="xs" style="margin-top:4px;line-height:1.7">원가의 80%가 메탈이고 판가에 연동되므로, 업체 간 수익성 차이는 남은 20%(가공비 · 수율 · 가동률)에서 결정됩니다. 소성 수율 1%p 차이가 영업이익률 약 0.4%p 차이로 이어집니다.</p></div><div class="box"><b class="small">실사 확인 포인트</b><p class="xs" style="margin-top:4px;line-height:1.7">라인별 수율 추이(최근 8분기), 가동률, 톤당 전력 사용량, 감가상각 잔여 연수와 증설 라인의 램프업 일정.</p></div></div>`)}
+    ${sec("comp", "4. 경쟁 구도", "국내 주요 양극재 업체 비교 (가상 업체명 · '25 기준)", `${tbl(["회사", "생산 능력", "출하 점유율", "주력 제품", "주요 고객", "장기계약 비중", "전구체 내재화", "광산 지분"], [["<b>[대상 회사]</b>", "8만 톤", "21%", "하이니켈 NCM", "셀사 A · B", "VDR 확인 필요", "30%", "없음"], ["경쟁사 A", "14만 톤", "34%", "하이니켈 NCM · NCA", "셀사 A · C", "약 75%", "60%", "있음"], ["경쟁사 B", "9만 톤", "23%", "NCM · LFP", "셀사 B", "약 65%", "45%", "있음"], ["경쟁사 C", "5만 톤", "12%", "미드니켈 NCM", "셀사 C · 해외", "약 55%", "0%", "없음"], ["기타", "4만 톤", "10%", "LFP · 기타", "ESS 업체", "—", "—", "—"]])}
+      <div class="col" style="gap:6px;margin-top:14px"><span class="xs muted">출하 점유율</span>${[["경쟁사 A", 34], ["경쟁사 B", 23], ["[대상 회사]", 21], ["경쟁사 C", 12], ["기타", 10]].map(([l, v]) => sbar(l, v, l.includes("대상") ? "var(--orange)" : "var(--brand)")).join("")}</div>`)}
+    ${sec("cust", "5. 고객 · 수요처", "셀사 공급사 선정 기준 (서베이 15명, 중요도 1순위 응답 비율)", `<div class="grid g2" style="gap:20px"><div class="col" style="gap:8px">${[["품질 · 수율 안정성", 40], ["원가 · 가격 경쟁력", 27], ["공급 안정성 · 증설 능력", 20], ["기술 협력 · 신제품 대응", 13]].map(([l, v]) => sbar(l, v)).join("")}</div>
+      ${tbl(["고객", "'25 매출 비중(추정)", "계약 잔여", "인증 현황"], [["셀사 A", "52%", "'28년까지", "하이니켈 2종 인증"], ["셀사 B", "31%", "'27년까지", "1종 인증 · 1종 진행"], ["해외 셀사", "11%", "건별", "샘플 평가 중"], ["기타", "6%", "—", "—"]])}</div>
+      <div class="notice n-warn small" style="margin-top:12px">상위 1개 고객 비중 52% — 고객 집중 리스크. 셀사 A의 북미 공장 가동 일정 지연 시 '27년 물량 가정이 흔들릴 수 있습니다.</div>`)}
+    ${sec("price", "6. 가격 결정 구조", "인터뷰 6건 종합 · 업계 일반 관행 (특정 회사 계약 조건 아님)", tbl(["항목", "업계 관행", "대상 회사 확인 사항"], [["메탈 연동", "분기 평균 메탈 가격으로 다음 분기 판가 조정 · 래그 약 1개월", "연동 지표(LME · 중국 현물), 래그 기간"], ["가공비", "연 1회 별도 협상 · 물량 연동 할인", "'26 가공비 협상 결과, 할인 구간"], ["원료 조달", "장기계약 60% 안팎 + 스팟", "공급사별 계약 기간 · 최소 물량 · 가격 공식"], ["재고 손실", "메탈 급락기 래그 손실 발생 ('23–'24 사례)", "재고 회전일수, 헤지 정책, 손실 이력"]], ["16%", "42%", "42%"]))}
+    ${sec("iv", "7. 전문가 인터뷰 시사점", "인터뷰 6건 중 핵심 발언 · 전문가는 범주형 경력으로만 표시", `${[["장기계약 비중이 절반을 넘는 업체들이 가격 변동기에 확실히 유리했다. 다만 하락기에는 스팟 비중이 높은 쪽이 원가가 빨리 내려간다.", "前 배터리 셀 기업 구매 임원 · 퇴직 4년 이상", "원료 조달"], ["셀사의 공급사 인증에만 1.5–2년이 걸려 품질 문제가 없으면 거의 바꾸지 않는다. 대신 가공비 협상에서 매년 압박이 들어온다.", "前 양극재 기업 영업 관리자 · 퇴직 2–3년", "고객 락인"], ["증설은 설비보다 전구체 확보가 먼저다. 외부 전구체 의존도가 높으면 램프업이 6개월 이상 밀리는 경우가 많다.", "前 전구체 기업 생산 관리자 · 퇴직 2–3년", "증설"], ["LFP는 ESS부터 들어오고, 보급형 EV로 넘어오는 건 '28년 이후로 본다. 국내 업체가 원가로 중국을 따라잡기는 쉽지 않다.", "前 셀 기업 전략 임원 · 퇴직 4년 이상", "LFP 전환"]].map(([q, w, t]) => `<div style="border-left:3px solid var(--brand);padding:6px 14px;margin-bottom:10px"><span class="small" style="line-height:1.7">“${q}”</span><div class="row xs muted" style="margin-top:4px;gap:6px">${w}<span class="chip c-gray">${t}</span></div></div>`).join("")}<a class="xs" style="color:var(--brand)" href="#/client/notes">관련 인터뷰 노트 전체 보기 →</a>`)}
+    ${sec("survey", "8. 전문가 서베이 결과", "응답 15명 (구매 6 · 영업 4 · 생산 3 · 전략 2) · '25년 11월", `<div class="grid g2" style="gap:20px"><div class="col" style="gap:8px"><b class="small">Q. '30년 국내 셀사 LFP 채택 비중 전망</b>${[["10% 미만", 13], ["10–30%", 27], ["30–50%", 47], ["50% 이상", 13]].map(([l, v]) => sbar(l, v, "var(--purple)")).join("")}</div>
+      <div class="col" style="gap:8px"><b class="small">Q. 향후 2년 양극재 가공 마진 방향</b>${[["확대", 7], ["유지", 40], ["소폭 축소 (10% 이내)", 40], ["큰 폭 축소", 13]].map(([l, v]) => sbar(l, v, "var(--purple)")).join("")}</div></div>`)}
+    ${sec("risk", "9. 리스크 매트릭스", "발생 가능성 × 영향도 · 실사에서 우선 확인할 순서", `<div class="grid" style="grid-template-columns:70px repeat(3,minmax(0,1fr));gap:6px;font-size:12px">${["", "가능성 낮음", "보통", "높음"].map((h) => `<div class="xs muted" style="text-align:center">${h}</div>`).join("")}${[["영향 큼", ["", "LFP 전환 가속", "고객 집중 (셀사 A)"], "#fde2e0"], ["보통", ["광산 지분 부재", "전구체 조달 지연", "래그 손실 재발"], "#fff1e3"], ["작음", ["환율", "인력 이탈", ""], "#eef6ef"]].map(([r, cells, bg]) => `<div class="xs muted" style="display:grid;place-items:center">${r}</div>${cells.map((c, i) => `<div style="border-radius:8px;padding:12px;min-height:54px;background:${c ? (r === "영향 큼" && i >= 1 ? "#fde2e0" : bg) : "#f7f8fa"};font-weight:${c ? 500 : 400}">${c}</div>`).join("")}`).join("")}</div>`)}
+    ${sec("dd", "10. 실사 이슈 · VDR 요청 자료", "", tbl(["우선", "이슈", "요청 자료", "검증 방법"], [["<span class='chip c-bad'>높음</span>", "원료 계약 구조", "공급사별 장기계약서 · 가격 공식 · 최소 물량 조항", "계약 조건 vs 업계 관행 비교, 전문가 2차 인터뷰"], ["<span class='chip c-bad'>높음</span>", "고객 집중도", "고객별 매출 · 계약 잔여 기간 · 인증 문서", "셀사 출신 전문가 인터뷰로 교체 가능성 점검"], ["<span class='chip c-warn'>보통</span>", "전구체 조달", "내재화 비율, 외부 조달 계약, 증설 일정표", "증설 단계별 전구체 수급 시뮬레이션"], ["<span class='chip c-warn'>보통</span>", "재고 · 래그 손실", "월별 재고 · 메탈 단가, 헤지 내역", "'23–'24 손실 재현 분석"], ["<span class='chip c-gray'>낮음</span>", "수율 · 가동률", "라인별 수율 · 가동률 8분기", "업계 범위 대비 위치 확인"]], ["70px", "", "", ""]))}
+    ${sec("mgmt", "11. 경영진 인터뷰 질문 (제안)", "", `<ol class="small" style="margin:0;padding-left:20px;line-height:2">${["원료 장기계약의 가격 공식과 갱신 일정은 어떻게 되나요? 스팟 비중을 어떤 기준으로 조절하나요?", "셀사 A의 북미 물량이 지연될 경우 '27년 가동률 대응 계획은?", "전구체 외부 조달 비중을 낮추기 위한 투자 계획과 일정은?", "'23–'24 래그 손실 이후 재고 · 헤지 정책은 어떻게 바뀌었나요?", "LFP 라인 전환 또는 신규 투자 검토 여부와 판단 기준은?"].map((x) => `<li>${x}</li>`).join("")}</ol>`)}
+    ${sec("app", "부록 · 출처 · 용어", "", `<div class="grid g2" style="gap:16px"><div class="col" style="gap:4px"><b class="small">출처 (예시)</b>${["협회 연간 통계 ('22–'25)", "상장사 사업보고서 · IR 자료 5개사", "증권사 산업 리포트 9건", "Expert X 전문가 인터뷰 6건 · 서베이 15명"].map((x) => `<span class="xs">· ${x}</span>`).join("")}</div><div class="col" style="gap:4px"><b class="small">용어</b>${[["래그", "메탈 가격 변동이 판가에 반영되기까지의 시차"], ["전구체", "니켈 · 코발트 · 망간을 섞은 양극재 중간재"], ["하이니켈", "니켈 비중 80% 이상 NCM · NCA"], ["MNPI", "중요한 미공개 정보 · 인터뷰에서 다루지 않음"]].map(([a, b]) => `<span class="xs"><b>${a}</b> — ${b}</span>`).join("")}</div></div>
+      <p class="xs muted" style="margin-top:14px">본 자료의 수치는 프로토타입용 가상 예시이며, 실제 리포트에서는 각 수치마다 출처와 기준일을 표기합니다.</p>`)}
+  </div></div>`;
 }
 function cProject(id) {
   const p = PROJECTS.find((x) => x.id === id); if (!p) return `<div class="empty">프로젝트를 찾을 수 없습니다.</div>`;
@@ -1534,20 +1728,85 @@ function aQuick() {
   <div class="col" style="gap:10px">${pend.map((q) => `<div class="card tight col" style="gap:6px"><div class="between"><b>${esc(q.title)}</b><span class="chip c-warn">검수 중</span></div><span class="small muted">${esc(q.body)}</span><div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="toast('게시 불가로 처리했습니다 (데모)')">게시 불가</button><button class="btn sm primary" onclick="toast('게시했습니다 · 해당 분야 전문가에게 공개됩니다 (데모)')">게시</button></div></div>`).join("")}</div>`;
 }
 
+// ───────────────────────────── 홈페이지 (#/home) ─────────────────────────────
+function homePage() {
+  const ex = allEx().filter((e) => e.stage >= 4);
+  const svcs = [["🎙", "#eef2fd", "#1e46b8", "전문가 인터뷰", "검증된 산업 전문가와 30–90분 음성 인터뷰. 담당 매니저가 동석하고, 끝나면 질문별 답변 · 핵심 수치 · 투자 시사점이 담긴 노트를 받습니다.", "1 credit / 시간부터"],
+    ["⚡", "#fff4e8", "#E0761F", "Quick Ask", "한 문장 질문을 올리면 해당 분야 전문가 여러 명이 짧게 답합니다. 마음에 드는 답변만 채택하고, 채택한 답변에만 비용이 듭니다.", "0.5 credit / 채택"],
+    ["📊", "#f1ecfa", "#7C5CC4", "리서치", "데스크 리서치 · 전문가 서베이 · 시장 규모 추정 · 경쟁사 벤치마킹. 실사 착수 전에 필요한 숫자와 구조를 1–2주 안에 정리합니다.", "2 credit / 건부터"],
+    ["🏭", "#e7f5ec", "#1c7a43", "현장 자문", "공장 실사 동행, 경영진 미팅 동석, PMI 100일 계획 자문까지. 인수 전후 현장에서 판단을 돕는 업계 출신 자문가를 연결합니다.", "일 · 주 단위 견적"]];
+  const steps = [["01", "요청", "찾는 전문가를 문장으로 적고, 프로젝트 단계 · 검증 가설 · 제외 기업을 고릅니다."], ["02", "추천", "매니저가 1영업일 안에 익명 후보 3–5명을 추천합니다. 적합도 이유와 비용이 함께 보입니다."], ["03", "인터뷰", "가능한 시간을 맞추면 자동으로 일정이 확정되고, 인터뷰 룸에서 바로 진행합니다."], ["04", "노트 · 활용", "48시간 안에 노트가 도착합니다. 전체 검색 · 보고서용 내보내기로 실사 자료에 바로 씁니다."]];
+  const comp = [["MNPI 차단", "모든 전문가가 미공개 정보 금지 서약과 인터뷰 트레이닝을 마칩니다. 고객 질문도 게시 전에 검수합니다."], ["제외 기업 자동 필터", "대상 회사 · 경쟁사 · 포트폴리오를 등록하면 해당 경력자는 후보에서 자동으로 빠집니다."], ["양방향 익명", "고객은 전문가 실명 · 소속을, 전문가는 고객사 · 프로젝트명을 보지 않습니다."], ["모든 기록 보존", "추천 · 섭외 · 노트 수정 · 법무 검토 이력이 감사 기록으로 남습니다."]];
+  const faq = [["크레딧은 어떻게 쓰이나요?", "1 credit = 1,000 USD입니다. 인터뷰는 전문가별 시간당 크레딧 × 실제 진행 시간(녹음 기준)으로 차감되고, 완료 전에는 예정 금액만 잡혀 있습니다. Quick Ask는 채택한 답변에만 차감됩니다."],
+    ["후보는 얼마나 빨리 받을 수 있나요?", "등록된 분야는 보통 1영업일 안에 3–5명을 추천합니다. 네트워크에 없는 분야는 매니저가 외부에서 발굴하며 3–5영업일이 걸립니다."],
+    ["현직자와도 인터뷰할 수 있나요?", "가능하지만 소속사 겸업 규정과 주제 제한을 먼저 확인합니다. 대상 회사 · 경쟁사 현직자는 기본적으로 제외됩니다."],
+    ["인터뷰 노트는 누가 작성하나요?", "녹음 전사를 바탕으로 매니저가 정리하고, 고객과 전문가에게 동시에 전달됩니다. 사실관계가 다르면 양쪽 모두 직접 고칠 수 있고 수정 이력이 남습니다."],
+    ["전문가로 참여하려면 어떻게 하나요?", "경력과 전문 분야를 등록하면 재직 확인 · 이해상충 점검 후 매칭 대상이 됩니다. 활동이 쌓이면 Member → Active → Core → Ambassador로 등급이 오르고 사례비 가산을 받습니다."]];
+  const majors = MAJORS.map((m) => [IND[m].name, ex.filter((e) => majorOf(e) === IND[m].name).length]).sort((a, b) => b[1] - a[1]);
+  const mx = Math.max(...majors.map((m) => m[1]));
+  return `<div class="hp">
+  <header class="hp-nav"><div class="in">${LOGO("").replace('href="#/client"', 'href="#/home"')}<nav><a href="#" onclick="hpGo('svc');return false">서비스</a><a href="#" onclick="hpGo('how');return false">이용 방법</a><a href="#" onclick="hpGo('net');return false">전문가 네트워크</a><a href="#" onclick="hpGo('trust');return false">컴플라이언스</a><a href="#" onclick="hpGo('expert');return false">전문가 참여</a><a href="#" onclick="hpGo('faq');return false">FAQ</a></nav>
+    <div class="row" style="margin-left:auto;gap:10px"><a class="hp-btn sec" href="#/expert">전문가 로그인</a><a class="hp-btn pri" href="#/client">고객 로그인 →</a></div></div></header>
+
+  <div class="hp-hero"><div class="in grid" style="grid-template-columns:1.05fr .95fr;gap:56px;align-items:center">
+    <div><span class="hp-eyebrow">● PE · 기업 실사를 위한 전문가 네트워크</span>
+      <h1>투자 판단에 필요한<br><em>현장의 목소리</em>를<br>48시간 안에</h1>
+      <p class="lead">Expert X는 검증된 산업 전문가와 PE · 기업 실사팀을 연결합니다. 요청부터 인터뷰, 노트, 리서치까지 한 곳에서 — 컴플라이언스는 처음부터 설계에 넣었습니다.</p>
+      <div class="row" style="gap:12px;margin-top:32px"><a class="hp-btn pri lg" href="#/client/request">전문가 요청하기 →</a><a class="hp-btn sec lg" href="#/start">데모 둘러보기</a></div>
+      <div class="row" style="gap:22px;margin-top:34px;font-size:13px;color:#6b7389"><span>✓ 1영업일 후보 추천</span><span>✓ 양방향 익명</span><span>✓ 채택한 답변만 과금</span></div></div>
+    <div style="position:relative">
+      <div class="hp-mock col" style="gap:14px">
+        <div class="between"><b style="font-size:14px">Project Falcon · 추천 후보</b><span class="chip c-ok">● 3명 도착</span></div>
+        ${[["EX-0003", "배터리 셀 × 구매·SCM", "임원급 · 퇴직 4년 이상", 94, "active"], ["EX-0118", "양극재 × 전략·기획", "임원급 · 퇴직 2–3년", 91, "ambassador"], ["EX-0004", "원료·전구체 × 구매·SCM", "관리자급 · 퇴직 2–3년", 88, "core"]].map(([c, a, b, s, t]) => `<div class="row" style="gap:12px;border:1px solid #eef0f5;border-radius:14px;padding:12px 14px">${tierIcon(t, 30)}<div class="col" style="gap:0;flex:1"><b style="font-size:14px">${c}</b><span class="xs muted">${a} · ${b}</span></div><div style="text-align:right"><b style="color:#1e46b8;font-size:18px">${s}</b><div class="xs muted">적합도</div></div></div>`).join("")}
+        <div class="row" style="gap:8px;font-size:12px;color:#6b7389"><span class="chip c-gray">제외 기업 3곳 자동 제외</span><span class="chip c-gray">MNPI 서약 완료</span></div></div>
+      <div class="hp-mock" style="position:absolute;left:-56px;bottom:-96px;width:260px;padding:16px"><span class="xs muted">새 인터뷰 노트</span><div style="font-size:13px;font-weight:500;margin:4px 0 8px;line-height:1.5">“장기계약 비중은 70–80% → 60% 안팎으로 내려왔습니다”</div><span class="chip c-brand">핵심 수치 6</span> <span class="chip c-gray">질문 9</span></div>
+    </div></div></div>
+
+  <div style="border-top:1px solid #eef0f5;border-bottom:1px solid #eef0f5"><div class="in grid g4" style="padding:44px 32px">${[[`${ex.length}+`, "검증된 산업 전문가", "재직 확인 · 이해상충 점검 완료"], [`${MAJORS.length} × ${FUNCS.length}`, "산업 × 기능 분류", "이차전지 · 반도체 · 헬스케어 · 소비재 …"], ["1영업일", "첫 후보 추천까지", "네트워크 내 분야 기준"], ["48시간", "인터뷰 노트 전달", "질문별 답변 · 수치 · 시사점"]].map(([v, l, s]) => `<div class="hp-stat"><b>${v}</b><span style="font-weight:500">${l}</span><div class="xs muted2" style="margin-top:2px">${s}</div></div>`).join("")}</div></div>
+
+  <section id="hp-svc"><div class="in"><span class="kick">Services</span><h2>실사의 단계마다 맞는 방식으로</h2><p class="lead" style="max-width:640px">한 번의 인터뷰부터 몇 주짜리 현장 자문까지. 모든 서비스는 같은 크레딧으로 쓰고, 같은 화면에서 관리합니다.</p>
+    <div class="grid g4" style="margin-top:44px">${svcs.map(([i, bg, c, t, d, p]) => `<div class="hp-card col" style="gap:14px"><span class="hp-ic" style="background:${bg};color:${c}">${i}</span><b style="font-size:18px">${t}</b><p class="muted2" style="line-height:1.7;font-size:14px;flex:1">${d}</p><span style="font-size:13px;font-weight:500;color:${c}">${p}</span></div>`).join("")}</div></div></section>
+
+  <section id="hp-how" style="background:#f7f9fc"><div class="in"><div class="grid g2" style="gap:56px;align-items:end"><div><span class="kick">How it works</span><h2>요청에서 노트까지,<br>네 단계면 충분합니다</h2></div><p class="lead">진행 상황은 프로젝트 보드에서 실시간으로 보입니다. 섭외 · 일정 조율 · 컴플라이언스 확인은 담당 매니저가 맡습니다.</p></div>
+    <div class="grid g4" style="margin-top:52px;gap:28px">${steps.map(([n, t, d], i) => `<div class="hp-step ${i === 0 ? "on" : ""}"><span class="n">${n}</span><b style="display:block;font-size:20px;margin:6px 0 8px">${t}</b><p class="muted2" style="line-height:1.7;font-size:14px">${d}</p></div>`).join("")}</div></div></section>
+
+  <section id="hp-net"><div class="in grid g2" style="gap:64px;align-items:center"><div><span class="kick">Expert Network</span><h2>필요한 산업에,<br>이미 사람이 있습니다</h2><p class="lead">임원급부터 실무자까지, 현직과 퇴직 전문가를 산업 × 기능으로 분류해 관리합니다. 6개월마다 정보를 다시 확인하고, 업계 대표 전문가(거점)가 동료를 추천해 네트워크를 넓힙니다.</p>
+      <div class="row" style="gap:12px;margin-top:28px"><a class="hp-btn sec" href="#/client/network">전문가 네트워크 보기 →</a></div></div>
+    <div class="hp-card col" style="gap:12px;padding:30px"><div class="between"><b>산업별 등록 전문가</b><span class="xs muted">등록 · 검증 완료 기준</span></div>${majors.map(([m, n]) => `<div class="row" style="gap:12px"><span style="width:110px;font-size:13px">${m}</span><div style="flex:1;height:10px;border-radius:999px;background:#eef1f7;overflow:hidden"><span style="display:block;height:100%;width:${(n / mx) * 100}%;background:linear-gradient(90deg,#1e46b8,#4DA3EE);border-radius:999px"></span></div><span style="width:44px;text-align:right;font-size:13px;color:#6b7389">${n >= 10 ? "10+" : n >= 5 ? "5–9" : "1–4"}</span></div>`).join("")}</div></div></section>
+
+  <section id="hp-trust" class="hp-dark"><div class="in"><span class="kick" style="color:#7fb0ff">Compliance by design</span><h2 style="color:#fff">신뢰할 수 있어야 쓸 수 있습니다</h2><p class="lead" style="max-width:640px">전문가 네트워크에서 가장 큰 위험은 미공개 정보와 이해상충입니다. Expert X는 이를 운영 원칙이 아니라 제품 기능으로 막습니다.</p>
+    <div class="grid g4" style="margin-top:48px">${comp.map(([t, d], i) => `<div style="border:1px solid rgba(255,255,255,.1);border-radius:20px;padding:26px;background:rgba(255,255,255,.03)"><span style="font-size:13px;color:#7fb0ff;font-weight:700">0${i + 1}</span><b style="display:block;font-size:18px;color:#fff;margin:10px 0 8px">${t}</b><p class="muted2" style="font-size:14px;line-height:1.7">${d}</p></div>`).join("")}</div></div></section>
+
+  <section id="hp-expert"><div class="in grid g2" style="gap:64px;align-items:center">
+    <div class="hp-card" style="padding:30px;background:linear-gradient(160deg,#f7f9ff,#fff)"><b>활동 사다리</b><p class="xs muted" style="margin:4px 0 18px">활동이 쌓일수록 사례비 가산과 우선 추천이 붙습니다</p><div class="col" style="gap:12px">${TIERS.map((t, i) => `<div class="row" style="gap:14px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #eef0f5;margin-left:${i * 18}px">${tierIcon(t.key, 32)}<div class="col" style="gap:0;flex:1"><b>${t.ko}</b><span class="xs muted">${["등록 · 검증 완료", "최근 활동 · 정보 최신", "꾸준한 인터뷰 · 높은 평가", "업계 대표 · 동료 추천"][i]}</span></div><span style="font-weight:700;color:${t.color}">+${S.tierBonus[i]}%</span></div>`).join("")}</div></div>
+    <div><span class="kick">For Experts</span><h2>경험이 가치가 되는 곳</h2><p class="lead">관심 있는 주제의 요청만 골라 수락하고, 가능한 시간에만 참여합니다. 고객에게 실명 · 소속은 공개되지 않고, 사례비는 진행 시간 기준으로 정산됩니다.</p>
+      <div class="col" style="gap:10px;margin:26px 0 30px;font-size:15px">${["시간당 사례비 + 활동 등급 가산", "Quick Ask로 짧게 답하고 채택 보상", "인터뷰 트레이닝으로 컴플라이언스 미리 확인", "노트를 직접 확인 · 수정"].map((x) => `<span class="row" style="gap:10px"><span style="width:22px;height:22px;border-radius:50%;background:#e7f5ec;color:#1c7a43;display:grid;place-items:center;font-size:12px">✓</span>${x}</span>`).join("")}</div>
+      <a class="hp-btn pri lg" href="#/expert">전문가로 참여하기 →</a></div></div></section>
+
+  <section id="hp-faq" style="background:#f7f9fc"><div class="in grid" style="grid-template-columns:.8fr 1.2fr;gap:64px"><div><span class="kick">FAQ</span><h2>자주 묻는 질문</h2><p class="muted2" style="line-height:1.7">더 궁금한 점은 담당 매니저에게 문의해 주세요.</p></div>
+    <div class="hp-faq">${faq.map(([q, a], i) => `<details ${i === 0 ? "open" : ""}><summary>${q}</summary><p>${a}</p></details>`).join("")}</div></div></section>
+
+  <section style="padding:88px 0"><div class="in"><div style="border-radius:28px;padding:64px;background:linear-gradient(120deg,#0f1730,#1e46b8);color:#fff;display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap"><div><h2 style="color:#fff;margin:0 0 10px">다음 실사, 전문가와 함께 시작하세요</h2><p style="color:#c5d2f5;font-size:16px">첫 요청부터 담당 매니저가 함께합니다.</p></div><div class="row" style="gap:12px"><a class="hp-btn lg" style="background:#fff;color:#0f1730" href="#/client/request">전문가 요청하기 →</a><a class="hp-btn lg" style="border-color:rgba(255,255,255,.4);color:#fff" href="#/start">데모 둘러보기</a></div></div></div></section>
+
+  <footer style="border-top:1px solid #eef0f5;padding:36px 0 90px"><div class="in between">${LOGO("")}<span class="xs muted">© 2026 Expert X · 클릭형 프로토타입 · 화면의 모든 이름 · 회사 · 수치는 가상입니다</span><div class="row xs" style="gap:18px;color:#6b7389"><a href="#/client">고객</a><a href="#/expert">전문가</a><a href="#/admin">관리자</a></div></div></footer>
+  </div>`;
+}
+function hpGo(id) { const el = document.getElementById("hp-" + id); if (el) window.scrollTo({ top: el.offsetTop - 60, behavior: "smooth" }); }
+
 // ───────────────────────────── 라우터 ─────────────────────────────
 function startPage() {
-  const roles = [["client", "고객사", "PE · 기업 담당자", "#1e46b8", ["홈 대시보드 · 프로젝트 보드(유형별)", "전문가 직접 찾기 · 요청 · 네트워크 · 제외 기업", "일정 · 가능 시간 · 인터뷰 룸 · 인터뷰 설계", "녹음 · 노트 · 노트 검색 · 내보내기 · 녹음 전사", "Quick Ask · 리서치 주문 · 리포트 샘플"]],
+  const roles = [["client", "고객사", "PE · 기업 담당자", "#1e46b8", ["홈 대시보드 · 프로젝트 보드(유형별)", "전문가 직접 찾기 · 요청 · 네트워크 · 제외 기업", "일정 · 가능 시간 · 인터뷰 룸 · 인터뷰 설계", "녹음 · 노트 (노트 검색 · 내보내기 · 녹음 전사 통합)", "Quick Ask · 리서치 주문 · 리포트 샘플"]],
     ["expert", "전문가", "현직 · 퇴직 전문가", "#1F8A8A", ["홈 · 요청 수락 · 내 프로젝트", "인터뷰 룸 · 노트 공동 수정 · 녹음 전사", "일정 · 가능 시간", "Quick Ask 답변 작성", "인터뷰 트레이닝 · 활동 등급"]],
     ["admin", "관리자", "룩센트 운영팀", "#B8860B", ["대시보드 · 오늘 처리할 일 · 커버리지", "고객 요청 · 예외 대기열 · Quick Ask 검수 · 이해상충", "고객별 현황 · 프로젝트 배정 · 스케줄 · 인터뷰 · 노트", "전문가 DB(200명) · 신규 등록 · 추천 네트워크 · 활동 등급", "전문가별 정산 · 과금 정책 · 계정 · 산업 분류"]]];
   return `<div style="max-width:1080px;margin:0 auto;padding:56px 24px">
-    <div class="row" style="gap:10px">${LOGO("")}<span class="chip c-gray">클릭형 프로토타입</span></div>
+    <div class="between"><div class="row" style="gap:10px">${LOGO("")}<span class="chip c-gray">클릭형 프로토타입</span></div><a class="btn" href="#/home">🌐 Expert X 홈페이지 보기 →</a></div>
     <div class="h1" style="font-size:30px;margin-top:18px">Expert X 클릭형 프로토타입</div>
     <p class="muted" style="margin:8px 0 28px;line-height:1.7">고객사 · 전문가 · 관리자 세 화면이 하나로 연결되어 있습니다. 역할을 골라 들어가고, 화면 오른쪽 아래 버튼으로 언제든 역할을 바꿀 수 있습니다.<br>한쪽에서 한 일(질문 등록, 답변 제출, 가능 시간 추가 등)이 다른 역할 화면에 바로 반영됩니다. 모든 데이터는 가상입니다.</p>
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">${roles.map(([k, l, sub, c, items]) => `<a class="card col" href="#/${k}" style="gap:10px;border-top:4px solid ${c}"><div class="between"><b style="font-size:20px;color:${c}">${l}</b><span class="xs muted">${sub}</span></div>${items.map((x) => `<span class="small">· ${x}</span>`).join("")}<span class="btn primary" style="margin-top:8px;background:${c};border-color:${c};justify-content:center">${l} 화면으로 →</span></a>`).join("")}</div>
     <div class="card tight" style="margin-top:20px;background:#fafbfc"><b class="small">따라가 보기</b><div class="col small" style="gap:4px;margin-top:6px">
       <span>① 고객사 › 인터뷰 › 일정 · 가능 시간 — 빈 칸을 눌러 가능 시간 추가 → 전문가와 겹치는 시간 확인</span>
       <span>② 전문가 › Quick Ask — 질문에 답변 제출 → 관리자 › Quick Ask 검수에서 통과 → 고객사 › Quick Ask에서 채택</span>
-      <span>③ 고객사 › 노트 보관함 — '리드타임' 검색 → 노트 열기 → 내보내기(Word · Excel · PDF)</span>
+      <span>③ 고객사 › 인터뷰 › 녹음 · 노트 — '리드타임' 검색 → 노트 열기 → 내보내기(Word · Excel · PDF)</span>
       <span>④ 고객사 › 전문가 찾기 › 제외 기업 목록 — 회사 추가 → 직접 찾기 후보에서 자동 제외 → 관리자 › 이해상충 검사</span></div></div>
   </div>`;
 }
@@ -1557,14 +1816,20 @@ function render() {
   const role = path.startsWith("/admin") ? "admin" : path.startsWith("/expert") ? "expert" : "client";
   const seg = path.split("/");
   let body;
+  if (path === "/home") {
+    $("#app").innerHTML = homePage();
+    $("#roles").innerHTML = `<span>데모</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}">${l}</a>`).join("")}`;
+    if (location.search.includes("shot")) $("#roles").style.display = "none";
+    document.title = "Expert X · 검증된 산업 전문가 네트워크"; window.scrollTo(0, 0); render.last = path; return;
+  }
   if (path === "/start" || path === "/") {
     $("#app").innerHTML = startPage();
     $("#roles").innerHTML = `<span>역할 선택</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}">${l}</a>`).join("")}`;
     document.title = "Expert X · 클릭형 프로토타입"; window.scrollTo(0, 0); render.last = path; return;
   }
   if (role === "client") {
-    body = path === "/client" ? cHome() : path === "/client/projects" ? cProjects(q) : path === "/client/find" ? cFind() : path === "/client/network" ? cNetwork() : seg[2] === "experts" ? cExpert(seg[3]) : path === "/client/room" ? cRoom() : path === "/client/design" ? cDesign() : path === "/client/recordings" ? cRecordings() : path === "/client/transcribe" ? transcribePage("client") : path === "/client/report" ? cReport() : seg[2] === "projects" && seg[3] ? cProject(seg[3]) : path === "/client/exclude" ? cExclude() : path === "/client/request" ? cRequest()
-      : path === "/client/schedule" ? cSchedule() : path === "/client/notes" ? cNotes() : seg[2] === "notes" ? noteView(seg[3], "client")
+    body = path === "/client" ? cHome() : path === "/client/projects" ? cProjects(q) : path === "/client/find" ? cFind() : path === "/client/network" ? cNetwork() : seg[2] === "experts" ? cExpert(seg[3]) : path === "/client/room" ? cRoom() : path === "/client/design" ? cDesign() : path === "/client/recordings" || path === "/client/transcribe" ? cNotesHub() : path === "/client/report" ? cReport() : seg[2] === "projects" && seg[3] ? cProject(seg[3]) : path === "/client/exclude" ? cExclude() : path === "/client/request" ? cRequest()
+      : path === "/client/schedule" ? cSchedule() : path === "/client/notes" ? cNotesHub() : seg[2] === "notes" ? noteView(seg[3], "client")
       : path === "/client/quickask" ? cQuick(q) : seg[2] === "quickask" ? cQuickDetail(seg[3]) : path === "/client/research" ? cResearch(q) : cHome();
     $("#app").innerHTML = shellTop("client", path, body);
   } else if (role === "expert") {
@@ -1581,11 +1846,12 @@ function render() {
       : path === "/admin/by-expert" ? aByExpert() : path === "/admin/settings" ? aSettings() : path.startsWith("/admin/users") ? aUsers() : path === "/admin/industries" ? aIndustries() : aHome();
     $("#app").innerHTML = shellAdmin(path, body);
   }
-  $("#roles").innerHTML = `<a href="#/start" title="처음 화면" style="font-weight:600">⌂ 처음</a><span>역할</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}" class="${role === k ? "on" : ""}">${l}</a>`).join("")}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
+  $("#roles").innerHTML = `<a href="#/home" title="홈페이지">🌐</a><a href="#/start" title="처음 화면" style="font-weight:600">⌂ 처음</a><span>역할</span>${[["client", "고객사"], ["expert", "전문가"], ["admin", "관리자"]].map(([k, l]) => `<a href="#/${k}" class="${role === k ? "on" : ""}">${l}</a>`).join("")}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
   document.title = `Expert X · ${role === "client" ? "고객사" : role === "expert" ? "전문가" : "관리자"} · 클릭형 프로토타입`;
   if ($("#ea-pv")) eaPreview();
   const hl = q.get("hl"); if (hl && (seg[2] === "notes") && seg[3]) setTimeout(() => hlNote(hl), 30);
   if (location.search.includes("shot")) $("#roles").style.display = "none";
+  if (path === "/client/transcribe" && render.last !== path) setTimeout(() => $("#trs")?.scrollIntoView({ block: "start" }), 30);
   if (render.last !== path) window.scrollTo(0, 0); render.last = path;
 }
 function hlNote(term) {
