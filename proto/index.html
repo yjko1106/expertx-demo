@@ -616,7 +616,61 @@ function cHome() {
     <div class="grid g3" style="gap:12px">${Object.entries(NOTES).map(([id, n]) => `<a href="#/client/notes/${id}" class="col" style="gap:6px;border:1px solid var(--line);border-radius:12px;padding:14px"><div class="row" style="gap:6px"><b class="small">${n.project}</b><span class="xs muted">· ${n.who}</span><span class="xs muted" style="margin-left:auto">${n.at.slice(5, 10).replace("-", "/")}</span></div><span class="small" style="line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(noteOf(id).es[0][0])}</span><span class="xs" style="color:var(--brand)">노트 열기 →</span></a>`).join("")}</div></div>`;
 }
 
+const P_START = { kestrel: "2026-10-01", atlas: "2026-11-02", orion: "2026-10-15", falcon: "2026-11-20", lynx: "2026-11-10" };
+const P_TODAY = new Date(2026, 11, 4);
+const pDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
+const dDay = (s) => Math.round((pDate(s) - P_TODAY) / 864e5);
+function projStats(p) {
+  const w = WORK.filter((x) => x.p === p.id); const c = (st) => w.filter((x) => x.st === st).length;
+  const notes = Object.keys(NOTES).filter((id) => NOTES[id].project === p.name);
+  const qas = [...QA, ...(S.myQs || [])].filter((x) => x.proj === p.id); const ords = S.orders.filter((o) => o.proj === p.id);
+  const t0 = pDate(P_START[p.id]), t1 = pDate(p.due); const timePct = Math.max(0, Math.min(100, ((P_TODAY - t0) / (t1 - t0)) * 100));
+  const usePct = ((p.used + p.planned) / p.budget) * 100; const left = p.budget - p.used - p.planned;
+  const next = w.filter((x) => x.st === "sched").sort((a, b) => a.at.localeCompare(b.at))[0];
+  const alerts = [];
+  if (usePct > 50 && usePct - timePct > 15) alerts.push(["크레딧 소진이 일정보다 빠름", `기간 ${Math.round(timePct)}% 지났는데 크레딧 ${Math.round(usePct)}% 사용`, "warn"]);
+  if (dDay(p.due) <= 21 && c("prep") > 0) alerts.push([`마감 D-${dDay(p.due)} · 섭외 중 ${c("prep")}건`, "일정 확정이 늦어지면 마감 전에 인터뷰를 못 할 수 있습니다", "bad"]);
+  if (w.some((x) => x.st === "declined")) alerts.push(["전문가 사양 1건", "대체 후보 추천을 요청할 수 있습니다", "gray"]);
+  if (qas.some((x) => x.status === "open" && x.answers.length)) alerts.push(["Quick Ask 답변 도착", "채택하지 않으면 크레딧은 차감되지 않습니다", "brand"]);
+  return { w, c, notes, qas, ords, timePct, usePct, left, next, alerts, done: c("done"), live: c("prep") + c("sched") };
+}
 function cProjects(q) {
+  const view = S.pView || "card"; const sort = S.pSort || "due";
+  const st = Object.fromEntries(PROJECTS.map((p) => [p.id, projStats(p)]));
+  const list = PROJECTS.slice().sort((a, b) => sort === "due" ? a.due.localeCompare(b.due) : sort === "credit" ? st[b.id].usePct - st[a.id].usePct : st[b.id].alerts.length - st[a.id].alerts.length);
+  const budget = PROJECTS.reduce((a, p) => a + p.budget, 0), used = PROJECTS.reduce((a, p) => a + p.used, 0), planned = PROJECTS.reduce((a, p) => a + p.planned, 0);
+  const allW = WORK; const nAlerts = PROJECTS.reduce((a, p) => a + st[p.id].alerts.length, 0);
+  const pcol = { kestrel: "#4DA3EE", atlas: "#1e46b8", orion: "#7C5CC4", falcon: "#E0761F", lynx: "#1F8A8A" };
+  // 간트: 10/1 ~ 2/15
+  const g0 = new Date(2026, 9, 1), g1 = new Date(2027, 1, 15); const gx = (d) => ((d - g0) / (g1 - g0)) * 100;
+  const months = [["10월", new Date(2026, 9, 1)], ["11월", new Date(2026, 10, 1)], ["12월", new Date(2026, 11, 1)], ["1월", new Date(2027, 0, 1)], ["2월", new Date(2027, 1, 1)]];
+  const evDate = (s) => { const m = s.match(/(\d+)\/(\d+)/); if (!m) return null; const mo = Number(m[1]); return new Date(mo >= 9 ? 2026 : 2027, mo - 1, Number(m[2])); };
+  const funnel = (s) => [["후보 · 섭외", s.c("prep"), "#E9B44C"], ["일정 확정", s.c("sched"), "var(--brand)"], ["완료", s.done, "var(--ok)"]];
+  const card = (p) => { const s = st[p.id]; const dd = dDay(p.due);
+    return `<div class="card col" style="gap:12px;border-top:3px solid ${pcol[p.id]}">
+      <div class="between" style="align-items:flex-start"><div><a href="#/client/projects/${p.id}"><b style="font-size:16px">${p.name}</b></a><div class="xs muted">${p.topic}</div></div><span class="chip ${dd <= 14 ? "c-bad" : dd <= 30 ? "c-warn" : "c-gray"}">D-${dd} · ${p.due.slice(5).replace("-", "/")}</span></div>
+      <div class="col" style="gap:5px"><div class="row xs"><span class="muted" style="width:62px">기간</span><div class="bar" style="flex:1"><span style="width:${s.timePct}%;background:#9aa3b2"></span></div><span style="width:36px;text-align:right">${Math.round(s.timePct)}%</span></div>
+        <div class="row xs"><span class="muted" style="width:62px">크레딧</span><div class="bar" style="flex:1"><span style="width:${(p.used / p.budget) * 100}%;background:var(--ok)"></span><span style="width:${(p.planned / p.budget) * 100}%;background:var(--orange)"></span></div><span style="width:36px;text-align:right;${s.usePct - s.timePct > 15 && s.usePct > 50 ? "color:var(--warn);font-weight:700" : ""}">${Math.round(s.usePct)}%</span></div>
+        <span class="xs muted">사용 ${krw(p.used)} · 예정 ${krw(p.planned)} · <b style="color:var(--ink)">남음 ${krw(s.left)}</b> (${cr(s.left)})</span></div>
+      <div class="grid g3" style="gap:6px">${funnel(s).map(([l, n, c]) => `<div style="background:#fafbfc;border-radius:8px;padding:8px;text-align:center"><b style="font-size:18px;color:${c}">${n}</b><div class="xs muted">${l}</div></div>`).join("")}</div>
+      <div class="row xs" style="gap:12px;flex-wrap:wrap"><span>📝 노트 ${s.notes.length}</span><span>⚡ Quick Ask ${s.qas.length}</span><span>📊 리서치 ${s.ords.length}</span>${s.w.some((x) => x.svc === "advisory") ? `<span>🏭 현장 자문 ${s.w.filter((x) => x.svc === "advisory").length}</span>` : ""}</div>
+      <div class="small" style="background:var(--brand-soft);border-radius:8px;padding:8px 10px">${s.next ? `<b>다음</b> ${s.next.at} · ${s.next.a} <span class="xs muted">${SVC[s.next.svc].ko}</span>` : `<span class="muted">예정된 일정 없음</span>`}</div>
+      ${s.alerts.length ? s.alerts.map(([t, d, k]) => `<div class="xs" style="border-left:3px solid ${k === "bad" ? "var(--bad)" : k === "warn" ? "var(--orange)" : k === "brand" ? "var(--brand)" : "#C3C8D1"};padding:2px 8px"><b>${t}</b><div class="muted">${d}</div></div>`).join("") : `<span class="xs" style="color:var(--ok)">✓ 특이사항 없음</span>`}
+      <div class="row" style="gap:6px;margin-top:auto"><a class="btn sm primary" href="#/client/projects/${p.id}">보드 열기</a><a class="btn sm" href="#/client/find">전문가 찾기</a>${s.notes.length ? `<a class="btn sm" href="#/client/notes/${s.notes[0]}">최근 노트</a>` : ""}</div></div>`; };
+  const table = `<div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>프로젝트</th><th>마감</th><th>기간 경과</th><th>크레딧 (사용 · 예정 / 계약)</th><th>섭외</th><th>확정</th><th>완료</th><th>노트</th><th>다음 일정</th><th>주의</th></tr></thead><tbody>${list.map((p) => { const s = st[p.id]; return `<tr class="click" onclick="go('/client/projects/${p.id}')"><td><span class="row" style="gap:6px"><i class="dot" style="background:${pcol[p.id]}"></i><b>${p.name}</b></span><div class="xs muted" style="padding-left:16px">${p.topic}</div></td><td class="small">D-${dDay(p.due)}<div class="xs muted">${p.due.slice(5)}</div></td><td class="small">${Math.round(s.timePct)}%</td><td class="small">${krw(p.used + p.planned)} / ${krw(p.budget)}<div class="bar" style="margin-top:4px"><span style="width:${(p.used / p.budget) * 100}%;background:var(--ok)"></span><span style="width:${(p.planned / p.budget) * 100}%;background:var(--orange)"></span></div></td><td>${s.c("prep")}</td><td>${s.c("sched")}</td><td>${s.done}</td><td>${s.notes.length}</td><td class="small">${s.next ? s.next.at : "—"}</td><td>${s.alerts.length ? `<span class="chip c-warn">${s.alerts.length}</span>` : `<span class="xs" style="color:var(--ok)">✓</span>`}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const byType = cProjectsByType(q); const typeBody = byType.slice(byType.indexOf('<div class="tabs"'));
+  return `<div class="between" style="margin-bottom:16px"><div><div class="h1">프로젝트</div><p class="muted small" style="margin-top:4px">진행 중인 프로젝트 ${PROJECTS.length}개의 일정 · 크레딧 · 전문가 진행 상황을 한 화면에서 봅니다. 카드를 누르면 프로젝트 보드로 이동합니다.</p></div><div class="row"><a class="btn" href="#/client/request">전문가 요청</a><a class="btn primary" href="#/client/find">+ 전문가 찾기</a></div></div>
+  <div class="grid g4" style="margin-bottom:16px;gap:12px">${[["진행 중 프로젝트", `${PROJECTS.length}개`, `가장 빠른 마감 D-${Math.min(...PROJECTS.map((p) => dDay(p.due)))}`, "var(--ink)"], ["계약 크레딧", krw(budget), `${cr(budget)} · 사용·예정 ${Math.round(((used + planned) / budget) * 100)}%`, "var(--brand)"], ["전문가 진행", `${allW.filter((x) => x.st === "prep" || x.st === "sched").length}건`, `섭외 ${allW.filter((x) => x.st === "prep").length} · 확정 ${allW.filter((x) => x.st === "sched").length} · 완료 ${allW.filter((x) => x.st === "done").length}`, "var(--ok)"], ["확인이 필요한 일", `${nAlerts}건`, "아래 카드의 주의 표시", nAlerts ? "var(--orange)" : "var(--ok)"]].map(([l, v, s, c]) => `<div class="card kpi"><span class="l">${l}</span><span class="v" style="color:${c}">${v}</span><span class="xs muted">${s}</span></div>`).join("")}</div>
+  <div class="card col" style="gap:10px;margin-bottom:16px"><div class="between"><span class="h2">타임라인</span><span class="legend"><span><i class="dot" style="background:var(--ok)"></i>완료</span><span><i class="dot" style="background:var(--brand)"></i>일정 확정</span><span style="color:var(--bad)">│ 오늘 12/4</span></span></div>
+    <div style="position:relative"><div class="row xs muted" style="margin-left:130px;position:relative;height:16px">${months.map(([m, d]) => `<span style="position:absolute;left:${gx(d)}%">${m}</span>`).join("")}</div>
+    ${PROJECTS.map((p) => { const s = st[p.id]; const a = gx(pDate(P_START[p.id])), b = gx(pDate(p.due)); return `<div class="row" style="height:30px;gap:0"><a href="#/client/projects/${p.id}" class="small" style="width:130px;flex-shrink:0"><b>${p.name.replace("Project ", "")}</b></a><div style="position:relative;flex:1;height:100%;border-left:1px solid #eef0f3">${months.map(([, d]) => `<span style="position:absolute;left:${gx(d)}%;top:0;bottom:0;border-left:1px dashed #eef0f3"></span>`).join("")}<div style="position:absolute;left:${a}%;width:${b - a}%;top:8px;height:14px;border-radius:7px;background:${pcol[p.id]}33;border:1px solid ${pcol[p.id]}"></div>${s.w.map((x) => { const d = evDate(x.at); if (!d || x.st === "declined" || x.st === "prep") return ""; return `<span title="${x.a} · ${x.at}" style="position:absolute;left:calc(${gx(d)}% - 5px);top:10px;width:10px;height:10px;border-radius:50%;background:${x.st === "done" ? "var(--ok)" : "var(--brand)"};border:2px solid #fff"></span>`; }).join("")}</div></div>`; }).join("")}
+    <span style="position:absolute;top:16px;bottom:0;left:calc(130px + (100% - 130px) * ${gx(P_TODAY) / 100});border-left:2px solid var(--bad)"></span></div></div>
+  <div class="between" style="margin-bottom:10px"><span class="h2">프로젝트별 현황</span><div class="row"><span class="xs muted">정렬</span><div class="tabs">${[["due", "마감 빠른 순"], ["credit", "크레딧 사용률"], ["alert", "주의 많은 순"]].map(([k, l]) => `<button class="${sort === k ? "on" : ""}" onclick="S.pSort='${k}';save();render()">${l}</button>`).join("")}</div><div class="tabs">${[["card", "카드"], ["table", "표"]].map(([k, l]) => `<button class="${view === k ? "on" : ""}" onclick="S.pView='${k}';save();render()">${l}</button>`).join("")}</div></div></div>
+  ${view === "card" ? `<div class="grid g3" style="margin-bottom:28px">${list.map(card).join("")}</div>` : `<div style="margin-bottom:28px">${table}</div>`}
+  <div class="between" style="margin-bottom:10px;padding-top:20px;border-top:1px solid var(--line)"><div><span class="h2">유형별 진행 내역</span><p class="xs muted" style="margin-top:2px">인터뷰 · 리서치 · 현장 자문을 유형별로 나눠 봅니다.</p></div></div>
+  ${typeBody}`;
+}
+function cProjectsByType(q) {
   const t = q.get("type") || "all";
   const types = ["interview", "research", "advisory"].filter((k) => t === "all" || t === k);
   const count = (k) => WORK.filter((w) => w.svc === k).length;
