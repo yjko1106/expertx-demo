@@ -6,6 +6,7 @@
 | V2.0 | https://yjko1106.github.io/expertx-demo/proto/v2/ | `proto/v2/index.html` | 보존 · Tag `proto-v2.0` |
 | V3.0 | https://yjko1106.github.io/expertx-demo/proto/v3/ | `proto/v3/index.html` | 보존 · Tag `proto-v3.0` |
 | V4.0 | https://yjko1106.github.io/expertx-demo/proto/v4/ | `proto/v4/index.html` | 개발 중 |
+| V5.0 (관리자 전용) | https://yjko1106.github.io/expertx-demo/proto/v5/ | `proto/v5/index.html` | V1.0 기준 · 관리자 화면만 · 개발 중 |
 
 - 버전마다 브라우저 저장소 키가 다릅니다 (V1.0 `xproto`, V2.0 `xproto_v2`, V3.0 `xproto_v3` …) → 한 버전에서 누른 내용이 다른 버전에 섞이지 않습니다.
 - 새 버전: 직전 버전에 Tag `proto-v<N>` → `proto/v<N+1>/index.html`로 복사 → 저장소 키와 `<title>`만 바꿈.
