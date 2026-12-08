@@ -527,12 +527,13 @@ const ENAV = [
 ];
 const ANAV = [
   { t: "", items: [["/admin", "대시보드"]] },
-  { t: "처리 대기", items: [["/admin/requests", "고객 요청"], ["/admin/exceptions", "예외 대기열"], ["/admin/quickask", "Quick Ask 검수"], ["/admin/conflicts", "이해상충 검사"], ["/admin/briefs", "설계서 · 데이터 시트 검수"]] },
+  { t: "처리 대기", items: [["/admin/requests", "고객 요청 · AI 추천"], ["/admin/exceptions", "예외 대기열"], ["/admin/quickask", "Quick Ask 운영"], ["/admin/conflicts", "이해상충 · 제외 기업"], ["/admin/briefs", "설계서 · 데이터 시트 검수"]] },
   { t: "고객 · 프로젝트", items: [["/admin/projects", "고객별 현황"], ["/admin/angles", "섭외 앵글 현황"], ["/admin/schedule", "스케줄"]] },
-  { t: "서비스 진행", items: [["/admin/meetings", "인터뷰 · 노트"], ["/admin/transcribe", "녹음 전사"], ["/admin/research", "리서치 주문"], ["/admin/deliverables", "전문가 제출물"], ["/admin/hypotheses", "가설 검증 · IC 메모"]] },
-  { t: "전문가", items: [["/admin/experts", "전문가 DB"], ["/admin/referrals", "추천 네트워크"], ["/admin/tiers", "활동 등급 정책"]] },
-  { t: "정산", items: [["/admin/by-expert", "전문가별 정산"], ["/admin/settings", "과금 정책"]] },
-  { t: "설정", items: [["/admin/users", "계정 관리"], ["/admin/industries", "산업 분류"]] },
+  { t: "인터뷰", items: [["/admin/interviews", "인터뷰 통합 화면"], ["/admin/meetings", "인터뷰 · 노트"], ["/admin/collect", "수집 · 확인 현황"], ["/admin/transcribe", "녹음 · 전사"]] },
+  { t: "서비스 진행", items: [["/admin/surveys", "서베이 운영"], ["/admin/deploy", "전문가 투입"], ["/admin/research", "리서치 · 검수"], ["/admin/deliverables", "전문가 제출물"], ["/admin/hypotheses", "가설 검증 · IC 메모"]] },
+  { t: "전문가", items: [["/admin/pool", "전문가 풀 현황"], ["/admin/experts", "전문가 DB"], ["/admin/referrals", "추천 네트워크"], ["/admin/tiers", "활동 등급 정책"]] },
+  { t: "정산", items: [["/admin/payouts", "정산 · 지급"], ["/admin/by-expert", "전문가별 정산"], ["/admin/settings", "과금 정책"]] },
+  { t: "설정", items: [["/admin/users", "계정 관리"], ["/admin/industries", "산업 분류"], ["/admin/integrations", "외부 연동 상태"]] },
 ];
 function topNav(nav, path) {
   const isOn = (h) => path === h || (h !== "/client" && h !== "/expert" && path.startsWith(h));
@@ -2873,6 +2874,262 @@ function startPage() {
       <span>④ 고객사 › 전문가 찾기 › 제외 기업 목록 — 회사 추가 → 직접 찾기 후보에서 자동 제외 → 관리자 › 이해상충 검사</span></div></div>
   </div>`;
 }
+// ═════════════════════ V5.0 관리자 개편 (12/08 미팅 반영) ═════════════════════
+// 모든 데이터는 가상입니다.
+const V5 = {};
+const v5bar = (v, max, col) => `<div style="height:6px;border-radius:9px;background:var(--line);overflow:hidden;min-width:60px"><div style="height:100%;width:${max ? Math.min(100, Math.round((v / max) * 100)) : 0}%;background:${col || "var(--brand)"}"></div></div>`;
+const v5inj = (html, panel) => { const i = html.indexOf("</p>"); return i < 0 ? panel + html : html.slice(0, i + 4) + panel + html.slice(i + 4); };
+const v5st = () => { S.v5 = S.v5 || {}; const v = S.v5; v.qa = v.qa || {}; v.ledger = v.ledger || []; v.conf = v.conf || {}; v.noted = v.noted || {}; v.trs = v.trs || {}; v.rq = v.rq || {}; v.sv = v.sv || {}; v.dp = v.dp || {}; v.pay = v.pay || {}; v.cut = v.cut || {}; v.add = v.add || {}; v.sentC = v.sentC || {}; return v; };
+const prjToProto = (pid) => { const p = PRJ.find((x) => x.id === pid); return p ? PROJECTS.find((x) => x.name === p.name) : null; };
+const noteKeyOf = (g) => { const pp = prjToProto(g.pid); const k = pp ? `${pp.id}-${(g.alias || "").replace("전문가 ", "").toLowerCase()}` : ""; return NOTES[k] ? k : ""; };
+
+// ── ① 전문가 풀 현황 (관리자 전용) ──
+function aPool() {
+  const ex = allEx(); const majors = MAJORS.map((m) => IND[m].name);
+  const cnt = (mj, f) => ex.filter((e) => majorOf(e) === mj && e.fn === f).length;
+  const live = PRJ.filter((p) => p.status === "active");
+  const demand = new Set(ENGS().filter((g) => live.some((p) => p.id === g.pid)).map((g) => majorOf(exOf(g.eid) || { prim: [0] })));
+  const rows = majors.map((mj) => [mj, FUNCS.map((f) => cnt(mj, f))]).filter(([, a]) => a.some((x) => x > 0) || demand.has(mj));
+  const gaps = []; rows.forEach(([mj, a]) => { if (demand.has(mj)) a.forEach((n, i) => { if (n <= 1) gaps.push([mj, FUNCS[i], n]); }); });
+  const color = (n) => (n === 0 ? "background:#fdecea;color:#b42318" : n <= 1 ? "background:#fff4e8;color:#9a4a0b" : n >= 6 ? "background:rgba(30,70,184,.16);font-weight:700" : n >= 3 ? "background:rgba(30,70,184,.08)" : "");
+  return `<div class="h1">전문가 풀 현황 <span class="chip c-gray">관리자 전용</span></div><p class="muted small" style="margin:4px 0 16px">산업 × 기능별 전문가 수입니다. 고객 화면에는 분포를 보여 주지 않고(12/08 미팅), 관리자가 섭외 공백을 찾는 데 씁니다. 빨강 0명 · 주황 1명.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">${[["전체 전문가", ex.length + "명"], ["진행 중 프로젝트", live.length + "개"], ["수요 있는 산업", demand.size + "개"], ["섭외 공백 칸", gaps.length + "개"]].map(([k, v]) => `<div class="card tight"><div class="xs muted">${k}</div><div class="h2">${v}</div></div>`).join("")}</div>
+  <div class="card" style="padding:0;overflow:auto;margin-bottom:14px"><table class="t"><thead><tr><th>산업</th>${FUNCS.map((f) => `<th style="text-align:center">${f}</th>`).join("")}<th style="text-align:center">합계</th></tr></thead><tbody>${rows.map(([mj, a]) => `<tr><td><b>${mj}</b>${demand.has(mj) ? ` <span class="chip c-brand">수요</span>` : ""}</td>${a.map((n, i) => `<td style="text-align:center;${color(n)}"><a href="#/admin/experts" onclick="S.exF={...S.exF,ind:'${mj}',fn:'${FUNCS[i]}'};save()" style="color:inherit">${n}</a></td>`).join("")}<td style="text-align:center"><b>${a.reduce((x, y) => x + y, 0)}</b></td></tr>`).join("")}</tbody></table></div>
+  <div class="card col" style="gap:8px"><span class="h2">섭외가 필요한 칸 <span class="chip c-warn">${gaps.length}</span></span><span class="xs muted">진행 중 프로젝트가 있는 산업에서 0–1명인 기능입니다. 추천 네트워크(거점 전문가)에 소개를 요청하세요.</span>
+  <div class="row" style="flex-wrap:wrap;gap:6px">${gaps.slice(0, 24).map(([mj, f, n]) => `<span class="chip ${n ? "c-warn" : "c-bad"}">${mj} × ${f} · ${n}명</span>`).join("") || `<span class="xs muted">없음</span>`}</div>
+  <div class="row" style="gap:8px"><a class="btn sm" href="#/admin/referrals">추천 네트워크에 요청 →</a><a class="btn sm" href="#/admin/sourcing">소싱 화면 →</a></div></div>`;
+}
+
+// ── 고객 요청: AI 추천 근거 + 2차 상세 요청 ──
+const REQ2 = { 1: { at: "2026-12-01 10:20", q: "메모리 라인 식각 공정 · 수율 개선 프로젝트 리드 경험 · 경력 10년 이상 · 퇴직 3년 이내 · 장비사 출신 제외" } };
+function v5match(text) {
+  const STOP = /^(경험|경험자|리드|프로젝트|경력|이상|이내|퇴직|출신|제외|라인|개선|\d+.*)$/;
+  const toks = [...new Set(String(text).replace(/[·,()]/g, " ").split(/\s+/).map((t) => t.replace(/(명|년)$/, "")).filter((t) => t.length >= 2 && !STOP.test(t)))];
+  const noEquip = /장비사\s*출신\s*제외/.test(text); const recent = /퇴직\s*3년\s*이내/.test(text); const senior = /10년\s*이상|임원/.test(text);
+  return allEx().map((e) => {
+    const ind = [...e.prim, ...(e.sec || [])].map((i) => IND[i]?.name || "").join(" ");
+    const hay = `${e.head} ${e.kw} ${e.fn} ${e.memo || ""}`;
+    const indHit = toks.filter((t) => ind.includes(t)); const kwHit = toks.filter((t) => hay.includes(t) && !indHit.includes(t));
+    const fnOk = toks.some((t) => e.fn.includes(t));
+    const emp = empOf(e); const why = []; let sc = 30;
+    if (indHit.length) { why.push(["산업", majorOf(e) + " · " + indHit.join(", ")]); sc += 28; }
+    if (fnOk) { why.push(["기능", e.fn]); sc += 10; }
+    if (kwHit.length) { why.push(["경력 키워드", kwHit.slice(0, 3).join(", ")]); sc += Math.min(3, kwHit.length) * 9; }
+    if (recent) { if (emp === "현직" || emp === "퇴직 3년 이내") { why.push(["조건 충족", emp]); sc += 6; } else sc -= 10; }
+    if (senior && levelOf(e) === "임원급") { why.push(["조건 충족", "임원급 · 경력 10년+"]); sc += 5; }
+    const warn = noEquip && /장비/.test(e.head) ? "조건 위반 · 장비사 출신" : "";
+    if (warn) sc -= 25;
+    return { e, score: Math.max(20, Math.min(96, sc)), why, warn };
+  }).filter((x) => x.why.some((w) => w[0] === "산업") && x.why.length >= 2).sort((a, b) => b.score - a.score).slice(0, 5);
+}
+function v5ReqPanel() {
+  const v = v5st();
+  const reqs = [...DB.R.map((r) => ({ id: r[0], pid: r[1], q: r[2], at: r[4] })), ...(S.myReqs || [])].filter((r) => !S.reqDone.includes(r.id));
+  if (!reqs.length) return "";
+  return `<div class="card col" style="gap:12px;margin-bottom:16px;border-color:var(--brand)"><div class="between"><span class="h2">AI 추천 후보 · 부합 근거 <span class="chip c-brand">V5</span></span><span class="xs muted">관리자가 근거를 확인하고 빼거나 더한 뒤 고객에게 보냅니다</span></div>
+  ${reqs.map((r) => { const r2 = REQ2[r.id]; const ms = v5match(r2 ? r.q + " " + r2.q : r.q); const cut = v.cut[r.id] || []; const shown = ms.filter((m) => !cut.includes(m.e.id)); const sent = v.sentC[r.id];
+    return `<div class="col" style="gap:8px;border-top:1px solid var(--line);padding-top:10px">
+      <div class="col" style="gap:4px"><span class="small"><b>1차 요청</b> · ${esc(r.q)} <span class="xs muted">${r.at}</span></span>${r2 ? `<span class="small" style="padding-left:10px;border-left:3px solid var(--brand)"><b>2차 상세 요청</b> · ${esc(r2.q)} <span class="xs muted">${r2.at} · 같은 요청에 묶음</span></span>` : ""}</div>
+      <table class="t"><thead><tr><th>후보</th><th style="width:120px">부합도</th><th>왜 부합하는지</th><th></th></tr></thead><tbody>${shown.map((m) => `<tr><td><b>${m.e.name}</b><div class="xs muted">${esc(m.e.head)}</div></td><td><b>${m.score}%</b>${v5bar(m.score, 100, m.score >= 80 ? "var(--ok,#1c7a43)" : "var(--brand)")}</td><td>${m.why.map(([k, t]) => `<span class="chip ${k === "조건 충족" ? "c-ok" : "c-gray"}">${k} · ${esc(t)}</span>`).join(" ")}${m.warn ? ` <span class="chip c-bad">⚠ ${m.warn}</span>` : ""}</td><td style="text-align:right">${sent ? `<span class="chip c-ok">발송됨</span>` : `<button class="btn sm" onclick="v5st().cut[${JSON.stringify(r.id).replace(/"/g, "'")}]=[...(v5st().cut[${JSON.stringify(r.id).replace(/"/g, "'")}]||[]),${m.e.id}];save();render()">제외</button>`}</td></tr>`).join("") || `<tr><td colspan="4" class="empty">부합 후보가 없습니다 — 전문가 풀 현황에서 공백을 확인하세요.</td></tr>`}</tbody></table>
+      <div class="row" style="justify-content:flex-end;gap:8px">${cut.length ? `<button class="btn sm" onclick="v5st().cut[${JSON.stringify(r.id).replace(/"/g, "'")}]=[];save();render()">제외 ${cut.length}명 되돌리기</button>` : ""}<a class="btn sm" href="#/admin/experts">DB에서 직접 추가</a>${sent ? `<span class="chip c-ok">고객에게 ${shown.length}명 발송 · ${sent}</span>` : `<button class="btn sm primary" onclick="v5st().sentC[${JSON.stringify(r.id).replace(/"/g, "'")}]='12/08';save();render();toast('근거와 함께 후보 ${shown.length}명을 고객에게 보냈습니다')">근거와 함께 고객에게 보내기</button>`}</div></div>`; }).join("")}</div>`;
+}
+
+// ── 이해상충: 진행 중 섭외 전체 자동 대조 ──
+function v5ConfPanel() {
+  const gs = ENGS().filter((g) => g.step < 5 && g.resp !== "declined");
+  const carHit = (g) => { const car = (DB.C[g.eid] || []).map((c) => c[0]); return S.excl.filter((r) => car.some((c) => c.replace(/\s/g, "").includes(r.co.replace(/\s/g, "")))); };
+  const rows = gs.map((g) => ({ g, hits: carHit(g), flag: g.hold && /제외|계열/.test(g.note || "") })).filter((x) => x.hits.length || x.flag);
+  return `<div class="card col" style="gap:8px;margin-bottom:16px;border-color:var(--brand)"><div class="between"><span class="h2">진행 중 섭외 자동 대조 <span class="chip c-brand">V5</span></span><span class="xs muted">제외 기업 ${S.excl.length}개 × 진행 중 섭외 ${gs.length}건 · 12/08 09:00 대조</span></div>
+  <table class="t"><thead><tr><th>프로젝트</th><th>후보</th><th>충돌</th><th>상태</th></tr></thead><tbody>${rows.map(({ g, hits }) => `<tr><td>${PRJ.find((p) => p.id === g.pid)?.name || "—"}</td><td><b>${g.alias}</b> <span class="xs muted">${exOf(g.eid)?.name || ""}</span></td><td class="small">${hits.length ? hits.map((h) => esc(h.co)).join(", ") : esc(g.note)}</td><td><span class="chip c-bad">섭외 보류</span> <a class="xs" href="#/admin/exceptions" style="color:var(--brand)">예외 대기열 →</a></td></tr>`).join("") || `<tr><td colspan="4" class="empty">충돌 없음</td></tr>`}</tbody></table>
+  <span class="xs muted">새 제외 기업이 등록되거나 후보가 추가될 때마다 다시 대조합니다. 회사명 · 사유는 관리자에게만 보입니다.</span></div>`;
+}
+
+// ── 수집 · 확인 현황 (데이터 시트) ──
+function v5sheetStat(sh) {
+  const v = v5st(); const resp = shResp(sh.id); const cells = []; sh.rows.forEach((r, i) => sh.cols.forEach((c, j) => cells.push(`${i}_${j}`)));
+  const got = cells.filter((k) => Object.values(resp).some((x) => (x.cells || {})[k]));
+  const conf = cells.filter((k) => (v.conf[sh.id] || []).includes(k));
+  return { cells, got, conf, nResp: Object.keys(resp).length, nTo: (sh.to || []).length, noted: !!v.noted[sh.id] };
+}
+function aCollect(q) {
+  const v = v5st(); const open = q.get("s");
+  const shs = sheetsOf().filter((x) => x.st !== "draft");
+  const steps = (st) => [["요청", 1], ["수집", st.got.length / st.cells.length], ["확인", st.got.length ? st.conf.length / st.got.length : 0], ["노트 반영", st.noted ? 1 : 0]];
+  const tot = shs.map(v5sheetStat); const sum = (k) => tot.reduce((a, t) => a + t[k].length, 0);
+  return `<div class="h1">수집 · 확인 현황</div><p class="muted small" style="margin:4px 0 16px">데이터 시트 응답이 <b>어디까지 수집됐고 어디까지 확인됐는지</b> 한 화면에서 봅니다 (12/08 미팅). 칸을 눌러 컨설턴트 확인을 표시하세요.</p>
+  <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">${[["진행 중 시트", shs.length + "건"], ["수집된 칸", `${sum("got")} / ${sum("cells")}`], ["확인된 칸", `${sum("conf")} / ${sum("got")}`], ["노트 반영", `${tot.filter((t) => t.noted).length} / ${shs.length}`]].map(([k, x]) => `<div class="card tight"><div class="xs muted">${k}</div><div class="h2">${x}</div></div>`).join("")}</div>
+  <div class="card" style="padding:0;overflow:hidden;margin-bottom:14px"><table class="t"><thead><tr><th>시트</th><th>응답자</th>${["요청", "수집", "확인", "노트 반영"].map((h) => `<th style="width:110px">${h}</th>`).join("")}<th></th></tr></thead><tbody>${shs.map((sh, i) => { const st = tot[i]; return `<tr${open === sh.id ? ' style="background:rgba(30,70,184,.05)"' : ""}><td><b>${esc(sh.title)}</b><div class="xs muted">${PROJECTS.find((p) => p.id === sh.p)?.name || ""} · 마감 ${sh.due || "—"} · <span class="chip ${SH_ST[sh.st][1]}">${SH_ST[sh.st][0]}</span></div></td><td class="small">${st.nResp} / ${st.nTo}명</td>${steps(st).map(([, r]) => `<td><span class="xs">${Math.round(r * 100)}%</span>${v5bar(r, 1, r >= 1 ? "#1c7a43" : r > 0 ? "var(--brand)" : "#c9ccd3")}</td>`).join("")}<td style="text-align:right"><a class="btn sm" href="#/admin/collect?s=${sh.id}">칸별 보기</a></td></tr>`; }).join("")}</tbody></table></div>
+  ${open ? (() => { const sh = sheetOf(open); if (!sh) return ""; const resp = shResp(sh.id); const st = v5sheetStat(sh); const cf = v.conf[sh.id] || [];
+    return `<div class="card col" style="gap:10px"><div class="between"><span class="h2">${esc(sh.title)} · 칸별 수집 · 확인</span><div class="row" style="gap:6px"><button class="btn sm" onclick="v5st().conf['${sh.id}']=${JSON.stringify(st.got).replace(/"/g, "'")};save();render()">수집된 칸 모두 확인</button><button class="btn sm ${st.noted ? "" : "primary"}" onclick="v5st().noted['${sh.id}']=!v5st().noted['${sh.id}'];save();render();toast('${st.noted ? "노트 반영을 취소했습니다" : "통합 매트릭스 · 노트에 반영했습니다"}')">${st.noted ? "노트 반영 취소" : "노트 · 매트릭스에 반영"}</button></div></div>
+    <div style="overflow:auto"><table class="t"><thead><tr><th></th>${sh.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>${sh.rows.map((r, i) => `<tr><td><b>${esc(r[0])}</b></td>${sh.cols.map((c, j) => { const k = `${i}_${j}`; const vals = Object.entries(resp).map(([who, x]) => [who, (x.cells || {})[k]]).filter(([, x]) => x); const ok = cf.includes(k);
+      return `<td style="cursor:${vals.length ? "pointer" : "default"};${!vals.length ? "background:#fff7c2" : ok ? "background:#e9f6ee" : ""}" ${vals.length ? `onclick="const c=v5st().conf;c['${sh.id}']=c['${sh.id}']||[];const a=c['${sh.id}'];a.includes('${k}')?a.splice(a.indexOf('${k}'),1):a.push('${k}');save();render()"` : ""}>${vals.length ? `${vals.map(([w, x]) => `<div class="xs">${esc(x)} <span class="muted">· ${w}</span></div>`).join("")}<span class="chip ${ok ? "c-ok" : "c-warn"}" style="margin-top:3px">${ok ? "✓ 확인" : `미확인 · ${vals.length}건`}</span>` : `<span class="xs muted">미수집</span>`}</td>`; }).join("")}</tr>`).join("")}</tbody></table></div>
+    <span class="xs muted">노랑 = 아직 아무도 답하지 않은 칸 · 초록 = 컨설턴트 확인 완료. 응답자는 후보 코드로만 표시됩니다.</span></div>`; })() : ""}`;
+}
+
+// ── Quick Ask 운영: 선착순 → 거절 시 다음 순번 ──
+const QA_RULE = { maxTurn: 3, timeoutH: 48 };
+function v5qaState(q) { const v = v5st(); const f = v.qa[q.id] || { turn: 0, rej: [], st: q.status === "adopted" ? "adopted" : "open" }; return f; }
+function v5qaAct(id, act) {
+  const v = v5st(); const q = QA.find((x) => x.id === id); const f = v5qaState(q); const n = Math.min(QA_RULE.maxTurn, q.answers.length);
+  if (act === "adopt") { f.st = "adopted"; const a = q.answers[f.turn]; v.ledger.unshift({ at: "12/08", q: q.title, who: a.code, kind: "크레딧 확정 · 마감", cr: q.reward }); toast(`${a.code}에게 ${cr(q.reward)} 확정 · 질문 마감`); }
+  if (act === "reject") { f.rej.push({ i: f.turn, why: "고객 거절 · 근거 부족" }); if (f.turn + 1 < n) { f.turn++; toast(`다음 순번(${f.turn + 1}번째 답변)으로 넘겼습니다`); } else { f.st = "refund"; v.ledger.unshift({ at: "12/08", q: q.title, who: "고객", kind: "전원 거절 · 크레딧 환불", cr: q.reward }); toast("모든 답변이 거절되어 크레딧을 환불했습니다"); } }
+  if (act === "reset") { delete v.qa[id]; save(); render(); return; }
+  v.qa[id] = f; save(); render();
+}
+function v5QaPanel() {
+  const v = v5st();
+  return `<div class="card col" style="gap:10px;margin-bottom:16px;border-color:var(--brand)"><div class="between"><span class="h2">운영 규칙 · 답변 순번 <span class="chip c-brand">V5</span></span><a class="xs" href="#/admin/settings" style="color:var(--brand)">과금 정책 →</a></div>
+  <div class="row" style="flex-wrap:wrap;gap:6px">${["① 공개 전 자동 점검(회사명 · MNPI) + 관리자 검수", "② 먼저 답한 사람이 1순번", "③ 고객 채택 → 크레딧 확정 · 질문 마감", `④ 거절 → 다음 순번 (최대 ${QA_RULE.maxTurn}명)`, "⑤ 전원 거절 → 고객 크레딧 환불", `⑥ ${QA_RULE.timeoutH}시간 무응답 → 자동 재공개`].map((t) => `<span class="chip c-gray">${t}</span>`).join("")}</div>
+  <table class="t"><thead><tr><th>질문</th><th>보상</th><th>답변 순번</th><th>상태</th><th></th></tr></thead><tbody>${QA.map((q) => { const f = v5qaState(q); const n = Math.min(QA_RULE.maxTurn, q.answers.length);
+    return `<tr><td class="small"><b>${esc(q.title)}</b><div class="xs muted">${PROJECTS.find((p) => p.id === q.proj)?.name || ""} · 게시 ${q.posted} · 마감 ${q.due}</div></td><td>${cr(q.reward)}</td><td>${q.answers.length ? q.answers.slice(0, QA_RULE.maxTurn).map((a, i) => `<span class="chip ${f.rej.some((r) => r.i === i) ? "c-bad" : i === f.turn && f.st !== "refund" ? (f.st === "adopted" ? "c-ok" : "c-brand") : "c-gray"}" title="${a.at}">${i + 1}. ${a.code}</span>`).join(" ") : `<span class="xs muted">답변 없음 · ${QA_RULE.timeoutH}시간 후 재공개</span>`}</td>
+    <td>${f.st === "adopted" ? `<span class="chip c-ok">채택 · 마감</span>` : f.st === "refund" ? `<span class="chip c-gray">전원 거절 · 환불</span>` : q.answers.length ? `<span class="chip c-warn">${f.turn + 1}순번 고객 확인 중</span>` : `<span class="chip c-gray">답변 대기</span>`}</td>
+    <td style="text-align:right;white-space:nowrap">${f.st === "open" && q.answers.length ? `<button class="btn sm" onclick="v5qaAct('${q.id}','reject')">거절 처리</button> <button class="btn sm primary" onclick="v5qaAct('${q.id}','adopt')">채택 처리</button>` : `<button class="btn sm" onclick="v5qaAct('${q.id}','reset')">↺</button>`}</td></tr>`; }).join("")}</tbody></table>
+  <div class="col" style="gap:4px"><span class="h3">크레딧 기록</span>${v.ledger.length ? `<table class="t"><tbody>${v.ledger.slice(0, 6).map((l) => `<tr><td class="xs muted" style="width:60px">${l.at}</td><td class="small">${esc(l.q)}</td><td class="small">${l.who}</td><td><span class="chip ${/환불/.test(l.kind) ? "c-gray" : "c-ok"}">${l.kind}</span></td><td><b>${cr(l.cr)}</b></td></tr>`).join("")}</tbody></table>` : `<span class="xs muted">아직 없음 · 위에서 채택 / 거절을 처리하면 기록됩니다</span>`}</div></div>`;
+}
+
+// ── 녹음 · 전사 파이프라인 ──
+const TRS_STAGES = ["녹음", "전사", "요약", "검수 · 공개"];
+function v5TrsPanel() {
+  const v = v5st(); const gs = ENGS().filter((g) => g.svc === "interview" && g.step >= 5);
+  const stOf = (g) => v.trs[g.id] ?? (noteKeyOf(g) ? 4 : g.rec ? 1 : 0);
+  return `<div class="card col" style="gap:10px;margin-bottom:16px;border-color:var(--brand)"><div class="between"><span class="h2">인터뷰별 녹음 → 전사 → 요약 <span class="chip c-brand">V5</span></span><a class="xs" href="#/admin/integrations" style="color:var(--brand)">외부 연동 상태 →</a></div>
+  <div class="notice n-warn small">전사(CLOVA) API 미연동 — 별도 개발 중입니다. 그동안은 <b>전사문 수동 업로드</b> 또는 <b>수동 노트</b>로 진행합니다.</div>
+  <table class="t"><thead><tr><th>인터뷰</th>${TRS_STAGES.map((s) => `<th style="width:92px">${s}</th>`).join("")}<th></th></tr></thead><tbody>${gs.map((g) => { const st = stOf(g); const p = PRJ.find((x) => x.id === g.pid);
+    return `<tr><td><b>${p?.name || ""}</b> · ${g.alias}<div class="xs muted">${g.at || ""} ${g.rec ? `· 녹음 ${Math.ceil(g.rec / 60)}분` : "· 녹음 없음"}</div></td>${TRS_STAGES.map((s, i) => `<td>${i < st ? `<span class="chip c-ok">✓</span>` : i === st ? `<span class="chip c-warn">${i === 1 ? "API 대기" : "대기"}</span>` : `<span class="xs muted">—</span>`}</td>`).join("")}
+    <td style="text-align:right;white-space:nowrap">${st === 0 ? `<button class="btn sm" onclick="v5st().trs[${g.id}]=1;save();render();toast('녹음 파일을 등록했습니다 (데모)')">녹음 등록</button>` : st === 1 ? `<button class="btn sm" onclick="v5st().trs[${g.id}]=2;save();render();toast('전사문을 수동으로 올렸습니다 (데모)')">전사문 업로드</button> <button class="btn sm" onclick="v5st().trs[${g.id}]=3;save();render();toast('수동 노트로 진행합니다')">수동 노트로</button>` : st < 4 ? `<button class="btn sm primary" onclick="v5st().trs[${g.id}]=${st + 1};save();render()">${st === 2 ? "요약 완료" : "검수 · 공개"}</button>` : noteKeyOf(g) ? `<a class="btn sm" href="#/admin/notes/${noteKeyOf(g)}">노트</a>` : `<span class="chip c-ok">공개됨</span>`}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+
+// ── 리서치: 컨설턴트 검수 게이트 ──
+const RQ_CHECK = ["출처 · 원문 확인", "수치 교차 검증 (전문가 1명 이상)", "AI 생성 문장 표시 · 수정", "컨설턴트 최종 서명"];
+function v5RqPanel() {
+  const v = v5st();
+  return `<div class="card col" style="gap:10px;margin-bottom:16px;border-color:var(--brand)"><div class="between"><span class="h2">컨설턴트 검수 게이트 <span class="chip c-brand">V5</span></span><span class="xs muted">AI 초안만으로는 납품하지 않습니다 (12/08 미팅 · 품질 우려)</span></div>
+  <table class="t"><thead><tr><th>주문</th>${RQ_CHECK.map((c) => `<th style="width:120px" class="xs">${c}</th>`).join("")}<th>납품</th></tr></thead><tbody>${S.orders.map((r) => { const ck = v.rq[r.id] || []; const ok = ck.length === RQ_CHECK.length;
+    return `<tr><td class="small"><b>${r.id}</b> ${esc(r.title)}</td>${RQ_CHECK.map((c, i) => `<td><input type="checkbox" ${ck.includes(i) ? "checked" : ""} onchange="const a=v5st().rq['${r.id}']=v5st().rq['${r.id}']||[];this.checked?a.push(${i}):a.splice(a.indexOf(${i}),1);save();render()"></td>`).join("")}<td>${ok ? `<span class="chip c-ok">납품 가능</span>` : `<span class="chip c-gray">🔒 검수 ${ck.length}/${RQ_CHECK.length}</span>`}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+
+// ── ② 인터뷰 1건 통합 화면 ──
+function v5ivRows() {
+  return ENGS().filter((g) => g.svc === "interview" && g.resp !== "declined").map((g) => {
+    const p = PRJ.find((x) => x.id === g.pid); const pp = prjToProto(g.pid); const nk = noteKeyOf(g);
+    const shs = pp ? sheetsOf(pp.id).filter((x) => x.st !== "draft") : []; const trs = v5st().trs[g.id] ?? (nk ? 4 : g.rec ? 1 : 0);
+    return { g, p, pp, nk, shs, trs, pre: g.step >= 4 ? "응답 완료" : g.step >= 2 ? "발송" : "—" };
+  });
+}
+function aInterviews() {
+  const rows = v5ivRows();
+  const c = (ok, t) => `<span class="chip ${ok === 2 ? "c-ok" : ok === 1 ? "c-warn" : "c-gray"}">${t}</span>`;
+  return `<div class="h1">인터뷰 통합 화면</div><p class="muted small" style="margin:4px 0 16px">인터뷰 1건 단위로 섭외 · 사전 질문 · 데이터 시트 · 녹음 · 노트 · 정산을 한 번에 봅니다. 기존 기능별 메뉴는 그대로 있으니 두 방식을 비교해 보세요 (12/08 미팅 · 상무님 협의 중).</p>
+  <div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>인터뷰</th><th>단계</th><th>사전 질문</th><th>데이터 시트</th><th>녹음 · 전사</th><th>노트</th><th>정산</th><th></th></tr></thead><tbody>${rows.map(({ g, p, nk, shs, trs, pre }) => `<tr><td><b>${p?.name || ""}</b> · ${g.alias}<div class="xs muted">${exOf(g.eid)?.name || ""} · ${g.at || "일정 미정"}</div></td><td class="small">${ENG_STEPS[Math.min(g.step, 6)]}</td><td>${c(pre === "응답 완료" ? 2 : pre === "발송" ? 1 : 0, pre)}</td><td>${shs.length ? c(1, `${shs.length}건`) : c(0, "—")}</td><td>${c(trs >= 4 ? 2 : trs ? 1 : 0, trs >= 4 ? "완료" : trs ? TRS_STAGES[trs] + " 대기" : "—")}</td><td>${nk ? c(2, "공개") : c(g.step >= 5 ? 1 : 0, g.step >= 5 ? "작성 중" : "—")}</td><td>${c(g.pay === "paid" ? 2 : g.step >= 5 ? 1 : 0, g.pay === "paid" ? "지급" : g.step >= 5 ? "지급 대기" : "—")}</td><td style="text-align:right"><a class="btn sm primary" href="#/admin/interviews/${g.id}">열기</a></td></tr>`).join("")}</tbody></table></div>`;
+}
+function aInterview(id) {
+  const r = v5ivRows().find((x) => String(x.g.id) === String(id)); if (!r) return aInterviews();
+  const { g, p, pp, nk, shs, trs } = r; const e = exOf(g.eid);
+  const sec = (n, t, body, link) => `<div class="card col" style="gap:8px"><div class="between"><span class="h3">${n}. ${t}</span>${link ? `<a class="xs" style="color:var(--brand)" href="${link[0]}">${link[1]} →</a>` : ""}</div>${body}</div>`;
+  return `<a class="small" style="color:var(--brand)" href="#/admin/interviews">← 인터뷰 통합 화면</a><div class="h1" style="margin-top:4px">${p?.name || ""} · ${g.alias}</div><p class="muted small" style="margin:4px 0 16px">${p?.topic || ""} · ${e?.name || ""} (${esc(e?.head || "")}) · ${g.at || "일정 미정"}</p>
+  <div class="steps" style="margin-bottom:14px">${ENG_STEPS.map((s, i) => `<div class="s ${i < g.step ? "done" : i === g.step ? "cur" : ""}"><i>${i < g.step ? "✓" : i + 1}</i>${s}</div>`).join("")}</div>
+  <div class="grid g2" style="align-items:start">
+    ${sec(1, "섭외 · 컴플라이언스", `<span class="small">응답 · ${({ accepted: "수락", declined: "사양", pending: "대기" })[g.resp] || "대기"} ${g.hold ? `<span class="chip c-bad">보류</span> ${esc(g.note)}` : `<span class="chip c-ok">이해상충 없음</span>`}</span><span class="xs muted">${esc(g.label || "")}</span>`, ["#/admin/conflicts", "이해상충 검사"])}
+    ${sec(2, "설계 · 사전 질문", `<span class="small">${g.step >= 4 ? "사전 질문 3개 · 전문가 응답 완료" : g.step >= 2 ? "사전 질문 발송 · 응답 대기" : "섭외 후 발송"}</span><span class="xs muted">고객 설계서 → 컨설턴트 검수 → 전문가 발송</span>`, ["#/admin/briefs", "설계서 검수"])}
+    ${sec(3, "데이터 시트", shs.length ? shs.map((sh) => { const st = v5sheetStat(sh); return `<div class="small"><b>${esc(sh.title)}</b><div class="row xs" style="gap:8px"><span>수집 ${st.got.length}/${st.cells.length}</span>${v5bar(st.got.length, st.cells.length)}<span>확인 ${st.conf.length}</span></div></div>`; }).join("") : `<span class="xs muted">이 프로젝트에 데이터 시트가 없습니다</span>`, ["#/admin/collect" + (shs[0] ? "?s=" + shs[0].id : ""), "수집 · 확인 현황"])}
+    ${sec(4, "녹음 · 전사", `<div class="row" style="gap:4px">${TRS_STAGES.map((s, i) => `<span class="chip ${i < trs ? "c-ok" : i === trs ? "c-warn" : "c-gray"}">${s}</span>`).join("")}</div>`, ["#/admin/transcribe", "녹음 전사"])}
+    ${sec(5, "인터뷰 노트", nk ? `<span class="small">${NOTES[nk].at}</span><a class="btn sm" href="#/admin/notes/${nk}" style="align-self:flex-start">노트 열기</a>` : `<span class="xs muted">${g.step >= 5 ? "작성 중" : "인터뷰 후 작성"}</span>`, ["#/admin/meetings", "인터뷰 · 노트"])}
+    ${sec(6, "정산", `<span class="small">사례비 ${won(feeKrw(g))} · 고객 과금 ${cr(costCr(g))} · <span class="chip ${g.pay === "paid" ? "c-ok" : "c-warn"}">${g.pay === "paid" ? "지급 완료" : g.step >= 5 ? "지급 대기" : "인터뷰 전"}</span></span>`, ["#/admin/payouts", "정산 · 지급"])}
+  </div>`;
+}
+
+// ── ③ 서베이 운영 ──
+const V5_SURVEYS = [
+  { id: "sv1", p: "orion", title: "GLP-1 처방 채널 서베이", target: "개국 약사 · 수도권 · 문전약국 포함", quota: 30, resp: 18, bad: 2, fee: 50000, due: "12/12", st: "수집 중" },
+  { id: "sv2", p: "kestrel", title: "편의점 PB 협력 제조사 구매 담당 서베이", target: "식품 제조사 구매 · 품질 담당 · 과장급 이상", quota: 20, resp: 6, bad: 0, fee: 80000, due: "12/18", st: "수집 중" },
+  { id: "sv3", p: "lynx", title: "물류센터 자동화 도입 의향 서베이", target: "3PL · 유통 물류센터장", quota: 25, resp: 0, bad: 0, fee: 70000, due: "12/22", st: "문항 검수" },
+];
+function aSurveys() {
+  const v = v5st(); const sv = V5_SURVEYS.map((x) => ({ ...x, ...(v.sv[x.id] || {}) }));
+  return `<div class="h1">서베이 운영</div><p class="muted small" style="margin:4px 0 16px">초기 주력 서비스(12/08 미팅). 대상 조건 · 목표 응답 수 · 품질 검수(이상 응답 제외) · 사례비를 관리합니다. 결과는 컨설턴트가 정리해 납품합니다.</p>
+  <div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>서베이</th><th>대상</th><th style="width:150px">응답</th><th>이상 응답</th><th>사례비</th><th>상태</th><th></th></tr></thead><tbody>${sv.map((x) => { const ok = x.resp - x.bad;
+    return `<tr><td><b>${esc(x.title)}</b><div class="xs muted">${PROJECTS.find((p) => p.id === x.p)?.name} · 마감 ${x.due}</div></td><td class="small">${esc(x.target)}</td><td><span class="small">${ok} / ${x.quota}명</span>${v5bar(ok, x.quota)}</td><td>${x.bad ? `<span class="chip c-warn">${x.bad}건 제외</span>` : `<span class="xs muted">0</span>`}</td><td class="small">${won(x.fee)} × ${ok} = <b>${won(x.fee * ok)}</b></td><td><span class="chip ${x.st === "납품" ? "c-ok" : x.st === "문항 검수" ? "c-warn" : "c-brand"}">${x.st}</span></td>
+    <td style="text-align:right;white-space:nowrap">${x.st === "문항 검수" ? `<button class="btn sm primary" onclick="v5st().sv['${x.id}']={...(v5st().sv['${x.id}']||{}),st:'수집 중'};save();render();toast('문항 검수를 마치고 배포했습니다')">검수 · 배포</button>` : x.st === "수집 중" ? `<button class="btn sm" onclick="v5st().sv['${x.id}']={...(v5st().sv['${x.id}']||{}),resp:Math.min(${x.quota + x.bad},${x.resp}+5),bad:${x.bad}+1};save();render()">+응답 5 (데모)</button> ${ok >= x.quota ? `<button class="btn sm primary" onclick="v5st().sv['${x.id}']={...(v5st().sv['${x.id}']||{}),st:'납품'};save();render();toast('결과를 납품 처리했습니다')">납품</button>` : ""}` : `<span class="chip c-ok">완료</span>`}</td></tr>`; }).join("")}</tbody></table></div>
+  <div class="card tight col" style="gap:4px;margin-top:12px"><span class="h3">품질 검수 기준</span><span class="xs muted">응답 시간 하위 5% · 일관성 문항 불일치 · 동일 응답 반복 · 재직 확인 실패 → 자동 제외 후 관리자 확인. 제외된 응답에는 사례비를 지급하지 않습니다.</span></div>`;
+}
+
+// ── ④ 전문가 투입(대여) 운영 ──
+const DEPLOYS = [
+  { id: "d1", p: "falcon", who: "전문가 G", eid: 9, role: "현장 자문 · 원료 조달 실사 동행", from: "12/07", to: "12/18", hours: 40, rate: 150000, ts: [["12/07", 8, "대상사 구매팀 인터뷰 동행"], ["12/08", 6, "원료 계약서 검토"], ["12/09", 7, "공급사 미팅"]], st: "진행 중" },
+  { id: "d2", p: "lynx", who: "전문가 B", eid: 14, role: "월 자문 · 물류 자동화 장비 수요 검토", from: "12/01", to: "02/28", hours: 24, rate: 120000, ts: [["12/03", 3, "장비사 리스트 검토"], ["12/09", 4, "공장 방문 (예정)"]], st: "진행 중" },
+];
+function aDeploy() {
+  const v = v5st();
+  return `<div class="h1">전문가 투입 운영</div><p class="muted small" style="margin:4px 0 16px">전문가를 프로젝트 일부에 기간 단위로 투입(대여)합니다 (12/08 미팅 · 초기 주력). 계약 시간 · 타임시트 · 고객 확인 · 월 정산을 관리합니다.</p>
+  <div class="col" style="gap:12px">${DEPLOYS.map((d) => { const appr = v.dp[d.id] || []; const used = d.ts.reduce((a, t) => a + t[1], 0); const ok = d.ts.filter((t, i) => appr.includes(i)).reduce((a, t) => a + t[1], 0);
+    return `<div class="card col" style="gap:10px"><div class="between"><div><b>${PROJECTS.find((p) => p.id === d.p)?.name} · ${d.who}</b> <span class="xs muted">${exOf(d.eid)?.name || ""}</span><div class="xs muted">${d.role} · ${d.from} – ${d.to}</div></div><span class="chip c-brand">${d.st}</span></div>
+    <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr))">${[["계약 시간", d.hours + "시간"], ["사용", `${used}시간 (${Math.round((used / d.hours) * 100)}%)`], ["고객 확인", `${ok}시간`], ["이번 달 정산", won(ok * d.rate)]].map(([k, x]) => `<div><div class="xs muted">${k}</div><b>${x}</b></div>`).join("")}</div>${v5bar(used, d.hours, used / d.hours > 0.85 ? "#E0761F" : "var(--brand)")}
+    <table class="t"><thead><tr><th>날짜</th><th>시간</th><th>내용</th><th></th></tr></thead><tbody>${d.ts.map((t, i) => `<tr><td class="small">${t[0]}</td><td>${t[1]}h</td><td class="small">${esc(t[2])}</td><td style="text-align:right">${appr.includes(i) ? `<span class="chip c-ok">고객 확인</span>` : `<button class="btn sm" onclick="(v5st().dp['${d.id}']=v5st().dp['${d.id}']||[]).push(${i});save();render();toast('타임시트를 승인했습니다')">고객 확인 처리</button>`}</td></tr>`).join("")}</tbody></table></div>`; }).join("")}</div>`;
+}
+
+// ── ⑤ 정산 · 지급 ──
+function v5payItems() {
+  const v = v5st(); const items = [];
+  ENGS().filter((g) => isDone(g)).forEach((g) => items.push({ id: "g" + g.id, who: exOf(g.eid)?.name || g.alias, kind: SVC[g.svc]?.ko || g.svc, what: `${PRJ.find((p) => p.id === g.pid)?.name} · ${g.alias}`, amt: feeKrw(g), st: g.pay === "paid" ? "paid" : "wait" }));
+  QA.filter((q) => q.status === "adopted" && q.answers?.length).forEach((q) => items.push({ id: "q" + q.id, who: q.answers[0].code, kind: "Quick Ask", what: q.title, amt: Math.round(q.reward * S.billing.usd * 1400 * 0.5 / 1000) * 1000, st: "wait" }));
+  v.ledger.filter((l) => /확정/.test(l.kind)).forEach((l, i) => items.push({ id: "l" + i + l.who, who: l.who, kind: "Quick Ask", what: l.q, amt: Math.round(l.cr * S.billing.usd * 1400 * 0.5 / 1000) * 1000, st: "wait" }));
+  Object.entries(SH_RESP_INIT).forEach(([sid, rs]) => Object.keys(rs).forEach((w) => items.push({ id: "s" + sid + w, who: `후보 ${w}`, kind: "데이터 시트", what: sheetOf(sid)?.title || sid, amt: S.rates?.sheet || 150000, st: "wait" })));
+  DEPLOYS.forEach((d) => { const ok = d.ts.filter((t, i) => (v.dp[d.id] || []).includes(i)).reduce((a, t) => a + t[1], 0); if (ok) items.push({ id: "d" + d.id, who: exOf(d.eid)?.name || d.who, kind: "전문가 투입", what: d.role, amt: ok * d.rate, st: "wait" }); });
+  return items.map((x) => ({ ...x, st: v.pay[x.id] || x.st }));
+}
+function aPayouts(q) {
+  const items = v5payItems(); const f = q.get("f") || "wait";
+  const STP = { wait: ["지급 대기", "c-warn"], hold: ["보류", "c-bad"], paid: ["지급 완료", "c-ok"] };
+  const sum = (k) => items.filter((x) => x.st === k).reduce((a, x) => a + x.amt, 0);
+  const kinds = [...new Set(items.map((x) => x.kind))];
+  return `<div class="h1">정산 · 지급</div><p class="muted small" style="margin:4px 0 16px">인터뷰 · Quick Ask · 데이터 시트 · 전문가 투입 사례비를 한 곳에서 지급합니다. 전문가 화면의 '이번 달 수입'과 같은 숫자입니다 (전문가 1순위 니즈 = 수익).</p>
+  <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">${[["지급 대기", won(sum("wait"))], ["보류", won(sum("hold"))], ["지급 완료", won(sum("paid"))], ["유형", kinds.map((k) => `${k} ${items.filter((x) => x.kind === k).length}`).join(" · ")]].map(([k, x]) => `<div class="card tight"><div class="xs muted">${k}</div><div class="${k === "유형" ? "xs" : "h2"}">${x}</div></div>`).join("")}</div>
+  <div class="tabs" style="margin-bottom:10px">${Object.entries(STP).map(([k, [l]]) => `<button class="${f === k ? "on" : ""}" onclick="go('/admin/payouts?f=${k}')">${l} ${items.filter((x) => x.st === k).length}</button>`).join("")}</div>
+  <div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>전문가</th><th>유형</th><th>내용</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody>${items.filter((x) => x.st === f).map((x) => `<tr><td><b>${esc(x.who)}</b></td><td><span class="chip c-gray">${x.kind}</span></td><td class="small">${esc(x.what)}</td><td><b>${won(x.amt)}</b></td><td><span class="chip ${STP[x.st][1]}">${STP[x.st][0]}</span></td><td style="text-align:right;white-space:nowrap">${x.st !== "paid" ? `<button class="btn sm" onclick="v5st().pay['${x.id}']='${x.st === "hold" ? "wait" : "hold"}';save();render()">${x.st === "hold" ? "보류 해제" : "보류"}</button> <button class="btn sm primary" onclick="v5st().pay['${x.id}']='paid';save();render();toast('지급 완료로 표시했습니다')">지급</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">없음</td></tr>`}</tbody></table></div>
+  <a class="xs" style="color:var(--brand);display:inline-block;margin-top:8px" href="#/admin/by-expert">전문가별 정산 (기존 화면) →</a>`;
+}
+
+// ── ⑥ 외부 연동 상태 ──
+function aIntegrations() {
+  const rows = [["녹음 · 음성 통화", "LiveKit", "c-ok", "내부망 동작 확인", "외부 배포 환경 테스트 전"], ["전사 (STT)", "네이버 CLOVA", "c-warn", "미연동 · 별도 개발 중", "수동 전사문 업로드로 대체 중"], ["요약 · 노트 초안", "Claude API", "c-warn", "API 키 · 비용 정책 미정", "컨설턴트 수동 노트"], ["로그인", "자체 계정", "c-ok", "내부망 동작", "외부 배포용 테스트 필요"], ["외부 배포", "—", "c-gray", "미배포", "현재 임시 공유 링크로만 시연"], ["메일 · 알림", "—", "c-gray", "미정", "초대 · 마감 알림 필요"]];
+  return `<div class="h1">외부 연동 상태</div><p class="muted small" style="margin:4px 0 16px">외부 서비스 연결 상태입니다. 미연동 기능은 화면에서 '대체 방식'으로 표시됩니다.</p>
+  <div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>기능</th><th>서비스</th><th>상태</th><th>대체 방식 · 메모</th></tr></thead><tbody>${rows.map(([a, b, c, d, e]) => `<tr><td><b>${a}</b></td><td class="small">${b}</td><td><span class="chip ${c}">${d}</span></td><td class="small muted">${e}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+// ── 대시보드 운영 현황 줄 ──
+function v5DashStrip() {
+  const v = v5st(); const shs = sheetsOf().filter((x) => x.st !== "draft").map(v5sheetStat);
+  const unconf = shs.reduce((a, t) => a + t.got.length - t.conf.length, 0); const ungot = shs.reduce((a, t) => a + t.cells.length - t.got.length, 0);
+  const reqs = [...DB.R.map((r) => r[0]), ...(S.myReqs || []).map((r) => r.id)].filter((id) => !S.reqDone.includes(id) && !v.sentC[id]).length;
+  const conf = ENGS().filter((g) => g.step < 5 && g.hold && /제외|계열/.test(g.note || "")).length;
+  const qaw = QA.filter((q) => q.answers.length && v5qaState(q).st === "open").length;
+  const trs = ENGS().filter((g) => g.svc === "interview" && g.step >= 5 && (v.trs[g.id] ?? (noteKeyOf(g) ? 4 : g.rec ? 1 : 0)) < 4).length;
+  const rq = S.orders.filter((r) => (v.rq[r.id] || []).length < RQ_CHECK.length).length;
+  const pay = v5payItems().filter((x) => x.st === "wait").reduce((a, x) => a + x.amt, 0);
+  const it = [["후보 미발송 요청", reqs, "/admin/requests"], ["제외 기업 충돌", conf, "/admin/conflicts"], ["시트 미수집 칸", ungot, "/admin/collect"], ["시트 미확인 칸", unconf, "/admin/collect"], ["Quick Ask 순번 대기", qaw, "/admin/quickask"], ["전사 · 요약 대기", trs, "/admin/transcribe"], ["리서치 검수 대기", rq, "/admin/research"], ["지급 대기", won(pay), "/admin/payouts"]];
+  return `<div class="card tight" style="margin-bottom:16px;border-color:var(--brand)"><div class="between" style="margin-bottom:8px"><span class="h3">운영 현황 · 12/08 미팅 반영 <span class="chip c-brand">V5</span></span><a class="xs" style="color:var(--brand)" href="#/admin/interviews">인터뷰 통합 화면 →</a></div><div class="grid" style="grid-template-columns:repeat(8,minmax(0,1fr));gap:8px">${it.map(([k, n, h]) => `<a href="#${h}" class="col" style="gap:2px;padding:8px;border:1px solid var(--line);border-radius:10px;color:inherit"><span class="xs muted">${k}</span><b style="font-size:17px;${n && n !== "0원" ? "color:var(--brand)" : ""}">${n}</b></a>`).join("")}</div></div>`;
+}
+
+// 기존 화면 위에 V5 패널 얹기 (기존 내용은 그대로)
+const _v5orig = { aHome, aRequests, aConflicts, aQuick, aResearch };
+aHome = () => v5inj(_v5orig.aHome(), v5DashStrip());
+aRequests = () => v5inj(_v5orig.aRequests(), v5ReqPanel());
+aConflicts = () => v5inj(_v5orig.aConflicts(), v5ConfPanel());
+aQuick = () => v5inj(_v5orig.aQuick(), v5QaPanel());
+aResearch = () => v5inj(_v5orig.aResearch(), v5RqPanel());
+function v5Route(path, seg, q) {
+  if (path === "/admin/pool") return aPool();
+  if (path === "/admin/interviews") return aInterviews();
+  if (seg[2] === "interviews" && seg[3]) return aInterview(seg[3]);
+  if (path === "/admin/collect") return aCollect(q);
+  if (path === "/admin/surveys") return aSurveys();
+  if (path === "/admin/deploy") return aDeploy();
+  if (path === "/admin/payouts") return aPayouts(q);
+  if (path === "/admin/integrations") return aIntegrations();
+  if (path === "/admin/transcribe") return v5inj(transcribePage("admin"), v5TrsPanel());
+  return "";
+}
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
@@ -2903,11 +3160,11 @@ function render() {
       : path === "/expert/schedule" ? calendar("expert") : path === "/expert/tier" ? eTier() : path === "/expert/profile" ? eProfile() : eHome();
     $("#app").innerHTML = shellTop("expert", path, body);
   } else {
-    body = path === "/admin/tiers" ? aTiers() : path === "/admin/conflicts" ? aConflicts() : path === "/admin/research" ? aResearch() : path === "/admin/deliverables" ? aDeliver() : path === "/admin/hypotheses" ? aHyp() : path === "/admin/briefs" ? aBriefs() : path === "/admin/angles" ? aAngles() : path === "/admin/quickask" ? aQuick()
+    body = v5Route(path, seg, q) || (path === "/admin/tiers" ? aTiers() : path === "/admin/conflicts" ? aConflicts() : path === "/admin/research" ? aResearch() : path === "/admin/deliverables" ? aDeliver() : path === "/admin/hypotheses" ? aHyp() : path === "/admin/briefs" ? aBriefs() : path === "/admin/angles" ? aAngles() : path === "/admin/quickask" ? aQuick()
       : path === "/admin/requests" ? aRequests() : path === "/admin/exceptions" ? aExceptions() : path === "/admin/projects" ? aProjects() : seg[2] === "projects" ? aProject(seg[3])
       : path === "/admin/schedule" ? calendar("admin") : path === "/admin/meetings" || path === "/admin/notes" ? aMeetings() : seg[2] === "notes" ? noteView(seg[3], "admin") : path === "/admin/transcribe" ? transcribePage("admin")
       : path === "/admin/experts" ? aExperts() : seg[2] === "experts" ? aExpert(seg[3]) : path === "/admin/sourcing" ? aSourcing() : path === "/admin/referrals" ? aReferrals()
-      : path === "/admin/by-expert" ? aByExpert() : path === "/admin/settings" ? aSettings() : path.startsWith("/admin/users") ? aUsers() : path === "/admin/industries" ? aIndustries() : aHome();
+      : path === "/admin/by-expert" ? aByExpert() : path === "/admin/settings" ? aSettings() : path.startsWith("/admin/users") ? aUsers() : path === "/admin/industries" ? aIndustries() : aHome());
     $("#app").innerHTML = shellAdmin(path, body);
   }
   $("#roles").innerHTML = `<span>V5.0 · 관리자 전용</span><a href="#/admin" class="on">관리자</a><a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto_v5');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
