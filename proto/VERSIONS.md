@@ -3,8 +3,9 @@
 | 버전 | 링크 | 파일 | 상태 |
 |---|---|---|---|
 | V1.0 | https://yjko1106.github.io/expertx-demo/proto/ (기존 링크 유지) · https://yjko1106.github.io/expertx-demo/proto/v1/ | `proto/index.html`, `proto/v1/index.html` | 보존 · Tag `proto-v1.0` |
-| V2.0 | https://yjko1106.github.io/expertx-demo/proto/v2/ | `proto/v2/index.html` | 개발 중 |
+| V2.0 | https://yjko1106.github.io/expertx-demo/proto/v2/ | `proto/v2/index.html` | 보존 · Tag `proto-v2.0` |
+| V3.0 | https://yjko1106.github.io/expertx-demo/proto/v3/ | `proto/v3/index.html` | 개발 중 |
 
 - 버전마다 브라우저 저장소 키가 다릅니다 (V1.0 `xproto`, V2.0 `xproto_v2`, V3.0 `xproto_v3` …) → 한 버전에서 누른 내용이 다른 버전에 섞이지 않습니다.
 - 새 버전: 직전 버전에 Tag `proto-v<N>` → `proto/v<N+1>/index.html`로 복사 → 저장소 키와 `<title>`만 바꿈.
-- `proto/index.html`, `proto/v1/`은 더 이상 고치지 않습니다.
+- `proto/index.html`, `proto/v1/`, `proto/v2/`는 더 이상 고치지 않습니다.
