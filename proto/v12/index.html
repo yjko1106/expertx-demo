@@ -5755,6 +5755,134 @@ const _v12rec2 = v12ExRec;
 v12ExRec = function (id) { const h = _v12rec2(id); const e = exOf(Number(id)); if (!e || !v12Ten().includes(e)) return h; const a = v12Act(e);
   return h.replace('<div class="v9c v12prop">', `<div class="v9c"><div class="v9row v9sp"><b class="small">활동 지표</b>${v12ActCell(a)}</div><div class="v10k" style="margin-top:8px;grid-template-columns:repeat(3,1fr)">${[["최근 활동", `${a.date}`, `${a.last}일 전`], ["90일 참여", `${a.n90}건`, ""], ["응답률", `${a.resp}%`, a.rt ? `평균 ${a.rt}시간` : "—"]].map(([l, x, s]) => `<div style="background:#f7f8fa;border-radius:10px;padding:8px"><div class="xs muted">${l}</div><b>${x}</b><div class="xs muted">${s}</div></div>`).join("")}</div>${a.why ? `<div class="xs" style="margin-top:6px;color:${V12_ACTL[a.lv][0]}">${a.why}</div>` : ""}</div><div class="v9c v12prop">`); };
 
+// ═════════════ V12 지식 라이브러리: 유료 공개 · 결제 후 열람 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v12kb{background:#fff;border:1px solid #eceef1;border-radius:16px;padding:16px;display:flex;flex-direction:column;gap:6px;cursor:pointer;color:inherit}
+.v12kb:hover{box-shadow:0 8px 24px rgba(0,0,0,.07)}
+.v12kb .sm{font-size:13px;color:#6b7684;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v12lock{position:relative;margin-top:14px}
+.v12lock .bl{filter:blur(5px);user-select:none;pointer-events:none;opacity:.75;max-height:260px;overflow:hidden}
+.v12lock .pw{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(420px,92%);background:#fff;border:1px solid #e5e8eb;border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.14);padding:20px;text-align:center}
+.v12body h4{margin:18px 0 6px;font-size:15px}.v12body p{margin:6px 0;line-height:1.75;font-size:14.5px}
+.v12body li{line-height:1.7;font-size:14px}
+.v12pm{display:flex;align-items:center;gap:12px;border:1px solid #e5e8eb;border-radius:14px;padding:14px;margin-bottom:8px;cursor:pointer}
+.v12kbt th{white-space:nowrap}
+.v12pm.on{border-color:#1e46b8;box-shadow:0 0 0 1px #1e46b8;background:#f5f8ff}
+`; document.head.appendChild(st); })();
+
+const V12_CRW = 1400000; const V12_FREE_N = 3; const V12_SHARE = 0.2;
+const V12_TY = { tr: ["인터뷰 Transcript · 노트", "b"], rs: ["리서치 자료", "o"], in: ["인사이트", "g"] };
+const V12_KBX = [
+  { id: "x1", ty: "tr", eid: 3, ind: "이차전지", date: "2026-08-21", size: "58분 · 6쪽", title: "셀 제조사의 양극재 장기계약 — 가격 연동과 물량 조항은 어떻게 정해지나", sum: ["양극재 장기계약은 메탈 가격 연동(분기 평균 · 래그 1개월)과 가공비 고정 구조가 일반적이에요.", "물량 조항(Take-or-Pay)은 셀사가 70–80% 하한을 받아들이는 대신 증설 시 우선 공급권을 요구해요.", "실사에서는 가공비 재협상 주기와 하한 물량 미달 시 정산 방식을 먼저 봐야 한다는 의견이에요."], toc: ["전문가 소개 · 이해상충 확인", "양극재 계약 구조 개요", "메탈 가격 연동 공식", "Take-or-Pay와 물량 조정", "가공비 재협상", "실사 체크포인트"], buy: ["가상 PE A 투자팀", "가상 전략컨설팅 B", "가상 자산운용 C"] },
+  { id: "x2", ty: "tr", eid: 0, ind: "유통", date: "2026-07-14", size: "52분 · 5쪽", title: "편의점 PB 상품 원가 구조와 제조사 마진", sum: ["편의점 PB의 제조사 마진은 일반 NB 대비 5–8%p 낮지만 물량 보장으로 가동률을 확보해요.", "원가 상승분 전가는 분기 협상이 원칙이나 실제로는 6개월 이상 지연되는 경우가 많아요.", "상위 3개 제조사 의존도가 높아 신규 업체 진입은 카테고리 단위로만 가능하다는 의견이에요."], toc: ["PB 시장 구조", "원가 구성", "가격 협상 관행", "제조사 선정 기준", "향후 전망"], buy: ["가상 PE D", "가상 전략컨설팅 B"] },
+  { id: "x3", ty: "tr", eid: 0, ind: "바이오", date: "2026-06-30", size: "61분 · 7쪽", title: "CDMO 수주 파이프라인과 가동률 — 고객 계약은 어떻게 짜이나", sum: ["CDMO 계약은 기술이전 → 공정 검증 → 상업 생산 3단계로 나뉘고 단계별 마일스톤 지급이 일반적이에요.", "가동률 70%를 넘으면 신규 수주 협상력이 올라가 단가가 10% 안팎 오른다는 의견이에요.", "고객 이탈 위험은 상업 생산 전환 시점에 가장 커요."], toc: ["CDMO 사업 구조", "계약 단계", "가동률과 단가", "고객 이탈 위험"], buy: ["가상 PE A 투자팀"] },
+  { id: "x4", ty: "rs", eid: 0, ind: "물류", date: "2026-09-10", size: "18쪽 · 표 12개", title: "국내 물류센터 자동화 장비 시장 규모 ('24–'28E 데스크 리서치)", sum: ["국내 물류 자동화 장비 시장은 '24년 약 2.1조 원, '28년 3.4조 원(연 13%) 전망이에요.", "소터 · AMR · 자동창고(AS/RS) 3개 품목이 시장의 70%를 차지해요.", "국내 SI 업체와 해외 장비사 간 협력 구조가 수주의 핵심이에요."], toc: ["시장 정의 · 범위", "시장 규모 추정 방법", "품목별 규모", "주요 업체 구도", "전망 · 리스크"], buy: ["가상 PE D", "가상 자산운용 C", "가상 전략컨설팅 B", "가상 PE E"] },
+  { id: "x5", ty: "rs", eid: 0, ind: "반도체 소재", date: "2026-08-05", size: "22쪽 · 응답 25명", title: "반도체 소재 국산화 현황 서베이 (소재 구매 담당 25명)", sum: ["응답자의 64%가 '27년까지 핵심 소재 1개 이상을 국산으로 바꿀 계획이라고 답했어요.", "국산화 장애 1순위는 인증 기간(평균 14개월)이에요.", "가격보다 공급 안정성을 우선한다는 응답이 72%였어요."], toc: ["조사 개요 · 응답자 구성", "국산화 계획", "장애 요인", "구매 기준", "시사점"], buy: ["가상 PE A 투자팀", "가상 PE E"] },
+];
+const V12_KB_BODY = (it) => `<h4>1. ${it.toc[1] || "핵심 내용"}</h4><p>${it.sum[0]} 현장에서는 이 구조가 오랫동안 유지돼 왔고, 최근 2년 사이 변동성이 커지면서 세부 조항이 더 촘촘해졌다는 설명이에요.</p><p>전문가는 "숫자보다 조항을 먼저 봐야 한다. 같은 단가라도 조정 주기와 기준 지표에 따라 연간 손익이 수십억 원씩 달라진다"고 말했어요.</p><h4>2. ${it.toc[2] || "세부 구조"}</h4><p>${it.sum[1]}</p><ul><li>기준 지표 · 조정 주기 · 래그(지연 반영)를 계약서에서 따로 확인</li><li>하한 물량 미달 시 정산 방식(현금 보상 vs 이월)</li><li>증설 · 신규 라인 우선권 조항</li></ul><h4>3. ${it.toc[3] || "시사점"}</h4><p>${it.sum[2]}</p><h4>4. 수치 정리</h4><table class="t" style="font-size:13px"><thead><tr><th>항목</th><th>수치 (범위)</th><th>시점</th><th>근거</th></tr></thead><tbody><tr><td>계약 비중</td><td>60–70%</td><td>'26</td><td>직접 경험</td></tr><tr><td>조정 주기</td><td>분기</td><td>'26</td><td>업계 전언</td></tr><tr><td>재협상 주기</td><td>1–2년</td><td>'25–'26</td><td>직접 경험</td></tr></tbody></table><p class="xs muted" style="margin-top:10px">익명화 판매본 · 고객사명 · 대상 회사명 · 프로젝트명은 가렸어요. 수치는 전문가 개인 견해와 범위이며 미공개 중요 정보(MNPI)를 포함하지 않아요. 데모용 가상 내용이에요.</p>`;
+function v12kbItems() {
+  const out = V12_KBX.map((x) => { const e = x.eid ? exOf(x.eid) : null; return { ...x, who: e ? anonCode(e) : `전문가 ${x.id.toUpperCase()}`, head: e ? e.head.replace(/ · .*$/, "") + " 출신" : { x2: "前 국내 대형 유통사 상품본부 출신", x3: "前 글로벌 CDMO 사업개발 출신", x4: "Expert X 리서치팀 · 전문가 검수 2명", x5: "Expert X 리서치팀 · 서베이" }[x.id], own: false, src: "다른 고객 프로젝트 · 익명화 판매본", ok90: true, consent: true, mask: true }; });
+  Object.entries(NOTES).forEach(([k, n]) => { const pid = k.split("-")[0]; const d = new Date(String(n.at).slice(0, 10)); const sell = new Date(d); sell.setDate(sell.getDate() + 90);
+    out.push({ id: "n-" + k, ty: "tr", note: k, ind: n.topic, date: String(n.at).slice(0, 10), size: (String(n.at).match(/(\d+)분/) || [, "60"])[1] + "분 · 노트", title: `${n.topic} — ${n.label}`, sum: n.es.slice(0, 3).map((x) => x[0]), toc: n.agenda.map((a) => a[1]), who: n.who, head: n.label, own: true, pid, src: `우리 프로젝트 · ${n.project}`, ok90: sell <= V6_TD, sellAt: `${sell.getMonth() + 1}/${sell.getDate()}`, consent: false, mask: true, buy: [] }); });
+  S.orders.filter((o) => o.step >= 4).forEach((o) => out.push({ id: "r-" + o.id, ty: "rs", ind: PROJECTS.find((p) => p.id === o.proj)?.topic || "", date: "2026-" + o.due.replace("/", "-"), size: "리서치 납품본", title: o.title, sum: ["데스크 리서치 · 전문가 검수 결과를 정리한 납품본이에요.", "주요 업체별 리드타임 · 가격 추이를 표로 정리했어요.", "고객 질문에 대한 결론과 근거를 함께 담았어요."], toc: ["조사 범위", "주요 결과", "업체별 비교", "결론"], who: "Expert X 리서치팀", head: "리서치팀 · 전문가 검수", own: true, pid: o.proj, src: `우리 프로젝트 · ${PROJECTS.find((p) => p.id === o.proj)?.name}`, ok90: false, sellAt: (() => { const d = new Date(2026, Number(o.due.split("/")[0]) - 1, Number(o.due.split("/")[1]) + 90); return `${d.getMonth() + 1}/${d.getDate()}`; })(), consent: false, mask: true, buy: [] }));
+  v9posts().filter((p) => p.st === "pub").forEach((p) => { const e = exOf(p.eid); out.push({ id: "i-" + p.id, ty: "in", post: p.id, eid: p.eid, ind: p.ind, date: "2026-12-01", size: p.issue, title: p.title, sum: p.sum, toc: ["3줄 요약", "본문", "실사 체크포인트"], who: `${e.name[0]}○○ 전문가`, head: e.head.replace(/ · .*$/, ""), own: false, src: "Expert X Insight", ok90: true, consent: true, mask: true, buy: ["가상 PE D", "가상 PE A 투자팀"] }); });
+  return out;
+}
+const v12kb = () => { const v = v12s(); v.kb = v.kb || { buy: {}, used: 1 }; v.kbset = v.kbset || {}; return v; };
+function v12kbSet(it) { const d = it.ty === "in" ? { mode: "free", price: 0.1 } : it.own && !it.ok90 ? { mode: "own", price: 0.3 } : { mode: "paid", price: it.ty === "rs" ? 1.0 : 0.3 }; return { ...d, ...(v12kb().kbset[it.id] || {}) }; }
+function v12kbAcc(it) { const s = v12kbSet(it); const b = v12kb().kb.buy[it.id]; if (it.own) return "own"; if (s.mode === "hidden" || s.mode === "own") return "hidden"; if (s.mode === "free") return "free"; if (b) return b.st === "wait" ? "wait" : "bought"; return s.mode === "preview" ? "preview" : "locked"; }
+const v12won = (cr) => won(Math.round(cr * V12_CRW));
+const V12_ACC = { own: ["우리 프로젝트 · 포함", "g"], free: ["무료", "g"], bought: ["✓ 구매함", "b"], wait: ["입금 확인 중", "o"], preview: ["미리보기 · 문의", ""], locked: ["🔒 유료", "o"] };
+const v12freeLeft = () => Math.max(0, V12_FREE_N - v12kb().kb.used);
+
+// ── 고객: 목록 ──
+function v12Lib(q) {
+  const tab = q.get("t") || "all"; const s = (q.get("s") || "").trim(); const all = v12kbItems().filter((it) => v12kbAcc(it) !== "hidden");
+  const L = all.filter((it) => (tab === "all" || (tab === "own" ? it.own : it.ty === tab && !it.own) || (tab === it.ty && it.own)) && (!s || (it.title + it.ind + it.sum.join("")).includes(s)));
+  const nb = Object.values(v12kb().kb.buy).length;
+  return v10h("지식 라이브러리", "검증된 전문가 인터뷰 · 리서치 · 인사이트를 찾아보세요. 요약과 목차는 무료, 전체 내용은 결제하면 열려요.", `<input class="input" style="width:220px" placeholder="🔍 주제 · 산업 검색" value="${esc(s)}" onchange="go('/client/library?t=${tab}&s='+encodeURIComponent(this.value))">`) +
+  v10kpi([["이번 달 무료 열람", `${v12freeLeft()} / ${V12_FREE_N}건 남음`, "연간 계약 혜택"], ["구매한 자료", `${nb}건`, `<a href="#/client/library-mine" style="color:#1e46b8">보기 →</a>`], ["우리 프로젝트 자료", `${all.filter((x) => x.own).length}건`, "결제 없이 열람"], ["가격", "Transcript 0.3 cr", "리서치 1.0 cr · 1 cr ≈ 140만 원"]]) +
+  `<div class="v12views">${[["all", "전체"], ["tr", "인터뷰 Transcript"], ["rs", "리서치"], ["in", "인사이트"], ["own", "우리 프로젝트"]].map(([k, l]) => `<a class="${tab === k ? "on" : ""}" href="#/client/library?t=${k}">${l}</a>`).join("")}</div>
+  <div class="v9g2">${L.map((it) => { const a = v12kbAcc(it); const st = v12kbSet(it); return `<a class="v12kb" href="#/client/library/${it.id}"><div class="v9row v9sp"><span><span class="v9pill ${V12_TY[it.ty][1]}">${V12_TY[it.ty][0]}</span> <span class="xs muted">${esc(it.ind)}</span></span><span class="v9pill ${V12_ACC[a][1]}">${V12_ACC[a][0]}</span></div><b style="font-size:15.5px;line-height:1.45">${esc(it.title)}</b><div class="sm">${esc(it.sum[0])}</div><div class="v9row v9sp xs muted" style="margin-top:4px"><span>${esc(it.who)} · ${it.date.slice(5).replace("-", "/")} · ${esc(it.size)}</span>${a === "locked" ? `<b style="color:#191f28;font-size:13px">${st.price} cr</b>` : ""}</div></a>`; }).join("") || `<div class="v9c v9s">찾는 자료가 없어요</div>`}</div>`;
+}
+// ── 고객: 상세 (무료 범위 + 잠금) ──
+function v12LibItem(id) {
+  const it = v12kbItems().find((x) => x.id === id); if (!it || v12kbAcc(it) === "hidden") return `<div class="empty">볼 수 없는 자료예요</div>`; const a = v12kbAcc(it); const st = v12kbSet(it); const open = ["own", "free", "bought"].includes(a);
+  const body = it.note ? (() => { const n = NOTES[it.note]; return `<h4>핵심 발언</h4>${n.es.map(([t, subs]) => `<p><b>· ${esc(t)}</b></p><ul>${(subs || []).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>`).join("")}<h4>수치</h4><table class="t" style="font-size:13px"><tbody>${(n.nums || []).map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`; })() : it.post ? (V9_BODY[it.post] || "") : V12_KB_BODY(it);
+  const head = `<a class="v9s" href="#/client/library">‹ 지식 라이브러리</a><div style="margin:10px 0 12px"><div class="v9row" style="gap:6px;flex-wrap:wrap"><span class="v9pill ${V12_TY[it.ty][1]}">${V12_TY[it.ty][0]}</span><span class="v9pill ${V12_ACC[a][1]}">${V12_ACC[a][0]}</span><span class="xs muted">${esc(it.src)}</span></div><h1 class="v9h" style="margin-top:8px">${esc(it.title)}</h1><div class="v9s">${esc(it.ind)} · ${it.date} · ${esc(it.size)}</div></div>`;
+  const free = `<div class="v9g2" style="margin-bottom:0"><div class="v9c" style="margin:0;background:#f5f8ff;border-color:#dbe6ff"><b>요약 3줄</b> <span class="v9pill g" style="margin-left:4px">무료</span>${it.sum.map((x, i) => `<div class="small" style="margin-top:6px;line-height:1.6">${"①②③"[i]} ${esc(x)}</div>`).join("")}</div>
+  <div class="v9c" style="margin:0"><b>목차</b> <span class="v9pill g" style="margin-left:4px">무료</span><ol class="small" style="margin:6px 0 0 18px;line-height:1.8">${it.toc.map((x) => `<li>${esc(x)}</li>`).join("")}</ol><div class="v9row" style="gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f2f4f6"><div class="v9av" style="width:30px;height:30px;font-size:11px">EX</div><div><b class="small">${esc(it.who)}</b> <span class="v9pill b" style="font-size:10.5px">✓ 검증</span><div class="xs muted">${esc(it.head)}</div></div></div></div></div>`;
+  if (open) return head + free + `<div class="v9c" style="margin-top:14px"><div class="v9row v9sp"><b>전체 내용</b><span class="v9row" style="gap:6px"><button class="v9btn sm" onclick="toast('PDF로 내려받았어요 (데모) · 워터마크: ${esc(CLIENT.org)}')">📄 PDF</button>${it.eid ? `<a class="v9btn sm p" href="#/client/find/${it.eid}">이 전문가와 인터뷰</a>` : ""}</span></div><div class="v12body">${body}</div></div>`;
+  const pay = a === "wait" ? `<div style="font-size:30px">⏳</div><b style="font-size:17px">입금을 확인하고 있어요</b><div class="small muted" style="margin:6px 0 12px">신한 562-***-***901 · ${v12won(st.price * 1.1)} · 입금하면 바로 열려요</div><button class="v9btn p w" onclick="v12kb().kb.buy['${id}'].st='ok';save();render();toast('입금이 확인됐어요 · 전체 내용이 열렸어요')">입금 완료 (데모)</button>`
+    : a === "preview" ? `<div style="font-size:30px">🔒</div><b style="font-size:17px">요약까지만 공개된 자료예요</b><div class="small muted" style="margin:6px 0 12px">전체 열람은 담당 매니저와 상의해 주세요.</div><button class="v9btn p w" onclick="go('/client/messages')">매니저에게 문의</button>`
+    : `<div style="font-size:30px">🔒</div><b style="font-size:17px">전체 내용은 결제 후 볼 수 있어요</b><div class="small muted" style="margin:4px 0 12px">핵심 발언 · 수치 표 · 실사 체크포인트까지 · ${esc(it.size)}</div><div style="font-size:24px;font-weight:800">${st.price} cr <span class="small muted" style="font-weight:400">≈ ${v12won(st.price)}</span></div>
+      ${v12freeLeft() ? `<button class="v9btn w" style="margin-top:12px" onclick="v12kbFree('${id}')">무료 열람권으로 보기 · 이번 달 ${v12freeLeft()}건 남음</button>` : ""}<button class="v9btn p w" style="margin-top:8px;padding:12px" onclick="go('/client/library/${id}/pay')">결제하고 전체 보기</button><div class="xs muted" style="margin-top:8px">열람을 시작하면 환불이 어려워요 · 구매한 자료는 계속 볼 수 있어요</div>`;
+  return head + free + `<div class="v12lock"><div class="v9c bl v12body">${body}</div><div class="pw">${pay}</div></div>`;
+}
+function v12kbFree(id) { const k = v12kb(); if (!v12freeLeft()) return toast("이번 달 무료 열람권을 모두 썼어요"); k.kb.used++; k.kb.buy[id] = { at: "12/04", how: "무료 열람권", amt: 0, st: "ok" }; save(); render(); toast(`무료 열람권으로 열었어요 · 이번 달 ${v12freeLeft()}건 남음`); }
+// ── 고객: 결제 (Toss식 단계) ──
+function v12LibPay(id) {
+  const it = v12kbItems().find((x) => x.id === id); if (!it) return ""; const st = v12kbSet(it); const k = v12kb(); k.how = k.how || "credit";
+  const budget = PROJECTS.reduce((a, p) => a + p.budget, 0), used = PROJECTS.reduce((a, p) => a + p.used + p.planned, 0); const left = Math.round((budget - used) * 10) / 10;
+  const amt = k.how === "credit" ? `${st.price} cr` : v12won(st.price * 1.1);
+  const M = [["credit", "🎟️", "크레딧 차감", `남은 크레딧 ${left} cr · 부가세 없음`], ["card", "💳", "법인카드", "현대 ****1234 · 바로 열람"], ["vbank", "🏦", "가상계좌", "입금 확인 후 열람 · 세금계산서 발행"]];
+  return `<a class="v9s" href="#/client/library/${id}">‹ 자료로 돌아가기</a><div style="max-width:560px;margin:12px auto 0"><div class="v9s">지식 라이브러리 결제</div><h1 class="v9h" style="margin:4px 0 14px">어떻게 결제할까요?</h1>
+  <div class="v9c"><div class="xs muted">${V12_TY[it.ty][0]}</div><b>${esc(it.title)}</b><div class="v9row v9sp" style="margin-top:10px"><span class="v9s">금액</span><b style="font-size:20px">${amt}</b></div>${k.how !== "credit" ? `<div class="xs muted" style="text-align:right">${st.price} cr × 1,400,000원 + 부가세 10%</div>` : ""}</div>
+  ${M.map(([m, ic, l, s]) => `<div class="v12pm ${k.how === m ? "on" : ""}" onclick="v12kb().how='${m}';save();render()"><span style="font-size:22px">${ic}</span><div style="flex:1"><b>${l}</b><div class="xs muted">${s}</div></div><span style="color:#1e46b8;font-size:18px">${k.how === m ? "●" : "○"}</span></div>`).join("")}
+  <label class="small" style="display:flex;gap:8px;margin:12px 0"><input type="checkbox" id="v12kbok"> 열람을 시작하면 환불이 어렵다는 점을 확인했어요</label>
+  <button class="v9btn p w" style="padding:14px;font-size:16px" onclick="v12kbPayDo('${id}')">${amt} ${k.how === "vbank" ? "입금 계좌 받기" : "결제하기"}</button>
+  <div class="xs muted" style="text-align:center;margin-top:8px">결제 내역은 청구서 · 결제 화면과 구매한 자료에 모여요</div></div>`;
+}
+function v12kbPayDo(id) {
+  if (!document.getElementById("v12kbok")?.checked) return toast("확인 항목에 체크해 주세요"); const it = v12kbItems().find((x) => x.id === id); const st = v12kbSet(it); const k = v12kb(); const how = k.how;
+  k.kb.buy[id] = { at: "12/04", how: { credit: "크레딧", card: "법인카드", vbank: "가상계좌" }[how], amt: how === "credit" ? st.price * V12_CRW : Math.round(st.price * V12_CRW * 1.1), cr: st.price, st: how === "vbank" ? "wait" : "ok" }; save();
+  go(`/client/library/${id}`); toast(how === "vbank" ? "가상계좌를 발급했어요 · 입금하면 바로 열려요" : "결제했어요 · 전체 내용이 열렸어요");
+}
+function v12LibMine() {
+  const all = v12kbItems(); const B = Object.entries(v12kb().kb.buy);
+  return v10h("구매한 자료", "결제했거나 무료 열람권으로 연 자료예요. 언제든 다시 볼 수 있어요.", `<a class="v9btn sm" href="#/client/library">라이브러리로</a>`) + `<div class="v9c" style="padding:4px 10px"><table class="v10tbl"><thead><tr><th>자료</th><th>열람일</th><th>방법</th><th style="text-align:right">금액</th><th>상태</th><th></th></tr></thead><tbody>${B.map(([id, b]) => { const it = all.find((x) => x.id === id); return it ? `<tr class="click" onclick="go('/client/library/${id}')"><td class="small"><b>${esc(it.title)}</b><div class="xs muted">${V12_TY[it.ty][0]}</div></td><td class="small">${b.at}</td><td class="small">${b.how}</td><td class="small" style="text-align:right">${b.how === "크레딧" ? `${b.cr} cr` : b.amt ? won(b.amt) : "0원"}</td><td><span class="v9pill ${b.st === "ok" ? "g" : "o"}">${b.st === "ok" ? "열람 가능" : "입금 확인 중"}</span></td><td style="text-align:right"><span class="v9btn sm">열기</span></td></tr>` : ""; }).join("") || `<tr><td colspan="6" class="empty">아직 구매한 자료가 없어요 · <a href="#/client/library" style="color:#1e46b8">라이브러리 둘러보기</a></td></tr>`}</tbody></table></div>`;
+}
+V11_NAV.client.splice(V11_NAV.client.findIndex((g) => g.k === "bill"), 0, { k: "kb", ic: "📚", ko: "지식 라이브러리", subs: [["/client/library", "지식 라이브러리", []], ["/client/library-mine", "구매한 자료", []]] });
+const _v12R11c = v11Route;
+v11Route = function (role, path, seg, q) {
+  if (role === "client") { if (path === "/client/library") return v12Lib(q); if (path === "/client/library-mine") return v12LibMine(); if (seg[2] === "library" && seg[3]) return seg[4] === "pay" ? v12LibPay(seg[3]) : v12LibItem(seg[3]); }
+  return _v12R11c(role, path, seg, q);
+};
+
+// ── 관리자: 판매 설정 패널 · 판매 현황 ──
+const V12_MODE = [["hidden", "비공개"], ["own", "의뢰 고객만"], ["preview", "미리보기만"], ["paid", "유료 공개"], ["free", "무료 (포함)"]];
+const v12kbSales = () => { const all = v12kbItems(); const out = []; all.forEach((it) => { const st = v12kbSet(it); (it.buy || []).forEach((org, i) => out.push({ it, org, at: `11/${String(28 - ((i * 7 + it.id.length * 3) % 25)).padStart(2, "0")}`, how: ["크레딧", "법인카드", "크레딧", "가상계좌"][i % 4], amt: st.mode === "free" ? 0 : st.price * V12_CRW, st: "ok" })); });
+  Object.entries(v12kb().kb.buy).forEach(([id, b]) => { const it = all.find((x) => x.id === id); if (it) out.unshift({ it, org: CLIENT.org, at: b.at, how: b.how, amt: b.how === "무료 열람권" ? 0 : (b.cr || 0) * V12_CRW, st: b.st, free: b.how === "무료 열람권" }); }); return out; };
+function v12KbPanel(ty) {
+  const L = v12kbItems().filter((it) => it.ty === ty); const S2 = v12kbSales();
+  return `<div class="v9c" style="margin-bottom:16px;border-color:#c5d3f5"><div class="v9row v9sp" style="flex-wrap:wrap;gap:6px"><div><b>판매 설정 · 고객 열람 권한</b> <span class="xs muted">요약 · 목차는 무료, 전체는 결제한 고객에게만 보여요</span></div><a class="v9btn sm" href="#/admin/kb-sales">판매 현황 →</a></div>
+  <div style="overflow:auto;margin-top:8px"><table class="v10tbl v12kbt"><thead><tr><th>자료</th><th>출처</th><th>판매 조건</th><th>공개 방식</th><th>가격 (cr)</th><th style="text-align:right">구매</th><th style="text-align:right">매출</th><th></th></tr></thead><tbody>${L.map((it) => { const st = v12kbSet(it); const s = S2.filter((x) => x.it.id === it.id); const ok = it.ok90 && it.consent && it.mask;
+    return `<tr><td class="small"><b>${esc(it.title.slice(0, 40))}${it.title.length > 40 ? "…" : ""}</b><div class="xs muted">${esc(it.who)} · ${it.date}</div></td><td class="xs">${esc(it.src)}</td><td class="xs">${it.own ? `<span style="color:${it.consent ? "#1c7a43" : "#b25a0b"}">${it.consent ? "✓" : "○"} 의뢰 고객 동의</span><br><span style="color:${it.ok90 ? "#1c7a43" : "#b25a0b"}">${it.ok90 ? "✓ 90일 경과" : `○ 90일 경과 (${it.sellAt}부터)`}</span><br><span style="color:#1c7a43">✓ 이름 가림</span>` : `<span style="color:#1c7a43">✓ 동의 · 90일 · 이름 가림</span>`}</td>
+    <td><select class="input" style="padding:4px 6px;font-size:12px;width:auto" onchange="const k=v12kb().kbset;k['${it.id}']={...(k['${it.id}']||{}),mode:this.value};save();render();toast('공개 방식을 바꿨어요')">${V12_MODE.filter(([m]) => m !== "paid" && m !== "preview" || !it.own || ok).map(([m, l]) => `<option value="${m}" ${st.mode === m ? "selected" : ""}>${l}</option>`).join("")}</select>${it.own && !ok ? `<div class="xs muted">조건 충족 전 판매 불가</div>` : ""}</td>
+    <td><input class="input" type="number" step="0.1" min="0" style="width:70px;padding:4px 6px;font-size:12px" value="${st.price}" ${st.mode === "free" || st.mode === "hidden" || st.mode === "own" ? "disabled" : ""} onchange="const k=v12kb().kbset;k['${it.id}']={...(k['${it.id}']||{}),price:Number(this.value)};save();render()"><div class="xs muted">${v12won(st.price)}</div></td>
+    <td class="small" style="text-align:right">${s.length}</td><td class="small" style="text-align:right">${won(s.reduce((a, x) => a + x.amt, 0))}</td><td><a class="v9btn sm" href="#/client/library/${it.id}">고객 화면</a></td></tr>`; }).join("") || `<tr><td colspan="8" class="empty">자료가 없어요</td></tr>`}</tbody></table></div></div>`;
+}
+function v12KbSales() {
+  const S2 = v12kbSales(); const rev = S2.reduce((a, x) => a + x.amt, 0); const share = S2.filter((x) => x.it.eid && x.it.ty !== "rs").reduce((a, x) => a + x.amt * V12_SHARE, 0);
+  const top = v12kbItems().map((it) => ({ it, n: S2.filter((x) => x.it.id === it.id).length, r: S2.filter((x) => x.it.id === it.id).reduce((a, x) => a + x.amt, 0) })).filter((x) => x.n).sort((a, b) => b.r - a.r);
+  return v10h("판매 · 열람 현황", "지식 라이브러리에서 고객이 결제하거나 무료 열람권으로 연 내역이에요. 전문가가 만든 자료는 판매 금액의 20%를 다음 정산 때 지급해요.") +
+  v10kpi([["판매 · 열람", `${S2.length}건`, `무료 열람권 ${S2.filter((x) => x.free).length}건`], ["매출", won(rev), "부가세 제외"], ["전문가 몫 (20%)", won(share), "12/15 정기 지급에 포함"], ["판매 중 자료", `${v12kbItems().filter((it) => ["paid"].includes(v12kbSet(it).mode)).length}건`, "유료 공개"]]) +
+  `<div class="v9g2"><div class="v9c" style="padding:4px 10px"><b class="small" style="display:block;padding:8px 2px">판매 내역</b><table class="v10tbl"><thead><tr><th>일자</th><th>자료</th><th>고객</th><th>방법</th><th style="text-align:right">금액</th></tr></thead><tbody>${S2.map((x) => `<tr class="click" onclick="go('/client/library/${x.it.id}')"><td class="small">${x.at}</td><td class="xs"><b>${esc(x.it.title.slice(0, 26))}…</b></td><td class="xs">${esc(x.org)}</td><td class="xs">${x.how}${x.st === "wait" ? " · 입금 대기" : ""}</td><td class="small" style="text-align:right">${won(x.amt)}</td></tr>`).join("")}</tbody></table></div>
+  <div class="v9c"><b class="small">많이 팔린 자료</b>${top.map((x) => `<div class="v9row v9sp" style="margin-top:8px"><span class="small">${esc(x.it.title.slice(0, 30))}…<div class="xs muted">${V12_TY[x.it.ty][0]} · ${x.n}건</div></span><b class="small">${won(x.r)}</b></div>`).join("")}<div class="xs muted" style="margin-top:12px">판매 조건: 원 의뢰 고객 동의 + 인터뷰 후 90일 경과 + 고객사 · 대상 회사명 가림. 조건을 채우기 전에는 의뢰 고객만 볼 수 있어요.</div></div></div>`;
+}
+V10_NAV.find((g) => g.k === "kb").subs.push(["/admin/kb-sales", "판매 · 열람 현황", []]);
+const _v12R10b = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/kb-sales") return v12KbSales(); return _v12R10b(path, seg, q); };
+const _v12shA2 = shellAdmin;
+shellAdmin = function (path, body) { const ty = { "/admin/transcribe": "tr", "/admin/deliverables": "rs", "/admin/insight": "in" }[path]; return _v12shA2(path, ty ? v12KbPanel(ty) + body : body); };
+
+// ── 전문가: 자료 판매 수익 ──
+const _v12earn = v11Earnings;
+v11Earnings = function () {
+  const S2 = v12kbSales().filter((x) => x.it.eid === V11_EID && x.amt); const sum = S2.reduce((a, x) => a + x.amt * V12_SHARE, 0);
+  return _v12earn() + `<div class="v9c" style="margin-top:16px"><div class="v9row v9sp"><b>자료 판매 수익</b><span class="v9s">판매 금액의 20% · 다음 정기 지급에 포함</span></div><div style="font-size:24px;font-weight:800;margin:6px 0">${won(sum)}</div>${v7uniq(S2.map((x) => x.it.id)).map((id) => { const L = S2.filter((x) => x.it.id === id); return `<div class="v9row v9sp small" style="padding:8px 0;border-top:1px solid #f2f4f6"><span>${esc(L[0].it.title.slice(0, 34))}…<div class="xs muted">${V12_TY[L[0].it.ty][0]} · ${L.length}건 판매 · 고객명 비공개</div></span><b>${won(L.reduce((a, x) => a + x.amt * V12_SHARE, 0))}</b></div>`; }).join("") || `<div class="xs muted">아직 판매된 자료가 없어요</div>`}</div>`;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
