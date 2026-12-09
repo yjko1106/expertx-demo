@@ -5883,6 +5883,26 @@ v11Earnings = function () {
   return _v12earn() + `<div class="v9c" style="margin-top:16px"><div class="v9row v9sp"><b>자료 판매 수익</b><span class="v9s">판매 금액의 20% · 다음 정기 지급에 포함</span></div><div style="font-size:24px;font-weight:800;margin:6px 0">${won(sum)}</div>${v7uniq(S2.map((x) => x.it.id)).map((id) => { const L = S2.filter((x) => x.it.id === id); return `<div class="v9row v9sp small" style="padding:8px 0;border-top:1px solid #f2f4f6"><span>${esc(L[0].it.title.slice(0, 34))}…<div class="xs muted">${V12_TY[L[0].it.ty][0]} · ${L.length}건 판매 · 고객명 비공개</div></span><b>${won(L.reduce((a, x) => a + x.amt * V12_SHARE, 0))}</b></div>`; }).join("") || `<div class="xs muted">아직 판매된 자료가 없어요</div>`}</div>`;
 };
 
+// ═════════════ V12 메뉴 아이콘: 흑백 선 아이콘 (A안) ═════════════
+const V12_ICP = { "🏠": '<path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', "📁": '<path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/>', "👤": '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/>', "🏢": '<rect x="4" y="3" width="11" height="18" rx="1"/><path d="M15 9h4a1 1 0 0 1 1 1v11h-5M8 7h3M8 11h3M8 15h3"/>', "📚": '<path d="M4 4h6a2 2 0 0 1 2 2v14a2 2 0 0 0-2-2H4zM20 4h-6a2 2 0 0 0-2 2v14a2 2 0 0 1 2-2h6z"/>', "💰": '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/>', "📊": '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', "🛡️": '<path d="M12 3 5 6v6c0 4.5 3 7.7 7 9 4-1.3 7-4.5 7-9V6z"/>', "🛡": '<path d="M12 3 5 6v6c0 4.5 3 7.7 7 9 4-1.3 7-4.5 7-9V6z"/>', "⚙️": '<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M2 12h3M19 12h3M4.9 19.1 7 17M17 7l2.1-2.1"/>', "🔎": '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', "🔍": '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>', "⚡": '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', "💳": '<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/>', "💼": '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 13h18"/>', "🌱": '<path d="M12 21v-9M12 12c0-4 3-7 8-7 0 5-3 8-8 7zM12 14c0-3-2.5-5-7-5 0 4 2.5 6 7 5z"/>', "✅": '<rect x="3" y="3" width="18" height="18" rx="4"/><path d="m8 12 3 3 5-6"/>', "🔔": '<path d="M6 16V11a6 6 0 1 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>', "💬": '<path d="M4 5h16a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H9l-5 4V6a1 1 0 0 1 1-1z"/>', "☰": '<path d="M4 6h16M4 12h16M4 18h16"/>', "📱": '<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>', "📅": '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>', "📰": '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>' };
+const v12svg = (k, s) => `<svg width="${s || 18}" height="${s || 18}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:block;flex:none">${V12_ICP[k]}</svg>`;
+(() => { const st = document.createElement("style"); st.textContent = `
+.v10g>i,.v9t>i,.v8mbot a>i{color:#6b7684;display:inline-flex!important;align-items:center;justify-content:center;font-style:normal;filter:none}
+.v10g.on>i,.v9t.on>i,.v8mbot a.on>i{color:#191f28}
+.v8mbot a.on>i{color:#1e46b8}
+.v12mi{display:inline-flex;vertical-align:-3px;margin-right:4px;color:#4e5968}
+.v10ic .v12mi,.v12tb .v12mi{margin-right:5px}
+.v8mtop .v12mi{color:inherit}
+.v12views .v12mi{color:inherit}
+.v8mbot{grid-template-columns:none!important;grid-auto-flow:column!important;grid-auto-columns:minmax(0,1fr)!important}.v8mbot>a{flex:1 1 0!important;min-width:0!important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v10ic button>.v12mi:only-child,.v10ic button>.v12mi:first-child:nth-last-child(2){margin-right:0}
+`; document.head.appendChild(st); })();
+function v12MonoIcons(root) {
+  (root || document).querySelectorAll(".v10g>i, .v9t>i, .v8mbot a>i").forEach((i) => { if (i.dataset.m) return; const t = i.textContent.trim(); if (V12_ICP[t]) { i.innerHTML = v12svg(t); i.dataset.m = 1; } });
+  (root || document).querySelectorAll(".v10ic>button, .v10ic>a, .v12tb>a, .v12tb>button, .v8mtop button, .v8mtop a, #roles a, .v9foot a, aside button.v9btn, .v12views a").forEach((b) => { if (b.dataset.m) return; const n = [...b.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!n) return; const t = n.textContent.trimStart(); const k = Object.keys(V12_ICP).find((e) => t.startsWith(e)); if (!k) return; b.dataset.m = 1; const rest = t.slice(k.length).replace(/^\uFE0F/, "").trimStart(); const sp = document.createElement("span"); sp.className = "v12mi"; sp.innerHTML = v12svg(k, 16); n.textContent = rest; b.insertBefore(sp, n); if (!rest) sp.style.marginRight = "0"; });
+}
+new MutationObserver(() => v12MonoIcons()).observe(document.documentElement, { childList: true, subtree: true });
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
