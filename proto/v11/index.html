@@ -4817,9 +4817,9 @@ function enterRoom(title) {
 function v11RoomDraw() {
   const v = v11s(); const r = v.room; const role = r.role; const tab = r.tab || "prep";
   const pp = PROJECTS.find((p) => (r.title || "").includes(p.name)) || PROJECTS[0];
-  const qs = V11_QS; const dn = v.q[pp.id] || [];
+  const qs = V11_QS; const dn = v.q[pp.id] || []; const w = WORK.find((x) => x.p === pp.id && (r.title || "").includes(x.a)) || WORK.find((x) => x.p === pp.id);
   let pane = "";
-  if (tab === "prep") pane = `<div class="v9s">인터뷰 › <b style="color:#191f28">인터뷰 준비 자료</b></div><div class="v9t" style="font-size:17px;margin:6px 0 2px">${role === "client" ? pp.name : "배터리 소재 산업 인터뷰"}</div><div class="v9s">${role === "client" ? "전문가 F · 후공정·패키징 × 생산 · 퇴직 4년 이상" : "고객: 익명 (PE 투자팀) · 진행: 룩센트 매니저"}</div>
+  if (tab === "prep") pane = `<div class="v9s">인터뷰 › <b style="color:#191f28">인터뷰 준비 자료</b></div><div class="v9t" style="font-size:17px;margin:6px 0 2px">${role === "client" ? pp.name : "배터리 소재 산업 인터뷰"}</div><div class="v9s">${role === "client" ? `${w ? w.a : "전문가"} · ${esc(w?.label || "")}` : "고객: 익명 (PE 투자팀) · 진행: 룩센트 매니저"}</div>
     <div class="v9c" style="margin-top:12px;padding:12px 14px"><b class="small">인터뷰 목적</b><div class="small" style="margin-top:4px">${role === "client" ? esc(pp.topic || "산업 구조 · 원가 · 수요 전망 검증") : "업계 일반 구조와 수요 전망에 대한 의견 (특정 회사의 미공개 정보는 말하지 않아요)"}</div></div>
     <div class="v9c" style="padding:12px 14px"><b class="small">사전 질문지 응답 ${role === "client" ? "(전문가가 미리 작성)" : "(내가 작성한 내용)"}</b><div class="small" style="margin-top:4px">• 관련 경력: 해당 분야 실무 · 관리 15년<br>• 답변 가능: 원가 구조, 고객 구매 기준, 수요 전망<br>• 답변 어려움: 현 소속 회사의 고객사별 단가 (미공개 정보)</div></div>
     <div class="v9c" style="padding:12px 14px"><b class="small">데이터 시트</b><div class="small" style="margin-top:4px">시장 규모 시트 · 수집 6/9칸</div><a class="xs" style="color:#1e46b8;cursor:pointer" onclick="v11RoomClose();go('${role === "client" ? "/client/sheets" : "/expert/briefs"}')">시트 열기 →</a></div>
