@@ -5695,6 +5695,66 @@ shExport = function (id) {
   const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); el.download = `데이터시트_${s.title}.csv`; el.click(); toast("시트 · 응답 · 메모를 엑셀(CSV)로 내려받았어요");
 };
 
+// ═════════════ V12 전문가 Pool: 10명 · 활동 지표 · 필터 · 정렬 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v12act{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.v12act i{display:inline-block;width:8px;height:8px;border-radius:50%}
+.v12bar{display:inline-block;width:46px;height:5px;border-radius:5px;background:#eef1f6;overflow:hidden;vertical-align:middle}
+.v12bar b{display:block;height:100%}
+.v12sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.v12sum a{background:#fff;border:1px solid #eceef1;border-radius:12px;padding:10px 12px;cursor:pointer;color:inherit;display:block}
+.v12sum a.on{border-color:#1e46b8;box-shadow:0 0 0 1px #1e46b8}
+.v10tbl th.so{cursor:pointer;white-space:nowrap;user-select:none}.v10tbl th.so:hover{color:#1e46b8}
+.v10tbl th.so.on{color:#1e46b8}
+.v12tool details .m.r{left:auto;right:0}
+.v12fc{display:inline-flex;align-items:center;gap:4px;background:#eef3ff;color:#1e46b8;border-radius:99px;padding:4px 10px;font-size:12px;font-weight:600}
+.v12fc span{cursor:pointer;opacity:.7}
+table.v12pool td{white-space:nowrap}table.v12pool td:nth-child(2){white-space:normal;min-width:200px}
+@media(max-width:760px){.v12sum{grid-template-columns:repeat(2,1fr)}}
+`; document.head.appendChild(st); })();
+
+const V12_ACTL = { 활발: ["#1c7a43", 4], 보통: ["#1e46b8", 3], "활동 저조": ["#E0761F", 2], 휴면: ["#8b95a1", 1] };
+const V12_ACTD = [[2, 6, 95, 3], [5, 4, 90, 5], [18, 2, 80, 9], [64, 0, 40, 30], [1, 5, 100, 2], [27, 1, 75, 12], [85, 0, 35, 41], [210, 0, 0, null], [33, 1, 70, 14], [58, 1, 45, 26]];
+function v12Ten() {
+  if (v12Ten.c) return v12Ten.c; const out = [exOf(3)]; const seen = new Set([`${exOf(3).fn}|${majorOf(exOf(3))}`]);
+  allEx().filter((e) => e.stage >= 3).forEach((e) => { if (out.length >= 10 || out.includes(e)) return; const k = `${e.fn}|${majorOf(e)}`; if (seen.has(k)) return; seen.add(k); out.push(e); });
+  allEx().forEach((e) => { if (out.length < 10 && !out.includes(e)) out.push(e); });
+  return (v12Ten.c = out);
+}
+function v12Act(e) {
+  const i = v12Ten().indexOf(e); const [last, n90, resp, rt] = V12_ACTD[i >= 0 ? i : e.id % 10];
+  const lv = last > 180 ? "휴면" : last > 45 || resp < 50 ? "활동 저조" : last <= 7 && n90 >= 4 ? "활발" : "보통";
+  const score = Math.max(3, Math.round(100 - Math.min(last, 180) * 0.35 + n90 * 4 - (100 - resp) * 0.4)) ;
+  const d = new Date(V6_TD); d.setDate(d.getDate() - last);
+  return { lv, last, n90, resp, rt, score: Math.min(100, score), date: `${d.getMonth() + 1}/${d.getDate()}`, why: lv === "휴면" ? "6개월 넘게 활동이 없어요" : lv === "활동 저조" ? (resp < 50 ? `요청 응답률 ${resp}%` : `${last}일째 활동 없음`) : lv === "활발" ? "최근 1주 안에 활동 · 90일 4건 이상" : "" };
+}
+const v12ActCell = (a) => `<span class="v12act" title="${a.why || a.lv} · 점수 ${a.score}"><i style="background:${V12_ACTL[a.lv][0]}"></i><b style="color:${V12_ACTL[a.lv][0]};font-size:12.5px">${a.lv}</b><span class="v12bar"><b style="width:${a.score}%;background:${V12_ACTL[a.lv][0]}"></b></span></span>`;
+const V12_TIERO = { Ambassador: 5, Core: 4, Active: 3, Member: 2 };
+const V12_PF = [["ind", "산업", (e) => subOf(e)], ["fn", "직무", (e) => e.fn], ["tier", "등급", (e) => tierOf(tierFor(e)).ko], ["st", "상태", (e) => stageKo(e)], ["act", "활동", (e) => v12Act(e).lv]];
+const V12_PS = [["name", "이름", (e) => e.name], ["head", "경력", (e) => e.head], ["ind", "산업", (e) => subOf(e)], ["fn", "직무", (e) => e.fn], ["tier", "등급", (e) => V12_TIERO[tierOf(tierFor(e)).ko] || 0], ["st", "상태", (e) => stageKo(e)], ["act", "활동", (e) => v12Act(e).score], ["last", "최근 활동", (e) => -v12Act(e).last], ["n90", "90일 참여", (e) => v12Act(e).n90], ["resp", "응답률", (e) => v12Act(e).resp], ["done", "자문", (e) => v6exStat(e.id).done], ["rating", "평점", (e) => Number(v6exStat(e.id).rating) || 0]];
+function v12P2() { const v = v12s(); v.p2 = v.p2 || { q: "", f: {}, sort: { k: "act", d: -1 } }; V12_PF.forEach(([k]) => (v.p2.f[k] = v.p2.f[k] || [])); return v.p2; }
+function v12P2set(fn) { fn(v12P2()); save(); render(); }
+v12Pool = function () {
+  const P = v12P2(); const T = v12Ten(); const q = (P.q || "").toLowerCase();
+  let L = T.filter((e) => V12_PF.every(([k, , f]) => !P.f[k].length || P.f[k].includes(f(e))) && (!q || (e.name + e.head + e.fn + (e.kw || "")).toLowerCase().includes(q)));
+  const sk = V12_PS.find((x) => x[0] === P.sort.k) || V12_PS[6]; L = [...L].sort((a, b) => { const x = sk[2](a), y = sk[2](b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "ko")) * P.sort.d; });
+  const cnt = {}; T.forEach((e) => { const l = v12Act(e).lv; cnt[l] = (cnt[l] || 0) + 1; });
+  const sum = `<div class="v12sum">${Object.entries(V12_ACTL).map(([l, [c]]) => { const on = P.f.act.length === 1 && P.f.act[0] === l; return `<a class="${on ? "on" : ""}" onclick="v12P2set(p=>p.f.act=${on ? "[]" : `['${l}']`})"><div class="xs muted"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${c};margin-right:5px"></i>${l}</div><b style="font-size:22px;color:${l === "활동 저조" && cnt[l] ? c : "#191f28"}">${cnt[l] || 0}</b><span class="xs muted"> 명</span></a>`; }).join("")}</div>`;
+  const fmenu = ([k, l, f]) => { const vals = v7uniq(T.map(f)); const n = P.f[k].length; return `<details><summary style="${n ? "border-color:#1e46b8;color:#1e46b8" : ""}">${l}${n ? ` ${n}` : ""} ▾</summary><div class="m">${vals.map((x) => `<label><input type="checkbox" ${P.f[k].includes(x) ? "checked" : ""} onchange="v12P2set(p=>{const a=p.f['${k}'];const i=a.indexOf('${x}');i<0?a.push('${x}'):a.splice(i,1)})"> ${x} <span class="xs muted" style="margin-left:auto">${T.filter((e) => f(e) === x).length}</span></label>`).join("")}${n ? `<a class="xs" style="color:#1e46b8;cursor:pointer;display:block;padding:4px 6px" onclick="v12P2set(p=>p.f['${k}']=[])">선택 해제</a>` : ""}</div></details>`; };
+  const chips = V12_PF.flatMap(([k, l]) => P.f[k].map((x) => `<span class="v12fc">${l}: ${x} <span onclick="v12P2set(p=>p.f['${k}']=p.f['${k}'].filter(y=>y!=='${x}'))">✕</span></span>`)).join(" ");
+  const th = (k, l, st) => `<th class="so ${P.sort.k === k ? "on" : ""}" style="${st || ""}" onclick="v12P2set(p=>p.sort=p.sort.k==='${k}'?{k:'${k}',d:-p.sort.d}:{k:'${k}',d:${["name", "head", "ind", "fn", "st"].includes(k) ? 1 : -1}})">${l} ${P.sort.k === k ? (P.sort.d > 0 ? "▲" : "▼") : `<span style="color:#d1d6db">↕</span>`}</th>`;
+  const sortSel = `<details><summary>정렬: ${sk[1]} ${P.sort.d > 0 ? "▲" : "▼"} ▾</summary><div class="m r">${V12_PS.map(([k, l]) => `<label onclick="v12P2set(p=>p.sort={k:'${k}',d:p.sort.k==='${k}'?-p.sort.d:-1})">${P.sort.k === k ? "✓" : "　"} ${l}</label>`).join("")}</div></details>`;
+  const rows = L.map((e) => { const a = v12Act(e); const s = v6exStat(e.id); const sc = STAT_CHIP[stageKo(e)]; return `<tr class="click" onclick="go('/admin/x/${e.id}')"><td><span class="v9row" style="gap:8px">${v7photo(e, 26)}<b class="small">${esc(e.name)}</b></span></td><td class="small">${esc(e.head.slice(0, 30))}</td><td class="small">${subOf(e)}</td><td class="small">${e.fn}</td><td class="small">${tierOf(tierFor(e)).ko}</td><td><span class="v9pill ${sc === "c-ok" ? "g" : sc === "c-brand" ? "b" : sc === "c-warn" ? "o" : ""}">${stageKo(e)}</span></td><td>${v12ActCell(a)}${a.why && a.lv !== "활발" ? `<div class="xs" style="color:${V12_ACTL[a.lv][0]}">${a.why}</div>` : ""}</td><td class="small">${a.date}<div class="xs muted">${a.last}일 전</div></td><td class="small" style="text-align:center">${a.n90}</td><td class="small" style="text-align:center;color:${a.resp < 50 ? "#b42318" : "inherit"}">${a.resp}%</td><td class="small" style="text-align:center">${s.done}</td><td class="small" style="text-align:center">${s.rating}</td><td style="text-align:right">${["활동 저조", "휴면"].includes(a.lv) ? `<button class="v9btn sm" onclick="event.stopPropagation();(v12s().note[${e.id}]=v12s().note[${e.id}]||[]).unshift({t:'다시 연락 · 근황 확인 메일 발송',by:V6_ME});save();toast('${esc(e.name)}님께 근황 확인 메일을 보냈어요 · 활동 이력에 남겼어요')">다시 연락</button>` : ""}</td></tr>`; }).join("");
+  return v10h("전문가 Pool", `${T.length}명 · 활동 지표로 저조 · 휴면 전문가를 먼저 챙겨요. 머리글을 누르면 정렬, 필터로 좁혀 볼 수 있어요.`, `<a class="v9btn sm" href="#/admin/sourcing">+ 전문가 등록</a>`) + sum +
+  `<div class="v12tool"><input class="input" style="width:220px;padding:6px 10px" placeholder="이름 · 경력 · 키워드 검색" value="${esc(P.q || "")}" onchange="v12P2set(p=>p.q=this.value)">${V12_PF.map(fmenu).join("")}${sortSel}${Object.values(P.f).some((a) => a.length) || P.q ? `<a class="xs" style="color:#1e46b8;cursor:pointer" onclick="v12P2set(p=>{p.q='';Object.keys(p.f).forEach(k=>p.f[k]=[])})">필터 초기화</a>` : ""}<span class="xs muted" style="margin-left:auto">${L.length} / ${T.length}명</span></div>${chips ? `<div style="margin:-2px 0 10px">${chips}</div>` : ""}
+  <div class="v9c" style="padding:2px 8px;overflow:auto"><table class="v10tbl v12pool"><thead><tr>${th("name", "이름")}${th("head", "경력")}${th("ind", "산업")}${th("fn", "직무")}${th("tier", "등급")}${th("st", "상태")}${th("act", "활동 지표")}${th("last", "최근 활동")}${th("n90", "90일 참여")}${th("resp", "응답률")}${th("done", "자문")}${th("rating", "평점")}<th></th></tr></thead><tbody>${rows || `<tr><td colspan="13" class="empty">조건에 맞는 전문가가 없어요</td></tr>`}</tbody></table></div>
+  <div class="xs muted" style="margin-top:8px">활동 지표 기준 · <b style="color:#1c7a43">활발</b> 최근 7일 안에 활동 + 90일 참여 4건 이상 · <b style="color:#1e46b8">보통</b> · <b style="color:#E0761F">활동 저조</b> 45일 넘게 활동 없음 또는 요청 응답률 50% 미만 · <b style="color:#8b95a1">휴면</b> 6개월 넘게 활동 없음 · 활동 = 자문 · 데이터 시트 · Quick Ask 답변 · 요청 응답 · 로그인 (데모 가상 데이터)</div>`;
+};
+// 기록 페이지에도 활동 지표
+const _v12rec2 = v12ExRec;
+v12ExRec = function (id) { const h = _v12rec2(id); const e = exOf(Number(id)); if (!e || !v12Ten().includes(e)) return h; const a = v12Act(e);
+  return h.replace('<div class="v9c v12prop">', `<div class="v9c"><div class="v9row v9sp"><b class="small">활동 지표</b>${v12ActCell(a)}</div><div class="v10k" style="margin-top:8px;grid-template-columns:repeat(3,1fr)">${[["최근 활동", `${a.date}`, `${a.last}일 전`], ["90일 참여", `${a.n90}건`, ""], ["응답률", `${a.resp}%`, a.rt ? `평균 ${a.rt}시간` : "—"]].map(([l, x, s]) => `<div style="background:#f7f8fa;border-radius:10px;padding:8px"><div class="xs muted">${l}</div><b>${x}</b><div class="xs muted">${s}</div></div>`).join("")}</div>${a.why ? `<div class="xs" style="margin-top:6px;color:${V12_ACTL[a.lv][0]}">${a.why}</div>` : ""}</div><div class="v9c v12prop">`); };
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
