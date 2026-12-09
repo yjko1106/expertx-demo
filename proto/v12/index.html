@@ -2292,7 +2292,7 @@ function rcpOf(pid) {
 }
 const rcpBy = (pid, id) => rcpOf(pid).find((r) => r.id === id) || (() => { const c = candsOf(pid).find((x) => x.id === id); return c ? { id, code: c.code, co: c.co, pos: c.pos, ext: c.src !== "x", src: c.src, yrs: c.yrs } : { id, code: id.split("-").pop(), co: "", pos: "", ext: false }; })();
 function shUpd(id, fn, quiet) { const s = JSON.parse(JSON.stringify(sheetOf(id))); fn(s); const i = (S.sheets || []).findIndex((x) => x.id === id); if (i >= 0) S.sheets[i] = s; else S.shEd = { ...(S.shEd || {}), [id]: s }; save(); if (!quiet) render(); }
-const yellowN = (s) => s.rows.reduce((n, r) => n + r[1].filter((v) => !v).length, 0);
+let yellowN = (s) => s.rows.reduce((n, r) => n + r[1].filter((v) => !v).length, 0);
 const shTabs = (cur, pid) => `<div class="tabs" style="margin-bottom:12px"><a class="${cur === "sheet" ? "on" : ""}" href="#/client/sheets?p=${pid}">데이터 시트</a><a class="${cur === "q" ? "on" : ""}" href="#/client/briefs?p=${pid}">질문지 · 진행 모드 · 통합 매트릭스</a></div>`;
 const numR = (v) => { const m = String(v || "").match(/(\d+(?:\.\d+)?)\s*(?:%\s*)?(?:[–~\-]\s*(\d+(?:\.\d+)?))?/); return m ? [Number(m[1]), Number(m[2] || m[1])] : null; };
 
@@ -5367,6 +5367,333 @@ v12FindDetail = function (id) {
 };
 const _v12R11b = v11Route;
 v11Route = function (role, path, seg, q) { if (role === "client" && seg[2] === "insight" && seg[3]) return v12CliArticle(seg[3]); return _v12R11b(role, path, seg, q); };
+
+// ═════════════ V12 데이터 시트: 엑셀식 표 (드래그 · 노란 칸 · 수식 · 채우기 핸들 · 행/열 · 메모 · 저장) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.xsg{margin:4px 0}
+.xsg .tb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;padding:6px;border:1px solid #e5e8eb;border-bottom:0;border-radius:10px 10px 0 0;background:#fafbfc}
+.xsg .tb button{border:1px solid #e5e8eb;background:#fff;border-radius:7px;padding:4px 9px;font-size:12px;cursor:pointer;color:#333d4b}
+.xsg .tb button:hover{border-color:#1e46b8}
+.xsg .tb .sep{width:1px;height:20px;background:#e5e8eb;margin:0 3px}
+.xsg .tb .st{font-size:11.5px;color:#6b7684;margin-left:auto;margin-right:4px}
+.xsg .tb .dirty{color:#b25a0b;font-weight:700}
+.xsg .fx{display:flex;align-items:center;gap:8px;border:1px solid #e5e8eb;border-bottom:0;padding:3px 8px;background:#fff}
+.xsg .fx.top{border-radius:10px 10px 0 0}
+.xsg .fx b{font-size:12px;color:#4e5968;min-width:56px;border-right:1px solid #eceef1;padding-right:8px}
+.xsg .fx i{color:#8b95a1;font-size:12px}
+.xsg .fx input{flex:1;border:0;outline:none;font-family:ui-monospace,Consolas,monospace;font-size:13px;padding:4px;background:transparent}
+.xsg .xsw{overflow:auto;border:1px solid #e5e8eb;border-radius:0 0 10px 10px;max-height:560px;background:#fff}
+.xsg table{border-collapse:collapse;font-size:12.5px;user-select:none;-webkit-user-select:none}
+.xsg th,.xsg td{border:1px solid #e9ecef;padding:0;height:30px;position:relative}
+.xsg th{background:#f7f8fa;font-weight:600;color:#6b7684;font-size:11.5px;text-align:center;padding:0 4px}
+.xsg th.rn{width:34px;min-width:34px;cursor:pointer}.xsg th.cl{cursor:pointer;min-width:112px;height:22px}
+.xsg th.cl:hover,.xsg th.rn:hover{background:#eef3ff;color:#1e46b8}
+.xsg td.lb{background:#fbfbfc;min-width:150px;padding:0 6px;font-weight:600;color:#191f28}
+.xsg td.c{min-width:112px;max-width:220px;padding:0 6px;cursor:cell;text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:#191f28}
+.xsg td.c.t{text-align:left}.xsg td.c.rs{white-space:normal;vertical-align:top;padding:4px 6px;text-align:left}
+.xsg td.y{background:#fff7c2}.xsg td.s{background:#dbe6ff}.xsg td.y.s{background:#f1df7c}
+.xsg td.a{box-shadow:inset 0 0 0 2px #1e46b8}
+.xsg td.rf{box-shadow:inset 0 0 0 2px #E0761F}
+.xsg td.fl{box-shadow:inset 0 0 0 1px #1e46b8;background-image:repeating-linear-gradient(45deg,transparent 0 5px,rgba(30,70,184,.08) 5px 10px)}
+.xsg td.lk{color:#8b95a1}
+.xsg td .ph{color:#c2a93a;font-size:11.5px}
+.xsg .h{position:absolute;right:0;bottom:0;width:9px;height:9px;background:#1e46b8;border:1.5px solid #fff;border-radius:1px;cursor:crosshair;z-index:3}
+.xsg td input.ed{position:absolute;left:0;top:0;width:100%;height:100%;border:2px solid #1e46b8;padding:0 5px;font:inherit;outline:none;z-index:4;box-sizing:border-box;background:#fff;text-align:left;min-width:160px}
+.xsg th.m{background:#f2f4f6;min-width:210px;text-align:left;padding:4px 8px}
+.xsg td.m{min-width:210px;max-width:280px;background:#fff;padding:0;vertical-align:top}
+.xsg td.m input{width:100%;height:30px;border:0;padding:0 8px;font-size:12px;background:transparent;outline:none}
+.xsg td.m input:focus{box-shadow:inset 0 0 0 2px #9db3ea}
+.xsg td.m .mm{padding:5px 8px;font-size:12px;line-height:1.45;color:#4e5968;white-space:normal}
+.xsg .hd{display:none;gap:2px;position:absolute;top:2px;right:2px;z-index:5}
+.xsg th:hover .hd{display:flex}.xsg th.rn .hd{right:auto;left:1px;top:auto;bottom:1px;flex-direction:column}
+.xsg .hd span{background:#fff;border:1px solid #d1d6db;border-radius:4px;font-size:10px;padding:0 3px;cursor:pointer;line-height:14px;color:#333d4b}
+.xsg .hd span:hover{border-color:#1e46b8;color:#1e46b8}
+.xsg input.cn{width:100%;border:0;background:transparent;font-weight:700;font-size:12px;text-align:center;outline:none;color:#191f28;padding:4px}
+.xsg input.cn:focus{box-shadow:inset 0 0 0 2px #9db3ea;background:#fff}
+.xsg .ft{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;font-size:11.5px;color:#8b95a1;flex-wrap:wrap}
+.xsg .ft b{color:#191f28}
+.xsgrid>aside:last-child{grid-column:2;display:grid!important;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));align-items:start}
+#xsm{position:fixed;z-index:500;background:#fff;border:1px solid #e5e8eb;border-radius:10px;box-shadow:0 12px 30px rgba(0,0,0,.15);padding:4px;min-width:190px}
+#xsm div{padding:6px 10px;font-size:13px;cursor:pointer;border-radius:6px}#xsm div:hover{background:#eef3ff}
+#xsm hr{border:0;border-top:1px solid #eef0f3;margin:3px 0}
+`; document.head.appendChild(st); })();
+
+const XSG = {}; let XS_ACT = null, XS_MD = null;
+const xsL = (c) => { let s = ""; c++; while (c > 0) { const m = (c - 1) % 26; s = String.fromCharCode(65 + m) + s; c = Math.floor((c - 1) / 26); } return s; };
+const xsC = (L) => { let n = 0; for (const ch of String(L).toUpperCase()) n = n * 26 + (ch.charCodeAt(0) - 64); return n - 1; };
+const xsN = (s) => ({ r0: Math.min(s.r0, s.r1), r1: Math.max(s.r0, s.r1), c0: Math.min(s.c0, s.c1), c1: Math.max(s.c0, s.c1) });
+const xsRO = (x) => ["view", "ext", "resp", "expertdone"].includes(x.mode);
+const xsCan = (x, r, c) => !xsRO(x) && r >= 0 && c >= 0 && r < x.labels.length && c < x.cols.length && (x.mode === "author" || x.yel.has(`${r}_${c}`));
+const xsCont = (key) => document.querySelector(`[data-xs="${key}"]`);
+const xsRange = (a, b) => { const o = []; for (let i = a; i <= b; i++) o.push(i); return o; };
+const XS_EMEMO = { s1: { c5: { 0: "공급사 IR · 업계 미팅 기준 추정 · 확신도 중", 2: "'28은 북미 공장 가동 가정" }, c9: { 1: "구매팀 재직 당시 경험 기준 범위" } }, s2: { c11: { 0: "'25 하반기 기준 · 확신도 높음" } } };
+const XS_AMEMO = { s1: { 0: "%로 적어 주세요 · 범위(30–35)도 괜찮아요", 2: "대상 회사 이름은 쓰지 않아요" } };
+const xsEM = (sid, t) => ({ ...((XS_EMEMO[sid] || {})[t] || {}), ...((shResp(sid)[t] || {}).memo || {}) });
+
+// ── 값 · 수식 ──
+const xsP = (s) => { s = String(s ?? "").trim().replace(/,/g, ""); if (s === "") return null; let m; if ((m = s.match(/^(-?\d*\.?\d+)\s*%$/))) return Number(m[1]) / 100; if ((m = s.match(/^(-?\d*\.?\d+)\s*\/\s*(\d*\.?\d+)$/))) return Number(m[1]) / Number(m[2]); if (/^-?\d*\.?\d+(e-?\d+)?$/i.test(s)) return Number(s); return NaN; };
+function xsEval(x, expr, seen) {
+  let e = String(expr).toUpperCase().replace(/\s+/g, "");
+  const cellV = (col, row) => { const c = xsC(col), r = Number(row) - 1; if (r < 0 || r >= x.v.length || c < 0 || c >= x.cols.length) throw new Error("#REF!"); const k = `${r}_${c}`; if (seen.has(k)) throw new Error("#순환!"); const raw = String(x.v[r][c] ?? ""); if (raw.startsWith("=")) { const s2 = new Set(seen); s2.add(k); return xsEval(x, raw.slice(1), s2); } return xsP(raw); };
+  const rng = (a) => { const m = a.match(/^\$?([A-Z]{1,2})\$?(\d+)(?::\$?([A-Z]{1,2})\$?(\d+))?$/); if (!m) return [xsEval(x, a, seen)]; if (!m[3]) return [cellV(m[1], m[2])]; const c0 = xsC(m[1]), c1 = xsC(m[3]), r0 = +m[2], r1 = +m[4]; const out = []; for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) out.push(cellV(xsL(c), r)); return out; };
+  const F = /(SUM|AVERAGE|AVG|MIN|MAX|COUNT)\(([^()]*)\)/; let g = 0;
+  while (F.test(e) && g++ < 60) e = e.replace(F, (m, f, args) => { const L = args.split(/[,;]/).filter(Boolean).flatMap(rng).filter((v) => v !== null && !isNaN(v)); const val = f === "SUM" ? L.reduce((a, b) => a + b, 0) : f === "COUNT" ? L.length : !L.length ? 0 : f === "MIN" ? Math.min(...L) : f === "MAX" ? Math.max(...L) : L.reduce((a, b) => a + b, 0) / L.length; return `(${val})`; });
+  e = e.replace(/\$?([A-Z]{1,2})\$?(\d+)/g, (m, col, row) => { const v = cellV(col, row); if (v === null) return "(0)"; if (isNaN(v)) throw new Error("#VALUE!"); return `(${v})`; });
+  e = e.replace(/(\d*\.?\d+)%/g, "($1/100)");
+  if (!/^[\d+\-*/().eE]*$/.test(e)) throw new Error("#NAME?");
+  let r; try { r = Function(`return (${e || 0})`)(); } catch (_) { throw new Error("#ERR!"); }
+  if (typeof r !== "number" || !isFinite(r)) throw new Error("#DIV/0!"); return r;
+}
+function xsF(x, k, n) { const f = x.fmt[k] || {}; if (f.p) return (n * 100).toFixed(f.d ?? 0) + "%"; if (f.d != null) return n.toLocaleString("en-US", { minimumFractionDigits: f.d, maximumFractionDigits: f.d }); return Number(n.toFixed(6)).toLocaleString("en-US", { maximumFractionDigits: 4 }); }
+function xsDisp(x, r, c) { const raw = String(x.v[r]?.[c] ?? ""); const k = `${r}_${c}`; if (raw.startsWith("=")) { try { return xsF(x, k, xsEval(x, raw.slice(1), new Set([k]))); } catch (e) { return e.message || "#ERR!"; } } if (x.fmt[k] && raw !== "") { const n = xsP(raw); if (n !== null && !isNaN(n)) return xsF(x, k, n); } return raw; }
+function xsVal(x, r, c) { const raw = String(x.v[r]?.[c] ?? ""); if (raw.startsWith("=")) { try { return xsEval(x, raw.slice(1), new Set([`${r}_${c}`])); } catch (e) { return NaN; } } return xsP(raw); }
+const xsDec = (s) => { const m = String(s).replace(/[%,]/g, "").split(".")[1]; return m ? m.length : 0; };
+const xsShift = (raw, dr, dc) => raw.replace(/(\$?)([A-Z]{1,2})(\$?)(\d+)/gi, (m, a, col, b, row) => { const c = a ? xsC(col) : xsC(col) + dc, r = b ? +row : +row + dr; return c < 0 || r < 1 ? "#REF!" : `${a}${xsL(c)}${b}${r}`; });
+
+// ── 인스턴스 ──
+function xsBuild(o) {
+  const s = sheetOf(o.sid); const x = { key: o.key, sid: o.sid, mode: o.mode, t: o.t, pid: s.p, cols: [...s.cols], labels: s.rows.map((r) => r[0]), v: s.rows.map((r) => [...r[1]]),
+    yel: new Set(s.yel || s.rows.flatMap((r, i) => r[1].map((v, j) => (v ? null : `${i}_${j}`)).filter(Boolean))), fmt: JSON.parse(JSON.stringify(s.fmt || {})), ma: { ...(XS_AMEMO[o.sid] || {}), ...(s.memo || {}) }, me: {}, sel: { r0: 0, c0: 0, r1: 0, c1: 0 }, a: { r: 0, c: 0 }, ed: null, dirty: false, un: [] };
+  if (o.mode === "expert" || o.mode === "expertdone") { const rs = shResp(o.sid)[o.t]; const dr = ((S.shDraft || {})[o.sid] || {})[o.t]; const src = (o.mode === "expertdone" ? rs : dr || rs) || {}; x.yel.forEach((k) => { const [r, c] = k.split("_").map(Number); if (x.v[r]) x.v[r][c] = (src.raw || {})[k] || (src.cells || {})[k] || ""; }); x.me = { ...(src.memo || {}) }; Object.assign(x.fmt, src.fmt || {}); }
+  if (o.mode === "ext") x.yel.forEach((k) => { const [r, c] = k.split("_").map(Number); if (x.v[r]) x.v[r][c] = ""; });
+  if (o.mode === "resp") { x.resp = shResp(o.sid); x.to = s.to; }
+  return x;
+}
+function xsClamp(x) { const R = x.labels.length - 1, C = x.cols.length - 1; const cl = (v, m) => Math.max(0, Math.min(m, v)); x.sel = { r0: cl(x.sel.r0, R), r1: cl(x.sel.r1, R), c0: cl(x.sel.c0, C), c1: cl(x.sel.c1, C) }; x.a = { r: cl(x.a.r, R), c: cl(x.a.c, C) }; }
+function xsMount(key, o) {
+  const old = XSG[key];
+  if (!old || !old.dirty) { const x = xsBuild({ ...o, key }); if (old) { x.sel = old.sel; x.a = old.a; x.un = old.un; x.savedAt = old.savedAt; xsClamp(x); } XSG[key] = x; } else if (old.ed) old.ed = null;
+  return `<div class="xsg" data-xs="${key}">${xsInner(key)}</div>`;
+}
+const xsPush = (x) => { x.un.push(JSON.stringify({ cols: x.cols, labels: x.labels, v: x.v, yel: [...x.yel], fmt: x.fmt, ma: x.ma, me: x.me })); if (x.un.length > 60) x.un.shift(); };
+
+// ── 그리기 ──
+function xsInner(key) {
+  const x = XSG[key]; const ro = xsRO(x); const au = x.mode === "author"; const R = xsN(x.sel); const multi = R.r0 !== R.r1 || R.c0 !== R.c1;
+  const nm = xsL(R.c0) + (R.r0 + 1) + (multi ? `:${xsL(R.c1)}${R.r1 + 1}` : ""); const raw = x.mode === "resp" ? "" : String(x.v[x.a.r]?.[x.a.c] ?? ""); const can = xsCan(x, x.a.r, x.a.c);
+  const B = (l, op, t, st) => `<button title="${t || ""}" ${st ? `style="${st}"` : ""} onclick="xsOp('${key}','${op}')">${l}</button>`;
+  const tb = ro ? "" : `<div class="tb">${au ? B("🟨 전문가 입력 칸", "yel", "선택한 칸을 전문가가 채우는 칸으로 지정") + B("⬜ 해제", "unyel", "노란 칸 해제") + '<span class="sep"></span>' : ""}${B("%", "pct", "소수 · 분수를 %로 (0.35 → 35%, 1/4 → 25%)")}${B(".0←", "dp-", "소수점 자리 줄이기")}${B("→.00", "dp+", "소수점 자리 늘리기")}<span class="sep"></span>${au ? B("+ 행", "ir_end", "맨 아래에 행 추가") + B("+ 열", "ic_end", "맨 오른쪽에 열 추가") + B("행 삭제", "drs", "선택한 행 삭제") + B("열 삭제", "dcs", "선택한 열 삭제") + '<span class="sep"></span>' : ""}${B("↶ 되돌리기", "undo", "실행 취소 (Ctrl+Z)")}<span class="st">${x.dirty ? '<span class="dirty">● 저장 안 됨</span>' : x.savedAt ? `✓ 저장됨 · ${x.savedAt}` : ""}</span>${B(`💾 ${au ? "저장" : "임시 저장"}`, "save", "저장 (Ctrl+S)", "background:#1e46b8;color:#fff;border-color:#1e46b8")}</div>`;
+  const fx = `<div class="fx ${ro ? "top" : ""}"><b>${nm}</b><i>fx</i><input value="${esc(raw)}" ${!can ? "readonly" : ""} placeholder="${can ? "값 또는 수식 — 예: =SUM(A1:A3), =A1-B1, =A1/B1" : ""}"></div>`;
+  const two = !["author", "view"].includes(x.mode);
+  let h = `<table><thead><tr><th class="rn" rowspan="2"></th><th rowspan="2" style="min-width:150px">구분</th>${x.cols.map((c, j) => `<th class="cl" data-c="${j}">${xsL(j)}${au ? `<span class="hd"><span title="오른쪽에 열 추가" onmousedown="event.stopPropagation()" onclick="xsOp('${key}','ic',${j + 1})">＋</span><span title="이 열 삭제" onmousedown="event.stopPropagation()" onclick="xsOp('${key}','dc',${j})">🗑</span></span>` : ""}</th>`).join("")}<th class="m" rowspan="2">메모<div style="font-weight:400;font-size:10.5px">${x.mode === "author" ? "질문 의도 · 단위 — 전문가에게 보여요" : "작성자 메모"}</div></th>${two ? `<th class="m" rowspan="2">전문가 메모<div style="font-weight:400;font-size:10.5px">출처 · 가정 · 확신도</div></th>` : ""}</tr>
+  <tr>${x.cols.map((c, j) => `<th style="padding:0">${au ? `<input class="cn" value="${esc(c)}" onchange="xsColName('${key}',${j},this.value)">` : `<div style="padding:4px;color:#191f28;font-weight:700">${esc(c)}</div>`}</th>`).join("")}</tr></thead><tbody>`;
+  h += x.labels.map((l, r) => `<tr><th class="rn" data-r="${r}">${r + 1}${au ? `<span class="hd"><span title="아래에 행 추가" onmousedown="event.stopPropagation()" onclick="xsOp('${key}','ir',${r + 1})">＋</span><span title="이 행 삭제" onmousedown="event.stopPropagation()" onclick="xsOp('${key}','dr',${r})">🗑</span></span>` : ""}</th><td class="lb">${au ? `<input class="cn" style="text-align:left" value="${esc(l)}" onchange="xsLabel('${key}',${r},this.value)">` : esc(l)}</td>${x.cols.map((_, c) => xsTd(key, x, r, c, R, multi)).join("")}<td class="m">${au ? `<input value="${esc(x.ma[r] || "")}" placeholder="메모" oninput="xsMemo('${key}',${r},'ma',this.value)">` : `<div class="mm">${esc(x.ma[r] || "")}</div>`}</td>${two ? `<td class="m">${x.mode === "expert" ? `<input value="${esc(x.me[r] || "")}" placeholder="출처 · 가정 (선택)" oninput="xsMemo('${key}',${r},'me',this.value)">` : x.mode === "resp" ? `<div class="mm">${x.to.map((t) => [t, xsEM(x.sid, t)[r]]).filter(([, m]) => m).map(([t, m]) => `<div><span style="color:#8b95a1">${esc(rcpBy(x.pid, t).code)}</span> ${esc(m)}</div>`).join("") || "—"}</div>` : `<div class="mm">${x.mode === "ext" ? `<span style="color:#c9cdd2">전문가가 적는 칸</span>` : esc(x.me[r] || "")}</div>`}</td>` : ""}</tr>`).join("");
+  h += `</tbody></table>`;
+  let agg = ""; if (multi && x.mode !== "resp") { const L = []; for (let r = R.r0; r <= R.r1; r++) for (let c = R.c0; c <= R.c1; c++) { const n = xsVal(x, r, c); if (n !== null && !isNaN(n)) L.push(n); } if (L.length) { const s = L.reduce((a, b) => a + b, 0); agg = `합계 <b>${xsF(x, "", s)}</b> · 평균 <b>${xsF(x, "", s / L.length)}</b> · 숫자 <b>${L.length}</b>개`; } }
+  const hint = x.mode === "author" ? "드래그로 범위 선택 → 🟨 · 칸 모서리 ■ 를 끌면 채우기 · 수식 입력 중 칸을 클릭/드래그하면 주소가 들어가요 · 오른쪽 클릭 = 행/열 메뉴 · Ctrl+V 엑셀 붙여넣기" : x.mode === "expert" ? "노란 칸에만 입력할 수 있어요 · 수식(=SUM(A1:A3))과 % 버튼을 쓸 수 있어요 · 모서리 ■ 로 채우기 · 범위(30–35)로 적어도 돼요" : x.mode === "resp" ? "노란 칸 = 전문가 응답 · 칸마다 전문가별 값과 일치 · 혼재 여부" : "읽기 전용";
+  return tb + fx + `<div class="xsw">${h}</div><div class="ft"><span>${hint}</span><span>${agg}</span></div>`;
+}
+function xsTd(key, x, r, c, R, multi) {
+  const k = `${r}_${c}`; const y = x.yel.has(k); const inS = r >= R.r0 && r <= R.r1 && c >= R.c0 && c <= R.c1; const act = x.a.r === r && x.a.c === c;
+  let cls = "c" + (y ? " y" : "") + (inS && multi ? " s" : "") + (act ? " a" : ""); let body;
+  if (x.mode === "resp" && y) {
+    const vals = x.to.map((t) => [t, ((x.resp[t] || {}).cells || {})[k]]).filter(([, v]) => v); const nums = vals.map(([, v]) => numR(v)).filter(Boolean);
+    let sum = ""; if (nums.length >= 2) { const lo = Math.max(...nums.map((n) => n[0])), hi = Math.min(...nums.map((n) => n[1])), mn = Math.min(...nums.map((n) => n[0])), mx = Math.max(...nums.map((n) => n[1])); sum = lo <= hi + 5 ? `<span class="chip c-ok">일치 ${mn}–${mx}</span>` : `<span class="chip c-warn">혼재 ${mn}–${mx}</span>`; } else if (vals.length >= 2) sum = `<span class="chip c-brand">${vals.length}건 · 내용 비교</span>`;
+    body = (vals.map(([t, v]) => `<div class="xs" style="line-height:1.5"><span style="color:#8b95a1">${esc(rcpBy(x.pid, t).code)}</span> <b>${esc(v)}</b></div>`).join("") || `<span class="xs" style="color:#c2a93a">응답 없음</span>`) + (sum ? `<div style="margin-top:3px">${sum}</div>` : ""); cls += " rs";
+  } else {
+    const d = xsDisp(x, r, c); if (d === "" && y) body = `<span class="ph">전문가 입력</span>`; else body = esc(d);
+    const n = xsP(String(d).replace(/%$/, "")); if (d === "" || n === null || isNaN(n)) cls += " t"; if (!y && ["expert", "ext", "expertdone"].includes(x.mode)) cls += " lk";
+    if (x.mode === "resp") body = d ? `${esc(d)} <span class="xs" style="color:#8b95a1">(미리 채움)</span>` : "";
+  }
+  const hd = !xsRO(x) && r === R.r1 && c === R.c1 ? '<div class="h" title="끌어서 채우기"></div>' : "";
+  return `<td class="${cls}" data-r="${r}" data-c="${c}">${body}${hd}</td>`;
+}
+function xsDraw(key) {
+  const cont = xsCont(key); const x = XSG[key]; if (!cont || !x) return; cont.innerHTML = xsInner(key);
+  if (x.ed && x.ed.from === "cell") { const td = cont.querySelector(`td.c[data-r="${x.ed.r}"][data-c="${x.ed.c}"]`); if (td) { const inp = document.createElement("input"); inp.className = "ed"; inp.value = x.ed.val ?? ""; td.appendChild(inp); } }
+  else if (x.ed && x.ed.from === "fx") { const f = cont.querySelector(".fx input"); if (f) f.value = x.ed.val ?? ""; }
+}
+function xsStatus(key) { const x = XSG[key]; const el = xsCont(key)?.querySelector(".tb .st"); if (el) el.innerHTML = x.dirty ? '<span class="dirty">● 저장 안 됨</span>' : x.savedAt ? `✓ 저장됨 · ${x.savedAt}` : ""; }
+
+// ── 편집 ──
+const xsEdEl = (key) => { const x = XSG[key]; const cont = xsCont(key); if (!cont || !x?.ed) return null; return x.ed.from === "cell" ? cont.querySelector("input.ed") : cont.querySelector(".fx input"); };
+function xsEdStart(key, init) {
+  const x = XSG[key]; const { r, c } = x.a; if (!xsCan(x, r, c)) { if (!xsRO(x)) toast(x.mode === "author" ? "이 칸은 고칠 수 없어요" : "노란 칸에만 입력할 수 있어요"); return; }
+  const orig = String(x.v[r][c] ?? ""); x.ed = { r, c, from: "cell", orig, val: init !== undefined ? init : orig }; x.ri = null; xsDraw(key);
+  const el = xsEdEl(key); if (el) { el.focus(); const n = el.value.length; el.setSelectionRange(n, n); const f = xsCont(key).querySelector(".fx input"); if (f) f.value = el.value; xsMarkRefs(key); }
+}
+function xsCommit(key, mv) {
+  const x = XSG[key]; if (!x?.ed) return; const el = xsEdEl(key); const val = el ? el.value : x.ed.val ?? x.ed.orig; const { r, c } = x.ed;
+  if (val !== x.ed.orig && x.v[r]) { xsPush(x); x.v[r][c] = val; x.dirty = true; }
+  x.ed = null; x.ri = null;
+  if (mv) { x.a = { r: Math.max(0, Math.min(x.labels.length - 1, r + mv[0])), c: Math.max(0, Math.min(x.cols.length - 1, c + mv[1])) }; x.sel = { r0: x.a.r, c0: x.a.c, r1: x.a.r, c1: x.a.c }; }
+  xsDraw(key);
+}
+function xsRefOk(key) { const x = XSG[key]; const el = xsEdEl(key); if (!el) return false; const v = el.value; if (!v.startsWith("=")) return false; const p = el.selectionStart ?? v.length; if (x.ri && x.ri.end === p && v.slice(x.ri.start, x.ri.end) === x.ri.txt) return true; return /[=(+\-*/,:^]$/.test(v.slice(0, p)); }
+function xsRefPut(key, r0, c0, r1, c1) {
+  const x = XSG[key]; const el = xsEdEl(key); if (!el) return;
+  const txt = xsL(Math.min(c0, c1)) + (Math.min(r0, r1) + 1) + (r0 !== r1 || c0 !== c1 ? `:${xsL(Math.max(c0, c1))}${Math.max(r0, r1) + 1}` : "");
+  const v = el.value; const p = el.selectionStart ?? v.length; let st, en;
+  if (x.ri && x.ri.end === p && v.slice(x.ri.start, x.ri.end) === x.ri.txt) { st = x.ri.start; en = x.ri.end; } else { st = p; en = p; }
+  el.value = v.slice(0, st) + txt + v.slice(en); const ne = st + txt.length; el.focus(); el.setSelectionRange(ne, ne); x.ri = { start: st, end: ne, txt }; x.ed.val = el.value;
+  if (x.ed.from === "cell") { const f = xsCont(key).querySelector(".fx input"); if (f) f.value = el.value; }
+  xsMarkRefs(key);
+}
+function xsMarkRefs(key) {
+  const cont = xsCont(key); const el = xsEdEl(key); if (!cont) return; cont.querySelectorAll("td.rf").forEach((t) => t.classList.remove("rf")); if (!el || !el.value.startsWith("=")) return;
+  (el.value.toUpperCase().match(/\$?[A-Z]{1,2}\$?\d+(:\$?[A-Z]{1,2}\$?\d+)?/g) || []).forEach((ref) => { const [a, b] = ref.replace(/\$/g, "").split(":"); const p = (s) => { const m = s.match(/([A-Z]+)(\d+)/); return [Number(m[2]) - 1, xsC(m[1])]; }; const [r0, c0] = p(a), [r1, c1] = p(b || a);
+    for (let r = Math.min(r0, r1); r <= Math.max(r0, r1); r++) for (let c = Math.min(c0, c1); c <= Math.max(c0, c1); c++) cont.querySelector(`td.c[data-r="${r}"][data-c="${c}"]`)?.classList.add("rf"); });
+}
+
+// ── 채우기 핸들 ──
+function xsFillRange(x, to) { const R = xsN(x.sel); if (to.r > R.r1) return { dir: "d", r0: R.r1 + 1, r1: to.r, c0: R.c0, c1: R.c1 }; if (to.r < R.r0) return { dir: "u", r0: to.r, r1: R.r0 - 1, c0: R.c0, c1: R.c1 }; if (to.c > R.c1) return { dir: "r", r0: R.r0, r1: R.r1, c0: R.c1 + 1, c1: to.c }; if (to.c < R.c0) return { dir: "l", r0: R.r0, r1: R.r1, c0: to.c, c1: R.c0 - 1 }; return null; }
+function xsFillMark(key) { const x = XSG[key]; const cont = xsCont(key); cont.querySelectorAll("td.fl").forEach((t) => t.classList.remove("fl")); const T = x.fill?.to && xsFillRange(x, x.fill.to); if (!T) return; for (let r = T.r0; r <= T.r1; r++) for (let c = T.c0; c <= T.c1; c++) cont.querySelector(`td.c[data-r="${r}"][data-c="${c}"]`)?.classList.add("fl"); }
+function xsFill(key, to) {
+  const x = XSG[key]; const R = xsN(x.sel); const T = xsFillRange(x, to); if (!T) return xsDraw(key); xsPush(x); const vert = T.dir === "d" || T.dir === "u";
+  (vert ? xsRange(R.c0, R.c1) : xsRange(R.r0, R.r1)).forEach((L) => {
+    const src = vert ? xsRange(R.r0, R.r1).map((r) => [r, L]) : xsRange(R.c0, R.c1).map((c) => [L, c]); const raws = src.map(([r, c]) => String(x.v[r][c] ?? "")); const nums = raws.map((v) => (v.startsWith("=") ? NaN : xsP(v)));
+    const n = src.length; const series = n >= 2 && nums.every((v) => v !== null && !isNaN(v)); const step = series ? (nums[n - 1] - nums[0]) / (n - 1) : 0;
+    (vert ? xsRange(T.r0, T.r1).map((r) => [r, L]) : xsRange(T.c0, T.c1).map((c) => [L, c])).forEach(([r, c]) => {
+      const off = (vert ? r - R.r0 : c - R.c0); const idx = ((off % n) + n) % n; const [sr, sc] = src[idx]; const raw = raws[idx]; const sk = `${sr}_${sc}`, tk = `${r}_${c}`;
+      if (x.mode === "author") { if (x.yel.has(sk)) x.yel.add(tk); else x.yel.delete(tk); }
+      if (!xsCan(x, r, c)) return;
+      let val; if (series) { const fv = nums[0] + step * off; val = /%\s*$/.test(raws[0]) ? `${+(fv * 100).toFixed(6)}%` : String(+fv.toFixed(6)); } else if (raw.startsWith("=")) val = xsShift(raw, r - sr, c - sc); else val = raw;
+      x.v[r][c] = val; if (x.fmt[sk]) x.fmt[tk] = { ...x.fmt[sk] }; else delete x.fmt[tk];
+    });
+  });
+  x.sel = vert ? { r0: Math.min(R.r0, T.r0), r1: Math.max(R.r1, T.r1), c0: R.c0, c1: R.c1 } : { r0: R.r0, r1: R.r1, c0: Math.min(R.c0, T.c0), c1: Math.max(R.c1, T.c1) }; x.dirty = true; xsDraw(key);
+}
+
+// ── 행 · 열 · 서식 ──
+function xsRemap(x, ax, at, d) {
+  const mv = (r, c) => { let p = ax === "r" ? r : c; if (d < 0) { if (p === at) return null; if (p > at) p--; } else if (p >= at) p++; return ax === "r" ? [p, c] : [r, p]; };
+  const rk = (k) => { const [r, c] = k.split("_").map(Number); const m = mv(r, c); return m ? `${m[0]}_${m[1]}` : null; };
+  x.yel = new Set([...x.yel].map(rk).filter(Boolean)); const f = {}; Object.entries(x.fmt).forEach(([k, v]) => { const n = rk(k); if (n) f[n] = v; }); x.fmt = f;
+  if (ax === "r") { const re = (o) => { const n = {}; Object.entries(o).forEach(([k, v]) => { let r = +k; if (d < 0) { if (r === at) return; if (r > at) r--; } else if (r >= at) r++; n[r] = v; }); return n; }; x.ma = re(x.ma); x.me = re(x.me); }
+  x.v = x.v.map((row) => row.map((raw) => (String(raw).startsWith("=") ? String(raw).replace(/(\$?)([A-Z]{1,2})(\$?)(\d+)/gi, (m, a, col, b, row) => { const n = mv(+row - 1, xsC(col)); return n ? `${a}${xsL(n[1])}${b}${n[0] + 1}` : "#REF!"; }) : raw)));
+}
+function xsOp(key, op, i) {
+  const x = XSG[key]; if (!x) return; XS_ACT = key; if (x.ed) xsCommit(key); const R = xsN(x.sel);
+  if (op === "save") return xsSave(key);
+  if (op === "undo") { const u = x.un.pop(); if (!u) return toast("되돌릴 작업이 없어요"); const o = JSON.parse(u); Object.assign(x, o); x.yel = new Set(o.yel); x.dirty = true; xsClamp(x); return xsDraw(key); }
+  if (op === "copy") { const t = xsRange(R.r0, R.r1).map((r) => xsRange(R.c0, R.c1).map((c) => xsDisp(x, r, c)).join("\t")).join("\n"); try { navigator.clipboard.writeText(t); toast("복사했어요 · 엑셀에 붙여 넣을 수 있어요"); } catch (e) { toast("Ctrl+C 로 복사해 주세요"); } return; }
+  if (op === "ir_end") { op = "ir"; i = x.labels.length; } if (op === "ic_end") { op = "ic"; i = x.cols.length; }
+  const cells = []; for (let r = R.r0; r <= R.r1; r++) for (let c = R.c0; c <= R.c1; c++) cells.push([r, c, `${r}_${c}`]);
+  xsPush(x);
+  if (op === "yel") { cells.forEach(([, , k]) => x.yel.add(k)); toast(`${cells.length}칸을 전문가 입력 칸(노란 칸)으로 지정했어요`); }
+  else if (op === "unyel") cells.forEach(([, , k]) => x.yel.delete(k));
+  else if (op === "pct") { const ed = cells.filter(([r, c]) => xsCan(x, r, c) || x.mode === "author"); const all = ed.every(([, , k]) => x.fmt[k]?.p); ed.forEach(([, , k]) => { const f = { ...(x.fmt[k] || {}) }; if (all) delete f.p; else f.p = 1; x.fmt[k] = f; }); }
+  else if (op === "dp+" || op === "dp-") cells.forEach(([r, c, k]) => { const f = { ...(x.fmt[k] || {}) }; const cur = f.d ?? (f.p ? 0 : xsDec(xsDisp(x, r, c))); f.d = Math.max(0, Math.min(6, cur + (op === "dp+" ? 1 : -1))); x.fmt[k] = f; });
+  else if (op === "clear") cells.forEach(([r, c]) => { if (xsCan(x, r, c)) x.v[r][c] = ""; });
+  else if (op === "ir") { xsRemap(x, "r", i, 1); x.labels.splice(i, 0, "새 항목"); x.v.splice(i, 0, x.cols.map(() => "")); const nb = i > 0 ? i - 1 : i + 1; x.cols.forEach((_, c) => { if (x.yel.has(`${nb}_${c}`)) x.yel.add(`${i}_${c}`); }); x.sel = { r0: i, r1: i, c0: 0, c1: 0 }; x.a = { r: i, c: 0 }; }
+  else if (op === "ic") { xsRemap(x, "c", i, 1); x.cols.splice(i, 0, "새 열"); x.v.forEach((row) => row.splice(i, 0, "")); const nb = i > 0 ? i - 1 : i + 1; x.labels.forEach((_, r) => { if (x.yel.has(`${r}_${nb}`)) x.yel.add(`${r}_${i}`); }); x.sel = { r0: 0, r1: 0, c0: i, c1: i }; x.a = { r: 0, c: i }; }
+  else if (op === "dr" || op === "drs") { const [a, b] = op === "dr" ? [i, i] : [R.r0, R.r1]; if (b - a + 1 >= x.labels.length) { x.un.pop(); return toast("행이 하나는 있어야 해요"); } for (let r = b; r >= a; r--) { xsRemap(x, "r", r, -1); x.labels.splice(r, 1); x.v.splice(r, 1); } }
+  else if (op === "dc" || op === "dcs") { const [a, b] = op === "dc" ? [i, i] : [R.c0, R.c1]; if (b - a + 1 >= x.cols.length) { x.un.pop(); return toast("열이 하나는 있어야 해요"); } for (let c = b; c >= a; c--) { xsRemap(x, "c", c, -1); x.cols.splice(c, 1); x.v.forEach((row) => row.splice(c, 1)); } }
+  x.dirty = true; xsClamp(x); xsDraw(key);
+}
+function xsColName(key, j, v) { const x = XSG[key]; xsPush(x); x.cols[j] = v; x.dirty = true; xsStatus(key); }
+function xsLabel(key, r, v) { const x = XSG[key]; xsPush(x); x.labels[r] = v; x.dirty = true; xsStatus(key); }
+function xsMemo(key, r, w, v) { const x = XSG[key]; x[w][r] = v; x.dirty = true; xsStatus(key); }
+function xsSave(key) {
+  const x = XSG[key]; if (!x || xsRO(x)) return; if (x.ed) xsCommit(key); const now = new Date(); x.savedAt = `${now.getHours()}:${String(now.getMinutes()).padStart(2, "0")}`;
+  if (x.mode === "author") { x.dirty = false; shUpd(x.sid, (s) => { s.cols = [...x.cols]; s.rows = x.labels.map((l, i) => [l, [...x.v[i]]]); s.yel = [...x.yel]; s.fmt = x.fmt; s.memo = x.ma; }); toast("시트를 저장했어요"); }
+  else { const raw = {}; x.yel.forEach((k) => { const [r, c] = k.split("_").map(Number); if (x.v[r]?.[c]) raw[k] = x.v[r][c]; }); S.shDraft = S.shDraft || {}; (S.shDraft[x.sid] = S.shDraft[x.sid] || {})[x.t] = { raw, memo: x.me, fmt: x.fmt }; x.dirty = false; save(); xsDraw(key); toast("임시 저장했어요 · 제출 전까지 고객에게 보이지 않아요"); }
+}
+function xsMenu(key, X, Y) {
+  document.getElementById("xsm")?.remove(); const x = XSG[key]; const au = x.mode === "author"; const R = xsN(x.sel);
+  const it = [...(au ? [["🟨 전문가 입력 칸으로", "yel"], ["⬜ 입력 칸 해제", "unyel"], ["—"], ["위에 행 삽입", "ir", R.r0], ["아래에 행 삽입", "ir", R.r1 + 1], ["왼쪽에 열 삽입", "ic", R.c0], ["오른쪽에 열 삽입", "ic", R.c1 + 1], ["—"], [`행 삭제 (${R.r1 - R.r0 + 1}개)`, "drs"], [`열 삭제 (${R.c1 - R.c0 + 1}개)`, "dcs"], ["—"]] : []), ["% 로 표시", "pct"], ["소수점 늘리기", "dp+"], ["소수점 줄이기", "dp-"], ["내용 지우기", "clear"], ["복사", "copy"]];
+  const m = document.createElement("div"); m.id = "xsm"; m.style.left = Math.min(X, innerWidth - 210) + "px"; m.style.top = Math.min(Y, innerHeight - 380) + "px";
+  m.innerHTML = it.map(([l, op, i]) => (l === "—" ? "<hr>" : `<div onmousedown="event.stopPropagation()" onclick="document.getElementById('xsm').remove();xsOp('${key}','${op}'${i !== undefined ? "," + i : ""})">${l}</div>`)).join(""); document.body.appendChild(m);
+}
+
+// ── 이벤트 (문서 전체 위임) ──
+document.addEventListener("mousedown", (e) => {
+  if (!e.target.closest?.("#xsm")) document.getElementById("xsm")?.remove();
+  const cont = e.target.closest?.("[data-xs]"); Object.keys(XSG).forEach((k) => { if (XSG[k].ed && (!cont || cont.dataset.xs !== k)) xsCommit(k); });
+  if (!cont) { XS_ACT = null; return; } const key = cont.dataset.xs; const x = XSG[key]; if (!x) return; XS_ACT = key;
+  const td = e.target.closest("td.c");
+  if (e.button === 2) { if (td) { const r = +td.dataset.r, c = +td.dataset.c, R = xsN(x.sel); if (!(r >= R.r0 && r <= R.r1 && c >= R.c0 && c <= R.c1)) { if (x.ed) xsCommit(key); x.sel = { r0: r, c0: c, r1: r, c1: c }; x.a = { r, c }; xsDraw(key); } } return; }
+  if (e.target.classList.contains("h")) { x.fill = { to: null }; XS_MD = key; e.preventDefault(); return; }
+  const fx = e.target.closest(".fx input");
+  if (fx) { if (x.ed?.from === "cell") { const v = cont.querySelector("input.ed")?.value ?? x.ed.val; x.ed.from = "fx"; x.ed.val = v; cont.querySelector("input.ed")?.remove(); fx.value = v; } else if (!x.ed && xsCan(x, x.a.r, x.a.c)) { const v = String(x.v[x.a.r][x.a.c] ?? ""); x.ed = { r: x.a.r, c: x.a.c, from: "fx", orig: v, val: v }; } return; }
+  if (e.target.closest("input.ed")) return;
+  const th = e.target.closest("th.cl[data-c], th.rn[data-r]");
+  if (td) {
+    const r = +td.dataset.r, c = +td.dataset.c;
+    if (x.ed && xsRefOk(key)) { e.preventDefault(); xsRefPut(key, r, c, r, c); x.rd = { r, c }; XS_MD = key; return; }
+    if (x.ed) xsCommit(key);
+    if (e.shiftKey) { x.sel.r1 = r; x.sel.c1 = c; } else { x.sel = { r0: r, c0: c, r1: r, c1: c }; x.a = { r, c }; }
+    x.drag = true; XS_MD = key; e.preventDefault(); if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur(); xsDraw(key); return;
+  }
+  if (th && !e.target.closest(".hd")) { if (x.ed) xsCommit(key); if (th.dataset.c !== undefined) { const c = +th.dataset.c; x.sel = { r0: 0, c0: c, r1: x.labels.length - 1, c1: c }; x.a = { r: 0, c }; } else { const r = +th.dataset.r; x.sel = { r0: r, c0: 0, r1: r, c1: x.cols.length - 1 }; x.a = { r, c: 0 }; } e.preventDefault(); xsDraw(key); }
+});
+document.addEventListener("mouseover", (e) => {
+  if (!XS_MD) return; const x = XSG[XS_MD]; const td = e.target.closest?.(`[data-xs="${XS_MD}"] td.c`); if (!td || !x) return; const r = +td.dataset.r, c = +td.dataset.c;
+  if (x.rd) return xsRefPut(XS_MD, x.rd.r, x.rd.c, r, c);
+  if (x.fill) { x.fill.to = { r, c }; return xsFillMark(XS_MD); }
+  if (x.drag && (x.sel.r1 !== r || x.sel.c1 !== c)) { x.sel.r1 = r; x.sel.c1 = c; xsDraw(XS_MD); }
+});
+document.addEventListener("mouseup", () => { if (!XS_MD) return; const key = XS_MD; const x = XSG[key]; XS_MD = null; if (!x) return; if (x.fill) { const to = x.fill.to; x.fill = null; if (to) xsFill(key, to); else xsDraw(key); } x.drag = false; x.rd = null; });
+document.addEventListener("dblclick", (e) => { const td = e.target.closest?.("[data-xs] td.c"); if (!td) return; const key = td.closest("[data-xs]").dataset.xs; const x = XSG[key]; if (!x || x.ed) return; x.a = { r: +td.dataset.r, c: +td.dataset.c }; x.sel = { r0: x.a.r, c0: x.a.c, r1: x.a.r, c1: x.a.c }; xsEdStart(key); });
+document.addEventListener("input", (e) => { const t = e.target; if (!t.matches?.("[data-xs] input.ed, [data-xs] .fx input")) return; const key = t.closest("[data-xs]").dataset.xs; const x = XSG[key]; if (!x?.ed) return; x.ed.val = t.value; x.ri = null; if (t.classList.contains("ed")) { const f = xsCont(key).querySelector(".fx input"); if (f) f.value = t.value; } xsMarkRefs(key); });
+document.addEventListener("contextmenu", (e) => { const cont = e.target.closest?.("[data-xs]"); if (!cont) return; const key = cont.dataset.xs; const x = XSG[key]; if (!x || xsRO(x) || !e.target.closest("td.c, th.cl, th.rn")) return; e.preventDefault(); xsMenu(key, e.clientX, e.clientY); });
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s" && !(XS_ACT && xsCont(XS_ACT))) { const d = Object.keys(XSG).find((k) => XSG[k].dirty && !xsRO(XSG[k]) && xsCont(k)); if (d) { e.preventDefault(); xsSave(d); } return; }
+  const key = XS_ACT; if (!key) return; const x = XSG[key]; if (!x || !xsCont(key)) return; const t = e.target;
+  const inEd = t && t.matches?.("input.ed, .fx input") && t.closest(`[data-xs="${key}"]`);
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "s") { e.preventDefault(); if (!xsRO(x)) xsSave(key); return; }
+  if (inEd) { if (e.key === "Enter") { e.preventDefault(); xsCommit(key, [1, 0]); } else if (e.key === "Tab") { e.preventDefault(); xsCommit(key, [0, e.shiftKey ? -1 : 1]); } else if (e.key === "Escape") { e.preventDefault(); x.ed = null; x.ri = null; xsDraw(key); } return; }
+  if (t && t !== document.body && /INPUT|TEXTAREA|SELECT/.test(t.tagName)) return;
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); return xsOp(key, "undo"); }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const mv = (dr, dc) => { e.preventDefault(); if (e.shiftKey && dr + dc && !["Tab", "Enter"].includes(e.key)) { x.sel.r1 = Math.max(0, Math.min(x.labels.length - 1, x.sel.r1 + dr)); x.sel.c1 = Math.max(0, Math.min(x.cols.length - 1, x.sel.c1 + dc)); } else { x.a = { r: Math.max(0, Math.min(x.labels.length - 1, x.a.r + dr)), c: Math.max(0, Math.min(x.cols.length - 1, x.a.c + dc)) }; x.sel = { r0: x.a.r, c0: x.a.c, r1: x.a.r, c1: x.a.c }; } xsDraw(key); };
+  const K = { ArrowDown: [1, 0], ArrowUp: [-1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1], Enter: [1, 0], Tab: [0, e.shiftKey ? -1 : 1] }[e.key];
+  if (K) return mv(...K);
+  if (e.key === "F2") { e.preventDefault(); return xsEdStart(key); }
+  if (e.key === "Delete" || e.key === "Backspace") { e.preventDefault(); return xsOp(key, "clear"); }
+  if (e.key.length === 1 && !xsRO(x)) { e.preventDefault(); xsEdStart(key, e.key); }
+  else if ((e.key === "Process" || e.isComposing) && !xsRO(x)) xsEdStart(key, "");
+});
+document.addEventListener("copy", (e) => { const key = XS_ACT; const x = XSG[key]; if (!x || x.ed || (document.activeElement && document.activeElement !== document.body)) return; const R = xsN(x.sel); e.clipboardData.setData("text/plain", xsRange(R.r0, R.r1).map((r) => xsRange(R.c0, R.c1).map((c) => xsDisp(x, r, c)).join("\t")).join("\n")); e.preventDefault(); toast("복사했어요"); });
+document.addEventListener("paste", (e) => {
+  const key = XS_ACT; const x = XSG[key]; if (!x || x.ed || xsRO(x) || (document.activeElement && document.activeElement !== document.body)) return; const txt = e.clipboardData.getData("text/plain"); if (!txt) return; e.preventDefault();
+  const rows = txt.replace(/\r/g, "").split("\n"); if (rows[rows.length - 1] === "") rows.pop(); const M = rows.map((r) => r.split("\t")); xsPush(x); const { r: r0, c: c0 } = x.a;
+  if (x.mode === "author") { while (x.labels.length < r0 + M.length) { x.labels.push("새 항목"); x.v.push(x.cols.map(() => "")); } const w = Math.max(...M.map((r) => r.length)); while (x.cols.length < c0 + w) { x.cols.push("새 열"); x.v.forEach((row) => row.push("")); } }
+  let n = 0; M.forEach((row, i) => row.forEach((v, j) => { const r = r0 + i, c = c0 + j; if (xsCan(x, r, c)) { x.v[r][c] = v.trim(); n++; } }));
+  x.sel = { r0, c0, r1: Math.min(x.labels.length - 1, r0 + M.length - 1), c1: Math.min(x.cols.length - 1, c0 + Math.max(...M.map((r) => r.length)) - 1) }; x.dirty = true; xsDraw(key); toast(`${n}칸을 붙여 넣었어요`);
+});
+
+// ── 기존 화면에 연결 ──
+const _xsYel = yellowN; yellowN = (s) => (s.yel ? s.yel.length : _xsYel(s));
+const _xsCS = cSheets;
+cSheets = function (q) {
+  const h = _xsCS(q); const pid = q.get("p") || "falcon"; const s = sheetOf(q.get("s")) || sheetsOf(pid)[0]; if (!s) return h;
+  const tab = S.shTab || (s.st === "draft" ? "edit" : "resp"); if (tab === "resp" && !["sent", "closed"].includes(s.st)) return h;
+  const a = h.indexOf('<div style="overflow:auto"><table class="t" style="font-size:12.5px">'); if (a < 0) return h; const END = "</tbody></table></div>"; const b = h.indexOf(END, a) + END.length;
+  const mode = tab === "edit" ? (s.st === "draft" ? "author" : "view") : tab === "ext" ? "ext" : "resp";
+  return (h.slice(0, a) + xsMount(`${mode}:${s.id}`, { sid: s.id, mode }) + h.slice(b)).replace('<div class="grid" style="grid-template-columns:230px minmax(0,1fr) 290px;gap:14px;align-items:start">', '<div class="grid xsgrid" style="grid-template-columns:210px minmax(0,1fr);gap:14px;align-items:start">');
+};
+const _xsSub = shSubmit;
+shSubmit = function (id) { const k = `author:${id}`; if (XSG[k]?.dirty) xsSave(k); return _xsSub(id); };
+const _xsRS = shRespSave;
+shRespSave = function (id, t, via) {
+  const key = via ? `ens:${id}:${t}` : `expert:${id}:${t}`; const x = XSG[key]; if (!x || !xsCont(key)) return _xsRS(id, t, via); if (x.ed) xsCommit(key);
+  const cells = {}, raw = {}; x.yel.forEach((k) => { const [r, c] = k.split("_").map(Number); const v = String(x.v[r]?.[c] ?? ""); if (v) { cells[k] = String(xsDisp(x, r, c)); if (v.startsWith("=")) raw[k] = v; } });
+  if (!Object.keys(cells).length) return toast("노란 칸을 하나 이상 채워 주세요");
+  S.shResp = S.shResp || {}; S.shResp[id] = { ...(S.shResp[id] || {}), [t]: { cells, raw, memo: x.me, fmt: x.fmt, at: "12/04", via } }; if ((S.shDraft || {})[id]) delete S.shDraft[id][t]; delete XSG[key];
+  save(); modal(""); render(); toast(via ? "회신을 저장했어요 · 응답 취합에 반영돼요" : `제출했어요 · 보상 ${won(myPay("sheet"))}`);
+};
+shRespInput = function (id, t) {
+  const r = rcpBy(sheetOf(id).p, t); delete XSG[`ens:${id}:${t}`];
+  modal(`<div class="between"><span class="h2">ENS 회신 입력 · ${esc(r.code)}</span><button class="btn sm ghost" onclick="modal('')">✕</button></div><span class="xs muted">외부 ENS 담당자가 메일로 보낸 회신을 노란 칸에 옮겨 적어요. 엑셀에서 복사해 Ctrl+V로 붙여 넣어도 돼요.</span><div style="max-width:min(900px,86vw);overflow:auto">${xsMount(`ens:${id}:${t}`, { sid: id, mode: "expert", t })}</div>
+  <div class="row" style="justify-content:flex-end;gap:6px"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="shRespSave('${id}','${t}','ENS 담당자 메일 회신')">저장</button></div>`);
+};
+eSheetsMine = function () {
+  const ss = sheetsOf().filter((s) => s.st === "sent" && s.to.includes("c1")); if (!ss.length) return "";
+  return `<div class="h2" style="margin:22px 0 10px">데이터 시트 요청</div><div class="col" style="gap:12px">${ss.map((s) => { const x = shResp(s.id).c1; const dr = ((S.shDraft || {})[s.id] || {}).c1;
+    return `<div class="card col" style="gap:8px"><div class="between"><div><b>${esc(s.title.replace(/^서면 후속 질문 · /, ""))}</b><div class="xs muted">${PROJECTS.find((p) => p.id === s.p).topic} · 고객 유형 · 투자사 (고객사명 비공개) · 마감 ${s.due}</div></div>${x ? `<span class="chip c-ok">제출 ${x.at}</span>` : `<span class="chip c-warn">${dr ? "임시 저장됨 · " : ""}제출 시 +${won(myPay("sheet"))}</span>`}</div>
+    <span class="small" style="line-height:1.6">${esc(s.guide)}</span>${x ? xsMount(`done:${s.id}:c1`, { sid: s.id, mode: "expertdone", t: "c1" }) : xsMount(`expert:${s.id}:c1`, { sid: s.id, mode: "expert", t: "c1" })}
+    ${x ? "" : `<div class="row" style="justify-content:flex-end;gap:6px"><button class="btn sm" onclick="xsSave('expert:${s.id}:c1')">💾 임시 저장</button><button class="btn sm primary" onclick="shRespSave('${s.id}','c1','')">제출</button></div>`}</div>`; }).join("")}</div>`;
+};
+const _xsAS = aSheets;
+aSheets = function () { return _xsAS().replace(/(<a class="btn sm" href="#\/client\/sheets\?p=\w+&s=([\w-]+)">시트 열기<\/a><\/div>)/g, (m, a, sid) => `${a}<details><summary class="xs" style="cursor:pointer;color:#1e46b8">표 미리보기 (수식 · 노란 칸 · 메모 포함)</summary>${xsMount(`view:${sid}`, { sid, mode: "view" })}</details>`); };
+shExport = function (id) {
+  const s = sheetOf(id); const live = XSG[`author:${id}`]?.dirty ? XSG[`author:${id}`] : xsBuild({ sid: id, mode: "view" });
+  const rows = [[s.title], [s.guide], [], ["구분", ...live.cols, "메모"]]; live.labels.forEach((l, r) => rows.push([l, ...live.cols.map((_, c) => { const d = xsDisp(live, r, c); return d === "" && live.yel.has(`${r}_${c}`) ? "(전문가 입력)" : d; }), live.ma[r] || ""]));
+  Object.entries(shResp(id)).forEach(([t, a]) => { rows.push([], [`응답 · ${rcpBy(s.p, t).code} · ${a.at}`, ...live.cols.map(() => ""), "전문가 메모"]); live.labels.forEach((l, r) => rows.push([l, ...live.cols.map((_, c) => { const k = `${r}_${c}`; return live.yel.has(k) ? (a.cells || {})[k] || "" : xsDisp(live, r, c); }), xsEM(id, t)[r] || ""])); });
+  const csv = "\ufeff" + rows.map((r) => r.map((c) => `"${String(c ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const el = document.createElement("a"); el.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" })); el.download = `데이터시트_${s.title}.csv`; el.click(); toast("시트 · 응답 · 메모를 엑셀(CSV)로 내려받았어요");
+};
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
