@@ -4246,6 +4246,7 @@ function v8Preview(open) {
   <button class="btn" style="align-self:flex-start" onclick="v8Preview()">닫기</button></div></div>`;
   document.body.appendChild(d);
 }
+if (v8inFrame) { const st2 = document.createElement("style"); st2.textContent = "#roles{display:none!important}"; document.head.appendChild(st2); }
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
