@@ -4161,6 +4161,92 @@ v8Route = function (path, seg, q) {
   return _v8Route(path, seg, q);
 };
 
+// ═════════════════════ V8 모바일 (설계안 8장: 하단 내비 · 1–2열 카드 · 표 → 카드 목록 · 전체 화면 상세 · 필터 바텀시트) ═════════════════════
+const V8M_CSS = `
+.v8mtop,.v8mbot,.v8fbt,.v8ov{display:none}
+@media(max-width:760px){
+  .adm{display:block}
+  .adm aside.side{position:fixed;top:0;left:0;bottom:0;width:82vw;max-width:320px;z-index:80;transform:translateX(-105%);transition:transform .2s;height:100vh}
+  body.v8nav .adm aside.side{transform:none}
+  body.v8nav .v8ov{display:block;position:fixed;inset:0;background:rgba(15,23,48,.35);z-index:79}
+  .v8mtop{display:flex;position:sticky;top:0;z-index:50;align-items:center;gap:10px;background:#0f1730;color:#fff;padding:10px 14px}
+  .v8mtop b{flex:1;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .v8mtop button{background:transparent;border:0;color:#fff;font-size:19px;padding:2px 4px;cursor:pointer}
+  .v8mbot{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:60;background:#fff;border-top:1px solid var(--line);padding:4px 0 calc(4px + env(safe-area-inset-bottom))}
+  .v8mbot a{display:flex;flex-direction:column;align-items:center;gap:1px;font-size:10.5px;color:var(--muted);padding:4px 0;position:relative}
+  .v8mbot a i{font-style:normal;font-size:18px}
+  .v8mbot a.on{color:var(--brand);font-weight:700}
+  .v8mbot a .badge-n{position:absolute;top:0;right:22%}
+  .adm main .wrap{padding:12px 12px 90px}
+  .adm main .h1{font-size:19px}
+  .adm main .grid{grid-template-columns:1fr!important}
+  .adm main .grid:has(> .kpi),.adm main .grid:has(> a.card.tight),.adm main .grid:has(> button.card),.adm main .grid:has(> div.card.tight:only-child) {grid-template-columns:1fr 1fr!important}
+  .adm main .grid:has(> a.col),.adm main .grid:has(> details){grid-template-columns:1fr 1fr!important}
+  .adm main .grid:has(> button.card){grid-template-columns:repeat(5,1fr)!important;gap:4px!important}.adm main .grid > button.card{padding:5px 4px!important;text-align:center!important}.adm main .grid > button.card b{font-size:15px!important}.adm main .grid > button.card .xs{font-size:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .adm main table.t:not(.v8keep) td{flex-wrap:wrap;white-space:normal!important;overflow-wrap:anywhere}
+  .kpi{padding:10px 12px}.kpi .v{font-size:17px}
+  .adm main .between{flex-wrap:wrap;gap:6px}
+  .adm main .row{flex-wrap:wrap}
+  .tabs{display:flex;overflow-x:auto;max-width:100%;flex-wrap:nowrap}.tabs button,.tabs a{white-space:nowrap;padding:6px 10px}
+  .adm main table.t:not(.v8keep) thead{display:none}
+  .adm main table.t:not(.v8keep),.adm main table.t:not(.v8keep) tbody{display:block;width:100%}
+  .adm main table.t:not(.v8keep) tr{display:block;border:1px solid var(--line);border-radius:12px;margin:8px 0;padding:8px 10px;background:#fff}
+  .adm main table.t:not(.v8keep) td{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;border:0;padding:3px 0;text-align:right!important;width:auto!important}
+  .adm main table.t:not(.v8keep) td:empty{display:none}
+  .adm main table.t:not(.v8keep) td[data-label]::before{content:attr(data-label);color:var(--muted);font-size:11px;text-align:left;flex:none;max-width:42%}
+  .adm main table.t:not(.v8keep) td:first-child{justify-content:flex-start;text-align:left!important;font-weight:600}
+  .adm main table.t:not(.v8keep) td:first-child::before{display:none}
+  .adm main .card[style*="overflow"]{overflow:visible!important}
+  .adm main .card[style*="padding:0"]{background:transparent;border:0;box-shadow:none}
+  #v7d aside{width:100vw!important;padding:14px!important}
+  .modal-bg{padding:0;align-items:end}.modal{border-radius:16px 16px 0 0;max-height:92vh}
+  .v8fbt{display:inline-flex;margin-bottom:8px}
+  .v8fb{display:none!important}
+  .v8fb.open{display:flex!important;position:fixed;left:0;right:0;bottom:0;z-index:85;max-height:78vh;overflow:auto;border-radius:16px 16px 0 0;box-shadow:0 -10px 30px rgba(0,0,0,.2);background:#fff!important;padding:16px!important}
+  .v8fb.open select,.v8fb.open input{width:100%!important}
+  .v8fb .v8fbc{display:flex!important}
+  #roles{bottom:70px;right:8px;font-size:11px;transform:scale(.9);transform-origin:right bottom}
+  .v8mprev{display:none!important}
+}
+.v8fbc{display:none}
+`;
+(() => { const st = document.createElement("style"); st.textContent = V8M_CSS; document.head.appendChild(st); })();
+const v8inFrame = (() => { try { return window.self !== window.top; } catch (e) { return true; } })();
+// 표 → 카드: 머리글을 각 칸 라벨로
+function v8label() { document.querySelectorAll(".adm main table.t").forEach((t) => { const hs = [...t.querySelectorAll("thead th")].map((th) => th.innerText.trim()); if (!hs.length) { t.classList.add("v8keep-nohead"); return; } t.querySelectorAll("tbody tr").forEach((tr) => [...tr.children].forEach((td, i) => { if (hs[i] && !td.hasAttribute("data-label")) td.setAttribute("data-label", hs[i]); })); }); }
+new MutationObserver(() => { clearTimeout(v8label.t); v8label.t = setTimeout(v8label, 10); }).observe(document.getElementById("app"), { childList: true, subtree: false });
+// 필터 바 → 모바일 바텀시트
+const _v8Bar = v7Bar;
+v7Bar = function (page, defs, extra) {
+  const f = v7f(page); const n = defs.filter(([k]) => f[k]).length; const id = "fb-" + page;
+  return `<button class="btn sm v8fbt" onclick="document.getElementById('${id}').classList.add('open')">⚙ 필터 · 보기${n ? ` (${n})` : ""}</button>` + _v8Bar(page, defs, extra).replace('<div class="card tight col"', `<div id="${id}" class="card tight col v8fb"`).replace('<b class="xs muted" style="margin-right:2px">필터</b>', `<div class="v8fbc between" style="width:100%;margin-bottom:6px"><b>필터 · 저장된 보기</b><button class="btn sm" onclick="document.getElementById('${id}').classList.remove('open')">닫기</button></div><b class="xs muted" style="margin-right:2px">필터</b>`);
+};
+// 상단 바 · 하단 내비 · 모바일 미리보기 버튼
+const V8M_NAV = [["/admin", "🏠", "할 일"], ["/admin/projects", "📁", "프로젝트"], ["/admin/calendar", "📅", "캘린더"], ["/admin/settle", "💰", "정산"], ["menu", "☰", "메뉴"]];
+const _v8shell = shellAdmin;
+shellAdmin = function (path, body) {
+  const b = v6Badges(); const cur = V6_ALIAS[path] || path; const all = ANAV.flatMap((g) => g.items);
+  const it = all.find(([h]) => h === cur) || all.filter(([h]) => h !== "/admin" && cur.startsWith(h + "/")).pop() || ["", "관리자"];
+  const grp = (h) => (h === "/admin" ? cur === "/admin" : h === "/admin/settle" ? ANAV.find((g) => g.t === "정산").items.some(([x]) => cur === x || cur.startsWith(x + "/")) : cur === h || cur.startsWith(h + "/"));
+  const top = `<div class="v8mtop"><button onclick="document.body.classList.add('v8nav')" aria-label="메뉴">☰</button><b>${it[1]}</b><button onclick="v7SearchOpen()" aria-label="검색">🔍</button></div>`;
+  const bot = `<nav class="v8mbot">${V8M_NAV.map(([h, ic, l]) => h === "menu" ? `<a onclick="document.body.classList.add('v8nav')"><i>${ic}</i>${l}</a>` : `<a href="#${h}" class="${grp(h) ? "on" : ""}"><i>${ic}</i>${l}${h === "/admin" && b["/admin"] ? `<span class="badge-n">${b["/admin"]}</span>` : ""}</a>`).join("")}</nav><div class="v8ov" onclick="document.body.classList.remove('v8nav')"></div>`;
+  const prev = v8inFrame ? "" : `<button class="v8mprev" onclick="v8Preview()" style="margin:0 8px 12px;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.06);color:#c9cfdb;font-size:12px;cursor:pointer;width:calc(100% - 16px)">📱 모바일 미리보기</button>`;
+  return _v8shell(path, body).replace('<div class="adm">', `<div class="adm">${top}`).replace(`${LOGO("관리자", true)}</div>`, `${LOGO("관리자", true)}</div>${prev}`).replace(/<\/div>$/, `${bot}</div>`);
+};
+window.addEventListener("hashchange", () => document.body.classList.remove("v8nav"));
+// 모바일 미리보기 (PC에서 휴대폰 화면 크기로 같은 페이지를 띄움)
+function v8Preview(open) {
+  let d = document.getElementById("v8pv"); if (d) { d.remove(); return; }
+  d = document.createElement("div"); d.id = "v8pv";
+  const src = location.href.split("#")[0].replace(/\?.*$/, "") + location.hash;
+  d.innerHTML = `<div style="position:fixed;inset:0;background:rgba(15,23,48,.55);z-index:200;display:flex;align-items:center;justify-content:center;gap:28px" onclick="if(event.target===this)v8Preview()">
+  <div style="width:390px;height:min(820px,92vh);border-radius:44px;background:#111;padding:12px;box-shadow:0 30px 80px rgba(0,0,0,.45);position:relative"><div style="position:absolute;top:18px;left:50%;transform:translateX(-50%);width:96px;height:22px;border-radius:12px;background:#000;z-index:2"></div><iframe id="v8pvf" src="${src}" style="width:100%;height:100%;border:0;border-radius:34px;background:#fff"></iframe></div>
+  <div class="col" style="gap:10px;color:#fff;max-width:260px"><b style="font-size:18px">📱 모바일 미리보기</b><span class="small" style="opacity:.85">휴대폰(390px) 화면입니다. 그대로 눌러 쓸 수 있고, 데이터는 PC 화면과 같습니다.</span><span class="xs" style="opacity:.7">· 하단 내비: 할 일 · 프로젝트 · 캘린더 · 정산 · 메뉴<br>· 표는 카드 목록으로, 상세는 전체 화면으로<br>· 필터는 '⚙ 필터 · 보기' 바텀시트로</span>
+  <div class="row" style="gap:6px;flex-wrap:wrap">${[["/admin", "할 일"], ["/admin/settle", "정산 대시보드"], ["/admin/ap", "전문가 지급"], ["/admin/ar", "청구 · 수납"], ["/admin/calendar", "캘린더"]].map(([h, l]) => `<button class="btn sm" onclick="document.getElementById('v8pvf').contentWindow.location.hash='${h}'">${l}</button>`).join("")}</div>
+  <button class="btn" style="align-self:flex-start" onclick="v8Preview()">닫기</button></div></div>`;
+  document.body.appendChild(d);
+}
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
