@@ -5239,6 +5239,135 @@ v11Route = function (role, path, seg, q) {
   return _v12R11(role, path, seg, q);
 };
 
+// ═════════════ V12 추가: 프로젝트별 일정 · 전문가 기고 카드 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v12art{background:#fff;border:1px solid #e5e8eb;border-radius:16px;padding:18px 20px;margin-bottom:12px;color:#191f28}
+.v12art .who{display:flex;gap:12px;align-items:flex-start;padding-bottom:14px;border-bottom:1px solid #eceef1}
+.v12art .pic{flex:none;width:44px;height:44px;border-radius:50%;background:#f2f4f6;display:flex;align-items:center;justify-content:center}
+.v12art .nm{font-weight:700;font-size:16px}.v12art .hd{font-size:13px;color:#6b7684;margin-top:2px}
+.v12art .tg{display:inline-block;background:#f2f4f6;color:#4e5968;border-radius:8px;padding:2px 8px;font-size:12px;margin:6px 4px 0 0}
+.v12art .ti{font-size:18px;font-weight:800;margin:16px 0 8px;line-height:1.4;cursor:pointer}
+.v12art .pv{font-size:14px;color:#6b7684;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;cursor:pointer}
+.v12art .stat{font-size:13px;color:#6b7684;margin:12px 0 14px}
+.v12art .bt{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.v12art .bt button{border:1px solid #d1d6db;background:#fff;border-radius:10px;padding:11px;font-size:14px;cursor:pointer;color:#191f28}
+.v12art .bt button.b2{background:#f2f4f6;border-color:#d1d6db}
+.v12art .bt button:hover{border-color:#1e46b8;color:#1e46b8}
+.v12pmon{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:1px solid #eceef1;border-radius:12px;overflow:hidden}
+.v12pmon>div{min-height:92px;padding:4px 5px;border-right:1px solid #eceef1;border-bottom:1px solid #eceef1;font-size:12px}
+.v12pmon>div.h{min-height:0;background:#f7f8fa;font-weight:700;text-align:center;padding:6px}
+.v12ev{display:block;font-size:11.5px;line-height:1.35;padding:2px 5px;margin-top:2px;border-radius:4px;cursor:pointer;color:#191f28;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.v12art .bt{grid-template-columns:1fr}.v12pmon>div{min-height:58px;padding:2px}.v12ev{font-size:0;height:6px;padding:0}}
+`; document.head.appendChild(st); })();
+
+// ── 1) 프로젝트별 일정 ──
+const V12_PIC = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#191f28" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg>`;
+const v12ymd = (d) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+function v12CalView(key, ev, icDate, open) {
+  const v = v12s(); v.pcal = v.pcal || {}; const c = (v.pcal[key] = v.pcal[key] || { v: "month", y: 2026, m: 11 });
+  const dd = icDate ? Math.ceil((icDate - V6_TD) / 86400000) : null;
+  const up = ev.filter((e) => e.d >= V6_TD && e.ty !== "ic" && !e.nod); const nx = up[0];
+  const head = `<div class="v10k" style="margin-bottom:12px">${[["IC 마감", icDate ? `${icDate.getMonth() + 1}/${icDate.getDate()}` : "—", dd !== null ? `D-${dd}` : "", dd !== null && dd <= 21 ? "#b42318" : ""], ["다가오는 일정", `${up.length}건`, nx ? `다음: ${nx.d.getMonth() + 1}/${nx.d.getDate()} ${nx.t || ""}` : "없어요"], ["완료", `${ev.filter((e) => e.st === "done").length}건`, ""], ["일정 미정", `${ev.filter((e) => e.nod).length}건`, "조율 중"]].map(([l, x, s, col]) => `<div class="v9c" style="margin:0;padding:10px 12px"><div class="xs muted">${l}</div><b style="font-size:18px;color:${col || "#191f28"}">${x}</b><div class="xs muted">${s}</div></div>`).join("")}</div>`;
+  const set = (js) => `const c=v12s().pcal['${key}'];${js};save();render()`;
+  const ctl = `<div class="v9row v9sp" style="margin-bottom:10px;flex-wrap:wrap;gap:6px"><div class="v12views" style="margin:0">${[["month", "📅 월"], ["list", "☰ 목록"]].map(([k, l]) => `<a class="${c.v === k ? "on" : ""}" style="cursor:pointer" onclick="${set(`c.v='${k}'`)}">${l}</a>`).join("")}</div>${c.v === "month" ? `<span class="v9row" style="gap:6px"><button class="v9btn sm" onclick="${set("c.m--;if(c.m<0){c.m=11;c.y--}")}">‹</button><b>${c.y}년 ${c.m + 1}월</b><button class="v9btn sm" onclick="${set("c.m++;if(c.m>11){c.m=0;c.y++}")}">›</button><button class="v9btn sm" onclick="${set("c.y=2026;c.m=11")}">오늘</button></span>` : ""}<span class="xs muted">${Object.entries(V6_ET).filter(([k]) => ev.some((e) => e.ty === k)).map(([k, [l, col]]) => `<span style="color:${col}">■</span> ${l}`).join(" · ")}</span></div>`;
+  const chip = (e, i) => `<a class="v12ev" title="${esc(e.title)}" style="border-left:3px solid ${V6_ET[e.ty][1]};background:${e.st === "done" ? "#f3f4f6" : V6_ET[e.ty][1] + "18"};${e.st === "done" ? "color:#8b95a1" : ""}" onclick="${open}${i})">${e.t ? e.t + " " : ""}${esc(e.title)}</a>`;
+  let body;
+  if (c.v === "list") {
+    const L = ev.filter((e) => !e.nod);
+    body = `<div class="v9c" style="padding:2px 10px"><table class="v10tbl"><tbody>${L.map((e) => { const i = ev.indexOf(e); return `<tr class="click" onclick="${open}${i})" style="${e.d < V6_TD ? "opacity:.6" : ""}"><td style="width:96px"><b class="small">${e.d.getMonth() + 1}/${e.d.getDate()} (${V6_WD[e.d.getDay()]})</b><div class="xs muted">${e.t || ""}</div></td><td><span class="v9pill" style="background:${V6_ET[e.ty][1]}18;color:${V6_ET[e.ty][1]}">${V6_ET[e.ty][0]}</span></td><td class="small"><b>${esc(e.title)}</b>${e.sub ? `<div class="xs muted">${esc(e.sub)}</div>` : ""}</td><td class="small" style="text-align:right">${e.st === "done" ? "완료" : e.ty === "ic" ? `<b style="color:#b42318">D-${Math.ceil((e.d - V6_TD) / 86400000)}</b>` : "예정"}</td></tr>`; }).join("")}${ev.filter((e) => e.nod).map((e) => `<tr class="click" onclick="${open}${ev.indexOf(e)})"><td><b class="small" style="color:#b25a0b">미정</b></td><td><span class="v9pill o">${V6_ET[e.ty][0]}</span></td><td class="small"><b>${esc(e.title)}</b><div class="xs muted">일정 조율 중</div></td><td></td></tr>`).join("")}</tbody></table></div>`;
+  } else {
+    const first = new Date(c.y, c.m, 1); const st = new Date(first); st.setDate(1 - first.getDay()); const n = Math.ceil((first.getDay() + new Date(c.y, c.m + 1, 0).getDate()) / 7) * 7;
+    body = `<div class="v12pmon">${V6_WD.map((w, i) => `<div class="h" style="${i === 0 ? "color:#b42318" : ""}">${w}</div>`).join("")}${[...Array(n)].map((_, k) => { const d = new Date(st); d.setDate(st.getDate() + k); const inM = d.getMonth() === c.m; const today = v12ymd(d) === v12ymd(V6_TD); const es = ev.filter((e) => !e.nod && v12ymd(e.d) === v12ymd(d)); return `<div style="${inM ? "" : "background:#fafbfc;opacity:.5"}${today ? ";background:#eef3ff" : ""}"><span style="font-weight:700;${today ? "color:#1e46b8" : ""}">${d.getDate()}</span>${es.slice(0, 3).map((e) => chip(e, ev.indexOf(e))).join("")}${es.length > 3 ? `<div class="xs muted">+${es.length - 3}</div>` : ""}</div>`; }).join("")}</div>`;
+  }
+  return head + ctl + body;
+}
+// 관리자
+V6_PTABS.splice(1, 0, ["sched", "일정"]);
+function v12AdmPrjEv(id) {
+  const c = v6s().cal; const f = c.f; c.f = { types: [] }; let ev; try { ev = v6Events().filter((e) => String(e.pid) === String(id) && e.ty !== "pay"); } finally { c.f = f; }
+  ENGS().filter((g) => g.pid === Number(id) && !g.at && g.resp !== "declined").forEach((g) => ev.push({ d: V6_TD, t: "", ty: g.svc === "advisory" ? "adv" : g.svc === "research" ? "res" : "int", title: `${g.alias} · ${SVC[g.svc].ko}`, sub: exOf(g.eid)?.name || "", st: "plan", nod: 1, go: g.svc === "interview" ? `/admin/interviews/${g.id}` : `/admin/projects/${id}?tab=iv` }));
+  return ev.map((e) => ({ ...e, title: e.ty === "ic" ? "IC (투자심의)" : e.title.replace(/^[A-Za-z]+ · /, ""), sub: e.sub || e.who || "" }));
+}
+function v12AdmSched(id) {
+  const p = v6prj(id); const k = Object.keys(P_IC).find((x) => v6prjOfProto(x)?.id === p?.id); const ic = k ? new Date(P_IC[k]) : null;
+  return `<div class="v9row v9sp" style="margin:4px 0 10px"><b>${p?.name} 일정</b><span class="xs muted">이 프로젝트의 인터뷰 · 현장 자문 · 리서치 · 시트 마감 · IC만 보여요 · <a href="#/admin/calendar" style="color:#1e46b8">전체 운영 캘린더 →</a></span></div>` + v12CalView("a" + id, v12AdmPrjEv(id), ic, `v12AdmOpen(${Number(id)},`);
+}
+function v12AdmOpen(id, i) { const e = v12AdmPrjEv(id)[i]; if (e?.go) go(e.go); }
+const _v12tabs = aProjectTabs;
+aProjectTabs = function (id, q) { const h = _v12tabs(id, q); return q.get("tab") === "sched" ? h + v12AdmSched(id) : h; };
+// 고객
+function v12CliPrjEv(pid) {
+  const ev = [];
+  WORK.filter((w) => w.p === pid && w.st !== "declined").forEach((w, i) => { const d = v6date(w.at); const ty = w.svc === "advisory" ? "adv" : w.svc === "research" ? "res" : "int"; ev.push({ d: d ? d.d : V6_TD, t: d ? d.t : "", ty, title: `${w.a} · ${SVC[w.svc]?.ko || ""}`, sub: w.label, st: w.st === "done" ? "done" : "plan", nod: !d, w }); });
+  if (P_IC[pid]) ev.push({ d: new Date(P_IC[pid]), t: "", ty: "ic", title: "IC (투자심의)", sub: "", st: "plan" });
+  return ev.sort((a, b) => a.d - b.d || (a.t || "99").localeCompare(b.t || "99"));
+}
+function v12CliOpen(pid, i) {
+  const e = v12CliPrjEv(pid)[i]; if (!e) return; const pp = PROJECTS.find((p) => p.id === pid); const w = e.w;
+  if (!w) return modal(`<div class="h2">IC (투자심의) · ${e.d.getMonth() + 1}/${e.d.getDate()}</div><p class="small muted" style="margin-top:6px">IC 전까지 남은 인터뷰와 노트를 확인하세요.</p><div class="row" style="justify-content:flex-end;margin-top:12px"><button class="v9btn" onclick="modal('')">닫기</button></div>`);
+  const room = `${esc(pp?.name || "")} · ${w.a} 인터뷰`;
+  const acts = w.st === "done" ? (w.note ? `<button class="v9btn p" onclick="modal('');go('/client/notes/${w.note}')">인터뷰 노트 보기</button>` : `<button class="v9btn" onclick="modal('');toast('노트를 정리하고 있어요 · 공개되면 알려 드려요')">노트 준비 중</button>`) : e.nod ? `<button class="v9btn p" onclick="modal('');toast('매니저가 가능한 시간을 받는 중이에요 · 정해지면 알려 드려요')">일정 조율 중</button>` : `<button class="v9btn" onclick="modal('');enterRoom('${room}');v11s().room.tab='prep'">준비 자료 보기</button><button class="v9btn" onclick="v12Resched()">일정 변경</button><button class="v9btn p" onclick="modal('');v11s().room.tab='prep';enterRoom('${room}')">입장하기</button>`;
+  modal(`<div class="h2">${esc(e.title)}</div><div class="small muted" style="margin-top:4px">${e.nod ? "일정 조율 중" : `${e.d.getMonth() + 1}/${e.d.getDate()} (${V6_WD[e.d.getDay()]}) ${e.t || ""}`} · ${esc(e.sub || "")}</div><div class="row" style="justify-content:flex-end;gap:6px;margin-top:16px;flex-wrap:wrap"><button class="v9btn" onclick="modal('')">닫기</button>${acts}</div>`);
+}
+const _v12cpt = cProjectTabs;
+cProjectTabs = function (id) {
+  const tab = projQ().get("tab"); let h = _v12cpt(id); const bar = '<div class="tabs" style="margin-bottom:14px">'; const k = h.indexOf(bar); if (k < 0) return h;
+  const end = h.indexOf("</div>", k) + 6; const link = `<a class="${tab === "sched" ? "on" : ""}" href="#/client/projects/${id}?tab=sched">📅 일정</a>`;
+  const barHtml = h.slice(k, end).replace(/(<a class="[^"]*" href="#\/client\/projects\/[^"?]*\?tab=angles")/, link + "$1");
+  if (tab !== "sched") return h.slice(0, k) + barHtml + h.slice(end);
+  const pp = PROJECTS.find((p) => p.id === id);
+  return h.slice(0, k) + barHtml + `<div class="xs muted" style="margin-bottom:10px">${pp?.name || ""}의 인터뷰 · 현장 자문 · 리서치 납품 · IC 일정이에요. 일정을 누르면 준비 자료 · 입장 · 일정 변경을 할 수 있어요.</div>` + v12CalView("c" + id, v12CliPrjEv(id), P_IC[id] ? new Date(P_IC[id]) : null, `v12CliOpen('${id}',`);
+};
+
+// ── 2) 전문가 기고 카드 ──
+const v12years = (e) => { const ys = (DB.C[e.id] || []).map((c) => Number(String(c[4]).slice(0, 4))).filter(Boolean); return ys.length ? 2026 - Math.min(...ys) : 15 + (e.id % 12); };
+const v12mask = (e) => `${e.name[0]}○○`;
+const v12plain = (p) => (V9_BODY[p.id] || "").replace(/<h3>[\s\S]*?<\/h3>/g, " ").replace(/<table>[\s\S]*?<\/table>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+function v12ArtCard(p, ctx) {
+  const e = exOf(p.eid); const n = v9posts().filter((x) => x.eid === p.eid && x.st === "pub").length + 4 + (e.id % 5);
+  const pv = (v12plain(p) || p.sum.join(" ")).slice(0, 140);
+  const open = ctx === "client" ? `go('/client/insight/${p.id}')` : `go('/insight/${p.id}')`;
+  return `<div class="v12art"><div class="who"><div class="pic">${V12_PIC}</div><div style="min-width:0"><div class="nm">${v12mask(e)} 전문가</div><div class="hd">${esc(e.head.replace(/ · .*$/, ""))} ${esc((e.head.match(/· (.*)$/) || [, ""])[1].replace(/^.*?(\S+)$/, "$1"))} · 업계 경력 ${v12years(e)}년</div><div>${[p.ind, ...String(e.kw || "").split(", ").slice(0, 2)].map((t) => `<span class="tg">${esc(t)}</span>`).join("")}</div></div></div>
+  <div class="ti" onclick="${open}">${esc(p.title)}</div><div class="pv" onclick="${open}">${esc(pv)}…</div>
+  <div class="stat">조회 ${p.read.toLocaleString()} · 저장 ${Math.round(p.read * 0.073)} · 기고글 ${n}편</div>
+  <div class="bt"><button onclick="event.stopPropagation();go('/client/find/${e.id}')">전문가 프로필 보기</button><button class="b2" onclick="event.stopPropagation();${ctx === "client" ? `v12AskFrom(${e.id})` : `v12Consult(${e.id},'${p.id}')`}">인터뷰·자문 요청</button></div></div>`;
+}
+function v12AskFrom(eid) { go(`/client/find/${eid}`); setTimeout(() => { const b = document.getElementById("v12book"); if (b) { b.scrollIntoView({ block: "center" }); b.style.boxShadow = "0 0 0 3px #1e46b8"; setTimeout(() => (b.style.boxShadow = ""), 1600); } }, 120); }
+function v12Consult(eid, pid) {
+  const e = exOf(eid); const p = V9_POSTS.find((x) => x.id === pid);
+  modal(`<div class="h2">인터뷰 · 자문 상담 요청</div><p class="small muted" style="margin:4px 0 12px">${v12mask(e)} 전문가 · "${esc(p?.title.slice(0, 26) || "")}…"<br>Expert X 고객이 아니어도 괜찮아요. 담당 매니저가 1영업일 안에 연락드려요.</p>
+  <label class="f small">이름<input id="v12c1" class="input" placeholder="홍길동"></label><label class="f small">회사 · 부서<input id="v12c2" class="input" placeholder="가상 PE 투자팀"></label><label class="f small">업무 이메일<input id="v12c3" class="input" placeholder="name@company.com"></label><label class="f small">궁금한 내용<textarea id="v12c4" class="input" rows="3" placeholder="예: 양극재 장기계약 비중과 가격 연동 구조를 듣고 싶어요"></textarea></label>
+  <label class="small" style="display:flex;gap:6px;margin-top:8px"><input type="checkbox" id="v12c5"> 개인정보 수집 · 이용에 동의해요 (상담 목적, 1년 보관)</label>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:14px"><button class="v9btn" onclick="modal('')">취소</button><button class="v9btn p" onclick="v12ConsultDo(${eid})">상담 요청하기</button></div>
+  <div class="xs muted" style="margin-top:8px;text-align:right">이미 고객이신가요? <a style="color:#1e46b8;cursor:pointer" onclick="modal('');v12AskFrom(${eid})">로그인하고 바로 시간 고르기</a></div>`);
+}
+function v12ConsultDo(eid) { const g = (i) => document.getElementById("v12c" + i); if (!g(1).value.trim() || !g(3).value.includes("@")) return toast("이름과 이메일을 적어 주세요"); if (!g(5).checked) return toast("개인정보 수집에 동의해 주세요"); v12s().req.unshift({ code: anonCode(exOf(eid)), eid, svc: "외부 상담 요청 (Insight)", slot: "", prj: `${g(2).value || "회사 미기재"} · ${g(1).value}`, at: "12/04" }); save(); modal(`<div style="text-align:center;padding:10px 0"><div style="font-size:44px">📨</div><div class="v9t" style="font-size:19px;margin-top:6px">상담 요청을 보냈어요</div><div class="v9s" style="margin-top:4px">${esc(g(3).value)}로 1영업일 안에 연락드릴게요.</div><button class="v9btn p" style="margin-top:14px" onclick="modal('')">확인</button></div>`); }
+
+// Insight 목록 · 글 아래
+const _v12ins = v9Insight;
+v9Insight = function (seg) {
+  const h = _v12ins(seg); const pub = v9posts().filter((p) => p.st === "pub");
+  if (!seg[2]) return h.replace(/<a class="v9c" href="#\/insight\/(p\d+)"[\s\S]*?<\/a>/g, (m, id) => { const p = pub.find((x) => x.id === id); return p ? v12ArtCard(p, "public") : m; });
+  const p = v9posts().find((x) => x.id === seg[2]); if (!p) return h; const more = pub.filter((x) => x.id !== p.id);
+  const tail = `<div style="margin-top:18px"><div class="v9sec" style="margin-top:0">이 글을 쓴 전문가</div>${v12ArtCard(p, "public")}${more.length ? `<div class="v9sec">다른 기고</div>${more.map((x) => v12ArtCard(x, "public")).join("")}` : ""}</div>`;
+  const k = h.lastIndexOf("</div></div></div></div></div>"); return k < 0 ? h + tail : h.slice(0, k) + "</div></div></div>" + tail + "</div></div>";
+};
+// 고객 홈 추천 인사이트 · 고객용 글 보기
+const _v12cTop2 = v11cTop;
+v11cTop = function () { const pub = v9posts().filter((p) => p.st === "pub"); return _v12cTop2() + (pub.length ? `<div class="v9row v9sp" style="margin:4px 0 8px"><b>추천 인사이트</b><span class="xs muted">진행 중인 프로젝트와 관련된 전문가 기고예요</span></div><div class="v9g2" style="margin-bottom:16px">${pub.map((p) => v12ArtCard(p, "client")).join("")}</div>` : ""); };
+function v12CliArticle(id) { const h = v9Insight(["", "insight", id]); const a = h.indexOf('<div class="v9art">'); return `<a class="v9s" href="#/client">‹ 홈</a>` + (a < 0 ? h : h.slice(a)).replace(/<a class="v9s" href="#\/insight">‹ Insight 목록<\/a>/, "").replace(/<button class="v9btn sm p" onclick="toast\([^"]*\)">이 전문가와 인터뷰 요청<\/button>/, (m) => m.replace(/onclick="[^"]*"/, `onclick="v12AskFrom(${V9_POSTS.find((x) => x.id === id)?.eid})"`)).replace(/onclick="event\.stopPropagation\(\);v12Consult\((\d+),'[^']*'\)"/g, 'onclick="event.stopPropagation();v12AskFrom($1)"').replace(/go\('\/insight\//g, "go('/client/insight/"); }
+// 전문가 상세: 기고 목록 · 기고 저자 허용 · 신청 박스 id
+const _v12fd = v12FindDetail;
+v12FindDetail = function (id) {
+  const e = exOf(Number(id)); const posts = e ? v9posts().filter((p) => p.eid === e.id && p.st === "pub") : [];
+  let h; if (e && e.stage < 5 && posts.length) { const s0 = e.stage; e.stage = 5; try { h = _v12fd(id); } finally { e.stage = s0; } } else h = _v12fd(id);
+  h = h.replace('<div class="v9c" style="position:sticky;top:12px">', '<div class="v9c" id="v12book" style="position:sticky;top:12px;transition:box-shadow .2s">');
+  if (!posts.length) return h;
+  return h.replace('<div class="v9c"><b>고객 후기</b>', `<div class="v9c"><b>기고 ${posts.length}편</b>${posts.map((p) => `<a href="#/client/insight/${p.id}" style="display:block;color:inherit;padding:10px 0;border-bottom:1px solid #f2f4f6"><div class="xs muted">${p.issue} · ${p.ind} · 조회 ${p.read.toLocaleString()}</div><b class="small">${esc(p.title)}</b></a>`).join("")}</div><div class="v9c"><b>고객 후기</b>`);
+};
+const _v12R11b = v11Route;
+v11Route = function (role, path, seg, q) { if (role === "client" && seg[2] === "insight" && seg[3]) return v12CliArticle(seg[3]); return _v12R11b(role, path, seg, q); };
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
