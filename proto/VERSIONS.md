@@ -15,4 +15,5 @@
 - 새 버전: 직전 버전에 Tag `proto-v<N>` → `proto/v<N+1>/index.html`로 복사 → 저장소 키와 `<title>`만 바꿈.
 - `proto/index.html`, `proto/v1/`, `proto/v2/`, `proto/v3/`는 더 이상 고치지 않습니다.
 | V9.0 (관리자 + 고객 결제 + Insight) | https://yjko1106.github.io/expertx-demo/proto/v9/ | `proto/v9/index.html` | Flex식 심플 UX: 탭 5개(홈·프로젝트·전문가·결재·정산), 결재함 통합, 정산 단계 카드, 고객 결제 페이지(/pay), 기고 Insight(/insight) · 보존 · Tag `proto-v9.0` |
-| V10.0 (관리자 9개 메뉴) | https://yjko1106.github.io/expertx-demo/proto/v10/ | `proto/v10/index.html` | 메뉴 9개(대시보드·프로젝트·전문가·고객사·지식·정산·성과 분석·컴플라이언스·시스템 설정) 아코디언 + 하위 칩, 신규: 검증·심사, 고객사 4종, 성과 분석 5종, 보안·개인정보, 감사 이력, 알림 설정 · 개발 중 |
+| V10.0 (관리자 9개 메뉴) | https://yjko1106.github.io/expertx-demo/proto/v10/ | `proto/v10/index.html` | 메뉴 9개(대시보드·프로젝트·전문가·고객사·지식·정산·성과 분석·컴플라이언스·시스템 설정) 아코디언 + 하위 칩, 신규: 검증·심사, 고객사 4종, 성과 분석 5종, 보안·개인정보, 감사 이력, 알림 설정 · 보존 · Tag `proto-v10.0` |
+| V11.0 (관리자 + 고객사 + 전문가) | https://yjko1106.github.io/expertx-demo/proto/v11/ | `proto/v11/index.html` | V10 관리자 + 고객·전문가 화면을 같은 심플 UX로 재연결(12/08 미팅 누락분): 인터뷰 룸 준비 자료, 고객 인터뷰별 보기·청구/결제, 고객 화면 실명 숨김·풀 비공개, 전문가 수익·정산·커리어 · 개발 중 |
