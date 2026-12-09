@@ -4896,7 +4896,7 @@ function v11Route(role, path, seg, q) {
   }
   return "";
 }
-const v11RoleLinks = (role, seg) => `<a href="#/admin" class="${role === "admin" ? "on" : ""}">관리자</a><a href="#/client" class="${role === "client" ? "on" : ""}">고객사</a><a href="#/expert" class="${role === "expert" ? "on" : ""}">전문가</a><a href="#/pay" class="${seg?.[1] === "pay" ? "on" : ""}">결제</a><a href="#/insight" class="${seg?.[1] === "insight" ? "on" : ""}">Insight</a>`;
+let v11RoleLinks = (role, seg) => `<a href="#/admin" class="${role === "admin" ? "on" : ""}">관리자</a><a href="#/client" class="${role === "client" ? "on" : ""}">고객사</a><a href="#/expert" class="${role === "expert" ? "on" : ""}">전문가</a><a href="#/pay" class="${seg?.[1] === "pay" ? "on" : ""}">결제</a><a href="#/insight" class="${seg?.[1] === "insight" ? "on" : ""}">Insight</a>`;
 
 // ═════════════════════ V12 · Linear + Attio + Stripe + Toss 벤치마킹 ═════════════════════
 const V12_CSS = `
@@ -5902,6 +5902,10 @@ function v12MonoIcons(root) {
   (root || document).querySelectorAll(".v10ic>button, .v10ic>a, .v12tb>a, .v12tb>button, .v8mtop button, .v8mtop a, #roles a, .v9foot a, aside button.v9btn, .v12views a").forEach((b) => { if (b.dataset.m) return; const n = [...b.childNodes].find((x) => x.nodeType === 3 && x.textContent.trim()); if (!n) return; const t = n.textContent.trimStart(); const k = Object.keys(V12_ICP).find((e) => t.startsWith(e)); if (!k) return; b.dataset.m = 1; const rest = t.slice(k.length).replace(/^\uFE0F/, "").trimStart(); const sp = document.createElement("span"); sp.className = "v12mi"; sp.innerHTML = v12svg(k, 16); n.textContent = rest; b.insertBefore(sp, n); if (!rest) sp.style.marginRight = "0"; });
 }
 new MutationObserver(() => v12MonoIcons()).observe(document.documentElement, { childList: true, subtree: true });
+// 사이드 메뉴 hover 색 (예전 어두운 사이드바 hover 규칙 덮어쓰기) · 데모 바에서 '결제' 링크 제거
+(() => { const st = document.createElement("style"); st.textContent = `.adm.v9 aside.side a:hover,.adm.v9 aside.side .v10s a:hover,.adm.v9 aside.side .v10g:hover{background:#f2f4f6!important;color:#191f28!important}.adm.v9 aside.side .v10s a.on:hover{color:#1e46b8!important}`; document.head.appendChild(st); })();
+const _v12rl = v11RoleLinks;
+v11RoleLinks = function (...a) { return _v12rl(...a).replace(/<a href="#\/pay"[^>]*>결제<\/a>/, ""); };
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
