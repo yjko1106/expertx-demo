@@ -7413,6 +7413,177 @@ v10Contracts = function () {
     return a + `<select onchange="v14ctSet('${org}',this.value)" style="border:1px solid ${v === "연간 크레딧" ? "#c9d6f5" : "#dfe3e8"};background:${v === "연간 크레딧" ? "#eef3ff" : "#fff"};color:${v === "연간 크레딧" ? "#1e46b8" : "#4e5968"};border-radius:8px;padding:4px 6px;font:inherit;font-size:12.5px;font-weight:700">${["연간 크레딧", "건별 계약"].map((x) => `<option ${x === v ? "selected" : ""}>${x}</option>`).join("")}</select>`; });
 };
 
+// ═════════════ V14 · 홈 (1순위 · 3묶음 · 기준 숫자 · 마감 프로젝트 · 새 요청) / 새 프로젝트 만들기 / 현장 자문 (건별 + 공통 설정) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v14hm .h-one{display:flex;align-items:center;gap:16px;background:#191f28;color:#fff;border-radius:16px;padding:18px 20px;margin-bottom:16px}
+.v14hm .h-one .k{font-size:12px;font-weight:700;color:#ffb4a8;letter-spacing:.02em}
+.v14hm .h-one .ti{font-size:17px;font-weight:800;margin-top:3px;line-height:1.4}
+.v14hm .h-one .su{font-size:12.5px;color:#b0b8c1;margin-top:3px}
+.v14hm .h-one .v9btn{background:#fff;color:#191f28;border:0;flex:none}
+.v14hm .h-st .c{font-size:12px;color:#8b95a1;margin-top:3px}.v14hm .h-st .c.w{color:#b42318;font-weight:700}
+.v14hm .h-grp{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;padding:14px 0 4px;color:#191f28}
+.v14hm .h-grp i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.v14hm .h-grp span{font-weight:500;color:#a0a8b3}
+.v14hm .h-pj{padding:10px 0;border-top:1px solid #f2f4f6;cursor:pointer}
+.v14hm .h-pj .r{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;font-weight:700}
+.v14hm .h-pj .b{height:6px;border-radius:3px;background:#eef1f6;margin-top:6px;overflow:hidden}.v14hm .h-pj .b span{display:block;height:100%;background:#1e46b8}
+.v14hm .h-pj .m{font-size:12px;color:#8b95a1;margin-top:4px}
+.v14hm .h-nw{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 6px}
+.v14hm .h-nw a{background:#f7f8fa;border-radius:10px;padding:10px 12px;color:inherit;display:block}
+.v14hm .h-nw a:hover{background:#eef3ff}.v14hm .h-nw .l{font-size:12px;color:#8b95a1}.v14hm .h-nw b{font-size:18px}
+@media(max-width:760px){.v14hm .h-one{flex-wrap:wrap;padding:16px}.v14hm .h-one .v9btn{width:100%}}
+.v14site .sum{display:grid;grid-template-columns:1.5fr repeat(3,1fr) 1.6fr;gap:14px;background:#fff;border:1px solid #eceef1;border-radius:14px;padding:14px 16px;margin-bottom:12px;align-items:start}
+.v14site .sum .l{font-size:11.5px;color:#8b95a1}.v14site .sum b{font-size:14px;display:block;margin-top:3px;line-height:1.4}
+.v14site .alert{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#fff3e6;border:1px solid #f6d2ae;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;color:#8a4b0f}
+.v14site .lst{margin-bottom:14px}
+.v14site .it{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1.2fr) auto auto;gap:12px;align-items:center;padding:11px 14px;border-top:1px solid #f2f4f6;cursor:pointer;font-size:13px}
+.v14site .it:first-child{border-top:0}.v14site .it.on{background:#f5f8ff}
+.v14site .sub{display:flex;gap:2px;border-bottom:1px solid #eceef1;margin:4px 0 12px;flex-wrap:wrap}
+.v14site .sub a{padding:8px 12px;font-size:13.5px;color:#6b7684;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.v14site .sub a.on{color:#191f28;font-weight:700;border-color:#191f28}
+.v14site .att{display:grid;grid-template-columns:1fr 1fr auto auto;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f7f8fa;font-size:13px}
+.v14cfg h4{font-size:15px;margin:0 0 10px}
+@media(max-width:900px){.v14site .sum{grid-template-columns:1fr 1fr}.v14site .it{grid-template-columns:1fr;gap:4px}}
+`; document.head.appendChild(st); })();
+
+// ═════ 홈 ═════
+v9Home = function () {
+  const ib = v7ibAll(), ap = v9apprs(), urgent = ib.filter((x) => x.pri <= 1).sort((a, b) => a.pri - b.pri);
+  const inv = v8invs(), ar = inv.reduce((s, x) => s + x.ar, 0), od = inv.filter((x) => x.status === "overdue").length;
+  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "Quick Ask": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
+  const BLK = ["컴플라이언스", "섭외", "예외"], DEC = ["검수", "노트", "Quick Ask", "요청"];
+  const toIt = (x) => ({ ti: x.title, su: `${x.pri === 0 ? "지금" : "오늘"} · ${x.cat}${x.pid ? " · " + (v6prj(x.pid)?.name || "") : ""}${x.due ? " · " + x.due : ""}`, ac: `<button class="h-lk" onclick="v7ibAct('done',['${x.id}'])">완료</button><button class="v9btn sm p" onclick="go('${x.go}')">${btn(x)}</button>`, go: `go('${x.go}')`, bt: btn(x), c: x.pri === 0 ? "#b42318" : "#e0761f" });
+  const apIt = (a) => ({ ti: a.title, su: `결재 · ${a.sub}`, ac: `<button class="v9btn sm" onclick="${a.fn}">${a.no || "반려"}</button><button class="v9btn sm p" onclick="${a.fy}">${a.yes}</button>`, go: a.fy, bt: a.yes, c: "#1e46b8" });
+  const qaR = v14qaAll().filter((x) => v14qaSt(x) === "review"); const fuA = v14reqs().reqs.filter((r) => r.st === "admin");
+  const G = [["막힌 일", "#b42318", [...urgent.filter((x) => BLK.includes(x.cat) || x.hold).map(toIt)]],
+    ["결정할 일", "#1e46b8", [...ap.map(apIt), ...urgent.filter((x) => DEC.includes(x.cat)).map(toIt), ...qaR.map((q) => ({ ti: q.title, su: "Quick Ask · 질문 검수", ac: `<button class="v9btn sm p" onclick="go('/admin/quickask?t=review&id=${q.id}')">검수</button>`, go: `go('/admin/quickask?t=review&id=${q.id}')`, bt: "검수", c: "#1e46b8" }))]],
+    ["챙길 일", "#e0761f", urgent.filter((x) => !BLK.includes(x.cat) && !DEC.includes(x.cat) && !x.hold).map(toIt)]];
+  const all = G.flatMap((g) => g[2]); const one = G[0][2][0] || G[1][2][0] || G[2][2][0];
+  const live = PRJ.filter((p) => p.status === "active"); const due = live.filter((p) => p.due).map((p) => ({ p, d: v6days(new Date(p.due)), s: v9prjStat(p) })).sort((a, b) => a.d - b.d);
+  const soon = due.filter((x) => x.d <= 14).length;
+  const week = v6Events().filter((e) => v6days(e.d) >= 0 && v6days(e.d) <= 7 && e.ty !== "dep" && e.ty !== "ic").sort((a, b) => a.d - b.d || String(a.t).localeCompare(String(b.t)));
+  const ivN = week.filter((e) => e.ty === "int").length, IVT = 6;
+  const payL = v7payItems().filter((x) => x.st !== "paid" && x.payable); const pay = payL.reduce((a, x) => a + x.amt, 0);
+  const dn = ["일", "월", "화", "수", "목", "금", "토"]; const dl = (d) => { const n = v6days(d); return n === 0 ? "오늘" : n === 1 ? "내일" : `${d.getMonth() + 1}/${d.getDate()} (${dn[d.getDay()]})`; };
+  let last = ""; const sch = week.slice(0, 6).map((e) => { const h = dl(e.d); const g = h !== last ? `<div class="h-dy">${h}</div>` : ""; last = h; return g + `<div class="h-ev" onclick="go('${e.go}')"><span class="h-tm">${e.t || "종일"}</span><div style="min-width:0"><div class="h-ti">${esc(e.title)}</div>${e.who ? `<div class="h-su">${esc(e.who)}</div>` : ""}</div></div>`; }).join("");
+  const row = (x) => `<div class="h-it"><span class="h-dt" style="background:${x.c}"></span><div class="h-tx"><div class="h-ti">${esc(x.ti)}</div><div class="h-su">${esc(x.su)}</div></div><div class="h-ac">${x.ac}</div></div>`;
+  const nw = [["고객 요청", DB.R.filter((r) => r[3] === "open" || r[3] === "pending").length, "/admin/projects"], ["Quick Ask 검수", qaR.length, "/admin/quickask"], ["고객 추가 요청", fuA.length, `/admin/projects/${fuA[0] ? v14fuPid(fuA[0]) : 1}?tab=iv`], ["Insight 초안", v14irs().filter((r) => r.st === "draft").length, "/admin/insight-req"]];
+  return `<div class="v14hm"><div class="h-hi"><div class="h-d">2026년 12월 4일 금요일</div><h1>안녕하세요, ${V6_ME.slice(1)}님</h1><p>오늘 처리할 일 <b>${all.length}개</b>${all.length ? "가 있어요" : " · 모두 끝났어요"}</p></div>
+  ${one ? `<div class="h-one"><div style="flex:1;min-width:0"><div class="k">지금 1순위</div><div class="ti">${esc(one.ti)}</div><div class="su">${esc(one.su)}</div></div><button class="v9btn" onclick="${one.go}">${one.bt} ›</button></div>` : ""}
+  <div class="h-st"><a href="#/admin/projects"><div class="h-l">진행 중 프로젝트</div><b>${live.length}개</b><div class="c ${soon ? "w" : ""}">마감 2주 이내 ${soon}개</div></a><a href="#/admin/calendar"><div class="h-l">이번 주 인터뷰</div><b>${ivN}건</b><div class="c ${ivN < IVT ? "w" : ""}">목표 ${IVT}건${ivN < IVT ? ` · ${IVT - ivN}건 부족` : " · 달성"}</div></a><a href="#/admin/ar"><div class="h-l">미수금</div><b>${v9man(ar)}</b><div class="c ${od ? "w" : ""}">${od ? `연체 ${od}건` : "연체 없음"}</div></a><a href="#/admin/ap"><div class="h-l">12/15 전문가 지급</div><b>${v9man(pay)}</b><div class="c">${v7uniq(payL.map((x) => x.who)).length}명 · 지급 전 결재 필요</div></a></div>
+  <div class="h-gr"><div class="h-bx"><div class="h-t"><span>할 일</span><a href="#/admin/todo">전체 ${ib.length + ap.length} ›</a></div>
+  ${G.map(([t, c, L]) => `<div class="h-grp"><i style="background:${c}"></i>${t} <span>${L.length}</span></div>${L.slice(0, 3).map(row).join("") || `<div class="h-su" style="padding:4px 0 8px 18px">없어요</div>`}${L.length > 3 ? `<a class="h-more" href="#/admin/todo">${t} ${L.length - 3}개 더</a>` : ""}`).join("")}</div>
+  <div><div class="h-bx" style="margin-bottom:16px"><div class="h-t"><span>마감 다가오는 프로젝트</span><a href="#/admin/projects">전체 ›</a></div>${due.slice(0, 3).map(({ p, d, s }) => `<div class="h-pj" onclick="go('/admin/projects/${p.id}')"><div class="r"><span>${esc(p.name)}</span><span style="color:${d <= 14 ? "#b42318" : "#6b7684"}">D-${d}</span></div><div class="b"><span style="width:${s.pct}%"></span></div><div class="m">인터뷰 ${s.done}/${s.gs.length} 완료 · 남은 ${s.gs.length - s.done}건</div></div>`).join("") || `<div class="h-empty">마감이 정해진 프로젝트가 없어요</div>`}</div>
+  <div class="h-bx" style="margin-bottom:16px"><div class="h-t"><span>새로 들어온 요청</span></div><div class="h-nw">${nw.map(([l, n, h]) => `<a href="#${h}"><div class="l">${l}</div><b style="${n ? "color:#1e46b8" : "color:#c5cad3"}">${n}건</b></a>`).join("")}</div></div>
+  <div class="h-bx"><div class="h-t"><span>이번 주 일정</span><a href="#/admin/calendar">캘린더 ›</a></div>${sch || `<div class="h-empty">이번 주 일정이 없어요</div>`}</div></div></div></div>`;
+};
+
+// ═════ 새 프로젝트 만들기 ═════
+(S.v14newP || []).forEach((p) => { if (!PRJ.some((x) => x.id === p.id)) PRJ.push(p); });
+function v14newPrj() {
+  const orgs = v7uniq(PRJ.map((p) => p.org));
+  modal(`<div class="h2">새 프로젝트 만들기</div><div class="xs muted" style="margin:4px 0 12px">만들면 프로젝트 안 '요청 · 범위'로 이동해요. 고객에게는 프로젝트가 열렸다는 알림이 가요</div>
+  <div class="v14f"><label>프로젝트 이름</label><input id="v14np-n" placeholder="예: 폐배터리 재활용 시장 실사"><label>고객사</label><select id="v14np-o" onchange="document.getElementById('v14np-sv').innerHTML=v14npSv(this.value)">${orgs.map((o) => `<option>${esc(o)}</option>`).join("")}</select>
+  <label>주제 · 목적</label><textarea id="v14np-t" rows="3" placeholder="예: 폐배터리 발생량과 원료 확보 경쟁 구도 검증"></textarea><label>원하는 전문가</label><input id="v14np-x" placeholder="예: 리사이클 업체 사업개발 · 셀사 구매 출신"><label>담당</label><select id="v14np-m">${V6_MGRS.map((m) => `<option ${m === V6_ME ? "selected" : ""}>${m}</option>`).join("")}</select>
+  <label>마감</label><input id="v14np-d" type="date" value="2027-01-20"><label>계약 크레딧</label><input id="v14np-c" type="number" step="0.5" value="10"><label>이용 서비스</label><div id="v14np-sv">${v14npSv(orgs[0])}</div></div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:14px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="v14npMake()">프로젝트 만들기</button></div>`);
+}
+function v14npSv(org) { const o = v14orgSv(org); return V14_SV.map(([k, l]) => `<label style="display:inline-flex;gap:4px;margin:0 10px 4px 0;font-size:13px;color:${o[k] ? "#191f28" : "#c5cad3"};padding:0"><input type="checkbox" class="v14npc" value="${k}" style="width:auto" ${o[k] ? (["iv"].includes(k) ? "checked" : "") : "disabled"}>${l}${o[k] ? "" : " (계약에 없음)"}</label>`).join(""); }
+function v14npMake() {
+  const n = v14val("v14np-n"); if (!n) return toast("프로젝트 이름을 적어 주세요");
+  const mi = Math.max(0, V6_MGRS.indexOf(v14val("v14np-m"))); let id = 101 + (S.v14newP || []).length * 3; while (PRJ.some((x) => x.id === id) || id % 3 !== mi) id++; // 담당 = V6_MGRS[id % 3] const p = { id, name: n, topic: v14val("v14np-t") || n, org: v14val("v14np-o"), budget: Number(v14val("v14np-c")) || 10, status: "active", due: v14val("v14np-d"), needs: v14val("v14np-x") };
+  (S.v14newP = S.v14newP || []).push(p); PRJ.push(p);
+  S.v14psv = S.v14psv || {}; const on = [...document.querySelectorAll(".v14npc:checked")].map((x) => x.value); S.v14psv[id] = Object.fromEntries(V14_SV.map(([k]) => [k, on.includes(k) ? 1 : 0]));
+  save(); modal(""); go(`/admin/projects/${id}?tab=req`); toast(`'${n}' 프로젝트를 만들었어요`);
+}
+const _v14Prj2 = v12Projects;
+v12Projects = function (q) { const h = _v14Prj2(q); const t = '<h1 class="v9h">전체 프로젝트</h1>'; const k = h.indexOf("</div></div>", h.indexOf(t)); return k > 0 && h.includes(t) ? h.slice(0, k + 6) + `<button class="v9btn p" onclick="v14newPrj()">+ 새 프로젝트</button>` + h.slice(k + 6) : h; };
+
+// ═════ 현장 자문 · 공통 설정 ═════
+function v14sc() { return (S.v14siteCfg = S.v14siteCfg || {
+  unit: ["시간제", "반일", "일"], minH: 2, lead: 5,
+  cr: 1.2, fee: 450000, half: 1600000, day: 2800000,
+  move: "50% 청구 · 50% 지급", wait: "100% 청구 · 100% 지급", over: "10분 단위 · 1.0배", capT: 300000, capH: 150000, pre: "한도 초과 · 항공 · 해외 출장은 사전 승인",
+  cancel: [["72시간 전까지", 0, 0], ["24~72시간 전", 50, 30], ["24시간 이내", 100, 50], ["노쇼 (고객)", 100, 100], ["노쇼 (전문가)", 0, 0]],
+  chk: [["출입 신청", 1], ["NDA", 1], ["안전교육", 1], ["보호구", 1], ["촬영 허가", 0], ["반입 장비 신고", 0]],
+  noti: [["방문 확정", "즉시", "고객 · 전문가 · 현장 담당자"], ["출입 신청 마감 임박", "D-2 09:00", "매니저 · 고객"], ["방문 전 안내", "D-1 18:00", "전문가 · 고객 참석자"], ["결과물 제출 요청", "방문 후 24시간", "전문가"]] }); }
+function v14scSave() {
+  const c = v14sc(); const g = (id) => v14val(id);
+  Object.assign(c, { unit: [...document.querySelectorAll(".v14su:checked")].map((x) => x.value), minH: Number(g("v14s-minH")), lead: Number(g("v14s-lead")), cr: Number(g("v14s-cr")), fee: Number(g("v14s-fee")), half: Number(g("v14s-half")), day: Number(g("v14s-day")), move: g("v14s-move"), wait: g("v14s-wait"), over: g("v14s-over"), capT: Number(g("v14s-capT")), capH: Number(g("v14s-capH")), pre: g("v14s-pre") });
+  c.cancel = c.cancel.map((r, i) => [r[0], Number(g(`v14s-cc${i}`)), Number(g(`v14s-ce${i}`))]);
+  c.chk = c.chk.map((r, i) => [r[0], document.getElementById(`v14s-k${i}`).checked ? 1 : 0]);
+  c.noti = c.noti.map((r, i) => [r[0], g(`v14s-nt${i}`), g(`v14s-nw${i}`)]);
+  v8alog?.("현장 자문 공통 설정 변경", "서비스 설정", "저장"); save(); render(); toast("저장했어요 · 새 견적부터 적용돼요 (확정된 건은 그대로)");
+}
+function v14SiteCfg() {
+  const c = v14sc(); const inp = (id, v, w, t) => `<input id="v14s-${id}" ${t ? `type="${t}"` : ""} value="${esc(String(v))}" style="${w ? `width:${w}` : ""}">`;
+  const box = (t, d, body) => `<div class="v9c v14cfg"><h4>${t} <span class="xs muted" style="font-weight:400">· ${d}</span></h4>${body}</div>`;
+  return `<div class="v9row v9sp" style="margin-bottom:10px"><div class="small muted">여기 값은 <b>새 견적의 기본값</b>이에요. 건별로 합의한 조건은 프로젝트 › 현장 자문에 따로 저장돼서, 기본값을 바꿔도 이미 확정된 건은 바뀌지 않아요.</div><button class="v9btn p" onclick="v14scSave()">저장</button></div>
+  ${box("운영 단위", "예약 단위 · 최소 시간 · 리드타임", `<div class="v14f"><label>예약 단위</label><div>${["시간제", "반일", "일"].map((u) => `<label style="display:inline-flex;gap:4px;margin-right:12px;font-size:13px;color:#191f28;padding:0"><input type="checkbox" class="v14su" value="${u}" style="width:auto" ${c.unit.includes(u) ? "checked" : ""}>${u}</label>`).join("")}</div><label>최소 예약 시간</label><div>${inp("minH", c.minH, "80px", "number")} 시간</div><label>기본 신청 리드타임</label><div>${inp("lead", c.lead, "80px", "number")} 영업일 전까지 신청</div></div>`)}
+  ${box("단가 · 실비", "고객 청구 · 전문가 지급 기본값", `<div class="v14f"><label>고객 기본 청구</label><div>${inp("cr", c.cr, "90px", "number")} cr / 시간</div><label>전문가 기본 지급</label><div>${inp("fee", c.fee, "120px", "number")} 원 / 시간 · 반일 ${inp("half", c.half, "120px", "number")} 원 · 일 ${inp("day", c.day, "120px", "number")} 원</div><label>이동 시간</label>${inp("move", c.move)}<label>대기 시간</label>${inp("wait", c.wait)}<label>초과 시간</label>${inp("over", c.over)}<label>실비 한도</label><div>교통비 ${inp("capT", c.capT, "110px", "number")} 원 · 숙박비 ${inp("capH", c.capH, "110px", "number")} 원 / 박</div><label>사전 승인 기준</label>${inp("pre", c.pre)}</div>`)}
+  ${box("변경 · 취소", "시점별 고객 청구와 전문가 보상", `<table class="v14tb"><thead><tr><th>시점</th><th>고객 청구 (%)</th><th>전문가 보상 (%)</th></tr></thead><tbody>${c.cancel.map((r, i) => `<tr><td><b>${r[0]}</b></td><td><input id="v14s-cc${i}" type="number" value="${r[1]}" style="width:80px"></td><td><input id="v14s-ce${i}" type="number" value="${r[2]}" style="width:80px"></td></tr>`).join("")}</tbody></table>`)}
+  ${box("준비 체크리스트", "사업장 기본 항목 · 건별로 더하거나 뺄 수 있어요", `<div>${c.chk.map((r, i) => `<label style="display:inline-flex;gap:5px;margin:0 14px 6px 0;font-size:13.5px"><input type="checkbox" id="v14s-k${i}" ${r[1] ? "checked" : ""}>${r[0]}</label>`).join("")}</div>`)}
+  ${box("알림", "보내는 시점과 대상", `<table class="v14tb"><thead><tr><th>알림</th><th>시점</th><th>대상</th></tr></thead><tbody>${c.noti.map((r, i) => `<tr><td><b>${r[0]}</b></td><td><input id="v14s-nt${i}" value="${esc(r[1])}" style="width:150px"></td><td><input id="v14s-nw${i}" value="${esc(r[2])}" style="width:100%"></td></tr>`).join("")}</tbody></table>`)}`;
+}
+const _v14SetCfg2 = aSettleCfg;
+aSettleCfg = function (q) {
+  const tab = q.get("tab") || "rate"; const h = _v14SetCfg2(q);
+  const withTab = h.replace(/(<button class="[^"]*" onclick="go\('\/admin\/settle-config\?tab=role'\)">승인 권한<\/button>)/, `$1<button class="${tab === "site" ? "on" : ""}" onclick="go('/admin/settle-config?tab=site')">현장 자문</button>`);
+  return tab === "site" ? withTab + v14SiteCfg() : withTab;
+};
+
+// ═════ 현장 자문 · 건별 (프로젝트 상세) ═════
+const v14siteEngs = (p) => ENGS().filter((g) => g.pid === p.id && g.svc === "advisory" && g.resp !== "declined");
+(() => { const i = V6_PTABS.findIndex((x) => x[0] === "iv"); if (!V6_PTABS.some((x) => x[0] === "site")) V6_PTABS.splice(i + 1, 0, ["site", "현장 자문"]); })();
+const _v14Head = v6ProjHead;
+v6ProjHead = function (p, pp, tab) { const h = _v14Head(p, pp, tab); return v14siteEngs(p).length || tab === "site" ? h : h.replace(/<button class="[^"]*" onclick="go\('\/admin\/projects\/\d+\?tab=site'\)">현장 자문<\/button>/, ""); };
+function v14st(g) {
+  S.v14site = S.v14site || {}; if (S.v14site[g.id]) return S.v14site[g.id]; const c = v14sc(); const e = exOf(g.eid); const done = g.step >= 5; const d = v6date(g.at);
+  return (S.v14site[g.id] = {
+    q: "라인별 병목 공정과 설비 가동률을 직접 확인하고 싶어요\n증설 시 가장 먼저 막히는 공정은 어디인가요?", purpose: "증설 가능성 · 공정 리스크 확인", eq: "소성로 2기 · 분쇄 · 포장 라인", scope: "공정 견학 2시간 + 현장 Q&A 1시간 · 재무 자료는 범위 밖", out: "사진 포함 보고서",
+    eok: done ? "확정" : "확정", cliAtt: "김서연 (가상 PE · VP), 이준호 (Associate)", mgr: "박현장 생산관리 팀장", tel: "010-2345-6789", addr: "충북 청주시 오창읍 과학산업로 00", meet: "정문 경비실 앞", at: done ? `2026-${String(d?.d.getMonth() + 1 || 11).padStart(2, "0")}-${String(d?.d.getDate() || 19).padStart(2, "0")}T10:00` : "2026-12-09T10:00", dur: "반일 (4시간)",
+    att: [["김서연", "고객 · VP", 1], ["이준호", "고객 · Associate", 0], [e?.name || g.alias, "전문가", 1], [V6_ME, "룩센트 매니저", 1]],
+    acDue: done ? "2026-11-14" : "2026-12-05", ac: done ? "승인" : "신청함 · 승인 대기", nda: done ? "제출" : "제출", edu: done ? "완료" : "미완료", ppe: done ? "준비됨" : "현장 지급", photo: "일부 허용", take: "검토 후 허용",
+    cr: c.cr, fee: c.fee, agH: 4, realH: done ? 4.5 : 0, moveC: "청구", moveP: "지급", waitC: "청구", waitP: "지급", moveH: 2, tr: 120000, ht: 0, proof: done ? "제출" : "미제출",
+    visit: done ? "방문 완료" : "예정", res: done ? "소성로 2기 중 1기가 노후로 가동률 70% 수준 · 증설 시 분쇄 공정이 먼저 병목" : "", more: done ? "2호기 교체 일정 · 분쇄 설비 발주 리드타임" : "", outSt: done ? "고객 전달" : "작성 전", billOk: done ? "확정" : "확정 전", payOk: done ? "확정" : "확정 전", snap: `기본값 기준 ${c.cr} cr/h · ${won(c.fee)}/h (12/04 저장)` });
+}
+function v14stStatus(s) {
+  const sch = s.eok === "확정" && s.at ? "일정 확정" : "일정 미정";
+  const prepOk = s.ac === "승인" && s.nda === "제출" && s.edu === "완료" && s.ppe !== "준비 전";
+  const prep = s.visit === "방문 완료" ? ["방문 완료", "g"] : prepOk ? ["방문 준비 완료", "g"] : s.ac === "신청함 · 승인 대기" ? ["출입 승인 대기", "o"] : s.ac === "반려" ? ["출입 반려", "r"] : ["출입 신청 전", "o"];
+  return { sch, prep, prepN: [s.ac === "승인", s.nda === "제출", s.edu === "완료", s.ppe !== "준비 전", s.photo !== "불가"].filter(Boolean).length };
+}
+function v14stSave(gid, keys) { const s = S.v14site[gid]; keys.forEach((k) => { const el = document.getElementById(`v14st-${k}`); if (el) s[k] = el.type === "number" ? Number(el.value) : el.value; }); save(); render(); toast("저장했어요 · 이 건에만 적용돼요"); }
+function v14stAsk(gid) { const s = S.v14site[gid]; modal(`<div class="h2">현장 담당자에게 확인 요청</div><div class="xs muted" style="margin:4px 0 10px">${esc(s.mgr)} · ${esc(s.tel)}</div><textarea id="v14sa" class="input" style="width:100%;min-height:120px">안녕하세요, Expert X 운영팀 ${V6_ME}입니다.\n${s.at.replace("T", " ")} 방문 건 출입 신청 승인 상태를 확인 부탁드려요.\n출입 신청 마감이 ${s.acDue.slice(5).replace("-", "/")}이라 오늘 중 회신 주시면 감사하겠습니다.</textarea><div class="row" style="justify-content:flex-end;gap:6px;margin-top:10px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="(S.v14site[${gid}].log=S.v14site[${gid}].log||[]).unshift(v14now()+' · 현장 담당자에게 확인 요청');save();modal('');render();toast('문자 · 메일로 확인 요청을 보냈어요')">보내기</button></div>`); }
+function v14Site(p, q) {
+  const L = v14siteEngs(p); if (!L.length) return `<div class="v9c empty">이 프로젝트에는 현장 자문 건이 없어요 · 요청 · 범위에서 '현장 자문' 서비스를 켜고 섭외해 주세요</div>`;
+  const gid = Number(q.get("g")) || (L.find((g) => g.step < 5) || L[0]).id; const g = L.find((x) => x.id === gid) || L[0]; const s = v14st(g); const st = v14stStatus(s); const e = exOf(g.eid);
+  const sub = q.get("st") || "sched"; const base = `/admin/projects/${p.id}?tab=site&g=${g.id}`;
+  const dd = v6days(new Date(s.acDue)); const vd = s.at ? new Date(s.at) : null;
+  const sel = (k, opts) => `<select id="v14st-${k}">${opts.map((o) => `<option ${o === s[k] ? "selected" : ""}>${o}</option>`).join("")}</select>`;
+  const inp = (k, t) => `<input id="v14st-${k}" ${t ? `type="${t}"` : ""} value="${esc(String(s[k] ?? ""))}">`;
+  const ta = (k) => `<textarea id="v14st-${k}" rows="3">${esc(s[k] || "")}</textarea>`;
+  const form = (rows, keys) => `<div class="v9c"><div class="v14f">${rows.map(([l, h]) => `<label>${l}</label>${h}`).join("")}</div><div class="v9row" style="justify-content:flex-end;margin-top:12px"><button class="v9btn p" onclick="v14stSave(${g.id},${JSON.stringify(keys).replace(/"/g, "'")})">저장</button></div></div>`;
+  const next = s.visit === "방문 완료" ? (s.outSt !== "고객 전달" ? ["결과물 검토 · 고객 전달", "done"] : s.billOk !== "확정" ? ["청구 · 지급 확정", "done"] : ["종료됨", "done"]) : s.eok !== "확정" ? ["전문가 확정", "sched"] : s.ac !== "승인" ? [`출입 승인 확인 (마감 D-${dd})`, "prep"] : s.edu !== "완료" ? ["안전교육 완료 확인", "prep"] : ["방문 전 안내 발송", "sched"];
+  let body = "";
+  if (sub === "req") body = form([["고객이 확인하려는 질문", ta("q")], ["방문 목적", inp("purpose")], ["확인할 공정 · 설비", inp("eq")], ["자문 범위", ta("scope")], ["결과물 형식", sel("out", ["현장 메모 1장", "사진 포함 보고서", "구두 브리핑만"])]], ["q", "purpose", "eq", "scope", "out"]);
+  else if (sub === "sched") body = form([["배정 전문가", `<div class="small" style="padding-top:7px"><b>${esc(e?.name || g.alias)}</b>${v14trB(e)} <span class="xs muted">${esc(e?.head || "").slice(0, 40)}</span></div>`], ["전문가 확정", sel("eok", ["미확정", "확정"])], ["고객사 참석자", inp("cliAtt")], ["현장 담당자", inp("mgr")], ["연락처", inp("tel")], ["사업장 주소", inp("addr")], ["집결 장소", inp("meet")], ["방문 일시", inp("at", "datetime-local")], ["예상 자문 시간", sel("dur", ["2시간", "반일 (4시간)", "1일 (8시간)"])]], ["eok", "cliAtt", "mgr", "tel", "addr", "meet", "at", "dur"]) +
+    `<div class="v9c"><b class="small">참석자별 확정</b>${s.att.map((a, i) => `<div class="att"><b>${esc(a[0])}</b><span class="xs muted">${esc(a[1])}</span><span class="v9pill ${a[2] ? "g" : "o"}">${a[2] ? "참석 확정" : "확인 중"}</span><button class="v14lk" onclick="S.v14site[${g.id}].att[${i}][2]=S.v14site[${g.id}].att[${i}][2]?0:1;save();render()">${a[2] ? "미확정으로" : "확정으로"}</button></div>`).join("")}</div>`;
+  else if (sub === "prep") body = form([["출입 신청 마감일", inp("acDue", "date")], ["출입 승인", sel("ac", ["신청 전", "신청함 · 승인 대기", "승인", "반려"])], ["NDA 제출", sel("nda", ["미제출", "제출"])], ["안전교육", sel("edu", ["미완료", "완료"])], ["보호구", sel("ppe", ["준비 전", "준비됨", "현장 지급"])], ["사진 촬영", sel("photo", ["불가", "일부 허용", "허용"])], ["자료 반출", sel("take", ["불가", "검토 후 허용", "허용"])]], ["acDue", "ac", "nda", "edu", "ppe", "photo", "take"]) + `<div class="xs muted">체크리스트 기본 항목은 서비스 설정 › 현장 자문에서 정해요 · <a href="#/admin/settle-config?tab=site" style="color:#1e46b8">공통 설정 보기</a></div>`;
+  else if (sub === "bill") { const h = s.realH || s.agH; const cli = Math.round(s.cr * KRW_PER_CR * h + (s.moveC === "청구" ? s.cr * KRW_PER_CR * s.moveH * 0.5 : 0) + s.tr + s.ht); const pay = Math.round(s.fee * h + (s.moveP === "지급" ? s.fee * s.moveH * 0.5 : 0) + s.tr + s.ht);
+    body = `<div class="v9c" style="display:flex;gap:24px;flex-wrap:wrap"><div><div class="xs muted">고객 청구 (예상)</div><b style="font-size:20px">${won(cli)}</b></div><div><div class="xs muted">전문가 지급 (예상)</div><b style="font-size:20px">${won(pay)}</b></div><div><div class="xs muted">남는 돈</div><b style="font-size:20px;color:#1c7a43">${won(cli - pay)}</b></div><div class="xs muted" style="margin-left:auto;max-width:280px">이 건에 합의한 조건이에요 · ${esc(s.snap)} · 공통 기본값이 바뀌어도 유지돼요</div></div>` +
+    form([["고객 청구 단가 (cr/h)", inp("cr", "number")], ["전문가 지급 단가 (원/h)", inp("fee", "number")], ["합의 자문 시간", inp("agH", "number")], ["실제 인정 시간", inp("realH", "number")], ["이동 시간 (h)", inp("moveH", "number")], ["이동 시간 청구 · 지급", `<div style="display:flex;gap:6px">${sel("moveC", ["청구", "미청구"])}${sel("moveP", ["지급", "미지급"])}</div>`], ["대기 시간 청구 · 지급", `<div style="display:flex;gap:6px">${sel("waitC", ["청구", "미청구"])}${sel("waitP", ["지급", "미지급"])}</div>`], ["교통비 (원)", inp("tr", "number")], ["숙박비 (원)", inp("ht", "number")], ["증빙", sel("proof", ["미제출", "제출"])]], ["cr", "fee", "agH", "realH", "moveH", "moveC", "moveP", "waitC", "waitP", "tr", "ht", "proof"]); }
+  else body = form([["실제 방문 여부", sel("visit", ["예정", "방문 완료", "취소", "노쇼"])], ["현장 확인 결과", ta("res")], ["추가 확인 사항", ta("more")], ["결과물 상태", sel("outSt", ["작성 전", "검토 중", "고객 전달"])], ["청구 확정", sel("billOk", ["확정 전", "확정"])], ["지급 확정", sel("payOk", ["확정 전", "확정"])]], ["visit", "res", "more", "outSt", "billOk", "payOk"]);
+  return `<div class="v14site"><div class="v9c lst" style="padding:0">${L.map((x) => { const s2 = v14st(x); const t = v14stStatus(s2); const e2 = exOf(x.eid); return `<div class="it ${x.id === g.id ? "on" : ""}" onclick="go('/admin/projects/${p.id}?tab=site&g=${x.id}')"><div><b>${esc(e2?.name || x.alias)}</b>${v14trB(e2)}<div class="xs muted">${esc(s2.purpose)}</div></div><div class="small">${s2.at ? s2.at.replace("T", " ").slice(5).replace("-", "/") : "일정 미정"} · ${esc(s2.addr.split(" ").slice(0, 2).join(" "))}</div><span class="v9pill ${t.sch === "일정 확정" ? "b" : ""}">${t.sch}</span><span class="v9pill ${t.prep[1]}">${t.prep[0]}</span></div>`; }).join("")}</div>
+  <div class="sum"><div><div class="l">방문 일시 · 장소</div><b>${vd ? `${vd.getMonth() + 1}/${vd.getDate()} ${String(vd.getHours()).padStart(2, "0")}:${String(vd.getMinutes()).padStart(2, "0")} · ${esc(s.dur)}` : "미정"}</b><div class="xs muted">${esc(s.addr)}</div></div><div><div class="l">전문가</div><b style="color:${s.eok === "확정" ? "#1c7a43" : "#b25a0b"}">${s.eok}</b></div><div><div class="l">출입 승인</div><b style="color:${s.ac === "승인" ? "#1c7a43" : "#b25a0b"}">${s.ac}</b></div><div><div class="l">현장 준비</div><b>${st.prepN} / 5</b></div><div><div class="l">다음 할 일</div><b>${next[0]}</b><a class="v14lk" style="display:inline-block;margin-top:4px" onclick="go('${base}&st=${next[1]}')">바로 가기 ›</a></div></div>
+  ${s.visit !== "방문 완료" && s.ac !== "승인" && dd <= 2 ? `<div class="alert"><span><b>출입 신청 마감 D-${dd}</b> · 일정은 확정됐지만 출입 승인이 아직이에요 (${esc(s.ac)})${(s.log || [])[0] ? ` · ${esc(s.log[0])}` : ""}</span><span class="v9row" style="gap:6px"><button class="v9btn sm" onclick="v14stAsk(${g.id})">현장 담당자에게 확인 요청</button><button class="v9btn sm p" onclick="S.v14site[${g.id}].ac='승인';save();render();toast('출입 승인으로 바꿨어요')">승인됨으로 변경</button></span></div>` : ""}
+  <div class="sub">${[["req", "요청 · 자문 범위"], ["sched", "전문가 · 방문 일정"], ["prep", "출입 · 현장 준비"], ["bill", "견적 · 정산"], ["done", "결과 · 종료"]].map(([k, l]) => `<a class="${sub === k ? "on" : ""}" onclick="go('${base}&st=${k}')">${l}</a>`).join("")}</div>${body}</div>`;
+}
+// 첫 예시: 의료기기 해외 진출의 섭외 중 현장 자문을 '일정 확정 · 출입 승인 대기'로
+(() => { const o = S.engOv || (S.engOv = {}); if (!o.__v14site) { o[9] = { ...(o[9] || {}), step: 4, at: "12/09 10:00" }; o.__v14site = 1; } })();
+const _v14PT3 = aProjectTabs;
+aProjectTabs = function (id, q) { const tab = q.get("tab") || "ov"; const p = v6prj(id); if (tab !== "site" || !p) return _v14PT3(id, q); return v6ProjHead(p, v6pp(p.id), "site") + v14Site(p, q); };
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
