@@ -6120,7 +6120,7 @@ v11Route = function (role, path, seg, q) { if (role === "client" && V13_DMAP[pat
 .side .v13dd a:hover{background:#f2f4f6;color:#191f28}
 .side .v13dd a.on{color:#1e46b8;font-weight:600;background:#eef2fc}
 .side .v13ddm{font-size:11px;color:#8b95a1;padding:8px 10px 2px}
-.v13strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.v13strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:14px}
 .v13strip a{display:block;color:inherit;border:1px solid #e5e8eb;border-radius:12px;padding:14px 16px;background:#fff}
 .v13strip a:hover{border-color:#1e46b8}
 .v13inv{border:1px solid #e5e8eb;border-radius:12px;background:#fff;margin-bottom:10px;overflow:hidden}
@@ -6131,7 +6131,7 @@ v11Route = function (role, path, seg, q) { if (role === "client" && V13_DMAP[pat
 .v13sum{display:grid;grid-template-columns:1fr 260px;gap:16px;margin-top:12px;align-items:start}
 .v13sum .r{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
 .v13sum .r.t{border-top:1px solid #e5e8eb;margin-top:4px;padding-top:8px;font-weight:700;font-size:14px}
-@media(max-width:820px){.v13strip{grid-template-columns:1fr}.v13inv>.h{grid-template-columns:1fr auto}.v13inv>.h>:nth-child(3),.v13inv>.h>:nth-child(4),.v13inv>.h>:nth-child(6),.v13inv>.h>:nth-child(7){display:none}.v13sum{grid-template-columns:1fr}}
+@media(max-width:820px){.v13strip{grid-template-columns:1fr 1fr}.v13inv>.h{grid-template-columns:1fr auto}.v13inv>.h>:nth-child(3),.v13inv>.h>:nth-child(4),.v13inv>.h>:nth-child(6),.v13inv>.h>:nth-child(7){display:none}.v13sum{grid-template-columns:1fr}}
 `; document.head.appendChild(st); })();
 
 // ── 메뉴: 추가 요청 화면 추가, 홈 = 대시보드 ──
@@ -6146,7 +6146,8 @@ function v13Home() {
   const card = (h, l, v, m, c) => `<a href="#${h}"><div class="v9s">${l}</div><div class="v9t" style="margin:4px 0;${c ? "color:" + c : ""}">${v}</div><div class="xs muted">${m}</div></a>`;
   return `<div class="v13strip">${card("/client/billing", "결제할 청구서", open.length ? `${open.length}건 · ${won(open.reduce((a, x) => a + x.ar, 0))}` : "없어요", open.some((x) => x.status === "overdue") ? "기한이 지난 청구서가 있어요 · 청구 내용 보기 ›" : "청구 내용 보기 ›", open.some((x) => x.status === "overdue") ? "#b42318" : "")}
   ${card("/client/billing", "남은 크레딧", krw(left), `계약 ${krw(budget)} 중 ${Math.round((left / budget) * 100)}% 남음`)}
-  ${card("/client/library", "지식 라이브러리", v13pro() ? `이번 달 무료 열람 ${v12freeLeft()}건` : "건별 구매", v13pro() ? "프로 패키지 · 남은 무료 열람권 ›" : "기본 패키지 · 자료 보기 ›")}</div>` + v13Dx("dash");
+  ${card("/client/library", "지식 라이브러리", v13pro() ? `이번 달 무료 열람 ${v12freeLeft()}건` : "건별 구매", v13pro() ? "프로 패키지 · 남은 무료 열람권 ›" : "기본 패키지 · 자료 보기 ›")}
+  ${card("/client/insight", "추천 인사이트", `${v9posts().filter((p) => p.st === "pub").length}편 · 전문가 기고`, "실사 체크리스트 · 시나리오 전망 등 6가지 형식 ›")}</div>` + v13Dx("dash");
 }
 const _v13Re = v11Route;
 v11Route = function (role, path, seg, q) { if (role === "client" && path === "/client") return v13Home(); return _v13Re(role, path, seg, q); };
@@ -6186,6 +6187,189 @@ v11cBilling = function () {
   v10kpi([["결제할 금액", won(open.reduce((a, x) => a + x.ar, 0)), `${open.length}건`, open.some((x) => x.status === "overdue") ? "#b42318" : ""], ["올해 결제한 금액", won(L.reduce((a, x) => a + x.paid, 0))], ["남은 크레딧", krw(Math.max(0, budget - used)), `${Math.round((Math.max(0, budget - used) / budget) * 100)}% 남음`], ["계약", "연간 크레딧", "1 cr = 1,000 USD"]]) +
   (pend.length ? `<div class="v9sec">이번 달 이용 내역 · 다음 청구 예정</div>${pend.map((x) => row(x, 1)).join("")}` : "") +
   `<div class="v9sec">청구서 · 청구 내용 <span class="xs muted">${L.length}건</span></div>${L.map((x) => row(x, 0)).join("") || `<div class="v9c empty">청구서가 없어요</div>`}`;
+};
+
+// ═════════════ V13 · Insight 개편: 6가지 글 형식 · 전문가 카드 · 섭외 3단계 · 핵심 표 잠금 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v13iw{max-width:1080px;margin:0 auto;padding:24px 16px 80px}
+.v13il{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:20px;align-items:start}
+.v13tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.v13tabs a{padding:7px 14px;border-radius:99px;background:#fff;border:1px solid #e5e8eb;font-size:13px;color:#4e5968;cursor:pointer}
+.v13tabs a.on{background:#191f28;border-color:#191f28;color:#fff}
+.v13fb{display:inline-block;white-space:nowrap;flex-shrink:0;font-size:11.5px;font-weight:600;padding:2px 9px;border-radius:99px;background:#eef2fc;color:#1e46b8}
+.v13cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.v13card{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:8px;color:inherit;cursor:pointer}
+.v13card:hover{border-color:#1e46b8}
+.v13card .ti{font-size:16.5px;font-weight:700;line-height:1.45;color:#191f28}
+.v13card .pv{font-size:13px;color:#6b7684;line-height:1.6}
+.v13who{display:flex;gap:10px;align-items:center;font-size:12.5px;color:#4e5968;margin-top:auto;padding-top:8px;border-top:1px solid #f2f4f6}
+.v13av{width:30px;height:30px;border-radius:50%;background:#e8edf9;color:#1e46b8;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.v13feat{background:linear-gradient(135deg,#0f1730,#1e46b8);color:#fff;border-radius:18px;padding:24px 26px;cursor:pointer;margin-bottom:6px}
+.v13feat .ti{font-size:22px;font-weight:800;line-height:1.4;margin:8px 0}
+.v13side .box{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:16px;margin-bottom:12px}
+.v13side .box b{font-size:14px}
+.v13side .it{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid #f2f4f6;font-size:13px}
+.v13side .it:last-child{border-bottom:0}
+.v13ia{max-width:1080px;margin:0 auto;padding:24px 16px 80px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:20px;align-items:start}
+.v13ia .card0{background:#fff;border-radius:20px;overflow:hidden;border:1px solid #eef0f3}
+.v13ia .cover{padding:28px 30px 22px;background:linear-gradient(135deg,#0f1730,#1e46b8);color:#fff}
+.v13ia .body{padding:22px 30px 28px;font-size:15px;line-height:1.9;color:#333d4b}
+.v13ia h3{font-size:17px;color:#191f28;margin:24px 0 6px}
+.v13ia .q{border-left:3px solid #1e46b8;padding:6px 14px;background:#f5f8ff;margin:14px 0;border-radius:0 10px 10px 0}
+.v13ia table{border-collapse:collapse;width:100%;font-size:13.5px;margin:12px 0}.v13ia td,.v13ia th{border-bottom:1px solid #eef0f3;padding:8px;text-align:left}.v13ia th{color:#8b95a1;font-weight:600}
+.v13ia ol{padding-left:20px}.v13ia li{margin:6px 0}
+.v13lock{position:relative;border:1px solid #e5e8eb;border-radius:14px;margin:20px 0;overflow:hidden}
+.v13lock .in{filter:blur(5px);opacity:.55;padding:6px 16px;pointer-events:none;user-select:none}
+.v13lock .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(255,255,255,.55);text-align:center;padding:16px}
+.v13lock.open .in{filter:none;opacity:1;pointer-events:auto;user-select:auto}
+.v13asks{background:#f7f8fa;border-radius:14px;padding:14px 18px;margin-top:22px}
+.v13asks .a{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #eceef1;font-size:14px}
+.v13asks .a:last-child{border-bottom:0}
+.v13cta{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.v13cta button{border:1px solid #e5e8eb;background:#fff;border-radius:14px;padding:14px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.v13cta button:hover{border-color:#1e46b8}
+.v13cta button.p{background:#1e46b8;border-color:#1e46b8;color:#fff}
+.v13cta .n{font-size:11.5px;opacity:.75}.v13cta .t{font-weight:700;font-size:14.5px}.v13cta .m{font-size:12px;opacity:.8}
+.v13ex{background:#fff;border:1px solid #eef0f3;border-radius:16px;padding:18px;position:sticky;top:70px}
+.v13ex .tl{border-left:2px solid #e5e8eb;margin:10px 0 0 6px;padding-left:14px}
+.v13ex .tl div{position:relative;font-size:12.5px;padding:5px 0;color:#4e5968}
+.v13ex .tl div::before{content:"";position:absolute;left:-19px;top:11px;width:8px;height:8px;border-radius:50%;background:#1e46b8}
+.v13ex .kp{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:12px 0}
+.v13ex .kp div{background:#f7f8fa;border-radius:10px;padding:8px;text-align:center;font-size:11.5px;color:#6b7684}.v13ex .kp b{display:block;font-size:16px;color:#191f28}
+.v13chain{display:flex;gap:6px;align-items:stretch;flex-wrap:wrap;margin:14px 0}
+.v13chain .n{flex:1;min-width:120px;background:#f5f8ff;border:1px solid #dce4f8;border-radius:12px;padding:10px;font-size:13px;line-height:1.5}
+.v13chain .n b{display:block;color:#1e46b8;font-size:13.5px}.v13chain .ar{align-self:center;color:#8b95a1}
+.v13tpl{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.v13tpl button{border:1px solid #e5e8eb;background:#fff;border-radius:12px;padding:12px;text-align:left;cursor:pointer}
+.v13tpl button.on{border:2px solid #1e46b8;background:#f5f8ff}
+@media(max-width:900px){.v13il,.v13ia{grid-template-columns:1fr}.v13cards{grid-template-columns:1fr}.v13cta{grid-template-columns:1fr}.v13ex{position:static}}
+`; document.head.appendChild(st); })();
+
+// ── 글 형식 ──
+const V13_FMT = {
+  chk: ["실사 체크리스트", "실사에서 바로 쓰는 질문 목록과 답 해석법"],
+  num: ["숫자로 보는 업계", "공개 자료에 없는 범위 수치 · 원가 구조"],
+  case: ["현장 사례", "직접 겪은 일 · 원인 · 대응 · 교훈"],
+  con: ["반대 의견", "보고서 전망과 다른 현장의 시각"],
+  scn: ["시나리오 전망", "낙관 · 기본 · 비관과 각각의 조건"],
+  map: ["밸류체인 지도", "누가 어디서 돈을 버는지 한 장으로"],
+};
+// ── 새 기고 6편 (형식마다 1편) ──
+V9_POSTS.push(
+  { id: "i1", eid: 72, issue: "2026년 12월호", ind: "전력기기", title: "변압기 업체 실사, 꼭 물어야 할 7가지", sum: ["미국 전력망 투자로 변압기는 2028년까지 공급 부족이 이어질 가능성이 높다.", "하지만 수주 잔고가 많다고 다 좋은 회사는 아니다. 고정가 계약 비중과 원자재 연동 여부가 이익을 가른다.", "실사에서는 잔고의 <b>질</b>(가격 조건 · 납기 페널티 · 현지 생산 요구)을 먼저 확인해야 한다."], st: "pub", by: "고유진", read: 2140 },
+  { id: "i2", eid: 90, issue: "2026년 12월호", ind: "철강 · 단조", title: "단조품 원가의 60%는 원소재다 — 숫자로 본 특수강 단조", sum: ["대형 단조품 원가의 55~65%는 원소재(특수강 잉곳)이고, 에너지가 8~12%를 차지한다.", "원소재 연동 계약은 늘었지만 3~6개월 시차 때문에 가격 급등기에는 마진이 2~4%p 눌린다.", "가동률 80%를 넘는 구간부터 영업이익률이 가파르게 오른다. 가동률 전망이 밸류에이션의 핵심이다."], st: "pub", by: "고유진", read: 1630 },
+  { id: "i3", eid: 149, issue: "2026년 11월호", ind: "해수담수화 플랜트", title: "주조 불량 하나로 펌프 납기가 4개월 밀린 이야기", sum: ["중동 RO 플랜트에서 Super Duplex 케이싱 주조 불량으로 고압펌프 납기가 약 4개월 늦어졌다.", "원인은 단일 주조 공급사 의존과 늦은 비파괴 검사였다. 대체 공급사 승인에만 1년 넘게 걸린다.", "그 뒤 EPC는 펌프 OEM을 고를 때 <b>주조 공급사 이원화 여부</b>를 묻기 시작했다."], st: "pub", by: "고유진", read: 1910 },
+  { id: "i4", eid: 75, issue: "2026년 11월호", ind: "수처리", title: "담수화 시장 '2배 성장'? 현장은 연 3~5%로 본다", sum: ["리서치 기관은 2030년까지 해수담수화 시장이 2배가 된다고 전망하지만, 실제 발주는 그 속도를 따라가지 못하고 있다.", "발표된 장기 계획과 실제 입찰 사이에는 평균 2~3년의 시차가 있고, 일부는 재정 문제로 미뤄진다.", "투자 판단에는 발표 계획이 아니라 <b>입찰 공고 · 낙찰 기준</b>의 발주 데이터를 써야 한다."], st: "pub", by: "고유진", read: 2475 },
+  { id: "i5", eid: 104, issue: "2026년 12월호", ind: "2차전지 장비", title: "2027 배터리 장비 발주: 낙관 · 기본 · 비관 시나리오", sum: ["2027년 배터리 장비 발주는 북미 신규 라인의 가동 시점에 따라 크게 달라진다.", "기본 시나리오는 2026년 수준 유지(지수 100), 낙관 130, 비관 65로 본다.", "어느 시나리오든 <b>교체 · 개조 수요와 유지보수 매출</b> 비중이 높은 장비사가 덜 흔들린다."], st: "pub", by: "고유진", read: 1390 },
+  { id: "i6", eid: 68, issue: "2026년 10월호", ind: "수처리", title: "해수담수화, 누가 돈을 버나 — 밸류체인 지도", sum: ["해수담수화 밸류체인은 발주처 → 사업 개발 → EPC → 기자재 OEM → 소재 · 주조 → 운영(O&M)으로 이어진다.", "매출은 EPC가 가장 크지만 마진은 얇고(3~6%), 고압펌프 · 에너지 회수 장치 같은 핵심 기자재와 장기 O&M이 더 많이 남긴다.", "투자 대상을 볼 때는 <b>대체가 어려운 기자재 · 장기 계약</b>을 가진 곳을 먼저 봐야 한다."], st: "pub", by: "고유진", read: 1755 },
+);
+Object.assign(V9_BODY, {
+  i1: `<h3>1. 왜 지금 변압기인가</h3>미국은 노후 송배전 설비 교체와 데이터센터 전력 수요가 겹치면서 대형 변압기 리드타임이 2~4년까지 늘었다. 국내 업체들의 수주 잔고도 사상 최대 수준이다.<div class="q">"잔고가 많다는 건 좋은 소식이지만, 그 잔고를 어떤 가격에 받았는지가 더 중요하다. 3년 전 가격에 받은 물량을 지금 원가로 만들면 손해다."</div><h3>2. 실사 체크리스트</h3><ol><li><b>수주 잔고 중 고정가 계약 비중은?</b><br>원자재 연동이 없는 고정가 물량이 많을수록 전기강판 · 구리 가격 상승에 취약하다.</li><li><b>납기 지연 페널티 조항과 실제 부과 사례는?</b><br>유틸리티 계약은 지연 시 계약금의 5~10%까지 페널티가 붙는 경우가 있다.</li><li><b>방향성 전기강판 조달처와 장기계약 여부는?</b><br>핵심 소재가 소수 공급사에 묶여 있어 조달 차질이 곧 납기 차질이다.</li><li><b>현지 생산 요구에 대한 대응 계획은?</b><br>미국 유틸리티는 현지 생산 · 서비스 거점을 평가 항목에 넣기 시작했다.</li></ol>`,
+  i2: `<h3>1. 원가 구조 한눈에 보기</h3><table><tr><th>항목</th><th>원가 비중 (범위)</th><th>비고</th></tr><tr><td>원소재 (특수강 잉곳)</td><td>55–65%</td><td>니켈 · 몰리브덴 함량에 따라 차이</td></tr><tr><td>에너지 (전력 · 가스)</td><td>8–12%</td><td>가열로 · 열처리</td></tr><tr><td>가공비 (인건비 · 감가상각)</td><td>15–20%</td><td>대형품일수록 비중 증가</td></tr><tr><td>기타 (검사 · 물류)</td><td>5–8%</td><td>비파괴 검사 비용 포함</td></tr></table><h3>2. 연동 계약의 함정: 3~6개월 시차</h3>원소재 연동 계약 비중은 최근 3년 사이 크게 늘었다. 하지만 연동은 분기 또는 반기 평균으로 반영되어, 가격 급등기에는 원가가 먼저 오르고 판가는 늦게 따라온다.<div class="q">"연동 계약이라고 안심하면 안 된다. 급등기 2개 분기 동안 마진이 2~4%p 빠지는 걸 여러 번 봤다."</div><h3>3. 가동률이 이익을 결정한다</h3><table><tr><th>가동률</th><th>영업이익률 (범위)</th></tr><tr><td>60% 이하</td><td>적자 ~ 2%</td></tr><tr><td>60–80%</td><td>3–7%</td></tr><tr><td>80% 이상</td><td>8–12%</td></tr></table>`,
+  i3: `<h3>1. 무슨 일이 있었나</h3>중동의 대형 RO 플랜트 프로젝트에서 고압펌프 12대 중 4대의 Super Duplex 케이싱에서 주조 결함이 발견됐다. 결함은 출하 직전 비파괴 검사에서야 드러났고, 재주조와 재검사로 납기가 약 4개월 밀렸다.<h3>2. 원인</h3>① 펌프 OEM이 고압 케이싱을 단일 주조 공급사에 맡기고 있었다.<br>② 비파괴 검사가 가공을 마친 뒤에 진행되어 결함 발견이 늦었다.<br>③ 대체 공급사를 쓰려 해도 발주처 승인에 12~18개월이 걸려 현실적인 대안이 없었다.<div class="q">"현장에서는 가격보다 '다른 곳에서도 만들 수 있느냐'가 훨씬 중요한 질문이 됐다."</div><h3>3. 대응</h3>EPC는 시운전 일정을 다시 짜고, 정상 출하된 8대로 1단계 시운전을 먼저 했다. 지연 페널티는 OEM과 나눠 부담했다.<h3>4. 그 뒤로 바뀐 것</h3>EPC는 펌프 OEM 평가에 <b>주조 공급사 이원화 여부와 검사 시점</b>을 넣기 시작했다. 주조사 입장에서는 '두 번째 공급사'로 승인받는 것이 새 기회가 됐다.`,
+  i4: `<h3>1. 전망과 실제의 차이</h3><table><tr><th>구분</th><th>리서치 기관 전망</th><th>실제 발주 (현장 추정)</th></tr><tr><td>연평균 성장률</td><td>8–12%</td><td>3–5%</td></tr><tr><td>2030년 신규 증설</td><td>약 1,000만 m³/일</td><td>450–550만 m³/일</td></tr></table><h3>2. 왜 차이가 나나</h3><b>① 발표와 입찰 사이의 시차</b> — 국가 장기 계획에 올라간 사업이 실제 입찰까지 가는 데 평균 2~3년이 걸린다.<br><b>② 재정 · 유가에 따른 연기</b> — 중동 발주처는 유가가 낮은 해에 대형 사업을 미루는 경향이 있다.<br><b>③ 대체 수원</b> — 하수 재이용이 일부 지역에서 담수화를 대체하고 있다.<div class="q">"보고서의 숫자는 '하고 싶은 것'의 합이다. 투자 판단에는 '입찰 공고가 난 것'만 세야 한다."</div><h3>3. 그래도 성장은 한다</h3>성장 속도가 느릴 뿐, 수요는 꾸준하다. 특히 노후 플랜트 개보수(리트로핏) 수요가 신규 발주를 보완하고 있다.`,
+  i5: `<h3>1. 무엇이 시나리오를 가르나</h3>2027년 배터리 장비 발주를 가르는 변수는 세 가지다. ① 북미 신규 라인의 가동 시점, ② 셀 업체의 가동률 회복 속도, ③ 중국 장비사의 북미 진입 허용 여부.<h3>2. 세 가지 시나리오</h3><table><tr><th>시나리오</th><th>조건</th><th>발주 지수 (2026=100)</th></tr><tr><td>낙관</td><td>북미 신규 라인 예정대로 가동, 가동률 80% 이상</td><td>130</td></tr><tr><td>기본</td><td>일부 라인 6~12개월 지연, 국내는 교체 수요 중심</td><td>100</td></tr><tr><td>비관</td><td>전기차 수요 둔화로 신규 라인 보류, 가동률 60%대</td><td>65</td></tr></table><div class="q">"신규 라인 발주는 0 아니면 100이다. 흔들리지 않는 건 교체 · 개조와 유지보수 매출뿐이다."</div><h3>3. 투자자가 볼 것</h3>시나리오마다 수혜가 다르다. 비관 시나리오에서도 유지보수 · 개조 매출이 30% 이상인 장비사는 매출 감소 폭이 절반 수준에 그친다.`,
+  i6: `<h3>1. 한 장으로 보는 밸류체인</h3><div class="v13chain"><div class="n"><b>발주처</b>국영 수자원 공사 · 지자체</div><span class="ar">›</span><div class="n"><b>사업 개발</b>IWP 개발사 · 금융<br>마진 8–12%</div><span class="ar">›</span><div class="n"><b>EPC</b>설계 · 조달 · 시공<br>마진 3–6%</div><span class="ar">›</span><div class="n"><b>핵심 기자재</b>고압펌프 · 막 · ERD<br>마진 12–20%</div><span class="ar">›</span><div class="n"><b>소재 · 주조</b>Super Duplex 주조품<br>마진 8–15%</div><span class="ar">›</span><div class="n"><b>O&M</b>20~25년 운영<br>마진 10–15%</div></div><h3>2. 매출과 마진은 다르다</h3>EPC는 프로젝트 금액의 대부분을 매출로 잡지만 리스크를 떠안고 마진은 얇다. 반면 고압펌프 · 에너지 회수 장치(ERD)처럼 승인된 공급사가 적은 기자재는 가격 협상력이 있다.<div class="q">"EPC는 큰돈을 만지고, 펌프 회사는 돈을 남긴다. 그리고 운영사는 20년 동안 꾸준히 번다."</div><h3>3. 투자 관점</h3>대체가 어려운 기자재, 그리고 장기 O&M 계약을 가진 회사가 경기 변동에 덜 흔들린다.`,
+});
+// ── 글마다: 형식 · 이 전문가에게 물어볼 질문 · 잠긴 핵심 표 ──
+const V13_IM = {
+  p1: { f: "num", asks: ["장기계약 비중이 다시 오른 실제 이유는 무엇인가요?", "가격 연동 래그가 마진에 주는 영향은 어느 정도인가요?", "Take-or-Pay 조항은 실제로 집행되나요?"], lock: ["원료별 장기계약 · 연동 방식 비교", `<table><tr><th>원료</th><th>장기계약 비중</th><th>연동 방식</th><th>래그</th></tr><tr><td>리튬</td><td>60–70%</td><td>분기 평균</td><td>1개월</td></tr><tr><td>니켈</td><td>65–75%</td><td>LME 월평균</td><td>1개월</td></tr><tr><td>코발트</td><td>70–80%</td><td>반기 협상</td><td>3개월</td></tr><tr><td>전구체</td><td>50–60%</td><td>메탈 + 가공비</td><td>2개월</td></tr></table>`] },
+  p2: { f: "chk", asks: ["온사이트 계약의 잔여 기간은 보통 어느 정도인가요?", "전력비 연동은 어떤 공식으로 하나요?", "고객 증설 때 우선 공급권은 어떻게 행사되나요?"], lock: ["실사 체크리스트 · 답변 해석 기준", `<table><tr><th>질문</th><th>좋은 답</th><th>주의할 답</th></tr><tr><td>잔여 계약 기간</td><td>10년 이상</td><td>5년 미만 · 재계약 협상 중</td></tr><tr><td>전력비 연동</td><td>월 단위 자동 연동</td><td>연 1회 협상</td></tr><tr><td>증설 우선권</td><td>계약서 명시</td><td>관행 · 구두</td></tr></table>`] },
+  i1: { f: "chk", asks: ["수주 잔고 중 고정가 계약 비중은 보통 어느 정도인가요?", "미국 유틸리티가 납기 지연 시 페널티를 실제로 부과하나요?", "방향성 전기강판 가격은 원가에 얼마나 반영되나요?", "현지 생산 요구는 언제부터 본격화될까요?"], lock: ["체크리스트 5~7번 · 답변 해석 기준표", `<ol start="5"><li><b>유틸리티 고객 상위 5곳의 매출 비중은?</b> — 40%를 넘으면 협상력이 약하다</li><li><b>시험 설비(초고압 시험동) 가동률은?</b> — 병목이 생산이 아니라 시험일 때가 많다</li><li><b>A/S 인력 · 현지 거점 계획은?</b> — 수주 평가 항목으로 바뀌는 중</li></ol><table><tr><th>항목</th><th>좋은 답</th><th>주의할 답</th></tr><tr><td>고정가 비중</td><td>30% 미만</td><td>50% 이상</td></tr><tr><td>페널티 부과 사례</td><td>최근 3년 없음</td><td>매년 발생</td></tr><tr><td>전기강판 장기계약</td><td>2년 이상</td><td>스팟 위주</td></tr></table>`] },
+  i2: { f: "num", asks: ["고객사별 원소재 연동 공식은 어떻게 다른가요?", "가동률 80%를 넘기려면 어떤 수주가 필요한가요?", "에너지 비용은 판가에 전가되나요?"], lock: ["고객 유형별 연동 공식 비교", `<table><tr><th>고객 유형</th><th>연동 기준</th><th>반영 주기</th><th>연동 비율</th></tr><tr><td>조선</td><td>잉곳 가격 지수</td><td>분기</td><td>80–100%</td></tr><tr><td>에너지 · 플랜트</td><td>니켈 · 몰리브덴 LME</td><td>반기</td><td>70–90%</td></tr><tr><td>산업 기계</td><td>연간 협상</td><td>연 1회</td><td>50–70%</td></tr></table>`] },
+  i3: { f: "case", asks: ["주조 공급사를 이원화하면 원가가 얼마나 오르나요?", "비파괴 검사는 어느 단계에서 하는 게 맞나요?", "두 번째 공급사로 승인받으려면 무엇이 필요한가요?"], lock: ["EPC가 쓰는 공급사 리스크 점검표", `<table><tr><th>점검 항목</th><th>확인 방법</th><th>위험 신호</th></tr><tr><td>주조 공급사 수</td><td>OEM 공급망 자료</td><td>고압 품목 단일 공급</td></tr><tr><td>검사 시점</td><td>품질 계획서 (ITP)</td><td>가공 후 첫 검사</td></tr><tr><td>재주조 리드타임</td><td>OEM 인터뷰</td><td>16주 이상</td></tr><tr><td>과거 지연 이력</td><td>EPC 레퍼런스 체크</td><td>최근 3년 2회 이상</td></tr></table>`] },
+  i4: { f: "con", asks: ["어느 나라의 발주 계획이 가장 많이 미뤄지고 있나요?", "실제 발주를 추적하려면 어떤 데이터를 보나요?", "리트로핏 수요는 신규 발주의 몇 % 수준인가요?"], lock: ["국가별 발주 지연 가능성 평가", `<table><tr><th>국가</th><th>발표 계획</th><th>입찰 진행</th><th>지연 가능성</th></tr><tr><td>사우디</td><td>대형 IWP 다수</td><td>일부 진행</td><td>중간</td></tr><tr><td>UAE</td><td>중형 위주</td><td>진행 중</td><td>낮음</td></tr><tr><td>이집트</td><td>대규모 계획</td><td>초기</td><td>높음</td></tr><tr><td>모로코</td><td>중대형</td><td>진행 중</td><td>중간</td></tr></table>`] },
+  i5: { f: "scn", asks: ["북미 라인 가동 시점은 어떤 신호로 먼저 알 수 있나요?", "중국 장비사의 북미 진입 가능성은 어느 정도인가요?", "유지보수 매출 비중이 높은 장비사의 특징은?"], lock: ["장비사 유형별 시나리오 매출 영향", `<table><tr><th>장비사 유형</th><th>낙관</th><th>기본</th><th>비관</th></tr><tr><td>신규 라인 중심 (조립)</td><td>+35%</td><td>0%</td><td>-45%</td></tr><tr><td>화성 · 검사</td><td>+25%</td><td>+3%</td><td>-30%</td></tr><tr><td>유지보수 · 개조 30% 이상</td><td>+15%</td><td>+5%</td><td>-18%</td></tr></table>`] },
+  i6: { f: "map", asks: ["IWP 개발사의 수익 구조는 어떻게 되나요?", "ERD(에너지 회수 장치) 시장은 몇 곳이 나눠 갖나요?", "O&M 계약은 보통 어떤 조건으로 맺나요?"], lock: ["단계별 마진 근거 · 대표 계약 구조", `<table><tr><th>단계</th><th>대표 계약</th><th>마진을 만드는 것</th></tr><tr><td>사업 개발</td><td>20~25년 물 구매 계약 (WPA)</td><td>금융 구조 · 지분 매각</td></tr><tr><td>EPC</td><td>고정가 턴키</td><td>원가 관리 · 공기</td></tr><tr><td>핵심 기자재</td><td>AVL 등록 후 개별 발주</td><td>승인 공급사 수가 적음</td></tr><tr><td>O&M</td><td>장기 운영 계약</td><td>부품 · 막 교체 반복 매출</td></tr></table>`] },
+};
+const v13ins = () => { const s = v13s(); s.ins = s.ins || { f: "all", ind: "" }; return s.ins; };
+const v13pub = () => v9posts().filter((p) => p.st === "pub");
+const v13rt = (p) => Math.max(3, Math.round(((V9_BODY[p.id] || "").replace(/<[^>]+>/g, "").length + 600) / 450));
+const v13who = (e) => ({ nm: `${v12mask(e)} 전문가`, hd: e.head.replace(/^(前|現) /, "$1 "), y: v12years(e) });
+const v13href = (ctx, id) => (ctx === "client" ? `#/client/insight${id ? "/" + id : ""}` : `#/insight${id ? "/" + id : ""}`);
+function v13InsF(k, v) { v13ins()[k] = v; save(); render(); }
+function v13InsCard(p, ctx) {
+  const e = exOf(p.eid), w = v13who(e), f = V13_FMT[(V13_IM[p.id] || {}).f] || ["기고", ""];
+  return `<a class="v13card" href="${v13href(ctx, p.id)}"><div><span class="v13fb">${f[0]}</span> <span class="xs muted">${p.ind} · ${v13rt(p)}분</span></div><div class="ti">${esc(p.title)}</div><div class="pv">${p.sum[0].replace(/<[^>]+>/g, "")}</div><div class="v13who"><span class="v13av">${e.name[0]}</span><span style="min-width:0"><b>${w.nm}</b> · 업계 ${w.y}년<div class="xs muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(w.hd)}</div></span><span class="xs muted" style="margin-left:auto;white-space:nowrap">조회 ${p.read.toLocaleString()}</span></div></a>`;
+}
+function v13InsList(ctx) {
+  const s = v13ins(), all = v13pub().sort((a, b) => b.read - a.read), inds = [...new Set(all.map((p) => p.ind))];
+  const L = all.filter((p) => (s.f === "all" || (V13_IM[p.id] || {}).f === s.f) && (!s.ind || p.ind === s.ind));
+  const feat = all.find((p) => p.id === "i4") || all[0], fe = exOf(feat.eid);
+  const top = Object.values(all.reduce((a, p) => { (a[p.eid] = a[p.eid] || { e: exOf(p.eid), r: 0, n: 0 }); a[p.eid].r += p.read; a[p.eid].n++; return a; }, {})).sort((a, b) => b.r - a.r).slice(0, 5);
+  return `<div class="v13iw"><h1 class="v9h">Expert X Insight</h1><p class="v9p" style="margin-bottom:14px">검증된 산업 전문가가 직접 쓰는 B2B 산업 레터 · 읽고 궁금한 점은 그 전문가에게 바로 물어볼 수 있어요</p>
+  <div class="v13feat" onclick="location.hash='${v13href(ctx, feat.id)}'"><span class="v13fb" style="background:rgba(255,255,255,.15);color:#fff">이번 주 추천 · ${V13_FMT[V13_IM[feat.id].f][0]}</span><div class="ti">${esc(feat.title)}</div><div style="font-size:13.5px;opacity:.85">${feat.sum[0].replace(/<[^>]+>/g, "")}</div><div style="font-size:12.5px;opacity:.8;margin-top:10px">${v13who(fe).nm} · ${esc(v13who(fe).hd)} · 업계 ${v13who(fe).y}년</div></div>
+  <div class="v13tabs">${[["all", "전체", all.length], ...Object.entries(V13_FMT).map(([k, v]) => [k, v[0], all.filter((p) => (V13_IM[p.id] || {}).f === k).length])].map(([k, l, n]) => `<a class="${s.f === k ? "on" : ""}" onclick="v13InsF('f','${k}')">${l} ${n}</a>`).join("")}<select class="input" style="width:auto;margin-left:auto;padding:6px 10px" onchange="v13InsF('ind',this.value)"><option value="">업종 전체</option>${inds.map((i) => `<option ${s.ind === i ? "selected" : ""}>${i}</option>`).join("")}</select></div>
+  <div class="v13il"><div class="v13cards">${L.map((p) => v13InsCard(p, ctx)).join("") || `<div class="v9c empty">조건에 맞는 글이 없어요</div>`}</div>
+  <div class="v13side"><div class="box"><b>많이 읽은 전문가</b>${top.map((t) => `<div class="it"><span class="v13av">${t.e.name[0]}</span><span style="min-width:0"><b class="small">${v13who(t.e).nm}</b><div class="xs muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v13who(t.e).hd)}</div></span><span class="xs muted" style="margin-left:auto;white-space:nowrap">${t.n}편 · ${t.r.toLocaleString()}</span></div>`).join("")}</div>
+  <div class="box"><b>글 형식 안내</b>${Object.entries(V13_FMT).map(([k, v]) => `<div class="it" style="cursor:pointer" onclick="v13InsF('f','${k}')"><span class="v13fb">${v[0]}</span><span class="xs muted">${v[1]}</span></div>`).join("")}</div>
+  <div class="box" style="background:#f5f8ff;border-color:#dce4f8"><b>전문가와 바로 이야기하기</b><div class="xs muted" style="margin:6px 0 10px">글을 읽고 궁금한 점이 생기면 Quick Ask로 묻거나 30분 통화를 요청할 수 있어요.</div>${ctx === "client" ? `<a class="v9btn sm p w" href="#/client/request">전문가 요청하기</a>` : `<a class="v9btn sm p w" href="#/client">고객 화면으로 보기</a>`}</div></div></div></div>`;
+}
+function v13InsUnlock(id, how) {
+  const k = v12kb(); if (how === "free") { if (!v12freeLeft()) return toast("이번 달 무료 열람권을 모두 썼어요"); k.kb.used++; }
+  k.kb.buy["ins-" + id] = { at: "12/09", how: how === "free" ? "무료 열람권" : "크레딧", amt: how === "free" ? 0 : 0.1 * V12_CRW, cr: how === "free" ? 0 : 0.1, st: "ok" }; save(); render();
+  toast(how === "free" ? `무료 열람권으로 열었어요 · 이번 달 ${v12freeLeft()}건 남음` : "0.1 cr로 열었어요 · 결제 · 청구에 반영돼요");
+}
+function v13InsArt(id, ctx) {
+  const p = v9posts().find((x) => x.id === id); if (!p) return `<div class="v13iw">글을 찾을 수 없어요</div>`;
+  const e = exOf(p.eid), w = v13who(e), m = V13_IM[p.id] || { f: "", asks: [], lock: null }, f = V13_FMT[m.f] || ["기고", ""], s = v6exStat(p.eid);
+  const done = Math.max(s.done, 6 + (e.id % 14)), re = 62 + (e.id % 28), cv = (DB.C[e.id] || []).slice(0, 4);
+  const open = !!v12kb().kb.buy["ins-" + id];
+  const banner = p.st !== "pub" ? `<div style="background:#fff3e6;color:#b25a0b;padding:10px 16px;border-radius:12px;margin-bottom:12px;font-size:13px">미리보기 · ${p.st === "review" ? "결재 대기 중이라 아직 공개되지 않았어요" : "작성 중인 글이에요"}</div>` : "";
+  const ask = (q) => ctx === "client" ? `go('/client/quickask')` : `v12Consult(${e.id},'${p.id}')`;
+  const lock = m.lock ? `<div class="v13lock ${open ? "open" : ""}"><div style="padding:12px 16px 0;font-weight:700;font-size:14px">핵심 표 · ${m.lock[0]}</div><div class="in">${m.lock[1]}</div>${open ? "" : `<div class="ov"><b>핵심 표는 고객에게만 열려요</b><div class="xs muted">본문은 무료 · 전문가의 핵심 수치표만 잠겨 있어요</div>${ctx === "client" ? `<div class="v9row" style="gap:6px">${v13pro() && v12freeLeft() ? `<button class="v9btn sm p" onclick="v13InsUnlock('${p.id}','free')">무료 열람권으로 보기 (${v12freeLeft()}건 남음)</button>` : ""}<button class="v9btn sm ${v13pro() && v12freeLeft() ? "" : "p"}" onclick="v13InsUnlock('${p.id}','cr')">0.1 cr로 보기</button></div>` : `<button class="v9btn sm p" onclick="v12Consult(${e.id},'${p.id}')">고객 상담 신청하고 보기</button>`}</div>`}</div>` : "";
+  const cta = ctx === "client" ? [["go('/client/quickask')", "가볍게", "Quick Ask로 질문", "짧은 질문 · 여러 전문가 답변"], [`v12AskFrom(${e.id})`, "깊게", "30분 통화 요청", "이 전문가와 1:1 · 시간 고르기", 1], ["go('/client/request')", "함께", "프로젝트에 섭외", "인터뷰 여러 건 · 자문역"]] : [[`v12Consult(${e.id},'${p.id}')`, "가볍게", "질문 남기기", "담당 매니저가 연결해요"], [`v12Consult(${e.id},'${p.id}')`, "깊게", "30분 통화 요청", "이 전문가와 1:1", 1], [`v12Consult(${e.id},'${p.id}')`, "함께", "프로젝트 상담", "인터뷰 · 자문 프로젝트"]];
+  const rel = v13pub().filter((x) => x.id !== p.id && (x.ind === p.ind || (V13_IM[x.id] || {}).f === m.f)).slice(0, 2);
+  const rel2 = rel.length ? rel : v13pub().filter((x) => x.id !== p.id).slice(0, 2);
+  return `<div class="v13ia"><div>${banner}<a class="v9s" href="${v13href(ctx)}">‹ Insight 목록</a><div class="card0" style="margin-top:10px">
+  <div class="cover"><span class="v13fb" style="background:rgba(255,255,255,.16);color:#fff">${f[0]}</span> <span style="font-size:12px;opacity:.8">${p.issue} · ${p.ind} · ${v13rt(p)}분</span><div style="font-size:24px;font-weight:800;line-height:1.35;margin:10px 0 14px">${esc(p.title)}</div>
+  <div class="row" style="gap:10px"><span class="v13av" style="width:40px;height:40px;background:#fff">${e.name[0]}</span><div><b>${w.nm}</b> <span style="font-size:12px;opacity:.85">· ${esc(w.hd)}</span><div style="font-size:12px;opacity:.85">✓ Expert X 검증 전문가 · 업계 ${w.y}년 · 자문 ${done}건 · 평점 ${s.rating}</div></div></div></div>
+  <div class="body"><div style="background:#f5f8ff;border-radius:12px;padding:12px 16px;font-size:14px"><b>3줄 요약</b>${p.sum.map((x, i) => `<div>${"①②③"[i]} ${x}</div>`).join("")}</div>${V9_BODY[p.id] || ""}${lock}
+  ${m.asks.length ? `<div class="v13asks"><b>이 전문가에게 물어볼 수 있는 질문</b><div class="xs muted" style="margin:2px 0 6px">이 글에서 다 못 한 이야기예요. 인터뷰에서 바로 물어볼 수 있어요.</div>${m.asks.map((q) => `<div class="a"><span>${esc(q)}</span><button class="v9btn sm" onclick="${ask(q)}">이 질문으로 묻기</button></div>`).join("")}</div>` : ""}
+  <div class="v9t" style="margin-top:22px;font-size:15px">이 전문가와 이야기하기</div><div class="v13cta">${cta.map(([fn, n, t, d, pr], i) => `<button class="${pr ? "p" : ""}" onclick="${fn}"><span class="n">${i + 1}단계 · ${n}</span><span class="t">${t}</span><span class="m">${d}</span></button>`).join("")}</div>
+  <div style="background:#f7f8fa;border-radius:12px;padding:12px 16px;font-size:12.5px;color:#6b7684;margin-top:22px">이 글은 공개 자료와 필자의 일반적인 업계 경험을 바탕으로 작성되었으며, 특정 회사의 미공개 정보(MNPI)를 포함하지 않습니다. Expert X 컴플라이언스 검수${p.st === "pub" ? " 완료" : " 진행 중"} · 수치는 범위로 표기했습니다. 등장 인물 · 수치는 데모용 가상입니다.</div></div></div>
+  ${rel2.length ? `<div class="v9sec">함께 읽으면 좋은 글</div><div class="v13cards">${rel2.map((x) => v13InsCard(x, ctx)).join("")}</div>` : ""}</div>
+  <div class="v13ex"><div class="row" style="gap:10px"><span class="v13av" style="width:44px;height:44px;font-size:16px">${e.name[0]}</span><div><b>${w.nm}</b><div class="xs muted">${esc(w.hd)}</div></div></div>
+  <div class="row" style="gap:4px;flex-wrap:wrap;margin-top:8px"><span class="v9pill g">✓ 경력 확인</span><span class="v9pill b">컴플라이언스 교육 완료</span></div>
+  <div class="kp"><div><b>${w.y}년</b>업계 경력</div><div><b>${done}건</b>자문</div><div><b>${re}%</b>재섭외율</div></div>
+  <div class="v9s">경력</div><div class="tl">${cv.map((c) => `<div><b>${esc(c[2])}</b> · ${esc(c[0])}<br><span class="xs muted">${esc(c[1])} · ${esc(c[3])} · ${esc(c[4])}</span></div>`).join("") || `<div>${esc(e.head)}</div>`}</div>
+  <div class="v9s" style="margin-top:10px">다뤄 본 주제</div><div class="row" style="gap:4px;flex-wrap:wrap;margin-top:4px">${String(e.kw || "").split(", ").filter(Boolean).map((k) => `<span class="v9pill">${esc(k)}</span>`).join("")}<span class="v9pill">${esc(e.fn)}</span></div>
+  <div class="v9s" style="margin-top:10px">평점 ${s.rating} · 응답 보통 1영업일 이내</div>
+  <button class="v9btn p w" style="margin-top:12px" onclick="${cta[1][0]}">30분 통화 요청</button>${ctx === "client" ? `<a class="v9btn w" style="display:block;text-align:center;margin-top:8px" href="#/client/find/${e.id}">전체 프로필 보기</a>` : ""}<div class="xs muted" style="margin-top:8px">이름 · 현재 회사는 섭외가 확정되면 공개돼요.</div></div></div>`;
+}
+// 공개 Insight
+v9Insight = function (seg) { return `<div class="v9pub">${v9hd("Insight", "/insight", `<a class="v9btn sm" href="#/client/insight">고객 화면</a><a class="v9btn sm" href="#/admin/insight">관리자</a>`)}${seg[2] ? v13InsArt(seg[2], "public") : v13InsList("public")}</div>`; };
+// 고객 화면 Insight (지식 라이브러리 메뉴 안)
+(() => { const g = V11_NAV.client.find((x) => x.k === "kb"); if (g && !g.subs.some((x) => x[0] === "/client/insight")) g.subs.push(["/client/insight", "인사이트", []]); })();
+const _v13Rf = v11Route;
+v11Route = function (role, path, seg, q) {
+  if (role === "client" && path === "/client/insight") return v13InsList("client");
+  if (role === "client" && seg[2] === "insight" && seg[3]) return v13InsArt(seg[3], "client");
+  return _v13Rf(role, path, seg, q);
+};
+
+// ── 전문가 화면: 기고할 때 형식 템플릿 고르기 ──
+const V13_TPL = {
+  chk: ["왜 지금 이 업종인가", "실사 체크리스트 (질문 · 왜 묻나)", "답변 해석 기준 (좋은 답 / 주의할 답)"],
+  num: ["원가 · 시장 구조 표 (범위로)", "숫자가 움직이는 이유", "투자자가 볼 지표"],
+  case: ["무슨 일이 있었나", "원인", "대응", "그 뒤로 바뀐 것"],
+  con: ["일반적인 전망", "현장에서 다르게 보는 이유 3가지", "그래도 맞는 부분"],
+  scn: ["시나리오를 가르는 변수", "낙관 · 기본 · 비관 (조건 · 수치)", "시나리오별 수혜 · 피해"],
+  map: ["밸류체인 한 장", "단계별 마진 · 협상력", "투자 관점"],
+};
+function v13Write() {
+  const s = v13s(); s.wf = s.wf || "chk"; const t = V13_TPL[s.wf];
+  modal(`<div class="h2">새 기고 쓰기</div><p class="small muted" style="margin:4px 0 0">형식을 고르면 고객이 읽기 쉬운 목차가 자동으로 잡혀요. 고객 · 회사명 · 미공개 정보는 쓰지 말아 주세요.</p>
+  <div class="v13tpl">${Object.entries(V13_FMT).map(([k, v]) => `<button class="${s.wf === k ? "on" : ""}" onclick="v13s().wf='${k}';v13Write()"><b class="small">${v[0]}</b><div class="xs muted">${v[1]}</div></button>`).join("")}</div>
+  <label class="f small" style="margin-top:12px">제목<input id="v13wt" class="input" placeholder="예: ${{ chk: "OO 업체 실사, 꼭 물어야 할 7가지", num: "OO 원가의 60%는 원소재다", case: "OO 때문에 납기가 4개월 밀린 이야기", con: "OO 시장 2배 성장? 현장은 다르게 본다", scn: "2027 OO 발주: 낙관 · 기본 · 비관", map: "OO, 누가 돈을 버나" }[s.wf]}"></label>
+  <div class="v9s" style="margin-top:10px">자동으로 잡히는 목차</div><div style="background:#f7f8fa;border-radius:10px;padding:10px 14px;font-size:13px;margin-top:4px">3줄 요약${t.map((x, i) => `<br>${i + 1}. ${x}`).join("")}<br>+ 이 전문가에게 물어볼 수 있는 질문 3개 · 핵심 표 1개 (고객 전용)</div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:14px"><button class="v9btn" onclick="modal('')">취소</button><button class="v9btn p" onclick="v13WriteDo()">초안 만들기</button></div>`);
+}
+function v13WriteDo() { const s = v13s(); const tt = document.getElementById("v13wt").value.trim(); if (!tt) return toast("제목을 적어 주세요"); s.wd = s.wd || []; s.wd.unshift({ t: tt, f: s.wf, at: "12/09" }); save(); modal(""); render(); toast("초안을 만들었어요 · 다 쓰면 검수를 요청해 주세요"); }
+const _v13car = v11Career;
+v11Career = function () {
+  const d = v13s().wd || [];
+  return _v13car().replace('<div class="v9sec">내 기고</div>', `<div class="v9sec">내 기고 <button class="v9btn sm p" onclick="v13Write()">+ 새 기고 쓰기</button></div>${d.map((x) => `<div class="v9c v9row v9sp"><div><span class="v13fb">${V13_FMT[x.f][0]}</span><div class="v9t" style="margin-top:4px">${esc(x.t)}</div><div class="v9s">${x.at} · 작성 중 · 목차 ${V13_TPL[x.f].length + 1}개</div></div><button class="v9btn sm" onclick="toast('검수를 요청했어요 · 관리자 확인 후 게시돼요')">검수 요청</button></div>`).join("")}`);
 };
 
 function render() {
