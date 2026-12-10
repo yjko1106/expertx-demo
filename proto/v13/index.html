@@ -5936,6 +5936,146 @@ v11Route = function (role, path, seg, q) {
   return _v13R(role, path, seg, q);
 };
 
+// ═════════════ V13 업데이트: 홈페이지 링크 · 편하게 보기 제거 · 운영 캘린더 개편 · 판매 설정 단순화 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.cx-top{display:flex;justify-content:space-between;align-items:flex-end;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.cx-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.cx-nav{display:flex;align-items:center;gap:4px}.cx-nav b{font-size:20px;min-width:130px;text-align:center}
+.cx-nav button{border:1px solid #e5e8eb;background:#fff;border-radius:10px;width:34px;height:34px;cursor:pointer;font-size:15px}
+.cx-nav .td{width:auto;padding:0 12px;font-size:13px}
+.cx-types{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;align-items:center}
+.cx-types button{height:auto!important;min-height:0!important;line-height:1.3;display:inline-flex;align-items:center;gap:6px;border:1px solid #e5e8eb;background:#fff;border-radius:99px;padding:5px 11px;font-size:12.5px;cursor:pointer;color:#333d4b}
+.cx-types button i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.cx-types button.off{opacity:.4}
+.cx-types button b{font-weight:700;color:#191f28}
+.cx-wrap{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}.cx-wrap>*{min-width:0}
+.cx-grid{background:#fff;border:1px solid #e5e8eb;border-radius:14px;overflow:hidden;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cx-grid .wd{padding:8px 10px;font-size:12px;font-weight:700;color:#6b7684;background:#fafbfc;border-bottom:1px solid #eceef1}
+.cx-grid .wd.sun{color:#d14343}.cx-grid .wd.sat{color:#3b63c4}
+.cx-day{min-height:116px;padding:6px 6px 8px;border-right:1px solid #f0f1f3;border-bottom:1px solid #f0f1f3;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0}
+.cx-day:nth-child(7n+7){border-right:0}
+.cx-day:hover{background:#fafbff}
+.cx-day.out{background:#fbfbfc}.cx-day.out .n{color:#c2c7cf}
+.cx-day.sel{background:#eef3ff;box-shadow:inset 0 0 0 2px #1e46b8}
+.cx-day .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:2px}
+.cx-day .n{font-size:13px;font-weight:700;color:#191f28;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%}
+.cx-day.sun .n{color:#d14343}.cx-day.sat .n{color:#3b63c4}
+.cx-day.today .n{background:#1e46b8;color:#fff}
+.cx-day .dep{font-size:10.5px;color:#5b6b85;background:#f2f4f6;border-radius:6px;padding:1px 6px}
+.cx-ev{text-align:left;justify-content:flex-start;display:flex;align-items:flex-start;gap:5px;font-size:12px;line-height:1.35;padding:3px 6px;border-radius:6px;overflow:hidden;min-width:0}
+.cx-ev i{width:6px;height:6px;border-radius:50%;flex:none;margin-top:5px}
+.cx-ev span{text-align:left!important;flex:1;min-width:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+.cx-ev .t{font-weight:700;flex:none}
+.cx-ev.done{opacity:.5;text-decoration:line-through}
+.cx-more{font-size:11.5px;color:#6b7684;padding-left:6px}
+.cx-dots{display:none;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:2px}.cx-dots i{width:6px;height:6px;border-radius:50%}
+.cx-side{background:#fff;border:1px solid #e5e8eb;border-radius:14px;padding:14px;position:sticky;top:10px}
+.cx-side h3{font-size:16px;margin:0 0 2px}
+.cx-item{display:grid;grid-template-columns:52px 1fr;gap:10px;padding:10px 0;border-top:1px solid #f2f4f6;cursor:pointer;color:inherit}
+.cx-item:hover .tt{color:#1e46b8}
+.cx-item .tm{font-size:13px;font-weight:700;color:#191f28}.cx-item .tm small{display:block;font-weight:400;color:#8b95a1;font-size:11px}
+.cx-item .tt{font-size:14px;font-weight:600;line-height:1.4}
+.cx-item .sb{font-size:12px;color:#6b7684;margin-top:2px}
+.cx-tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:1px 7px;margin-right:4px}
+.cx-list .dh{font-size:13px;font-weight:800;padding:14px 4px 4px;color:#191f28;border-bottom:2px solid #191f28}
+.cx-list .dh.today{color:#1e46b8;border-color:#1e46b8}
+.cx-week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+.cx-week .col{background:#fff;border:1px solid #e5e8eb;border-radius:12px;padding:8px;min-height:320px;min-width:0}
+.cx-week .col.today{border-color:#1e46b8;box-shadow:0 0 0 1px #1e46b8}
+.cx-week .col h4{margin:0 0 6px;font-size:12.5px;color:#4e5968}
+.cx-week .cx-ev{white-space:normal;align-items:flex-start;margin-bottom:4px}
+.cx-filt{position:relative}.cx-filt summary{list-style:none;cursor:pointer;border:1px solid #e5e8eb;background:#fff;border-radius:10px;padding:7px 12px;font-size:13px}
+.cx-filt .m{position:absolute;right:0;top:40px;z-index:30;background:#fff;border:1px solid #e5e8eb;border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:12px;display:flex;flex-direction:column;gap:8px;min-width:230px}
+@media(max-width:760px){
+ .cx-wrap{grid-template-columns:minmax(0,1fr)}.cx-side{position:static}.cx-top{flex-direction:column;align-items:flex-start}.cx-bar{gap:6px}.cx-filt{margin-left:0!important}
+ .cx-day{min-height:52px;padding:4px 2px;align-items:center}
+ .cx-day .hd{justify-content:center}.cx-day .dep,.cx-day .cx-ev,.cx-day .cx-more{display:none}
+ .cx-dots{display:flex}
+ .cx-grid .wd{text-align:center;padding:6px 0}
+ .cx-nav b{font-size:17px;min-width:110px}
+ .cx-week{grid-template-columns:1fr}.cx-week .col{min-height:0}
+ .cx-types{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px}.cx-types>*{flex:none;white-space:nowrap}
+ .cx-top .v9p{display:none}
+}`; document.head.appendChild(st); })();
+
+// ── 1) 데모 바에 '홈페이지' 링크 · 홈페이지에서도 같은 데모 바 ──
+const _v13hl = v11RoleLinks;
+v11RoleLinks = function (role, ...a) { return `<a href="#/home" class="${location.hash.startsWith("#/home") ? "on" : ""}">홈페이지</a>` + _v13hl(role, ...a); };
+const v13HomeBar = () => { if (!location.hash.startsWith("#/home")) return; const r = document.getElementById("roles"); if (r && !r.dataset.v13) { r.innerHTML = `<span>V13.0</span>${v11RoleLinks("", [])}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경을 지울까요?')){localStorage.removeItem('xproto_v13');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`; r.dataset.v13 = 1; } };
+addEventListener("hashchange", () => { const r = document.getElementById("roles"); if (r) delete r.dataset.v13; setTimeout(v13HomeBar, 0); });
+addEventListener("load", () => setTimeout(v13HomeBar, 0)); setTimeout(v13HomeBar, 0);
+
+// ── 2) '편하게 보기' 제거 (표는 촘촘하게 고정) ──
+v12s().dense = 1;
+const _v13shA = shellAdmin;
+shellAdmin = function (path, body) { return _v13shA(path, body).replace(/<button onclick="v12Dense\(\)"[^>]*>[^<]*<\/button>/, ""); };
+const _v13Ki = v12Kitems;
+v12Kitems = function (q) { return _v13Ki(q).filter((x) => x.l !== "표 밀도 바꾸기"); };
+
+// ── 3) 운영 캘린더 ──
+const cxS = () => { const v = v13s(); v.cx = v.cx || { sel: v6ymd(V6_TD) }; return v.cx; };
+function cxEvents() { return v6Events().filter((e) => e.ty !== "dep"); }
+function cxDeps() { return v6Events().filter((e) => e.ty === "dep"); }
+const cxCol = (ty) => V6_ET[ty][1];
+const cxEv = (e) => `<a class="cx-ev ${e.st === "done" ? "done" : ""}" style="background:${cxCol(e.ty)}14;color:#191f28" href="#${e.go}" onclick="event.stopPropagation()" title="${esc(e.title)}${e.who ? " · " + esc(e.who) : ""}"><i style="background:${cxCol(e.ty)}"></i><span>${e.t ? `<b>${e.t}</b> ` : ""}${esc(e.title.replace(/^IC · /, "IC "))}</span></a>`;
+function cxDayItems(key) {
+  const es = cxEvents().filter((e) => v6ymd(e.d) === key); const dp = v7uniq(cxDeps().filter((e) => v6ymd(e.d) === key).map((e) => e.title));
+  return es.map((e) => `<a class="cx-item" href="#${e.go}"><div class="tm">${e.t || "종일"}<small>${V6_ET[e.ty][0]}</small></div><div><div class="tt"><span class="cx-tag" style="background:${cxCol(e.ty)}1f;color:${cxCol(e.ty)}">${V6_ET[e.ty][0]}</span>${esc(e.title)}</div><div class="sb">${e.who ? esc(e.who) + " · " : ""}${e.st === "done" ? "완료" : e.st === "sched" ? "확정" : "예정"}${e.pid ? ` · 담당 ${v6mgr(e.pid)}` : ""}</div></div></a>`).join("") +
+    dp.map((t) => `<div class="cx-item" style="cursor:default"><div class="tm">기간<small>투입</small></div><div><div class="tt"><span class="cx-tag" style="background:#5b6b851f;color:#5b6b85">전문가 투입</span>${esc(t.replace(/^투입 · /, ""))}</div></div></div>`).join("");
+}
+function cxSide(key) {
+  const d = new Date(key.replace(/-/g, "/")); const html = cxDayItems(key); const n = cxEvents().filter((e) => v6ymd(e.d) === key).length;
+  return `<div class="cx-side"><div class="v9row v9sp"><div><h3>${d.getMonth() + 1}월 ${d.getDate()}일 (${V6_WD[d.getDay()]})${key === v6ymd(V6_TD) ? ` <span class="v9pill b" style="font-size:11px">오늘</span>` : ""}</h3><div class="xs muted">일정 ${n}건 · 누르면 해당 건으로 이동해요</div></div></div>${html || `<div class="v9s" style="padding:22px 0;text-align:center">일정이 없어요</div>`}</div>`;
+}
+function cxMonth(c) {
+  const first = new Date(c.y, c.m, 1); const st = new Date(first); st.setDate(1 - first.getDay()); const weeks = Math.ceil((first.getDay() + new Date(c.y, c.m + 1, 0).getDate()) / 7);
+  const ev = cxEvents(); const dp = cxDeps(); const sel = cxS().sel;
+  let h = `<div class="cx-grid">${V6_WD.map((w, i) => `<div class="wd ${i === 0 ? "sun" : i === 6 ? "sat" : ""}">${w}</div>`).join("")}`;
+  for (let k = 0; k < weeks * 7; k++) { const d = new Date(st); d.setDate(st.getDate() + k); const key = v6ymd(d); const es = ev.filter((e) => v6ymd(e.d) === key); const nd = v7uniq(dp.filter((e) => v6ymd(e.d) === key).map((e) => e.title)).length;
+    h += `<div class="cx-day ${d.getMonth() !== c.m ? "out" : ""} ${key === v6ymd(V6_TD) ? "today" : ""} ${key === sel ? "sel" : ""} ${d.getDay() === 0 ? "sun" : d.getDay() === 6 ? "sat" : ""}" onclick="cxS().sel='${key}';save();render()"><div class="hd"><span class="n">${d.getDate()}</span></div>${es.slice(0, 3).map(cxEv).join("")}${es.length > 3 ? `<span class="cx-more">+${es.length - 3}건 더</span>` : ""}<div class="cx-dots">${v7uniq(es.map((e) => e.ty)).slice(0, 4).map((t) => `<i style="background:${cxCol(t)}"></i>`).join("")}</div></div>`; }
+  return `<div class="cx-wrap">${h}</div>${cxSide(sel)}</div>`;
+}
+function cxWeek(c) {
+  const st = new Date(V6_TD); st.setDate(st.getDate() - st.getDay() + c.wk * 7); const ev = cxEvents();
+  return `<div class="cx-week">${[...Array(7)].map((_, i) => { const d = new Date(st); d.setDate(st.getDate() + i); const key = v6ymd(d); const es = ev.filter((e) => v6ymd(e.d) === key); return `<div class="col ${key === v6ymd(V6_TD) ? "today" : ""}"><h4 style="${i === 0 ? "color:#d14343" : i === 6 ? "color:#3b63c4" : ""}">${d.getMonth() + 1}/${d.getDate()} (${V6_WD[i]})</h4>${es.map(cxEv).join("") || `<div class="xs muted">—</div>`}</div>`; }).join("")}</div>`;
+}
+function cxList(c) {
+  const ev = cxEvents().filter((e) => e.d.getFullYear() === c.y && e.d.getMonth() === c.m); const keys = v7uniq(ev.map((e) => v6ymd(e.d)));
+  return `<div class="cx-list v9c" style="padding:4px 16px 12px">${keys.map((k) => { const d = new Date(k.replace(/-/g, "/")); return `<div class="dh ${k === v6ymd(V6_TD) ? "today" : ""}">${d.getMonth() + 1}월 ${d.getDate()}일 (${V6_WD[d.getDay()]})${k === v6ymd(V6_TD) ? " · 오늘" : ""}</div>${cxDayItems(k)}`; }).join("") || `<div class="v9s" style="padding:30px;text-align:center">이번 달 일정이 없어요</div>`}</div>`;
+}
+function cxSet(k, val) { const c = v6s().cal; if (k === "nav") { if (c.v === "week") c.wk += val; else { c.m += val; if (c.m < 0) { c.m = 11; c.y--; } if (c.m > 11) { c.m = 0; c.y++; } } } else if (k === "today") { c.y = 2026; c.m = 11; c.wk = 0; cxS().sel = v6ymd(V6_TD); } else if (k === "v") c.v = val; else if (k === "type") { const i = c.f.types.indexOf(val); i < 0 ? c.f.types.push(val) : c.f.types.splice(i, 1); } else c.f[k] = val; save(); render(); }
+function v13Cal() {
+  const c = v6s().cal; if (!["month", "week", "list"].includes(c.v)) c.v = "month"; const all = v6Events(); const orgs = v7uniq(PRJ.map((p) => p.org));
+  const mev = all.filter((e) => e.d.getFullYear() === c.y && e.d.getMonth() === c.m && e.ty !== "dep");
+  let title; if (c.v === "week") { const st = new Date(V6_TD); st.setDate(st.getDate() - st.getDay() + c.wk * 7); const en = new Date(st); en.setDate(st.getDate() + 6); title = `${st.getMonth() + 1}/${st.getDate()} – ${en.getMonth() + 1}/${en.getDate()}`; } else title = `${c.y}년 ${c.m + 1}월`;
+  const sel = (k, opts, label) => `<label class="xs muted" style="display:flex;flex-direction:column;gap:3px">${label}<select class="input" style="padding:6px 8px" onchange="cxSet('${k}',this.value)"><option value="">전체</option>${opts.map(([v, l]) => `<option value="${v}" ${String(c.f[k]) === String(v) ? "selected" : ""}>${l}</option>`).join("")}</select></label>`;
+  const nf = ["org", "pid", "mgr"].filter((k) => c.f[k]).length;
+  const types = Object.entries(V6_ET).filter(([k]) => k !== "dep").map(([k, [l, col]]) => { const on = !c.f.types.length || c.f.types.includes(k); return `<button class="${on ? "" : "off"}" onclick="cxSet('type','${k}')"><i style="background:${col}"></i>${l} <b>${mev.filter((e) => e.ty === k).length}</b></button>`; }).join("");
+  const unsched = v6Unsched().length;
+  return `<div class="cx-top"><div><h1 class="v9h">운영 캘린더</h1><p class="v9p" style="margin:2px 0 0">인터뷰 · 현장 자문 · 납품 · 시트 마감 · 지급일 · IC를 한 달력에서 봐요. 날짜를 누르면 오른쪽에 그날 일정이 보여요.</p></div><a class="v9btn sm" href="#/admin/unscheduled">미확정 일정 <b style="color:#b42318">${unsched}</b>건 →</a></div>
+  <div class="cx-bar"><div class="cx-nav"><button onclick="cxSet('nav',-1)">‹</button><b>${title}</b><button onclick="cxSet('nav',1)">›</button><button class="td" onclick="cxSet('today')">오늘</button></div>
+  <div class="v12views" style="margin:0">${[["month", "월"], ["week", "주"], ["list", "목록"]].map(([k, l]) => `<a class="${c.v === k ? "on" : ""}" style="cursor:pointer" onclick="cxSet('v','${k}')">${l}</a>`).join("")}</div>
+  <details class="cx-filt" style="margin-left:auto"><summary>필터${nf ? ` <b style="color:#1e46b8">${nf}</b>` : ""} ▾</summary><div class="m">${sel("org", orgs.map((o) => [o, o]), "고객사")}${sel("pid", PRJ.filter((p) => p.status === "active").map((p) => [p.id, p.name]), "프로젝트")}${sel("mgr", V6_MGRS.map((m) => [m, m]), "담당 매니저")}${nf ? `<a class="xs" style="color:#1e46b8;cursor:pointer" onclick="const f=v6s().cal.f;f.org='';f.pid='';f.mgr='';save();render()">필터 지우기</a>` : ""}</div></details></div>
+  <div class="cx-types">${types}<span class="xs muted" style="align-self:center;margin-left:4px">이번 달 ${mev.length}건 · 눌러서 켜고 끄기</span></div>
+  ${c.v === "week" ? cxWeek(c) : c.v === "list" ? cxList(c) : cxMonth(c)}`;
+}
+const _v13R10 = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/calendar") return v13Cal(); return _v13R10(path, seg, q); };
+
+// ── 4) 판매 설정: '판매 조건' 열 삭제 · 공개 방식 3가지 ──
+const V13_MODE = [["hidden", "비공개"], ["own", "의뢰 고객만"], ["paid", "유료 판매"]];
+const _v13kbSet = v12kbSet;
+v12kbSet = function (it) { const s = _v13kbSet(it); if (s.mode === "free" || s.mode === "preview") s.mode = "paid"; return s; };
+v12KbPanel = function (ty) {
+  const L = v12kbItems().filter((it) => it.ty === ty); const S2 = v12kbSales();
+  return `<div class="v9c" style="margin-bottom:16px;border-color:#c5d3f5"><div class="v9row v9sp" style="flex-wrap:wrap;gap:6px"><div><b>판매 설정 · 고객 열람 권한</b> <span class="xs muted">요약 · 목차만 미리 보이고, 전체 내용은 유료 서비스로 판매해요</span></div><a class="v9btn sm" href="#/admin/kb-sales">판매 현황 →</a></div>
+  <div style="overflow:auto;margin-top:8px"><table class="v10tbl v12kbt"><thead><tr><th>자료</th><th>출처</th><th>공개 방식</th><th>가격 (cr)</th><th style="text-align:right">구매</th><th style="text-align:right">매출</th><th></th></tr></thead><tbody>${L.map((it) => { const st = v12kbSet(it); const s = S2.filter((x) => x.it.id === it.id);
+    return `<tr><td class="small"><b>${esc(it.title.slice(0, 40))}${it.title.length > 40 ? "…" : ""}</b><div class="xs muted">${esc(it.who)} · ${it.date}</div></td><td class="xs">${esc(it.src)}</td>
+    <td><select class="input" style="padding:4px 6px;font-size:12px;width:auto" onchange="const k=v12kb().kbset;k['${it.id}']={...(k['${it.id}']||{}),mode:this.value};save();render();toast('공개 방식을 바꿨어요')">${V13_MODE.map(([m, l]) => `<option value="${m}" ${st.mode === m ? "selected" : ""}>${l}</option>`).join("")}</select></td>
+    <td><input class="input" type="number" step="0.1" min="0" style="width:70px;padding:4px 6px;font-size:12px" value="${st.price}" ${st.mode !== "paid" ? "disabled" : ""} onchange="const k=v12kb().kbset;k['${it.id}']={...(k['${it.id}']||{}),price:Number(this.value)};save();render()"><div class="xs muted">${v12won(st.price)}</div></td>
+    <td class="small" style="text-align:right">${s.length}</td><td class="small" style="text-align:right">${won(s.reduce((a, x) => a + x.amt, 0))}</td><td><a class="v9btn sm" href="#/client/library/${it.id}">고객 화면</a></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">자료가 없어요</td></tr>`}</tbody></table></div></div>`;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
