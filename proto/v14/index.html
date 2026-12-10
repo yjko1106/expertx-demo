@@ -7229,6 +7229,21 @@ v9Home = function () {
   <div class="h-bx"><div class="h-t"><span>이번 주 일정</span><a href="#/admin/calendar">캘린더 ›</a></div>${sch || `<div class="h-empty">이번 주 일정이 없어요</div>`}</div></div></div>`;
 };
 
+// ═════════════ V14 · 서비스 · 과금 정책: 서비스별 과금 기준 표 (5개 서비스) ═════════════
+const V14_SVCPOL = [
+  ["제공 방식", "맞춤 조사·결과물", "전문가 인터뷰", "현장 방문 자문", "고객 질문에 전문가가 서면 답변", "전문가 기고문을 담은 월간 뉴스레터"],
+  ["고객 과금", "조사 범위 기준 건별 청구", "계약 단가 × 인정 시간", "계약 단가 × 자문 기간", "월 구독료에 일정 질문 수 포함", "초기에는 Quick Ask 고객사 구독에 포함 제안. 글에서 연결된 자문은 기존 자문 기준으로 별도 청구"],
+  ["전문가 지급", "건별 합의 금액", "전문가 단가 × 인정 시간", "일당·시간당 단가", "검토 후 공개된 답변당 정액", "게재 확정 원고당 합의 사례비. 자문이 성사되면 자문료 별도 지급"],
+  ["완료 기준", "결과물 검수", "인터뷰 완료 확인", "현장 자문·결과물 확인", "답변 공개 후 종료", "월간호 발행 및 구독 고객사 발송 완료"],
+];
+const _v14SetCfg = aSettleCfg;
+aSettleCfg = function (q) {
+  const h = _v14SetCfg(q); if ((q.get("tab") || "rate") !== "rate") return h;
+  const mk = '<div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><table class="t"><thead><tr><th></th><th>사전 리서치</th>';
+  const card = `<div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><div class="h2" style="padding:12px 14px 4px">서비스별 과금 기준</div><table class="t"><thead><tr><th>구분</th><th>사전 리서치</th><th>인터뷰 자문</th><th>현장 자문</th><th>Quick Ask</th><th>Monthly X-Insight</th></tr></thead><tbody>${V14_SVCPOL.map((r) => `<tr><td style="white-space:nowrap"><b>${r[0]}</b></td>${r.slice(1).map((c, i) => `<td class="small" style="${i === 4 ? "font-weight:700;min-width:220px" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const k = h.indexOf(mk); return k >= 0 ? h.slice(0, k) + card + h.slice(k) : h;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
