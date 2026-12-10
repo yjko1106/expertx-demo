@@ -6654,13 +6654,13 @@ function v14Angles(p, pp) {
     else as = a.gs.map((g) => fromEx(exOf(g.eid) || { id: g.eid, name: g.alias, head: "", fn: "" }, { st: [ENG_STEPS[g.step], ""], href: `/admin/interviews/${g.id}` }));
     (v14asg()[key] || []).forEach((eid) => { const e = exOf(Number(eid)); if (e) as.push(fromEx(e, { st: ["배정 · 섭외 시작", "o"] })); });
     const taken = new Set([...(v14asg()[key] || []).map(String), ...(has ? [] : a.gs.map((g) => String(g.eid)))]);
-    const ai = v5match(decodeURIComponent(txt)).filter((m) => !taken.has(String(m.e.id))).slice(0, 3);
+    const ai = v5match(decodeURIComponent(txt)).filter((m) => !taken.has(String(m.e.id))).slice(0, 8).sort((x, y) => (v14tr(y.e) ? 1 : 0) - (v14tr(x.e) ? 1 : 0)).slice(0, 3);
     const rk = (x) => `${key}:${x.who}`; const sw = (x) => `v14mSwap('${rk(x)}','${pk}','${a.id}','${txt}')`;
     const live = as.filter((x) => ((v14e().ms[rk(x)] || {}).st || v14mDef(x.st[0])) !== "제외").length;
     return `<div class="v14ang"><div class="ah"><div><b>#${a.no} ${esc(a.name)}</b><div class="s">${esc(a.pos)}${a.cos && a.cos.length ? ` · 대상 ${esc(a.cos.join(", "))}` : ""}</div></div><span class="v9row" style="gap:8px"><button class="v9btn sm" onclick="v14mAdd('${pk}','${a.id}')">+ 후보 추가</button><span class="v9pill ${live >= a.need ? "g" : "o"}">배정 ${live} / 목표 ${a.need}</span></span></div>
     <div class="lb">배정 전문가 ${live}명 · 질문 ${Q.map((q, i) => `<span title="${esc(q)}">Q${i + 1}</span>`).join(" ")}</div>${as.map((x) => v14mRow(rk(x), { ...x, swap: sw(x) }, Q)).join("") || `<div class="er"><span class="m">아직 배정된 전문가가 없어요</span><span></span><span></span></div>`}
     ${cands.length ? `<div class="lb">고객 선택 대기 후보 ${cands.length}명</div>${cands.map((x) => v14mRow(rk(x), { ...x, st: ["후보", ""], swap: sw(x) }, Q)).join("")}` : ""}
-    <div class="ai"><div class="lb">AI 추천 후보 · 아직 배정 전 (Expert X 풀)</div>${ai.map((m) => `<div class="er"><div style="min-width:0"><b>${esc(m.e.name)}</b> <span class="m">${esc(m.e.head).slice(0, 44)}${m.warn ? ` · <span style="color:#b42318">${esc(m.warn)}</span>` : ""}</span></div><span class="small" style="font-weight:700;color:#1e46b8">부합 ${m.score}%</span><button class="v9btn sm p" onclick="v14Assign('${pk}','${a.id}','${m.e.id}')">배정</button></div>`).join("") || `<div class="er"><span class="m">추천할 후보가 없어요</span><span></span><span></span></div>`}</div></div>`;
+    <div class="ai"><div class="lb">AI 추천 후보 · 아직 배정 전 (Expert X 풀)</div>${ai.map((m) => `<div class="er"><div style="min-width:0"><b>${esc(m.e.name)}</b>${v14trB(m.e)} <span class="m">${esc(m.e.head).slice(0, 44)}${m.warn ? ` · <span style="color:#b42318">${esc(m.warn)}</span>` : ""}</span></div><span class="small" style="font-weight:700;color:#1e46b8">부합 ${m.score}%</span><button class="v9btn sm p" onclick="v14Assign('${pk}','${a.id}','${m.e.id}')">배정</button></div>`).join("") || `<div class="er"><span class="m">추천할 후보가 없어요</span><span></span><span></span></div>`}</div></div>`;
   }).join("");
   return `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">섭외 앵글 · ${angs.length}개</b><span class="xs muted">${has ? "앵글마다 배정 전문가와 AI 추천 후보를 나눠 봐요" : "앵글이 아직 정해지지 않아 배정 전문가의 직무로 묶었어요"} · 질문 번호는 '요청 · 범위'의 검증 질문이에요</span></div>${box}`;
 }
@@ -6757,7 +6757,7 @@ function v14prjRow(p) {
   const nx = s.todo.slice().sort((a, b) => a.pri - b.pri)[0];
   const dd = p.due ? v6days(new Date(p.due)) : null; const ddTxt = p.due ? `<span class="v9pill ${p.status !== "active" ? "" : dd <= 14 ? "r" : dd <= 30 ? "o" : ""}">${String(p.due).slice(5).replace("-", "/")}${p.status === "active" ? ` · D-${dd}` : ""}</span>` : `<span class="mu">미정</span>`;
   return { p, s, r, used, plan, hot: r >= 0.8, dd, html: `<tr onclick="go('/admin/projects/${p.id}')">
-  <td><div class="nm">${esc(p.name)}</div><div class="mu">${esc(p.topic || "")}</div></td>
+  <td><div class="nm">${esc(p.name)}</div><div class="mu">${esc(p.topic || "")}</div>${v14prjChips(p)}</td>
   <td>${esc(p.org)}<div class="mu">담당 ${v6mgr(p.id)}</div></td>
   <td><div class="v14st">${cnt.filter(([n, c]) => c).map(([n, c]) => `<span class="h">${n} ${c}</span>`).join("") || `<span>배정 전</span>`}</div></td>
   <td style="white-space:nowrap"><b>${s.done}</b><span class="mu"> / ${s.gs.length}건</span></td>
@@ -7247,6 +7247,115 @@ aSettleCfg = function (q) {
   const card = `<div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><div class="h2" style="padding:12px 14px 4px">서비스별 과금 기준</div><table class="t"><thead><tr><th>구분</th><th>사전 리서치</th><th>인터뷰 자문</th><th>현장 자문</th><th>Quick Ask</th><th>Monthly X-Insight</th></tr></thead><tbody>${V14_SVCPOL.map((r) => `<tr><td style="white-space:nowrap"><b>${r[0]}</b></td>${r.slice(1).map((c, i) => `<td class="small" style="${i === 4 ? "font-weight:700;min-width:220px" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const k = h.indexOf(mk); if (k < 0) return h; const e = h.indexOf("</table></div>", k) + "</table></div>".length; return h.slice(0, k) + card + h.slice(e);
 };
+
+// ═════════════ V14 · 서비스 지정 (고객사 계약 + 프로젝트) · Trusted 전문가 · Insight 요청 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v14sv{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;border-radius:14px;padding:3px 9px;margin:0 4px 4px 0;border:1px solid #dfe3e8;background:#fff;color:#a0a8b3;cursor:pointer;white-space:nowrap}
+.v14sv.on{background:#eef3ff;border-color:#c9d6f5;color:#1e46b8}
+.v14sv.off{cursor:not-allowed;background:#f7f8fa;color:#c5cad3;border-style:dashed}
+.v14sv.ro{cursor:default}
+.v14sv select{border:0;background:transparent;font:inherit;color:inherit;padding:0}
+.v14trb{display:inline-flex;align-items:center;gap:3px;font-size:11px;font-weight:800;color:#fff;background:#1e46b8;border-radius:10px;padding:1px 7px 1px 5px;margin-left:6px;vertical-align:middle;white-space:nowrap}
+.v14trb::before{content:"✔";font-size:10px}
+`; document.head.appendChild(st); })();
+
+// ─────────── 1) 서비스 지정 ───────────
+const V14_SV = [["rs", "사전 리서치"], ["iv", "인터뷰 자문"], ["os", "현장 자문"], ["qa", "Quick Ask"], ["xi", "Monthly X-Insight"]];
+const V14_SVMAP = { research: "rs", interview: "iv", advisory: "os" };
+const v14used = (p) => { const s = new Set(ENGS().filter((g) => g.pid === p.id).map((g) => V14_SVMAP[g.svc]).filter(Boolean)); const pp = v6pp(p.id); if (pp && QA.some((q) => q.proj === pp.id)) s.add("qa"); return s; };
+function v14orgSv(org) {
+  S.v14svc = S.v14svc || {}; if (S.v14svc[org]) return S.v14svc[org];
+  const orgs = v7uniq(PRJ.map((p) => p.org)); const D = [["rs", "iv", "os", "qa", "xi"], ["rs", "iv", "qa", "xi"], ["iv", "os"], ["rs", "iv", "os", "qa"]][orgs.indexOf(org) % 4] || ["iv"];
+  const o = Object.fromEntries(V14_SV.map(([k]) => [k, D.includes(k) ? 1 : 0])); o.qaN = [20, 10, 5, 10][orgs.indexOf(org) % 4] || 10;
+  return (S.v14svc[org] = o);
+}
+function v14orgTog(org, k) { const o = v14orgSv(org); o[k] = o[k] ? 0 : 1; v8alog?.("이용 서비스 변경", org, `${V14_SV.find((x) => x[0] === k)[1]} ${o[k] ? "켬" : "끔"}`); save(); render(); toast(`${org} · ${V14_SV.find((x) => x[0] === k)[1]} ${o[k] ? "이용 가능" : "이용 안 함"}으로 바꿨어요`); }
+const v14orgTd = (org) => { const o = v14orgSv(org); return `<td style="min-width:260px">${V14_SV.map(([k, l]) => `<span class="v14sv ${o[k] ? "on" : ""}" onclick="if(event.target.tagName!=='SELECT')v14orgTog('${org}','${k}')">${l}${k === "qa" && o.qa ? ` · 월 <select onchange="v14orgSv('${org}').qaN=Number(this.value);save();render()">${[5, 10, 20, 30].map((n) => `<option ${n === o.qaN ? "selected" : ""}>${n}</option>`).join("")}</select>문` : k === "xi" && o.xi ? " · 구독" : ""}</span>`).join("")}</td>`; };
+const _v14Ctr = v10Contracts;
+v10Contracts = function () {
+  return _v14Ctr().replace(/<td><b>([^<]+)<\/b><\/td><td><span class="v9pill/g, '<td style="white-space:nowrap"><b>$1</b></td><td style="white-space:nowrap"><span class="v9pill').replace("<th>단가 · 할인</th>", "<th>이용 서비스 <span class=\"xs muted\" style=\"font-weight:400\">· 눌러서 켜고 꺼요</span></th><th>단가 · 할인</th>").replace(/(<tr><td style="white-space:nowrap"><b>([^<]+)<\/b><\/td><td style="white-space:nowrap"><span class="v9pill[^"]*">[^<]*<\/span><\/td>)/g, (m, a, org) => a + v14orgTd(org));
+};
+function v14prjSv(p) {
+  S.v14psv = S.v14psv || {}; const org = v14orgSv(p.org); if (!S.v14psv[p.id]) { const u = v14used(p); S.v14psv[p.id] = Object.fromEntries(V14_SV.map(([k]) => [k, u.has(k) && org[k] ? 1 : 0])); }
+  const o = S.v14psv[p.id]; V14_SV.forEach(([k]) => { if (!org[k]) o[k] = 0; }); return o;
+}
+function v14prjTog(pid, k) { const p = v6prj(pid); if (!v14orgSv(p.org)[k]) return toast("고객사 계약에 없는 서비스예요 · 고객사 관리 › 계약 및 이용 조건에서 먼저 켜 주세요"); const o = v14prjSv(p); o[k] = o[k] ? 0 : 1; save(); render(); }
+const v14prjChips = (p) => { const o = v14prjSv(p); const on = V14_SV.filter(([k]) => o[k]); return on.length ? `<div style="margin-top:4px;font-size:11.5px;color:#1e46b8;font-weight:600">${on.map(([, l]) => l).join(" · ")}</div>` : ""; };
+const _v14ReqTab = v14ReqTab;
+v14ReqTab = function (p) {
+  const org = v14orgSv(p.org), o = v14prjSv(p);
+  return `<div class="v14pane" style="margin-bottom:14px"><div class="v9row v9sp"><div><h4>이 프로젝트에서 쓸 서비스</h4><div class="sub">${esc(p.org)} 계약에서 켠 서비스만 고를 수 있어요 · 회색 점선은 계약에 없음</div></div><a class="v9btn sm" href="#/admin/contracts">고객사 계약 보기</a></div>
+  <div>${V14_SV.map(([k, l]) => `<span class="v14sv ${!org[k] ? "off" : o[k] ? "on" : ""}" onclick="v14prjTog(${p.id},'${k}')" title="${!org[k] ? "계약에 없음" : ""}">${o[k] ? "✓ " : ""}${l}${!org[k] ? " · 계약에 없음" : k === "qa" && o[k] ? ` · 월 ${org.qaN}문` : ""}</span>`).join("")}</div></div>` + _v14ReqTab(p);
+};
+
+// ─────────── 2) Trusted 전문가 ───────────
+function v14trs() { if (!S.v14tr) { S.v14tr = {}; [[1, "고유진", "전 직장 동료 (배터리 구매)", "10년 넘게 알고 지냄 · 자문 품질 검증됨"], [3, "김민수", "룩센트 자문역 출신", "과거 PMI 프로젝트 공동 수행"], [5, "박서연", "대학원 동기", "업계 평판 확인 · 레퍼런스 2건"], [12, "고유진", "고객사 소개 (가상 PE A)", "3회 자문 모두 평점 5.0"]].forEach(([id, by, rel, why]) => { if (exOf(id)) S.v14tr[id] = { by, rel, why, at: "11/20" }; }); } return S.v14tr; }
+const v14tr = (e) => !!(e && v14trs()[e.id]);
+const v14trB = (e) => (v14tr(e) ? `<span class="v14trb" title="Trusted · ${esc(v14trs()[e.id].rel)}">Trusted</span>` : "");
+function v14trSet(eid) {
+  const e = exOf(Number(eid)); const o = v14trs()[eid] || {};
+  modal(`<div class="h2">Trusted 지정 · ${esc(e.name)}</div><div class="xs muted" style="margin:4px 0 12px">룩센트가 직접 아는 '찐 Expert X' 전문가예요. 누가 어떻게 아는지 남겨 주세요</div>
+  <div class="v14f"><label>아는 사람</label><select id="v14tb">${V6_MGRS.map((m) => `<option ${m === (o.by || V6_ME) ? "selected" : ""}>${m}</option>`).join("")}</select><label>관계</label><input id="v14tl" value="${esc(o.rel || "")}" placeholder="예: 전 직장 동료 · 대학원 동기"><label>지정 사유</label><textarea id="v14tw" rows="3" placeholder="예: 자문 품질 검증 · 레퍼런스 확인">${esc(o.why || "")}</textarea></div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="if(!v14val('v14tl'))return toast('관계를 적어 주세요');v14trs()[${e.id}]={by:v14val('v14tb'),rel:v14val('v14tl'),why:v14val('v14tw'),at:v14now()};save();modal('');render();toast('Trusted로 지정했어요')">지정</button></div>`);
+}
+function v14trOff(eid) { const why = prompt("Trusted 해제 사유 (기록에 남아요)", "관계 확인 불가"); if (why === null) return; delete v14trs()[eid]; (S.v14trLog = S.v14trLog || []).unshift({ eid, why, at: v14now(), by: V6_ME }); save(); render(); toast("Trusted를 해제했어요"); }
+V12_VIEWS.splice(1, 0, ["trusted", "Trusted", (e) => v14tr(e)]);
+const _v14Pool = v12Pool;
+v12Pool = function () {
+  const n = v12Ten().filter(v14tr).length; const only = !!S.v14trOnly; let h;
+  if (only) { const o = v12Ten; v12Ten = () => o().filter(v14tr); try { h = _v14Pool(); } finally { v12Ten = o; } } else h = _v14Pool();
+  return h.replace(/(onclick="go\('\/admin\/x\/(\d+)'\)"><td><span class="v9row" style="gap:8px">[\s\S]*?<b class="small">[^<]*<\/b>)/g, (m, a, id) => a + v14trB(exOf(Number(id))))
+    .replace('<a class="v9btn sm" href="#/admin/sourcing">+ 전문가 등록</a>', `<a class="v9btn sm" style="${only ? "background:#1e46b8;color:#fff" : ""}" onclick="S.v14trOnly=!S.v14trOnly;save();render()">✔ Trusted만 보기 ${n}</a> <a class="v9btn sm" href="#/admin/insight-req">Insight 요청</a> <a class="v9btn sm" href="#/admin/sourcing">+ 전문가 등록</a>`);
+};
+const _v14ExRec2 = v12ExRec;
+v12ExRec = function (id) {
+  const e = exOf(Number(id)); let h = _v14ExRec2(id); if (!e) return h; const t = v14trs()[e.id];
+  h = h.replace(`<h1 class="v9h">${esc(e.name)}</h1>`, `<h1 class="v9h">${esc(e.name)}${v14trB(e)}</h1>`);
+  h = h.replace('<button class="v9btn sm" onclick="toast(\'프로젝트 후보로 추천했어요 (데모)\')">프로젝트에 추천</button>', `${t ? `<button class="v9btn sm" onclick="v14trOff(${e.id})">Trusted 해제</button>` : `<button class="v9btn sm" onclick="v14trSet(${e.id})">✔ Trusted 지정</button>`}<button class="v9btn sm" onclick="v14irNew(${e.id})">Insight 요청</button><button class="v9btn sm" onclick="toast('프로젝트 후보로 추천했어요 (데모)')">프로젝트에 추천</button>`);
+  const box = t ? `<div class="v9c" style="margin-bottom:14px;border-color:#c9d6f5;background:#f7f9ff"><div class="v9row v9sp"><b class="small">✔ Trusted · 룩센트가 직접 아는 전문가</b><button class="v14lk" onclick="v14trSet(${e.id})">수정</button></div><div class="small" style="margin-top:6px">아는 사람 <b>${esc(t.by)}</b> · 관계 ${esc(t.rel)}</div><div class="xs muted" style="margin-top:2px">${esc(t.why || "")} · 지정 ${t.at}</div></div>` : "";
+  const k = h.indexOf('<div class="v9c" style="margin-bottom:14px"><div class="v9row v9sp"><b>기본 정보'); return k > 0 ? h.slice(0, k) + box + h.slice(k) : h;
+};
+
+// ─────────── 3) Insight 요청 ───────────
+const V14_IRS = { sent: ["요청 보냄 · 응답 대기", "o"], acc: ["수락 · 작성 중", "b"], dec: ["거절", ""], draft: ["초안 받음 · 검수 대기", "o"], rev: ["수정 요청", "r"], pub: ["게재 확정", "g"] };
+function v14irs() { if (!S.v14ir) { const ex = (i) => allEx()[i]?.id; S.v14ir = [
+  { id: "IR-1203", eid: V11_EID, fmt: "num", topic: "2차전지 장비 발주 단가, 최근 1년 변화", due: "2026-12-20", fee: 300000, st: "sent", at: "12/03" },
+  { id: "IR-1128", eid: 1, fmt: "chk", topic: "양극재 업체 실사, 구매 담당자에게 꼭 물을 7가지", due: "2026-12-12", fee: 300000, st: "acc", at: "11/28" },
+  { id: "IR-1121", eid: 5, fmt: "con", topic: "반도체 소재 국산화 '빠른 전환'에 대한 현장 반론", due: "2026-12-05", fee: 350000, st: "draft", at: "11/21", draft: "보고서들은 2년 안에 국산화율이 2배가 된다고 보지만, 실제 팹 인증은 18~24개월이 걸려요..." },
+  { id: "IR-1110", eid: 12, fmt: "case", topic: "물류센터 자동화 도입 첫해에 생긴 일", due: "2026-11-25", fee: 300000, st: "pub", at: "11/10" }].filter((r) => exOf(r.eid)); } return S.v14ir; }
+function v14irNew(eid) {
+  const L = allEx().slice().sort((a, b) => (v14tr(b) ? 1 : 0) - (v14tr(a) ? 1 : 0));
+  modal(`<div class="h2">Insight 요청 보내기</div><div class="xs muted" style="margin:4px 0 12px">전문가에게 기고를 요청해요 · 원고료는 서비스별 과금 기준(게재 확정 원고당 합의 사례비)을 따라요</div>
+  <div class="v14f"><label>전문가</label><div><label style="display:inline-flex;gap:4px;font-size:12.5px;color:#191f28;padding:0 0 4px"><input type="checkbox" id="v14irT" style="width:auto" onchange="[...document.querySelectorAll('#v14irE option')].forEach(o=>o.hidden=this.checked&&!o.dataset.t)">Trusted만</label><select id="v14irE">${L.map((e) => `<option value="${e.id}" ${e.id === Number(eid) ? "selected" : ""} ${v14tr(e) ? 'data-t="1"' : ""}>${v14tr(e) ? "✔ " : ""}${esc(e.name)} · ${esc(subOf(e))} · ${esc(e.head).slice(0, 26)}</option>`).join("")}</select></div>
+  <label>글 형식</label><select id="v14irF">${Object.entries(V13_FMT).map(([k, [l, d]]) => `<option value="${k}">${l} · ${d}</option>`).join("")}</select>
+  <label>주제</label><input id="v14irP" placeholder="예: 담수화 펌프 원가 구조, 공개 자료에 없는 숫자"><label>마감</label><input id="v14irD" type="date" value="2026-12-20"><label>원고료</label><input id="v14irM" type="number" step="10000" value="300000"></div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="v14irSend()">요청 보내기</button></div>`);
+}
+function v14irSend() { const t = v14val("v14irP"); if (!t) return toast("주제를 적어 주세요"); const L = v14irs(); L.unshift({ id: "IR-" + (1300 + L.length), eid: Number(v14val("v14irE")), fmt: v14val("v14irF"), topic: t, due: v14val("v14irD"), fee: Number(v14val("v14irM")), st: "sent", at: "12/04" }); save(); modal(""); go("/admin/insight-req"); toast("전문가에게 Insight 요청을 보냈어요"); }
+function v14irSet(id, st, ask) { const r = v14irs().find((x) => x.id === id); if (ask) { const w = prompt(ask, st === "dec" ? "일정이 맞지 않아요" : st === "rev" ? "숫자 출처를 보강해 주세요" : ""); if (w === null) return; r.why = w; } r.st = st; if (st === "draft" && !r.draft) r.draft = "(초안) " + r.topic + " — 전문가가 보낸 초안이에요."; save(); render(); toast({ acc: "요청을 수락했어요", dec: "요청을 거절했어요", draft: "초안을 보냈어요 · 관리자가 검수해요", rev: "수정을 요청했어요", pub: "게재 확정 · Insight에 올라가고 원고료가 지급 예정이에요" }[st] || "저장했어요"); }
+function v14irReview(id) { const r = v14irs().find((x) => x.id === id); modal(`<div class="h2">초안 검수 · ${esc(r.topic)}</div><div class="xs muted" style="margin:4px 0 10px">${esc(exOf(r.eid)?.name || "")} · ${V13_FMT[r.fmt]?.[0] || ""}</div><div class="v14pane" style="background:#f7f8fa;white-space:pre-wrap;font-size:13.5px">${esc(r.draft || "")}</div><div class="small" style="margin-top:10px">${["회사명 · 실명 없음", "미공개 정보 없음", "숫자 출처 확인"].map((c) => `<label style="display:inline-flex;gap:4px;margin-right:12px"><input type="checkbox" class="v14ck">${c}</label>`).join("")}</div><div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('');v14irSet('${id}','rev','수정 요청 내용')">수정 요청</button><button class="btn primary" onclick="if([...document.querySelectorAll('.v14ck')].some(x=>!x.checked))return toast('세 가지를 모두 확인해 주세요');modal('');v14irSet('${id}','pub')">게재 확정</button></div>`); }
+function v14IRAdmin() {
+  const L = v14irs(); const n = (s) => L.filter((r) => r.st === s).length;
+  return v10h("Insight 요청", "전문가에게 기고를 요청하고 초안 검수 · 게재 확정까지 관리해요. 게재가 확정되면 원고료가 다음 정기 지급에 포함돼요.", `<button class="v9btn sm p" onclick="v14irNew()">+ 새 요청</button>`) +
+  v10kpi([["응답 대기", n("sent") + "건", "요청 보냄"], ["작성 중", n("acc") + n("rev") + "건", "수락 · 수정 요청"], ["검수 대기", n("draft") + "건", "초안 받음", n("draft") ? "#b25a0b" : ""], ["게재 확정", n("pub") + "건", `원고료 ${won(L.filter((r) => r.st === "pub").reduce((s, r) => s + r.fee, 0))}`]]) +
+  `<div class="v9c" style="padding:4px 10px;overflow:auto"><table class="v10tbl"><thead><tr><th>요청</th><th>전문가</th><th>형식</th><th>마감</th><th>원고료</th><th>상태</th><th></th></tr></thead><tbody>${L.map((r) => { const e = exOf(r.eid);
+    return `<tr><td><b class="small">${esc(r.topic)}</b><div class="xs muted">${r.id} · ${r.at} 요청</div></td><td class="small" style="white-space:nowrap"><a href="#/admin/x/${r.eid}" style="color:inherit"><b>${esc(e?.name || "")}</b></a>${v14trB(e)}</td><td class="small">${V13_FMT[r.fmt]?.[0] || ""}</td><td class="small">${String(r.due).slice(5).replace("-", "/")}</td><td class="small">${won(r.fee)}</td><td><span class="v9pill ${V14_IRS[r.st][1]}">${V14_IRS[r.st][0]}</span>${r.why ? `<div class="xs muted">${esc(r.why)}</div>` : ""}</td>
+    <td style="text-align:right;white-space:nowrap">${r.st === "sent" ? `<button class="v9btn sm" onclick="toast('전문가에게 다시 알림을 보냈어요')">독촉</button>` : r.st === "draft" ? `<button class="v9btn sm p" onclick="v14irReview('${r.id}')">검수</button>` : r.st === "pub" ? `<a class="v9btn sm" href="#/admin/insight">Insight 보기</a>` : ""}</td></tr>`; }).join("")}</tbody></table></div>`;
+}
+function v14IRExpert() {
+  const L = v14irs().filter((r) => r.eid === V11_EID);
+  return v10h("Insight 요청", "Expert X가 보낸 기고 요청이에요. 수락하면 [새 기고 쓰기] 형식으로 작성하고, 게재가 확정되면 원고료가 지급돼요.") +
+  (L.map((r) => `<div class="v9c"><div class="v9row v9sp" style="flex-wrap:wrap;gap:8px"><div><span class="v9pill ${V14_IRS[r.st][1]}">${r.st === "sent" ? "새 요청" : V14_IRS[r.st][0]}</span><div class="v9t" style="margin-top:6px">${esc(r.topic)}</div><div class="v9s">${V13_FMT[r.fmt]?.[0] || ""} · ${V13_FMT[r.fmt]?.[1] || ""} · 마감 ${String(r.due).slice(5).replace("-", "/")} · 원고료 ${won(r.fee)}</div>${r.why ? `<div class="xs" style="color:#b42318;margin-top:4px">${esc(r.why)}</div>` : ""}</div>
+  <div class="v9row" style="gap:6px">${r.st === "sent" ? `<button class="v9btn sm" onclick="v14irSet('${r.id}','dec','거절 사유 (선택)')">거절</button><button class="v9btn sm p" onclick="v14irSet('${r.id}','acc')">수락</button>` : ["acc", "rev"].includes(r.st) ? `<button class="v9btn sm" onclick="v13Write()">새 기고 쓰기로 작성</button><button class="v9btn sm p" onclick="v14irSet('${r.id}','draft')">초안 보내기</button>` : ""}</div></div></div>`).join("") || `<div class="v9c empty">받은 Insight 요청이 없어요</div>`);
+}
+(() => {
+  const g = V10_NAV.find((x) => x.k === "ex"); const t = g.subs.find((s) => s[0] === "/admin/tiers"); if (t && !t[2].some((x) => x[0] === "/admin/insight-req")) t[2].push(["/admin/insight-req", "Insight 요청"]);
+  const c = V11_NAV.expert.find((x) => x.k === "car"); if (c && !c.subs.some((s) => s[0] === "/expert/insight-req")) c.subs.splice(1, 0, ["/expert/insight-req", "Insight 요청", []]);
+})();
+const _v14R10i = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/insight-req") return v14IRAdmin(); return _v14R10i(path, seg, q); };
+const _v14R11i = v11Route;
+v11Route = function (role, path, seg, q) { if (role === "expert" && path === "/expert/insight-req") return v14IRExpert(); return _v14R11i(role, path, seg, q); };
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
