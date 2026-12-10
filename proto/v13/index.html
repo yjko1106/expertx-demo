@@ -6156,9 +6156,9 @@ v11Route = function (role, path, seg, q) { if (role === "client" && path === "/c
 function v13Tog(el, k) { const a = el.closest("a"), dd = a && a.nextElementSibling; if (!dd) return; const o = dd.classList.toggle("open"); el.textContent = o ? "▴" : "▾"; const s = v13s(); s.open = s.open || {}; s.open[k] = o ? 1 : 0; save(); }
 const _v13shT = shellTop;
 shellTop = function (role, path, body) {
-  let h = _v13shT(role, path, body); if (role !== "client") return h;
+  let h = _v13shT(role, path, body); if (role !== "client" && role !== "expert") return h;
   const L = v11loc(role, path), o = v13s().open || {};
-  V11_NAV.client.forEach((g) => {
+  V11_NAV[role].forEach((g) => {
     const more = g.more || []; if (g.subs.length + more.length < 2) return;
     const key = `href="#${g.subs[0][0]}" class="v9t`; const i = h.indexOf(key); if (i < 0) return; const j = h.indexOf("</a>", i);
     const op = L.g === g ? o[g.k] !== 0 : o[g.k] === 1;
@@ -6377,6 +6377,19 @@ V10_NAV.forEach((g) => { g.en = ""; });
 (() => { const st = document.createElement("style"); st.textContent = `.v10g small:empty{display:none}`; document.head.appendChild(st); })();
 (() => { const g = V11_NAV.client.find((x) => x.k === "prj"); g.more = (g.more || []).filter((x) => x[0] !== "/client/sheets"); g.subs = g.subs.filter((x) => x[0] !== "/client/sheets"); })();
 V13_DMAP["/client/sheets"] = "sheet";
+
+// ═════════════ V13 · 고객사 · 전문가 메뉴를 관리자 메뉴와 같은 글꼴 · 크기로 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.adm.v9.v11app aside.side a.v9t{gap:10px;padding:9px 12px;font-size:14.5px;font-weight:600;line-height:1.2;color:#4e5968;white-space:nowrap;letter-spacing:-.2px}
+.adm.v9.v11app aside.side a.v9t i{font-size:17px;width:22px}
+.adm.v9.v11app aside.side a.v9t.on{background:#eef3ff;color:#1e46b8}
+.adm.v9.v11app aside.side .v13dd{margin:2px 0 6px 34px;border-left:2px solid #eef0f3;padding-left:0}
+.adm.v9.v11app aside.side .v13dd a{padding:6px 12px;font-size:13px;font-weight:400;color:#6b7684;border-radius:0 8px 8px 0;background:none}
+.adm.v9.v11app aside.side .v13dd a.on{background:none;color:#1e46b8;font-weight:700;border-left:2px solid #1e46b8;margin-left:-2px}
+.adm.v9.v11app aside.side .v13dd a.on:hover{color:#1e46b8!important}
+.adm.v9.v11app aside.side .v13ddm{padding:6px 12px 2px;font-size:11px;color:#a0a8b3}
+.adm.v9.v11app aside.side .v13car{font-size:10.5px;color:#a0a8b3}
+`; document.head.appendChild(st); })();
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
