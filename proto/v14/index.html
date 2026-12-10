@@ -7376,7 +7376,7 @@ v11Route = function (role, path, seg, q) { if (role === "expert" && path === "/e
 .v14bz .col{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;position:relative;z-index:1}
 .v14bz .col .tv{font-size:12.5px;font-weight:800;color:#191f28;margin-bottom:4px;white-space:nowrap}
 .v14bz .stk{width:min(56px,70%);display:flex;flex-direction:column;border-radius:8px 8px 0 0;overflow:hidden}
-.v14bz .stk .g{background:#1c7a43}.v14bz .stk .o{background:#f0a35e}
+.v14bz .stk .g{background:#1e46b8}.v14bz .stk .o{background:#a9bdf0}
 .v14bz .stk.part{opacity:.55;background-image:repeating-linear-gradient(45deg,rgba(255,255,255,.35) 0 4px,transparent 4px 8px)}
 .v14bz .xl{display:grid;grid-template-columns:repeat(6,1fr);gap:14px;text-align:center;margin-top:8px}
 .v14bz .xl b{font-size:13px}.v14bz .xl div div{font-size:11.5px;color:#8b95a1}
@@ -7397,7 +7397,7 @@ v10AnBiz = function () {
   const pctAll = tr ? Math.round(((tr - tc) / tr) * 100) : 0;
   return `<div class="v14bz">` + v10h("사업 성과", `${M[0].m}–${last.m}월 · 매출이 어디로 가고 얼마가 남는지 봐요 (${last.m}월은 12/04까지 진행 중)`) +
   `<div class="kp"><div><div class="l">매출 (6개월)</div><b>${v9man(tr)}</b>${dTxt(dif(a.r, b.r))}</div><div><div class="l">전문가 비용</div><b>${v9man(tc)}</b>${dTxt(dif(a.c, b.c), 1)}</div><div><div class="l">남는 돈 (매출총이익)</div><b style="color:#1c7a43">${v9man(tr - tc)}</b>${dTxt(dif(a.g, b.g))}</div><div><div class="l">이익률</div><b style="color:${pctAll >= 25 ? "#1c7a43" : "#b42318"}">${pctAll}%</b><div class="d" style="color:#8b95a1">목표 25% · ${pctAll >= 25 ? "달성" : "미달"}</div></div></div>
-  <div class="ch"><div class="hd"><div><b>월별 매출 구성</b><div class="xs muted" style="margin-top:2px">막대 전체 = 매출 · 주황 = 전문가에게 나간 돈 · 초록 = 남는 돈</div></div><div class="lg"><span><i style="background:#f0a35e"></i>전문가 비용</span><span><i style="background:#1c7a43"></i>남는 돈</span></div></div>
+  <div class="ch"><div class="hd"><div><b>월별 매출 구성</b><div class="xs muted" style="margin-top:2px">막대 전체 = 매출 · 연한 파랑 = 전문가에게 나간 돈 · 진한 파랑 = 남는 돈</div></div><div class="lg"><span><i style="background:#a9bdf0"></i>전문가 비용</span><span><i style="background:#1e46b8"></i>남는 돈</span></div></div>
   <div class="bars">${[1, 0.5].map((f) => `<div class="gl" style="bottom:${f * 216}px"><span>${v9man(top * f)}</span></div>`).join("")}${M.map((x, i) => { const h = (x.r / top) * 216; const part = i === M.length - 1; return `<div class="col" title="${x.m}월 매출 ${won(x.r)} · 비용 ${won(x.c)} · 남는 돈 ${won(x.g)}"><div class="tv">${v9man(x.r)}</div><div class="stk ${part ? "part" : ""}" style="height:${h}px"><div class="g" style="flex:${Math.max(x.g, 0)}"></div><div class="o" style="flex:${x.c}"></div></div></div>`; }).join("")}</div>
   <div class="xl">${M.map((x, i) => `<div><b>${x.m}월${i === M.length - 1 ? " *" : ""}</b><div>이익률 <b style="color:${x.pct >= 25 ? "#1c7a43" : "#b42318"};font-size:11.5px">${x.pct}%</b></div></div>`).join("")}</div>
   <div class="xs muted" style="margin-top:10px">* ${last.m}월은 아직 진행 중이라 흐리게 표시했어요 · 가장 많이 남긴 달: <b style="color:#1c7a43">${best.m}월 ${v9man(best.g)}</b></div></div>
