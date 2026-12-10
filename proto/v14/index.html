@@ -4633,7 +4633,7 @@ function v10loc(path) {
     const m = more.find(([mh]) => full === mh || (!mh.includes("?") && path === mh)); if (m) return { g, sub: h, cur: m[1], more: m[0] };
   }
   for (const [p, [k, sub]] of Object.entries(V10_EXTRA)) if (path === p || path.startsWith(p)) { const g = V10_NAV.find((x) => x.k === k); return { g, sub, cur: g.subs.find(([h]) => h === sub)?.[1] || g.ko }; }
-  return { g: V10_NAV[0], sub: "/admin", cur: "대시보드" };
+  return { g: V10_NAV[0], sub: "/admin", cur: "홈" };
 }
 shellAdmin = function (path, body) {
   const L = v10loc(path); const nA = v9apprs().length; const open = v10s().open;
@@ -7047,6 +7047,117 @@ aProjectTabs = function (id, q) {
   if (tab === "bill") return head + v14BillMgr(p) + body;
   return h;
 };
+
+// ═════════════ V14 · 관리자 메뉴 (홈 · 캘린더 · 메시지) + Quick Ask 관리 ═════════════
+// ── 메뉴: 대시보드 → 홈, 캘린더 · 메시지를 홈과 같은 레벨로 ──
+(() => {
+  const d = V10_NAV[0]; d.ko = "홈"; d.subs = [["/admin", "홈", []]];
+  const i = V10_NAV.indexOf(d) + 1;
+  V10_NAV.splice(i, 0, { k: "cal", ic: "📅", ko: "캘린더", en: "", subs: [["/admin/calendar", "캘린더", []]] }, { k: "msg", ic: "💬", ko: "메시지", en: "", subs: [["/admin/messages", "메시지", []]] });
+  V10_EXTRA["/admin/unscheduled"] = ["cal", "/admin/calendar"];
+  // 프로젝트 관리 › Quick Ask
+  const g = V10_NAV.find((x) => x.k === "prj"); if (!g.subs.some((s) => s[0] === "/admin/quickask")) g.subs.push(["/admin/quickask", "Quick Ask", []]);
+  V10_EXTRA["/admin/quickask/"] = ["prj", "/admin/quickask"];
+})();
+
+// ── Quick Ask 관리 ──
+const V14_QA_EXTRA = [
+  { id: "qx1", proj: "falcon", title: "국내 양극재 업체의 하이니켈 라인 가동률은 최근 어느 정도인가요?", body: "양극재 업체 실사 중입니다. 다온배터리 납품 라인 기준으로 하이니켈 라인 가동률 범위와 1년 전 대비 변화를 알고 싶습니다.", reward: 0.6, status: "open", due: "12/06", posted: "12/03",
+    answers: [{ code: "EX-0211", label: "이차전지 · 양극재 × 구매 · 퇴직 5년", tier: "active", at: "12/04 08:10", v14wait: 1, body: "한결케미칼 기준으로 보면 이번 분기 실적 발표 전이라 정확한 수치는 어렵지만 가동률은 60~70% 수준으로 알고 있습니다. 1년 전에는 85% 안팎이었습니다." }] },
+  { id: "qx2", proj: "atlas", title: "반도체 특수가스 국산화 제품의 고객 인증 기간은 보통 얼마인가요?", body: "특수가스 업체 실사 중입니다. 국산 제품이 팹 인증을 받는 데 걸리는 기간을 단계별로 알고 싶습니다.", reward: 0.5, status: "open", due: "12/02", posted: "11/28", answers: [] },
+];
+const v14qaS = () => (S.v14qa = S.v14qa || {});
+const v14qa1 = (id) => (v14qaS()[id] = v14qaS()[id] || { edit: {}, noti: {}, ans: {}, adj: [], log: [] });
+const v14qaR = () => (S.v14qaR = S.v14qaR || { reward: 0.5, dueH: QA_RULE.timeoutH, maxTurn: QA_RULE.maxTurn, share: 60 });
+const v14qaAll = () => [...(S.myQs || []), ...QA, ...V14_QA_EXTRA];
+const v14qaGet = (id) => v14qaAll().find((q) => q.id === id);
+const V14_QS = { review: ["검수 대기", "o"], open: ["답변 받는 중", "b"], check: ["고객 확인 중", "b"], adopted: ["채택", "g"], closed: ["마감", ""], refund: ["환불", "r"] };
+function v14qaSt(q) {
+  const o = v14qa1(q.id); if (o.st) return o.st; const f = v5qaState(q);
+  if (q.status === "review") return "review"; if (f.st === "adopted" || q.status === "adopted") return "adopted"; if (f.st === "refund") return "refund"; if (q.status === "closed") return "closed";
+  return q.answers.some((a, i) => v14ansSt(q, i) === "pub") ? "check" : "open";
+}
+const v14ansSt = (q, i) => (v14qa1(q.id).ans[i] || {}).st || (q.answers[i].v14wait ? "wait" : "pub");
+const v14qv = (q, k) => v14qa1(q.id).edit[k] ?? q[k];
+const V14_FLAG = [[/다온배터리|한결케미칼|누리머티리얼즈|세온머티리얼즈|삼성|LG|SK|현대|포스코|에코프로|엘앤에프/g, "회사명"], [/미공개|내부 자료|이번 분기 실적|인수 예정|발표 전/g, "미공개 정보"]];
+const v14flags = (t) => V14_FLAG.flatMap(([re, k]) => [...new Set(String(t).match(re) || [])].map((w) => `${k}: ${w}`));
+function v14qaLog(id, t) { v14qa1(id).log.unshift({ at: v14now(), by: V6_ME, t }); }
+function v14qaRecs(q) {
+  const o = v14qa1(q.id); const st = v14qaSt(q);
+  const ms = v5match(`${q.title} ${q.body}`).slice(0, 5).map((m, i) => ({ e: m.e, score: m.score, inv: 0, s: o.noti[m.e.id] || (st === "review" ? "" : i < 2 ? "read" : i < 4 ? "sent" : "") }));
+  Object.entries(o.noti).forEach(([eid, s]) => { if (!ms.some((m) => String(m.e.id) === eid)) { const e = exOf(Number(eid)); if (e) ms.push({ e, score: null, inv: 1, s }); } });
+  return ms;
+}
+// 1. 질문 검수 · 게시
+function v14qaPub(id) { const q = v14qaGet(id); const o = v14qa1(id); ["title", "body", "tag", "due", "reward"].forEach((k) => { const v = v14val(`v14q-${k}`); if (v !== "" && v !== String(q[k] ?? "")) o.edit[k] = k === "reward" ? Number(v) : v; }); const fl = v14flags(v14qv(q, "title") + " " + v14qv(q, "body")); if (fl.length && !confirm(`자동 점검에서 ${fl.join(", ")}이(가) 남아 있어요. 그래도 게시할까요?`)) { save(); return render(); } o.st = "open"; v14qaLog(id, "게시"); save(); render(); toast("게시했어요 · AI 추천 전문가에게 알림을 보낼 수 있어요"); }
+function v14qaSaveEd(id) { const q = v14qaGet(id); const o = v14qa1(id); ["title", "body", "tag", "due", "reward"].forEach((k) => { const v = v14val(`v14q-${k}`); if (v !== String(q[k] ?? "")) o.edit[k] = k === "reward" ? Number(v) : v; }); v14qaLog(id, "게시본 수정"); save(); render(); toast("게시본을 저장했어요"); }
+function v14qaRej(id) { const why = prompt("게시할 수 없는 이유 (고객에게 보내져요)", "대상 회사를 특정할 수 있는 내용이 있어요"); if (why === null) return; const o = v14qa1(id); o.st = "closed"; o.why = why; v14qaLog(id, `게시 불가 · ${why}`); save(); render(); toast("고객에게 게시 불가 사유를 보냈어요"); }
+// 2. 답변 전문가
+function v14qaNoti(id) { const q = v14qaGet(id); const o = v14qa1(id); let n = 0; v14qaRecs(q).forEach((m) => { if (!o.noti[m.e.id] && !(m.s)) { o.noti[m.e.id] = "sent"; n++; } }); v14qaLog(id, `알림 ${n}명`); save(); render(); toast(n ? `${n}명에게 알림을 보냈어요` : "모두 이미 알림을 받았어요"); }
+function v14qaInv(id) {
+  window.__v14qaInvL = (s) => allEx().filter((e) => !s || (e.name + e.head + (e.kw || "")).includes(s)).slice(0, 8).map((e) => `<div class="v9row v9sp" style="padding:7px 0;border-top:1px solid #f2f4f6"><span class="small"><b>${esc(e.name)}</b> <span class="xs muted">${esc(e.head).slice(0, 46)}</span></span><button class="btn sm primary" onclick="v14qa1('${id}').noti[${e.id}]='sent';v14qaLog('${id}','직접 초대 · ${esc(e.name)}');save();modal('');render();toast('초대 알림을 보냈어요')">초대</button></div>`).join("");
+  modal(`<div class="h2">전문가 직접 초대</div><input class="input" style="width:100%;margin:10px 0" placeholder="이름 · 경력 · 키워드 검색" oninput="document.getElementById('v14qil').innerHTML=__v14qaInvL(this.value)"><div id="v14qil">${__v14qaInvL("")}</div>`);
+}
+function v14qaReopen(id) { const o = v14qa1(id); o.reopen = (o.reopen || 0) + 1; v14qaLog(id, `${v14qaR().dueH}시간 무응답 · 다시 공개`); save(); render(); toast("마감을 늘려 다시 공개했어요 · 관련 전문가에게 다시 알림을 보냈어요"); }
+// 3. 답변 검수
+function v14qaAns(id, i, st) { const q = v14qaGet(id); const o = v14qa1(id); const a = (o.ans[i] = o.ans[i] || {}); if (st === "rej") { const why = prompt("반려 사유 (전문가에게 보내져요)", "회사명이 들어가 있어요"); if (why === null) return; a.why = why; } else { const t = document.getElementById(`v14qa-a${i}`)?.value; if (t !== undefined && t !== q.answers[i].body) a.body = t; const fl = v14flags(a.body ?? q.answers[i].body); if (fl.length && !confirm(`자동 점검에서 ${fl.join(", ")}이(가) 남아 있어요. 그래도 공개할까요?`)) return; } a.st = st; v14qaLog(id, `${q.answers[i].code} 답변 ${st === "pub" ? "공개" : "반려"}`); save(); render(); toast(st === "pub" ? "고객에게 답변을 공개했어요" : "반려했어요 · 전문가에게 사유를 보냈어요"); }
+// 4. 채택 · 정산
+function v14qaAdopt(id, ok) { const q = v14qaGet(id); const v = v5st(); const f = (v.qa[q.id] = v.qa[q.id] || { turn: 0, rej: [], st: "open" }); const n = Math.min(v14qaR().maxTurn, q.answers.length);
+  if (ok) { f.st = "adopted"; f.ad = f.turn; v14qaLog(id, `${f.turn + 1}순번 ${q.answers[f.turn].code} 채택`); toast(`채택 처리했어요 · 고객 ${cr(v14qv(q, "reward"))} 차감 · 전문가 보상 지급 예정`); }
+  else { f.rej.push({ i: f.turn, at: "12/04" }); f.turn++; if (f.turn >= n) { f.st = "refund"; v14qaLog(id, "전원 거절 · 환불"); toast("모든 순번이 거절돼 고객 크레딧을 환불해요"); } else { v14qaLog(id, `${f.turn}순번 거절 → ${f.turn + 1}순번`); toast(`다음 순번(${f.turn + 1}순번)에게 넘겼어요`); } }
+  delete v14qa1(id).st; save(); render(); }
+function v14qaAdj(id) { const a = prompt("조정액 (원) · 빼려면 -50000처럼", "-50000"); if (a === null || !Number(a)) return; const why = prompt("변경 사유 (감사 기록에 남아요)", "답변 품질 이슈로 일부 환불"); if (why === null) return; v14qa1(id).adj.unshift({ amt: Number(a), why, at: v14now(), by: V6_ME }); save(); render(); toast(`조정 ${won(Number(a))}을 기록했어요`); }
+// 6. 운영 규칙
+function v14qaRules() { const r = v14qaR(); modal(`<div class="h2">Quick Ask 운영 규칙</div><div class="xs muted" style="margin:4px 0 12px">새로 게시하는 질문부터 적용돼요</div><div class="v14f"><label>기본 보상</label><input id="v14r1" type="number" step="0.1" value="${r.reward}"><label>기본 마감 (시간)</label><input id="v14r2" type="number" value="${r.dueH}"><label>최대 답변 순번</label><input id="v14r3" type="number" value="${r.maxTurn}"><label>전문가 몫 (%)</label><input id="v14r4" type="number" value="${r.share}"></div><div class="xs muted" style="margin-top:10px">① 공개 전 자동 점검 + 관리자 검수 ② 먼저 답한 사람이 1순번 ③ 채택하면 크레딧 확정 ④ 거절하면 다음 순번 ⑤ 모두 거절하면 환불 ⑥ 무응답이면 다시 공개</div><div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="Object.assign(v14qaR(),{reward:Number(v14val('v14r1')),dueH:Number(v14val('v14r2')),maxTurn:Number(v14val('v14r3')),share:Number(v14val('v14r4'))});QA_RULE.timeoutH=v14qaR().dueH;QA_RULE.maxTurn=v14qaR().maxTurn;save();modal('');render();toast('규칙을 저장했어요')">저장</button></div>`); }
+
+function v14qaDetail(q) {
+  const id = q.id; const st = v14qaSt(q); const o = v14qa1(id); const f = v5qaState(q); const R = v14qaR(); const recs = v14qaRecs(q);
+  const pName = PROJECTS.find((p) => p.id === q.proj)?.name || "";
+  const mod = (k) => (o.edit[k] !== undefined && o.edit[k] !== q[k] ? `<span class="v14mod">수정됨</span>` : "");
+  const fl = v14flags(v14qv(q, "title") + " " + v14qv(q, "body"));
+  const sec = (n, t, d) => `<div class="v14sec"><b>${n}. ${t}</b><span class="xs muted">${d}</span></div>`;
+  // 1
+  const s1 = sec(1, "질문 검수 · 게시", st === "review" ? "고객 원문과 게시본을 비교하고 게시해요" : "게시된 내용이에요") + `<div class="v14two"><div class="v14pane"><h4>고객 원문</h4><div class="sub">읽기 전용 · ${q.posted} 접수</div><dl class="v14ro"><dt>제목</dt><dd>${esc(q.title)}</dd><dt>내용</dt><dd>${esc(q.body)}</dd><dt>보상 · 마감</dt><dd>${cr(q.reward)} · ${q.due}</dd></dl></div>
+  <div class="v14pane"><div class="v9row v9sp"><div><h4>게시본 <span class="xs muted" style="font-weight:400">· 전문가에게 보여요</span></h4><div class="sub">${fl.length ? `<span style="color:#b42318">자동 점검 · ${fl.join(" · ")}</span>` : `<span style="color:#1c7a43">자동 점검 통과</span>`}</div></div>${st === "review" ? `<span class="v9row" style="gap:6px"><button class="v9btn sm" onclick="v14qaRej('${id}')">게시 불가</button><button class="v9btn sm" onclick="v14qaSaveEd('${id}')">저장</button><button class="v9btn sm p" onclick="v14qaPub('${id}')">게시</button></span>` : `<button class="v9btn sm" onclick="v14qaSaveEd('${id}')">저장</button>`}</div>
+  <div class="v14f"><label>제목${mod("title")}</label><input id="v14q-title" value="${esc(v14qv(q, "title"))}"><label>내용${mod("body")}</label><textarea id="v14q-body" rows="4">${esc(v14qv(q, "body"))}</textarea><label>산업 태그${mod("tag")}</label><input id="v14q-tag" value="${esc(v14qv(q, "tag") || pName.replace(/\s.*$/, ""))}"><label>마감${mod("due")}</label><input id="v14q-due" value="${esc(v14qv(q, "due"))}"><label>보상 (cr)${mod("reward")}</label><input id="v14q-reward" type="number" step="0.1" value="${v14qv(q, "reward")}"></div>${o.why ? `<div class="xs" style="color:#b42318;margin-top:8px">게시 불가 사유 · ${esc(o.why)}</div>` : ""}</div></div>`;
+  if (st === "review" || (st === "closed" && o.why)) return s1;
+  // 2
+  const cnt = (s) => recs.filter((m) => m.s === s).length; const answered = q.answers.length;
+  const SL = { sent: ["알림 보냄", "o"], read: ["읽음", "b"], "": ["알림 전", ""] };
+  const old = !answered && v6days(new Date(2026, Number(String(q.posted).split("/")[0]) - 1, Number(String(q.posted).split("/")[1]))) <= -2;
+  const s2 = sec(2, "답변 전문가", `알림 보낸 사람 ${cnt("sent") + cnt("read")} · 읽은 사람 ${cnt("read")} · 답한 사람 ${answered}`) + `<div class="v9c" style="padding:0;overflow:auto"><div class="v9row v9sp" style="padding:10px 14px;border-bottom:1px solid #f2f4f6"><span class="small">${old ? `<b style="color:#b42318">${R.dueH}시간 넘게 답변이 없어요</b>` : "AI 추천 순서예요"}</span><span class="v9row" style="gap:6px">${old ? `<button class="v9btn sm" onclick="v14qaReopen('${id}')">다시 공개${o.reopen ? ` (${o.reopen}회)` : ""}</button>` : ""}<button class="v9btn sm" onclick="v14qaInv('${id}')">직접 초대</button><button class="v9btn sm p" onclick="v14qaNoti('${id}')">추천 전문가에게 알림</button></span></div>
+  <table class="v14tb"><tbody>${recs.map((m) => `<tr><td><b>${esc(m.e.name)}</b> <span class="xs muted">${esc(m.e.head).slice(0, 44)}</span></td><td class="small" style="white-space:nowrap">${m.inv ? `<span class="v9pill">직접 초대</span>` : `<b style="color:#1e46b8">부합 ${m.score}%</b>`}</td><td><span class="v9pill ${SL[m.s]?.[1] || ""}">${SL[m.s]?.[0] || m.s}</span></td></tr>`).join("")}${q.answers.map((a, i) => `<tr><td><b>${a.code}</b> <span class="xs muted">${esc(a.label)}</span></td><td class="small">${i + 1}순번 · ${a.at}</td><td><span class="v9pill g">답변함</span></td></tr>`).join("")}</tbody></table></div>`;
+  // 3
+  const AST = { wait: ["검수 대기", "o"], pub: ["고객에게 공개", "g"], rej: ["반려", "r"] };
+  const s3 = answered ? sec(3, "답변 검수", "전문가 원래 답변과 고객에게 보일 답변을 나눠 봐요") + q.answers.map((a, i) => { const as = v14ansSt(q, i); const ae = o.ans[i] || {}; const body = ae.body ?? a.body; const af = v14flags(body);
+    return `<div class="v9c"><div class="v9row v9sp"><span><b class="small">${i + 1}순번 · ${a.code}</b> <span class="xs muted">${esc(a.label)} · ${a.at}</span></span><span class="v9row" style="gap:6px"><span class="v9pill ${AST[as][1]}">${AST[as][0]}</span>${af.length ? `<span class="v9pill r">${af.join(" · ")}</span>` : `<span class="v9pill g">자동 점검 통과</span>`}</span></div>
+    <div class="v14two" style="margin-top:10px"><div><div class="xs muted" style="margin-bottom:4px">전문가 원래 답변</div><div class="small" style="background:#f7f8fa;border-radius:10px;padding:10px 12px;line-height:1.6">${esc(a.body)}</div></div><div><div class="xs muted" style="margin-bottom:4px">고객에게 보일 답변${ae.body !== undefined ? `<span class="v14mod">수정됨</span>` : ""}</div><textarea id="v14qa-a${i}" class="input" style="width:100%;min-height:92px;font-size:13px">${esc(body)}</textarea></div></div>
+    ${ae.why ? `<div class="xs" style="color:#b42318;margin-top:6px">반려 사유 · ${esc(ae.why)}</div>` : ""}<div class="v9row" style="justify-content:flex-end;gap:6px;margin-top:8px"><button class="v9btn sm" onclick="v14qaAns('${id}',${i},'rej')">반려</button><button class="v9btn sm p" onclick="v14qaAns('${id}',${i},'pub')">${as === "pub" ? "수정본으로 다시 공개" : "고객에게 공개"}</button></div></div>`; }).join("") : "";
+  // 4
+  const rw = v14qv(q, "reward"); const pay = Math.round(rw * KRW_PER_CR * R.share / 100); const adj = o.adj.reduce((s, a) => s + a.amt, 0); const fin = ["adopted", "refund"].includes(st);
+  const ad = f.ad ?? (q.answers.findIndex((a) => a.adopted) >= 0 ? q.answers.findIndex((a) => a.adopted) : f.turn);
+  const s4 = ["check", "adopted", "refund"].includes(st) ? sec(4, "채택 · 정산", `먼저 답한 순서대로 최대 ${R.maxTurn}명 · 채택하면 크레딧 확정`) + `<div class="v9c"><div class="v9row" style="gap:6px;flex-wrap:wrap;margin-bottom:10px">${q.answers.slice(0, R.maxTurn).map((a, i) => `<span class="v9pill ${f.rej.some((r) => r.i === i) ? "r" : st === "adopted" && i === ad ? "g" : i === f.turn && st === "check" ? "b" : ""}">${i + 1}순번 ${a.code}${f.rej.some((r) => r.i === i) ? " · 거절" : st === "adopted" && i === ad ? " · 채택" : i === f.turn && st === "check" ? " · 고객 확인 중" : ""}</span>`).join("")}</div>
+  <table class="v14tb"><thead><tr><th>항목</th><th style="text-align:right">금액</th><th>상태</th></tr></thead><tbody>
+  <tr><td>고객 크레딧 차감</td><td style="text-align:right"><b>${cr(rw)}</b> <span class="xs muted">${won(Math.round(rw * KRW_PER_CR))}</span></td><td><span class="v9pill ${st === "adopted" ? "g" : st === "refund" ? "r" : "o"}">${st === "adopted" ? "차감 확정" : st === "refund" ? "환불 · 차감 없음" : "채택 전 · 보류"}</span></td></tr>
+  <tr><td>전문가 보상 (${R.share}%)${st === "adopted" ? ` · ${q.answers[ad]?.code || ""}` : ""}</td><td style="text-align:right"><b>${st === "refund" ? won(0) : won(pay)}</b></td><td><span class="v9pill ${st === "adopted" ? "b" : ""}">${st === "adopted" ? "12/15 지급 예정" : st === "refund" ? "지급 없음" : "채택 전"}</span></td></tr>
+  ${o.adj.map((a) => `<tr class="adj"><td colspan="3">↳ 조정 ${a.amt > 0 ? "+" : ""}${won(a.amt)} · ${esc(a.why)} · ${a.at} ${esc(a.by)}</td></tr>`).join("")}</tbody>${adj ? `<tfoot><tr><td>조정 합계</td><td style="text-align:right">${won(adj)}</td><td></td></tr></tfoot>` : ""}</table>
+  <div class="v9row" style="justify-content:flex-end;gap:6px;margin-top:10px">${st === "check" ? `<button class="v9btn sm" onclick="v14qaAdopt('${id}',0)">${f.turn + 1}순번 거절 → 다음 순번</button><button class="v9btn sm p" onclick="v14qaAdopt('${id}',1)">${f.turn + 1}순번 채택 처리</button>` : fin ? `<button class="v9btn sm" onclick="v14qaAdj('${id}')">조정</button>` : ""}</div></div>` : "";
+  return s1 + s2 + s3 + s4 + (o.log.length ? `<div class="v14sec"><b>처리 기록</b></div><div class="v9c">${o.log.map((x) => `<div class="v14log">${x.at} · ${esc(x.by)} · ${esc(x.t)}</div>`).join("")}</div>` : "");
+}
+function v14QuickAsk(q) {
+  const L = v14qaAll().map((x) => ({ q: x, st: v14qaSt(x) })); const tab = q.get("t") || (L.some((x) => x.st === "review") ? "review" : "open"); const sel = q.get("id");
+  const T = ["review", "open", "check", "adopted", "closed", "refund"]; const R = L.filter((x) => x.st === tab);
+  const ad = L.filter((x) => x.st === "adopted").length, decided = L.filter((x) => ["adopted", "refund"].includes(x.st)).length;
+  const used = L.filter((x) => x.st === "adopted").reduce((s, x) => s + v14qv(x.q, "reward"), 0);
+  const row = ({ q: x, st }) => { const recs = st === "review" ? [] : v14qaRecs(x); const wait = x.answers.filter((_, i) => v14ansSt(x, i) === "wait").length; const on = sel === x.id;
+    return `<div class="v9c" style="${on ? "border-color:#1e46b8" : ""}"><div class="v9row v9sp" style="cursor:pointer;gap:12px" onclick="go('/admin/quickask?t=${tab}${on ? "" : `&id=${x.id}`}')"><div style="min-width:0"><div class="v9row" style="gap:6px"><span class="v9pill ${V14_QS[st][1]}">${V14_QS[st][0]}</span>${wait ? `<span class="v9pill o">답변 검수 ${wait}</span>` : ""}${v14flags(v14qv(x, "title") + v14qv(x, "body")).length && st === "review" ? `<span class="v9pill r">자동 점검 경고</span>` : ""}</div><div class="v9t" style="margin-top:5px">${esc(v14qv(x, "title"))}</div><div class="v9s">${esc(PROJECTS.find((p) => p.id === x.proj)?.name || "")} · 접수 ${x.posted} · 마감 ${v14qv(x, "due")} · 보상 ${cr(v14qv(x, "reward"))}${st !== "review" ? ` · 알림 ${recs.filter((m) => m.s).length} · 읽음 ${recs.filter((m) => m.s === "read").length} · 답변 ${x.answers.length}` : ""}</div></div><span class="small" style="color:#1e46b8;white-space:nowrap">${on ? "닫기 ▴" : "열기 ▾"}</span></div>${on ? `<div style="margin-top:6px;border-top:1px solid #f2f4f6">${v14qaDetail(x)}</div>` : ""}</div>`; };
+  return v10h("Quick Ask", "고객 질문 검수 → 전문가 알림 → 답변 검수 → 채택 · 정산까지 한 곳에서 관리해요", `<button class="v9btn sm" onclick="v14qaRules()">규칙 설정</button>`) +
+  v10kpi([["검수 대기", L.filter((x) => x.st === "review").length + L.reduce((s, x) => s + x.q.answers.filter((_, i) => v14ansSt(x.q, i) === "wait").length, 0) + "건", "질문 + 답변", "#b25a0b"], ["평균 첫 답변", "7시간", "게시 후"], ["채택률", decided ? Math.round((ad / decided) * 100) + "%" : "—", `채택 ${ad} · 환불 ${decided - ad}`], ["이번 달 사용", cr(used), "채택 확정 기준"]]) +
+  `<div class="v9tabs">${T.map((k) => `<button class="${tab === k ? "on" : ""}" onclick="go('/admin/quickask?t=${k}')">${V14_QS[k][0]} ${L.filter((x) => x.st === k).length}</button>`).join("")}</div>` +
+  (R.map(row).join("") || `<div class="v9c empty">이 상태의 질문이 없어요</div>`);
+}
+const _v14R10c = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/quickask") return v14QuickAsk(q); return _v14R10c(path, seg, q); };
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
