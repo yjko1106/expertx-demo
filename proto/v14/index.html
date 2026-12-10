@@ -7448,7 +7448,8 @@ v10Contracts = function () {
 
 // ═════ 홈 ═════
 v9Home = function () {
-  const ib = v7ibAll(), ap = v9apprs(), urgent = ib.filter((x) => x.pri <= 1).sort((a, b) => a.pri - b.pri);
+  const ib = v7ibAll().filter((x) => !/^제외 기업 충돌/.test(x.title)), // 제외 기업 충돌은 추천 단계에서 걸러지므로 홈에 두지 않음
+    ap = v9apprs(), urgent = ib.filter((x) => x.pri <= 1).sort((a, b) => a.pri - b.pri);
   const inv = v8invs(), ar = inv.reduce((s, x) => s + x.ar, 0), od = inv.filter((x) => x.status === "overdue").length;
   const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "Quick Ask": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
   const BLK = ["컴플라이언스", "섭외", "예외"], DEC = ["검수", "노트", "Quick Ask", "요청"];
