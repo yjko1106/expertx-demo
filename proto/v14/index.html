@@ -6643,21 +6643,26 @@ function v14Angles(p, pp) {
   // 앵글이 정의되지 않은 프로젝트는 배정 전문가의 직무로 앵글을 묶어 보여 줌
   const angs = has ? angOf(pp.id) : Object.entries(L.reduce((m, g) => { const k = exOf(g.eid)?.fn || "기타"; (m[k] = m[k] || []).push(g); return m; }, {})).map(([fn, gs], i) => ({ id: "g" + i, no: String(i + 1), name: fn, pos: `${p.topic || p.name} · ${fn}`, cos: [], need: gs.length + 1, gs }));
   const ST = Object.fromEntries(CST.map(([k, l, c]) => [k, [l, c === "c-ok" ? "g" : c === "c-brand" ? "b" : c === "c-warn" ? "o" : ""]]));
-  const box = angs.map((a) => {
-    const key = (pp ? pp.id : p.id) + ":" + a.id;
+  const scopeQ = String((v14e().scope[p.id] || v14scopeBase(p)).qs).split("\n").filter(Boolean);
+  const pk = pp ? pp.id : String(p.id);
+  const box = angs.map((a, ai0) => {
+    const key = pk + ":" + a.id; const Q = has && a.vq?.length ? a.vq : scopeQ; const txt = encodeURIComponent(`${a.name} ${a.pos} ${p.topic || ""}`).replace(/'/g, "%27");
+    const fromEx = (e, extra) => ({ who: e.id, eid: e.id, n: e.name, m: esc(e.head).slice(0, 40), alias: "전문가 " + "ABCDEFGHJK"[e.id % 10], role: e.fn, years: levelOf(e) + " · " + empOf(e), ind: subOf(e), why: `${a.name} · ${esc(e.head).slice(0, 30)}`, ...extra });
     let as = [], cands = [];
-    if (has) { const cs = candsOf(pp.id).filter((c) => c.ang === a.id); as = cs.filter((c) => ["pick", "sched", "done", "2nd"].includes(c.st)).map((c) => ({ n: c.code, m: `${c.pos}${c.src !== "x" ? " · " + CSRC[c.src][0] : ""}`, st: ST[c.st] })); cands = cs.filter((c) => c.st === "cand"); }
-    else as = a.gs.map((g) => ({ n: exOf(g.eid)?.name || g.alias, m: `${esc(exOf(g.eid)?.head || "").slice(0, 40)}`, st: [ENG_STEPS[g.step], g.step >= 5 ? "g" : g.step >= 4 ? "b" : "o"], href: `/admin/interviews/${g.id}` }));
-    (v14asg()[key] || []).forEach((eid) => { const e = exOf(eid); if (e) as.push({ n: e.name, m: esc(e.head).slice(0, 40), st: ["배정 · 섭외 시작", "o"] }); });
-    const taken = new Set([...(v14asg()[key] || []), ...(has ? [] : a.gs.map((g) => g.eid))]);
-    const ai = v5match(`${a.name} ${a.pos} ${p.topic || ""}`).filter((m) => !taken.has(m.e.id)).slice(0, 3);
-    const n = as.length;
-    return `<div class="v14ang"><div class="ah"><div><b>#${a.no} ${esc(a.name)}</b><div class="s">${esc(a.pos)}${a.cos && a.cos.length ? ` · 대상 ${esc(a.cos.join(", "))}` : ""}</div></div><span class="v9pill ${n >= a.need ? "g" : "o"}">배정 ${n} / 목표 ${a.need}</span></div>
-    <div class="lb">배정 전문가 ${n}명</div>${as.map((x) => `<div class="er" ${x.href ? `style="cursor:pointer" onclick="go('${x.href}')"` : ""}><div style="min-width:0"><b>${esc(x.n)}</b> <span class="m">${x.m}</span></div><span class="v9pill ${x.st[1]}">${x.st[0]}</span><span></span></div>`).join("") || `<div class="er"><span class="m">아직 배정된 전문가가 없어요</span><span></span><span></span></div>`}
-    ${cands.length ? `<div class="lb">고객 선택 대기 후보 ${cands.length}명</div>${cands.map((c) => `<div class="er"><div style="min-width:0"><b>${c.code}</b> <span class="m">${esc(c.pos)} · ${CSRC[c.src][0]}</span></div><span class="v9pill">후보</span><span></span></div>`).join("")}` : ""}
-    <div class="ai"><div class="lb">AI 추천 후보 · 아직 배정 전 (Expert X 풀)</div>${ai.map((m) => `<div class="er"><div style="min-width:0"><b>${esc(m.e.name)}</b> <span class="m">${esc(m.e.head).slice(0, 44)}${m.warn ? ` · <span style="color:#b42318">${esc(m.warn)}</span>` : ""}</span></div><span class="small" style="font-weight:700;color:#1e46b8">부합 ${m.score}%</span><button class="v9btn sm p" onclick="v14Assign('${pp ? pp.id : p.id}','${a.id}','${m.e.id}')">배정</button></div>`).join("") || `<div class="er"><span class="m">추천할 후보가 없어요</span><span></span><span></span></div>`}</div></div>`;
+    if (has) { const cs = candsOf(pp.id).filter((c) => c.ang === a.id); const mk = (c) => { const eid = c.src === "x" ? Number(c.code.slice(3)) : null; return { who: c.code, eid: eid && exOf(eid) ? eid : null, n: c.code, m: `${esc(c.pos)}${c.src !== "x" ? " · " + CSRC[c.src][0] : ""}`, st: ST[c.st], vqa: c.vqa, alias: "전문가 " + c.code.slice(-2), role: c.pos, years: c.yrs === 0 ? "현직" : `퇴직 ${c.yrs}년`, ind: a.name, why: String(c.bio || "").slice(0, 46) }; };
+      as = cs.filter((c) => ["pick", "sched", "done", "2nd"].includes(c.st)).map(mk); cands = cs.filter((c) => c.st === "cand").map(mk); }
+    else as = a.gs.map((g) => fromEx(exOf(g.eid) || { id: g.eid, name: g.alias, head: "", fn: "" }, { st: [ENG_STEPS[g.step], ""], href: `/admin/interviews/${g.id}` }));
+    (v14asg()[key] || []).forEach((eid) => { const e = exOf(Number(eid)); if (e) as.push(fromEx(e, { st: ["배정 · 섭외 시작", "o"] })); });
+    const taken = new Set([...(v14asg()[key] || []).map(String), ...(has ? [] : a.gs.map((g) => String(g.eid)))]);
+    const ai = v5match(decodeURIComponent(txt)).filter((m) => !taken.has(String(m.e.id))).slice(0, 3);
+    const rk = (x) => `${key}:${x.who}`; const sw = (x) => `v14mSwap('${rk(x)}','${pk}','${a.id}','${txt}')`;
+    const live = as.filter((x) => ((v14e().ms[rk(x)] || {}).st || v14mDef(x.st[0])) !== "제외").length;
+    return `<div class="v14ang"><div class="ah"><div><b>#${a.no} ${esc(a.name)}</b><div class="s">${esc(a.pos)}${a.cos && a.cos.length ? ` · 대상 ${esc(a.cos.join(", "))}` : ""}</div></div><span class="v9row" style="gap:8px"><button class="v9btn sm" onclick="v14mAdd('${pk}','${a.id}')">+ 후보 추가</button><span class="v9pill ${live >= a.need ? "g" : "o"}">배정 ${live} / 목표 ${a.need}</span></span></div>
+    <div class="lb">배정 전문가 ${live}명 · 질문 ${Q.map((q, i) => `<span title="${esc(q)}">Q${i + 1}</span>`).join(" ")}</div>${as.map((x) => v14mRow(rk(x), { ...x, swap: sw(x) }, Q)).join("") || `<div class="er"><span class="m">아직 배정된 전문가가 없어요</span><span></span><span></span></div>`}
+    ${cands.length ? `<div class="lb">고객 선택 대기 후보 ${cands.length}명</div>${cands.map((x) => v14mRow(rk(x), { ...x, st: ["후보", ""], swap: sw(x) }, Q)).join("")}` : ""}
+    <div class="ai"><div class="lb">AI 추천 후보 · 아직 배정 전 (Expert X 풀)</div>${ai.map((m) => `<div class="er"><div style="min-width:0"><b>${esc(m.e.name)}</b> <span class="m">${esc(m.e.head).slice(0, 44)}${m.warn ? ` · <span style="color:#b42318">${esc(m.warn)}</span>` : ""}</span></div><span class="small" style="font-weight:700;color:#1e46b8">부합 ${m.score}%</span><button class="v9btn sm p" onclick="v14Assign('${pk}','${a.id}','${m.e.id}')">배정</button></div>`).join("") || `<div class="er"><span class="m">추천할 후보가 없어요</span><span></span><span></span></div>`}</div></div>`;
   }).join("");
-  return `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">섭외 앵글 · ${angs.length}개</b><span class="xs muted">${has ? "앵글마다 배정 전문가와 AI 추천 후보를 나눠 봐요" : "앵글이 아직 정해지지 않아 배정 전문가의 직무로 묶었어요"}</span></div>${box}`;
+  return `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">섭외 앵글 · ${angs.length}개</b><span class="xs muted">${has ? "앵글마다 배정 전문가와 AI 추천 후보를 나눠 봐요" : "앵글이 아직 정해지지 않아 배정 전문가의 직무로 묶었어요"} · 질문 번호는 '요청 · 범위'의 검증 질문이에요</span></div>${box}`;
 }
 
 // ④ 노트 공개 설정: 고객 플랜 기본값 + 관리자 변경
@@ -6775,6 +6780,272 @@ v9Projects = function (q) {
   <div class="v14pl-tools">${F.map(([k, l, fn]) => `<a class="c ${f === k ? "on" : ""}" href="${u({ f: k })}">${l} ${all.filter(fn).length}</a>`).join("")}<input placeholder="프로젝트 · 고객사 검색" value="${esc(s)}" onchange="go('/admin/projects?t=${tab}&f=${f}&s='+encodeURIComponent(this.value))"></div>
   <div class="v14pl"><table><thead><tr><th>프로젝트</th><th>고객사 · 담당</th><th>전문가 현황 (단계별 인원)</th><th>인터뷰 완료</th><th>크레딧 사용 (확정+예정)</th><th>IC · 마감</th><th>다음 할 일</th></tr></thead><tbody>${rows.map((x) => x.html).join("") || `<tr><td colspan="7" class="mu" style="text-align:center;padding:30px">조건에 맞는 프로젝트가 없어요</td></tr>`}</tbody></table></div>
   <div class="xs muted" style="margin-top:8px">크레딧 막대: 진한 파랑 = 확정 사용 · 연한 파랑 = 예정 · 80% 넘으면 빨간 숫자</div>`;
+};
+
+// ═════════════ V14 · 운영자 편집 기능 6가지 (요청 · 범위 / 전문가 매칭 / 일정 / 질문지 · 결과물 / 견적 · 정산 / 전문가 DB) + 프로젝트 보드 가시성 ═════════════
+const v14e = () => { S.v14e = S.v14e || {}; ["scope", "ms", "sc", "docs", "bill", "exB", "exP"].forEach((k) => (S.v14e[k] = S.v14e[k] || {})); return S.v14e; };
+const v14now = () => "12/04 " + new Date().toTimeString().slice(0, 5);
+const v14val = (id) => (document.getElementById(id)?.value ?? "").trim();
+(() => { const st = document.createElement("style"); st.textContent = `
+.v14f{display:grid;grid-template-columns:110px minmax(0,1fr);gap:8px 12px;align-items:start}
+.v14f label{font-size:12.5px;color:#6b7684;padding-top:8px}
+.v14f input,.v14f textarea,.v14f select{width:100%;border:1px solid #dfe3e8;border-radius:8px;padding:7px 10px;font:inherit;font-size:13.5px;background:#fff}
+.v14f textarea{min-height:84px;resize:vertical}
+.v14mod{font-size:11px;font-weight:700;color:#b25a0b;background:#fff3e6;border-radius:5px;padding:1px 6px;margin-left:6px}
+.v14two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}
+.v14pane{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:16px 18px}
+.v14pane h4{font-size:15px;margin:0 0 2px}.v14pane .sub{font-size:12px;color:#8b95a1;margin-bottom:12px}
+.v14ro dt{font-size:12px;color:#8b95a1;margin-top:10px}.v14ro dd{font-size:13.5px;margin:2px 0 0;line-height:1.55}
+.v14log{font-size:12px;color:#6b7684;border-top:1px solid #f2f4f6;padding:7px 0}
+.v14mr{padding:8px 16px;border-top:1px solid #f7f8fa}
+.v14mr .l1{display:grid;grid-template-columns:minmax(0,1fr) 128px 290px;gap:8px;align-items:center;font-size:13px}
+.v14mr .l2{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:12px;color:#6b7684;margin-top:5px}
+.v14mr select{border:1px solid #dfe3e8;border-radius:7px;padding:4px 6px;font:inherit;font-size:12.5px;background:#fff}
+.v14mr.x{opacity:.45}.v14mr.x b{text-decoration:line-through}
+.v14qc{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px;background:#eef3ff;color:#1e46b8;margin-right:2px}
+.v14qc.n{background:#f2f4f6;color:#c5cad3;font-weight:500}
+.v14lk{font-size:12px;color:#1e46b8;cursor:pointer;background:none;border:0;padding:0}
+.v14tb{width:100%;border-collapse:collapse;font-size:13px}
+.v14tb th{font-size:11.5px;color:#8b95a1;font-weight:600;text-align:left;padding:9px 12px;background:#fbfbfc;border-bottom:1px solid #eceef1;white-space:nowrap}
+.v14tb td{padding:10px 12px;border-bottom:1px solid #f2f4f6;vertical-align:middle}
+.v14tb tr.adj td{background:#fffaf3;font-size:12px;color:#8a5a14;padding:6px 12px}
+.v14tb tfoot td{font-weight:800;border-top:1px solid #dfe3e8;border-bottom:0}
+.v14tb select,.v14tb input{border:1px solid #dfe3e8;border-radius:7px;padding:4px 6px;font:inherit;font-size:12.5px;background:#fff}
+.v14ds{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.v14ds.memo{background:#f2f4f6;color:#4e5968}.v14ds.draft{background:#fff3e6;color:#b25a0b}.v14ds.review{background:#eef3ff;color:#1e46b8}.v14ds.sent{background:#e8f5ee;color:#1c7a43}.v14ds.old{background:#f7f8fa;color:#a0a8b3}
+.v14scope{display:inline-block;font-size:11px;font-weight:700;border-radius:5px;padding:2px 7px}
+.v14scope.all{background:#eef3ff;color:#1e46b8}.v14scope.one{background:#fff3e6;color:#b25a0b}
+.v14sec{display:flex;justify-content:space-between;align-items:center;margin:16px 0 8px}.v14sec b{font-size:15px}
+/* 보드 가시성 */
+.v14flow{display:flex;align-items:stretch;gap:0;background:#fff;border:1px solid #eceef1;border-radius:14px;padding:10px 12px;margin-bottom:10px;overflow-x:auto}
+.v14flow .s{flex:1;min-width:92px;text-align:center;padding:6px 4px;border-radius:10px;position:relative}
+.v14flow .s .n{font-size:22px;font-weight:800;line-height:1.1}.v14flow .s .t{font-size:12px;color:#6b7684;margin-top:2px;white-space:nowrap}
+.v14flow .s.z .n{color:#d1d6dd}.v14flow .s.bn{background:#fff3e6}.v14flow .s.bn .t{color:#b25a0b;font-weight:700}
+.v14flow .ar{align-self:center;color:#c5cad3;font-size:14px;padding:0 2px}
+.v14bd{display:grid;grid-template-columns:repeat(7,minmax(132px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.v14bd .c{background:#f5f6f8;border-radius:12px;padding:0 8px 8px;min-height:150px;border-top:4px solid var(--k)}
+.v14bd .c h5{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:800;color:#191f28;margin:0;padding:10px 4px 8px}
+.v14bd .c h5 span{background:#fff;border-radius:10px;font-size:12px;padding:1px 8px;color:#4e5968}
+.v14bd .k{background:#fff;border:1px solid #e5e8ec;border-left:4px solid var(--k);border-radius:10px;padding:9px 10px;margin-bottom:7px;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+.v14bd .k:hover{border-color:#1e46b8;border-left-color:var(--k)}
+.v14bd .k.hold{border-left-color:#b42318;background:#fffafa}
+.v14bd .k .nm{font-size:14px;font-weight:800;color:#191f28;line-height:1.3}
+.v14bd .k .hd{font-size:12px;color:#6b7684;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v14bd .k .ft{display:flex;gap:4px;flex-wrap:wrap;margin-top:7px}
+.v14bd .k .ft span{font-size:11px;border-radius:5px;padding:2px 6px;background:#f2f4f6;color:#4e5968;white-space:nowrap}
+.v14bd .k .ft span.w{background:#fdecea;color:#b42318;font-weight:700}.v14bd .k .ft span.t{background:#eef3ff;color:#1e46b8;font-weight:700}
+.v14bd .em{font-size:12px;color:#b0b8c1;text-align:center;padding:18px 0;border:1px dashed #dfe3e8;border-radius:10px}
+`; document.head.appendChild(st); })();
+
+// ─────────── 프로젝트 보드 (가시성) ───────────
+const V14_BCOL = ["#a0a8b3", "#7d93d6", "#1e46b8", "#b25a0b", "#0e7490", "#1c7a43", "#15803d"];
+v14Board = function (p) {
+  const L = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined");
+  const cnt = ENG_STEPS.map((_, i) => L.filter((g) => g.step === i).length);
+  const bn = cnt.slice(0, 5).reduce((m, c, i) => (c > cnt[m] ? i : m), 0); const hold = L.filter((g) => g.hold).length;
+  const flow = ENG_STEPS.map((st, i) => `${i ? `<span class="ar">›</span>` : ""}<div class="s ${cnt[i] ? "" : "z"} ${i === bn && cnt[i] ? "bn" : ""}"><div class="n" style="${cnt[i] ? `color:${V14_BCOL[i]}` : ""}">${cnt[i]}</div><div class="t">${st}${i === bn && cnt[i] ? " · 가장 많음" : ""}</div></div>`).join("");
+  return `<div class="v9row v9sp" style="margin:2px 0 8px"><b style="font-size:16px">프로젝트 보드</b><span class="small muted">전문가 ${L.length}명${hold ? ` · <b style="color:#b42318">확인 필요 ${hold}명</b>` : ""} · 카드를 누르면 인터뷰 화면으로 가요</span></div>
+  <div class="v14flow">${flow}</div>
+  <div class="v14bd">${ENG_STEPS.map((st, i) => { const C = L.filter((g) => g.step === i); return `<div class="c" style="--k:${V14_BCOL[i]}"><h5>${st}<span>${C.length}</span></h5>${C.map((g) => { const e = exOf(g.eid);
+    return `<div class="k ${g.hold ? "hold" : ""}" style="--k:${V14_BCOL[i]}" onclick="go('/admin/interviews/${g.id}')"><div class="nm">${esc(e?.name || g.alias)}</div><div class="hd">${esc(e?.head || "")}</div><div class="ft"><span>${esc(g.alias)}</span><span>${SVC[g.svc]?.ko || ""}</span>${g.at ? `<span class="t">${esc(String(g.at).replace(/^2026-/, ""))}</span>` : ""}${g.hold ? `<span class="w">확인 필요</span>` : ""}</div></div>`; }).join("") || `<div class="em">없음</div>`}</div>`; }).join("")}</div>`;
+};
+
+// ─────────── 1. 고객 요청 · 범위 ───────────
+V6_PTABS.unshift(["req", "요청 · 범위"]);
+function v14scopeBase(p) {
+  const pp = v6pp(p.id); const as = pp ? angOf(pp.id) : [];
+  const qs = as.length ? as.slice(0, 5).map((a) => a.vq?.[0]).filter(Boolean) : [`${p.topic}의 향후 3년 수요는 어느 정도 늘어날까요?`, "주요 업체 간 경쟁 구도와 점유율은 어떻게 바뀌고 있나요?", "가격 · 원가 구조에서 협상력은 누구에게 있나요?"];
+  const ind = p.name.replace(/\s*(시장|경쟁|수요|해외|조사|분석|전망|국산화|재활용|자동화).*$/, "") || p.name;
+  return { title: p.name, purpose: `${p.topic} 검증 · IC 전 투자 판단 근거 확보`, qs: qs.join("\n"), ind, region: /해외|동남아/.test(p.name + p.topic) ? "동남아 · 글로벌" : "국내 중심 · 주요 해외 비교", due: p.due || "2026-12-20", owner: v6mgr(p.id) };
+}
+const V14_SF = [["title", "요청 제목"], ["purpose", "프로젝트 목적"], ["qs", "검증 질문"], ["ind", "산업 범위"], ["region", "지역 범위"], ["due", "마감일"], ["owner", "담당자"]];
+function v14scopeSave(pid) {
+  const p = v6prj(pid); const base = v14scopeBase(p); const cur = v14e().scope[pid] || { ...base, log: [] }; const nx = { ...cur };
+  V14_SF.forEach(([k]) => (nx[k] = v14val(`v14s-${k}`)));
+  const ch = V14_SF.filter(([k]) => nx[k] !== cur[k]); if (!ch.length) return toast("바뀐 내용이 없어요");
+  nx.log = [...ch.map(([k, l]) => ({ at: v14now(), by: V6_ME, f: l, from: String(cur[k]).split("\n")[0].slice(0, 40), to: String(nx[k]).split("\n")[0].slice(0, 40) })), ...(cur.log || [])];
+  v14e().scope[pid] = nx; save(); render(); toast(`${ch.map((x) => x[1]).join(" · ")}을 저장했어요`);
+}
+function v14ReqTab(p) {
+  const base = v14scopeBase(p); const cur = v14e().scope[p.id] || { ...base, log: [] };
+  const reqs = DB.R.filter((r) => Number(r[1]) === p.id);
+  const mod = (k) => (cur[k] !== base[k] ? `<span class="v14mod">수정됨</span>` : "");
+  const inp = (k) => k === "qs" ? `<textarea id="v14s-qs" rows="5">${esc(cur.qs)}</textarea>` : k === "owner" ? `<select id="v14s-owner">${V6_MGRS.map((m) => `<option ${m === cur.owner ? "selected" : ""}>${m}</option>`).join("")}</select>` : k === "due" ? `<input id="v14s-due" type="date" value="${esc(cur.due)}">` : `<input id="v14s-${k}" value="${esc(cur[k])}">`;
+  return `<div class="v14two"><div class="v14pane"><h4>고객이 처음 제출한 요청</h4><div class="sub">읽기 전용 · ${esc(p.org)} · 원문 그대로 보관해요</div>
+  <dl class="v14ro"><dt>요청 제목</dt><dd>${esc(p.name)}</dd><dt>요청 내용</dt><dd>${esc(p.topic)}</dd>${p.needs ? `<dt>원하는 전문가</dt><dd>${esc(p.needs)}</dd>` : ""}${reqs.map((r) => `<dt>추가 요청 · ${esc(String(r[4]).slice(5, 16))}</dt><dd>${esc(r[2])}</dd>`).join("")}<dt>희망 마감</dt><dd>${esc(p.due || "미정")}</dd></dl></div>
+  <div class="v14pane"><div class="v9row v9sp"><div><h4>운영자가 구체화한 현재 작업 범위</h4><div class="sub">고친 항목에는 '수정됨'이 붙고 아래에 이력이 남아요</div></div><button class="v9btn sm p" onclick="v14scopeSave(${p.id})">저장</button></div>
+  <div class="v14f">${V14_SF.map(([k, l]) => `<label>${l}${mod(k)}</label>${inp(k)}`).join("")}</div>
+  <div style="margin-top:14px"><b class="small">변경 이력</b>${(cur.log || []).map((x) => `<div class="v14log">${x.at} · ${esc(x.by)} · <b>${x.f}</b> ${esc(x.from)} → ${esc(x.to)}</div>`).join("") || `<div class="v14log">아직 바꾼 항목이 없어요</div>`}</div></div></div>`;
+}
+
+// ─────────── 2. 전문가 매칭 (앵글 행 편집) ───────────
+const V14_MST = ["후보", "섭외 요청", "응답 대기", "수락", "이해상충 확인", "일정 확정", "인터뷰 완료", "제외"];
+const v14mDef = (lbl) => ({ 추천: "후보", 후보: "후보", 선택: "섭외 요청", "배정 · 섭외 시작": "섭외 요청", 섭외: "응답 대기", "선택 · 섭외 중": "응답 대기", "섭외 중": "응답 대기", 컴플라이언스: "이해상충 확인", "일정 확정": "일정 확정", "인터뷰 완료": "인터뷰 완료", 완료: "인터뷰 완료", "완료 · 2차 요청": "인터뷰 완료", "노트 공개": "인터뷰 완료", 제외: "제외" }[lbl] || "섭외 요청");
+function v14mSet(key, k, v) { const m = v14e().ms; m[key] = { ...(m[key] || {}), [k]: v }; save(); render(); }
+function v14mStage(key, v) { if (v === "제외") { const why = prompt("제외 사유를 적어 주세요", "일정 불가"); if (why === null) return render(); v14mSet(key, "why", why); } v14mSet(key, "st", v); toast(`섭외 상태를 '${v}'로 바꿨어요`); }
+function v14mWhy(key) { const cur = (v14e().ms[key] || {}).why2 || window.__v14why?.[key] || ""; const t = prompt("추천 근거 (고객에게 보이는 문구예요)", cur); if (t === null) return; v14mSet(key, "why2", t); toast("추천 근거를 고쳤어요"); }
+function v14mProf(key) {
+  const x = window.__v14row?.[key]; if (!x) return; const o = v14e().ms[key] || {};
+  modal(`<div class="h2">고객에게 보일 프로필</div><div class="xs muted" style="margin:4px 0 12px">고객 화면에는 실명 · 회사명 · 연락처 · 자문료가 보이지 않아요</div>
+  <div class="v14pane" style="background:#f7f8fa"><b>${esc(x.alias)}</b> <span class="xs muted">· ${esc(x.role)}</span><div class="small" style="margin-top:6px">${esc(x.years)} · ${esc(x.ind)}</div><div class="small" style="margin-top:8px">답할 수 있는 질문 · ${x.qs.map((q) => `<span class="v14qc">${q}</span>`).join("") || "—"}</div></div>
+  <div class="v14f" style="margin-top:12px"><label>소개 문구</label><textarea id="v14pf">${esc(o.pf || `${x.role} 경력 · ${x.ind} 분야에서 ${x.years} 일했어요.`)}</textarea></div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="v14mSet('${key}','pf',v14val('v14pf'));v14mSet('${key}','pok',1);modal('');toast('프로필 검토를 마쳤어요 · 고객에게 이대로 보여요')">검토 완료</button></div>`);
+}
+function v14mPrj(key, eid) {
+  const o = v14e().exP[key] || {}; const e = exOf(Number(eid)); const base = (v14e().exB[eid] || {}).fee || e?.fee || 400000;
+  modal(`<div class="h2">이 프로젝트 메모 · 합의 자문료 <span class="v14scope one">이 프로젝트에만 적용</span></div><div class="xs muted" style="margin:4px 0 12px">${esc(e?.name || "")} · 기본 자문료 ${won(base)}/h (전문가 DB · 모든 프로젝트에 적용)</div>
+  <div class="v14f"><label>추천 메모</label><textarea id="v14pm" placeholder="이 프로젝트에서만 쓰는 메모">${esc(o.memo || "")}</textarea><label>합의 자문료</label><input id="v14pfee" type="number" step="10000" value="${o.fee || base}"></div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="v14e().exP['${key}']={memo:v14val('v14pm'),fee:Number(v14val('v14pfee'))};save();modal('');render();toast('이 프로젝트에만 적용했어요')">저장</button></div>`);
+}
+function v14mAdd(pid, aid, txt) {
+  const L = allEx(); window.__v14add = { pid, aid };
+  const list = (q) => L.filter((e) => !q || (e.name + e.head + (e.kw || "")).includes(q)).slice(0, 8).map((e) => `<div class="v9row v9sp" style="padding:7px 0;border-top:1px solid #f2f4f6"><span class="small"><b>${esc(e.name)}</b> <span class="xs muted">${esc(e.head).slice(0, 46)}</span></span><button class="btn sm primary" onclick="modal('');v14Assign('${pid}','${aid}','${e.id}')">추가</button></div>`).join("");
+  window.__v14addList = list;
+  modal(`<div class="h2">후보 직접 추가</div><input class="input" style="width:100%;margin:10px 0" placeholder="이름 · 경력 · 키워드 검색" oninput="document.getElementById('v14al').innerHTML=__v14addList(this.value)"><div id="v14al">${list("")}</div>`);
+}
+function v14mSwap(key, pid, aid, txt) {
+  const ai = v5match(decodeURIComponent(txt)).slice(0, 5);
+  modal(`<div class="h2">다른 전문가로 교체</div><div class="xs muted" style="margin:4px 0 10px">지금 전문가는 '제외'(사유: 교체)로 바뀌고, 고른 전문가가 배정돼요</div>${ai.map((m) => `<div class="v9row v9sp" style="padding:7px 0;border-top:1px solid #f2f4f6"><span class="small"><b>${esc(m.e.name)}</b> <span class="xs muted">${esc(m.e.head).slice(0, 44)}</span></span><span class="v9row" style="gap:6px"><b class="small" style="color:#1e46b8">부합 ${m.score}%</b><button class="btn sm primary" onclick="v14e().ms['${key}']={...(v14e().ms['${key}']||{}),st:'제외',why:'교체'};modal('');v14Assign('${pid}','${aid}','${m.e.id}')">교체</button></span></div>`).join("")}`);
+}
+// 앵글 한 줄
+function v14mRow(key, x, Q) {
+  const o = v14e().ms[key] || {}; const st = o.st || v14mDef(x.st[0]); const pm = v14e().exP[key];
+  const qs = Q.map((_, i) => i).filter((i) => (x.vqa ? x.vqa[i] && x.vqa[i] !== "—" : (String(x.who).split("").reduce((a, c) => a + c.charCodeAt(0), 0) + i) % 3 !== 0));
+  (window.__v14row = window.__v14row || {})[key] = { alias: x.alias || "전문가", role: x.role || x.m, years: x.years || "업계 10년 이상", ind: x.ind || "", qs: qs.map((i) => "Q" + (i + 1)) };
+  (window.__v14why = window.__v14why || {})[key] = x.why || "";
+  return `<div class="v14mr ${st === "제외" ? "x" : ""}"><div class="l1"><div style="min-width:0"><b ${x.href ? `style="cursor:pointer" onclick="go('${x.href}')"` : ""}>${esc(x.n)}</b> <span class="m">${x.m}</span></div>
+  <select onchange="v14mStage('${key}',this.value)">${V14_MST.map((s) => `<option ${s === st ? "selected" : ""}>${s}</option>`).join("")}</select>
+  <span class="v9row" style="gap:8px;justify-content:flex-end"><button class="v14lk" onclick="v14mWhy('${key}')">근거 수정</button>${x.swap ? `<button class="v14lk" onclick="${x.swap}">교체</button>` : ""}<button class="v14lk" onclick="v14mProf('${key}')">고객 프로필</button>${x.eid ? `<button class="v14lk" onclick="v14mPrj('${key}','${x.eid}')">메모 · 자문료</button>` : ""}</span></div>
+  <div class="l2"><span>답할 수 있는 질문 ${Q.map((_, i) => `<span class="v14qc ${qs.includes(i) ? "" : "n"}" title="${esc(Q[i])}">Q${i + 1}</span>`).join("")}</span><span>· 근거: ${esc(o.why2 || x.why || "—")}</span><span>· 고객 프로필 ${o.pok ? `<b style="color:#1c7a43">검토 완료</b>` : `<b style="color:#b25a0b">검토 전</b>`}</span>${pm ? `<span>· <span class="v14scope one">이 프로젝트</span> 합의 ${won(pm.fee)}/h${pm.memo ? ` · ${esc(pm.memo)}` : ""}</span>` : ""}${st === "제외" && o.why ? `<span>· 제외 사유: ${esc(o.why)}</span>` : ""}</div></div>`;
+}
+
+// ─────────── 3. 일정 · 진행 ───────────
+const V14_TZ = [["KST", "한국 (KST)", 0], ["JST", "일본 (JST)", 0], ["CST", "중국 (CST)", -1], ["GST", "UAE (GST)", -5], ["CET", "유럽 중부 (CET)", -8], ["GMT", "영국 (GMT)", -9], ["EST", "미국 동부 (EST)", -14], ["PST", "미국 서부 (PST)", -17]];
+const V14_SST = { 제안: "o", 확정: "b", 변경됨: "b", 취소: "r", 완료: "g", "제안 전": "" };
+function v14schEv(id) { return v12AdmPrjEv(id).filter((e) => e.ty !== "ic" && e.ty !== "pay").map((e, i) => ({ ...e, key: `${id}:${i}:${String(e.title).slice(0, 12)}` })); }
+function v14schOf(e) { const o = v14e().sc[e.key] || {}; const d = e.d; const ds = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; return { date: o.date || (e.nod ? "" : ds), time: o.time || e.t || "", tz: o.tz || (/해외|동남아|담수/.test(e.title + (e.sub || "")) ? "GST" : "KST"), att: o.att || ["고객 담당자", "전문가", V6_ME], noti: o.noti || ["고객", "전문가", "매니저"], st: o.st || (e.nod ? "제안 전" : e.st === "done" ? "완료" : "확정"), why: o.why || "", log: o.log || [] }; }
+const v14loc = (s) => { if (!s.date || !s.time) return ""; const tz = V14_TZ.find((t) => t[0] === s.tz) || V14_TZ[0]; if (!tz[2]) return ""; const d = new Date(`${s.date}T${s.time}:00`); d.setHours(d.getHours() + tz[2]); return `${tz[0]} ${d.getMonth() + 1}/${d.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`; };
+function v14schEdit(pid, key, mode) {
+  const e = v14schEv(pid).find((x) => x.key === key); const s = v14schOf(e);
+  const ATT = ["고객 담당자", "고객 팀원", "전문가", "통역사", ...V6_MGRS], NOTI = ["고객", "전문가", "매니저", "통역사"];
+  modal(`<div class="h2">${mode === "propose" ? "일정 제안" : mode === "confirm" ? "일정 확정" : "일정 변경"} · ${esc(e.title)}</div><div class="xs muted" style="margin:4px 0 12px">${esc(e.sub || "")} · 저장 전에 시간 · 타임존 · 알림 대상을 확인해 주세요</div>
+  <div class="v14f"><label>날짜</label><input id="v14d" type="date" value="${s.date}"><label>시간 (KST)</label><input id="v14t" type="time" value="${s.time || "15:00"}" oninput="v14tzPrev()"><label>전문가 타임존</label><select id="v14z" onchange="v14tzPrev()">${V14_TZ.map(([k, l]) => `<option value="${k}" ${k === s.tz ? "selected" : ""}>${l}</option>`).join("")}</select><label></label><div id="v14zp" class="small" style="color:#1e46b8"></div>
+  <label>참석자</label><div>${ATT.map((a) => `<label style="display:inline-flex;gap:4px;margin:0 10px 4px 0;font-size:13px;color:#191f28;padding:0"><input type="checkbox" class="v14att" value="${a}" style="width:auto" ${s.att.includes(a) ? "checked" : ""}>${a}</label>`).join("")}</div>
+  <label>알림 대상</label><div>${NOTI.map((a) => `<label style="display:inline-flex;gap:4px;margin:0 10px 4px 0;font-size:13px;color:#191f28;padding:0"><input type="checkbox" class="v14nt" value="${a}" style="width:auto" ${s.noti.includes(a) ? "checked" : ""}>${a}</label>`).join("")}</div>
+  ${mode === "change" ? `<label>변경 사유</label><input id="v14w" placeholder="예: 전문가 요청으로 하루 미룸">` : ""}</div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:14px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="v14schSave(${pid},'${key}','${mode}')">${mode === "propose" ? "제안 보내기" : mode === "confirm" ? "확정하고 알림 보내기" : "변경 저장 · 알림 보내기"}</button></div>`);
+  v14tzPrev();
+}
+function v14tzPrev() { const el = document.getElementById("v14zp"); if (!el) return; const l = v14loc({ date: v14val("v14d"), time: v14val("v14t"), tz: v14val("v14z") }); el.textContent = l ? `전문가 현지 시간 · ${l}` : "전문가도 한국 시간과 같아요"; }
+function v14schSave(pid, key, mode) {
+  const e = v14schEv(pid).find((x) => x.key === key); const s = v14schOf(e);
+  const nx = { ...s, date: v14val("v14d"), time: v14val("v14t"), tz: v14val("v14z"), att: [...document.querySelectorAll(".v14att:checked")].map((x) => x.value), noti: [...document.querySelectorAll(".v14nt:checked")].map((x) => x.value) };
+  if (!nx.date || !nx.time) return toast("날짜와 시간을 넣어 주세요");
+  nx.st = mode === "propose" ? "제안" : mode === "confirm" ? "확정" : "변경됨"; nx.why = mode === "change" ? v14val("v14w") : s.why;
+  nx.log = [{ at: v14now(), t: `${nx.st} · ${nx.date.slice(5).replace("-", "/")} ${nx.time} KST${v14loc(nx) ? ` (${v14loc(nx)})` : ""}${nx.why && mode === "change" ? ` · ${nx.why}` : ""} · 알림 ${nx.noti.join(", ") || "없음"}` }, ...s.log];
+  v14e().sc[key] = nx; save(); modal(""); render(); toast(`${nx.noti.join(" · ") || "알림 없이"}${nx.noti.length ? "에게 알림을 보냈어요" : " 저장했어요"}`);
+}
+function v14schCancel(pid, key) { const e = v14schEv(pid).find((x) => x.key === key); const s = v14schOf(e); const why = prompt("취소 사유를 적어 주세요 (고객 · 전문가에게 알림이 가요)", "고객 일정 변경"); if (why === null) return; v14e().sc[key] = { ...s, st: "취소", why, log: [{ at: v14now(), t: `취소 · ${why}` }, ...s.log] }; save(); render(); toast("일정을 취소했어요"); }
+function v14SchedMgr(p) {
+  const L = v14schEv(p.id);
+  return `<div class="v14sec"><b>일정 관리</b><span class="xs muted">제안 → 확정 → 변경 · 취소 · 시간은 KST 기준, 전문가 현지 시간을 같이 보여 줘요</span></div><div class="v9c" style="padding:0;overflow:auto"><table class="v14tb"><thead><tr><th>일정</th><th>상태</th><th>시간 (KST)</th><th>전문가 현지</th><th>참석자</th><th>알림 대상</th><th></th></tr></thead><tbody>${L.map((e) => { const s = v14schOf(e);
+    return `<tr><td><b>${esc(e.title)}</b><div class="xs muted">${esc(e.sub || "")}</div></td><td><span class="v9pill ${V14_SST[s.st] || ""}">${s.st}</span>${s.st === "취소" && s.why ? `<div class="xs muted">${esc(s.why)}</div>` : ""}</td><td class="small" style="white-space:nowrap">${s.date ? `${s.date.slice(5).replace("-", "/")} ${s.time}` : "미정"}</td><td class="small" style="white-space:nowrap">${v14loc(s) || (s.date ? "KST 같음" : "—")}</td><td class="xs">${s.att.join(", ")}</td><td class="xs">${s.noti.join(", ")}</td>
+    <td style="white-space:nowrap;text-align:right">${s.st === "취소" || s.st === "완료" ? "" : s.st === "제안 전" ? `<button class="v9btn sm p" onclick="v14schEdit(${p.id},'${e.key}','propose')">제안</button>` : `${s.st === "제안" ? `<button class="v9btn sm p" onclick="v14schEdit(${p.id},'${e.key}','confirm')">확정</button> ` : ""}<button class="v9btn sm" onclick="v14schEdit(${p.id},'${e.key}','change')">변경</button> <button class="v9btn sm" style="color:#b42318" onclick="v14schCancel(${p.id},'${e.key}')">취소</button>`}</td></tr>${s.log.length ? `<tr><td colspan="7" class="xs muted" style="padding-top:0">${s.log.slice(0, 2).map((x) => `${x.at} · ${esc(x.t)}`).join("<br>")}</td></tr>` : ""}`; }).join("") || `<tr><td colspan="7" class="xs muted" style="text-align:center;padding:20px">일정이 없어요</td></tr>`}</tbody></table></div>`;
+}
+
+// ─────────── 4. 질문지 · 결과물 버전 ───────────
+const V14_DST = { memo: "내부 메모 · 고객에게 안 보여요", draft: "검토 중 초안", review: "검토 완료 · 전달 전", sent: "고객 전달본", old: "이전 전달본" };
+function v14docs(p) {
+  const o = v14e().docs; if (o[p.id]) return o[p.id]; const q = v14scopeBase(p).qs;
+  return (o[p.id] = [
+    { id: "q1", g: "q", kind: "질문지", ver: "v1", st: "old", by: V6_ME, at: "11/26", file: "질문지_v1.pdf", txt: q },
+    { id: "q2", g: "q", kind: "질문지", ver: "v2", st: "sent", by: V6_ME, at: "12/01", file: "질문지_v2.pdf", txt: q + "\n원가 구조 질문을 앞쪽으로 옮겼어요" },
+    { id: "q3", g: "q", kind: "질문지", ver: "v3", st: "draft", ai: 1, by: "AI 초안", at: "12/04", file: "질문지_v3_AI초안.docx", txt: q + "\n(AI 추가) 최근 1년 사이 공급사를 바꾼 사례가 있나요?" },
+    { id: "m1", g: "q", kind: "내부 메모", ver: "—", st: "memo", by: V6_ME, at: "12/02", txt: "대상 회사명은 전문가에게 말하지 않기 · 원가 수치는 범위로만 받기" },
+    { id: "r1", g: "r", kind: "인터뷰 요약", ver: "v1", st: "sent", by: V6_ME, at: "12/03", file: "인터뷰요약_1차.pdf", txt: "1차 인터뷰 요약" },
+    { id: "r2", g: "r", kind: "리포트", ver: "v1", st: "draft", ai: 1, by: "AI 초안", at: "12/04", file: "리포트_v1_AI초안.docx", txt: "AI가 인터뷰 6건을 묶어 만든 리포트 초안이에요. 숫자 · 출처를 확인해 주세요." },
+    { id: "m2", g: "r", kind: "내부 메모", ver: "—", st: "memo", by: V6_ME, at: "12/04", txt: "리포트 3장 수치는 전문가 2명 범위가 달라 '엇갈림'으로 표시하기" }]);
+}
+const v14doc = (pid, id) => v14docs(v6prj(pid)).find((d) => d.id === id);
+function v14docEdit(pid, id) { const d = v14doc(pid, id); modal(`<div class="h2">${d.kind} ${d.ver} 수정</div><div class="xs muted" style="margin:4px 0 10px">${d.st === "sent" ? "고객 전달본은 그대로 두고 새 버전(검토 중 초안)으로 저장돼요" : "이 버전을 고쳐요"}</div><textarea id="v14dt" class="input" style="width:100%;min-height:180px">${esc(d.txt)}</textarea><div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="v14docSave(${pid},'${id}')">저장</button></div>`); }
+function v14docSave(pid, id) {
+  const L = v14docs(v6prj(pid)); const d = L.find((x) => x.id === id); const t = document.getElementById("v14dt").value;
+  if (d.st === "sent" || d.st === "old") { const n = L.filter((x) => x.kind === d.kind).length + 1; L.push({ ...d, id: d.g + Date.now(), ver: "v" + n, st: "draft", ai: 0, by: V6_ME, at: v14now(), txt: t, file: d.file?.replace(/v\d+/, "v" + n) }); toast(`${d.kind} v${n}을 새로 만들었어요 · 검토 중 초안`); }
+  else { d.txt = t; d.at = v14now(); d.by = V6_ME; toast("저장했어요"); } save(); modal(""); render();
+}
+function v14docAI(pid, id) { const d = v14doc(pid, id); modal(`<div class="h2">AI 초안 검토 · ${d.kind} ${d.ver}</div><div class="xs muted" style="margin:4px 0 10px">AI가 만든 문장은 사실 · 숫자 · 실명 노출을 확인한 뒤 승인해 주세요</div><div class="v14pane" style="background:#f7f8fa;white-space:pre-wrap;font-size:13.5px;max-height:300px;overflow:auto">${esc(d.txt)}</div>
+  <div class="small" style="margin-top:10px">${["사실 · 숫자 확인", "실명 · 회사명 가림", "미공개 정보 없음"].map((c, i) => `<label style="display:inline-flex;gap:4px;margin-right:12px"><input type="checkbox" class="v14ck">${c}</label>`).join("")}</div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('');v14docEdit(${pid},'${id}')">직접 고치기</button><button class="btn primary" onclick="if([...document.querySelectorAll('.v14ck')].some(x=>!x.checked))return toast('세 가지를 모두 확인해 주세요');v14doc(${pid},'${id}').st='review';v14doc(${pid},'${id}').ai=0;save();modal('');render();toast('검토를 마쳤어요 · 고객에게 전달할 수 있어요')">검토 완료</button></div>`); }
+function v14docFile(pid, id) { const i = document.createElement("input"); i.type = "file"; i.onchange = () => { const f = i.files[0]; if (!f) return; const d = v14doc(pid, id); d.file = f.name; d.at = v14now(); d.by = V6_ME; save(); render(); toast(`파일을 ${f.name}(으)로 바꿨어요`); }; i.click(); }
+function v14docSend(pid, id) { const L = v14docs(v6prj(pid)); const d = L.find((x) => x.id === id); if (!confirm(`${d.kind} ${d.ver}을 고객에게 전달할까요? 지금 고객이 보는 버전은 '이전 전달본'이 돼요.`)) return; L.filter((x) => x.kind === d.kind && x.st === "sent").forEach((x) => (x.st = "old")); d.st = "sent"; d.at = v14now(); save(); render(); toast(`고객 화면에 ${d.kind} ${d.ver}이 보여요`); }
+function v14DocMgr(p, g) {
+  const L = v14docs(p).filter((d) => d.g === g);
+  return `<div class="v14sec"><b>${g === "q" ? "질문지 버전" : "결과물 버전"}</b><span class="xs muted">회색 = 내부 메모 · 주황 = 검토 중 초안 · 파랑 = 검토 완료 · 초록 = 고객 전달본 (고객 화면에 보이는 버전)</span></div>
+  <div class="v9c" style="padding:0;overflow:auto;margin-bottom:14px"><table class="v14tb"><thead><tr><th>문서</th><th>버전</th><th>상태</th><th>파일</th><th>작성 · 수정</th><th></th></tr></thead><tbody>${L.map((d) => `<tr><td><b>${d.kind}</b>${d.ai ? ` <span class="v9pill o" style="font-size:10.5px">AI</span>` : ""}<div class="xs muted" style="max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(d.txt.split("\n")[0])}</div></td><td>${d.ver}</td><td><span class="v14ds ${d.st}">${V14_DST[d.st]}</span>${d.st === "sent" ? `<div class="xs" style="color:#1c7a43;margin-top:3px">● 지금 고객이 보는 버전</div>` : ""}</td><td class="xs">${esc(d.file || "—")}</td><td class="xs muted">${esc(d.by)} · ${d.at}</td>
+  <td style="white-space:nowrap;text-align:right"><button class="v14lk" onclick="v14docEdit(${p.id},'${d.id}')">${d.g === "q" && d.kind === "질문지" ? "질문지 수정" : "수정"}</button>${d.ai && d.st === "draft" ? ` · <button class="v14lk" onclick="v14docAI(${p.id},'${d.id}')">AI 초안 검토</button>` : ""}${d.st !== "memo" ? ` · <button class="v14lk" onclick="v14docFile(${p.id},'${d.id}')">파일 교체</button>` : ""}${["review", "old"].includes(d.st) || (d.st === "draft" && !d.ai) ? ` · <button class="v9btn sm p" onclick="v14docSend(${p.id},'${d.id}')">고객에게 전달</button>` : ""}</td></tr>`).join("")}</tbody></table></div>`;
+}
+
+// ─────────── 5. 견적 · 정산 ───────────
+const V14_BST = { c: ["청구 전", "청구서 발행", "입금 완료"], e: ["지급 전", "지급 예정", "지급 완료"], x: ["청구 전", "청구 완료", "지급 완료"] };
+const v14fixed = (t, st) => V14_BST[t].indexOf(st) >= 1;
+function v14bill(p) {
+  const o = v14e().bill; if (!o[p.id]) o[p.id] = { st: {}, amt: {}, adj: [], x: [{ id: "x1", t: "통역 (영어 · 60분)", amt: 250000, who: "고객 청구" }, { id: "x2", t: "산업 보고서 구입", amt: 180000, who: "내부 부담" }] };
+  return o[p.id];
+}
+function v14bSet(pid, k, v) { const b = v14bill(v6prj(pid)); const [t] = k.split(":"); b.st[k] = v; save(); render(); toast(v14fixed(t, v) ? `'${v}'로 확정했어요 · 이후에는 조정으로만 바꿀 수 있어요` : `'${v}'로 바꿨어요`); }
+function v14bAmt(pid, k, v) { v14bill(v6prj(pid)).amt[k] = Number(v) || 0; save(); render(); }
+function v14bAdj(pid, k, lbl) { const a = prompt(`${lbl}\n조정액을 적어 주세요 (빼려면 -50000처럼)`, "-50000"); if (a === null || !Number(a)) return; const why = prompt("변경 사유 (감사 기록에 남아요)", "노쇼 보상 할인"); if (why === null) return; v14bill(v6prj(pid)).adj.unshift({ k, amt: Number(a), why: why || "사유 없음", at: v14now(), by: V6_ME }); save(); render(); toast(`조정 ${won(Number(a))}을 기록했어요`); }
+function v14bX(pid) { const t = prompt("실비 항목 (예: 출장 교통비)", "출장 교통비"); if (!t) return; const a = Number(prompt("금액 (원)", "120000")); if (!a) return; const who = confirm("고객에게 청구할까요? (취소 = 내부 부담)") ? "고객 청구" : "내부 부담"; const b = v14bill(v6prj(pid)); b.x.push({ id: "x" + Date.now(), t, amt: a, who }); save(); render(); toast("실비를 추가했어요"); }
+function v14BillMgr(p) {
+  const b = v14bill(p); const l = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined");
+  const adjOf = (k) => b.adj.filter((a) => a.k === k); const adjSum = (k) => adjOf(k).reduce((s, a) => s + a.amt, 0);
+  const sel = (t, k, def) => { const v = b.st[k] || def; return `<select onchange="v14bSet(${p.id},'${k}',this.value)">${V14_BST[t].map((s) => `<option ${s === v ? "selected" : ""}>${s}</option>`).join("")}</select>`; };
+  const amtCell = (t, k, def) => { const v = b.amt[k] ?? def; const st = b.st[k]; return v14fixed(t, st || "") ? `<b>${won(v)}</b>` : `<input type="number" step="10000" value="${v}" style="width:120px;text-align:right" onchange="v14bAmt(${p.id},'${k}',this.value)">`; };
+  const adjRows = (k, n) => adjOf(k).map((a) => `<tr class="adj"><td colspan="${n}">↳ 조정 ${a.amt > 0 ? "+" : ""}${won(a.amt)} · ${esc(a.why)} · ${a.at} ${esc(a.by)}</td></tr>`).join("");
+  const C = l.map((g) => ({ g, k: `c:${g.id}`, def: Math.round(costCr(g) * KRW_PER_CR), st0: isDone(g) ? "청구서 발행" : "청구 전" }));
+  const E = l.map((g) => ({ g, k: `e:${g.id}`, def: feeKrw(g), st0: g.pay === "paid" ? "지급 완료" : isDone(g) ? "지급 예정" : "지급 전" }));
+  const tot = (R) => R.reduce((s, r) => s + (b.amt[r.k] ?? r.def) + adjSum(r.k), 0);
+  const X = b.x.map((x) => ({ ...x, k: `x:${x.id}`, def: x.amt, st0: "청구 전" }));
+  const row = (t, r, name, sub) => { const st = b.st[r.k] || r.st0; return `<tr><td><b>${name}</b><div class="xs muted">${sub}</div></td><td style="text-align:right">${amtCell(t, r.k, r.def)}</td><td>${sel(t, r.k, r.st0)}</td><td style="text-align:right">${v14fixed(t, st) ? `<button class="v14lk" onclick="v14bAdj(${p.id},'${r.k}','${esc(name).replace(/'/g, "")}')">조정</button>` : `<span class="xs muted">확정 전 · 직접 수정</span>`}</td></tr>${adjRows(r.k, 4)}`; };
+  const sec = (title, desc, t, R, f) => `<div class="v14sec"><b>${title}</b><span class="xs muted">${desc}</span></div><div class="v9c" style="padding:0;overflow:auto"><table class="v14tb"><thead><tr><th>항목</th><th style="text-align:right">금액</th><th>상태</th><th style="text-align:right">조정</th></tr></thead><tbody>${R.map(f).join("")}</tbody><tfoot><tr><td>합계 (조정 포함)</td><td style="text-align:right">${won(tot(R))}</td><td colspan="2"></td></tr></tfoot></table></div>`;
+  return `<div class="v9c" style="display:flex;gap:24px;flex-wrap:wrap;align-items:center"><div><div class="xs muted">고객에게 받을 금액 (부가세 별도)</div><b style="font-size:20px">${won(tot(C) + tot(X.filter((x) => x.who === "고객 청구")))}</b></div><div><div class="xs muted">전문가에게 지급할 금액 (세전)</div><b style="font-size:20px">${won(tot(E))}</b></div><div><div class="xs muted">실비 합계</div><b style="font-size:20px">${won(tot(X))}</b></div><div class="xs muted" style="margin-left:auto;max-width:300px">확정(청구서 발행 · 지급 예정 이후)되면 금액을 직접 고칠 수 없고, [조정]으로 조정액과 사유를 남겨요</div></div>
+  ${sec("고객 청구", "고객에게 받을 금액 · 인터뷰별", "c", C, (r) => row("c", r, `${r.g.alias} · ${SVC[r.g.svc]?.ko || ""}`, `${cr(costCr(r.g))} · ${r.g.at || "일정 미정"}`))}
+  ${sec("전문가 지급", "전문가에게 줄 사례비 · 고객 청구와 따로 관리해요", "e", E, (r) => row("e", r, esc(exOf(r.g.eid)?.name || r.g.alias), `${r.g.alias} · ${mins(r.g)}분`))}
+  <div class="v14sec"><b>실비</b><button class="v9btn sm" onclick="v14bX(${p.id})">+ 실비 추가</button></div><div class="v9c" style="padding:0;overflow:auto"><table class="v14tb"><thead><tr><th>항목</th><th style="text-align:right">금액</th><th>상태</th><th style="text-align:right">조정</th></tr></thead><tbody>${X.map((r) => row("x", r, esc(r.t), r.who)).join("")}</tbody><tfoot><tr><td>합계 (조정 포함)</td><td style="text-align:right">${won(tot(X))}</td><td colspan="2"></td></tr></tfoot></table></div>
+  <div class="v14sec"><b>기존 정산 표</b></div>`;
+}
+
+// ─────────── 6. 전문가 DB ───────────
+function v14exB(e) { const o = v14e().exB[e.id] || {}; return { car: o.car ?? (DB.C[e.id] || []).map(([co, dep, pos, job, per]) => `${co} · ${dep} ${pos} (${per})`).join("\n"), tags: o.tags ?? [subOf(e), ...(String(e.kw || "").split(/[,·]/).map((x) => x.trim()).filter(Boolean).slice(0, 4))].join(", "), ev: o.ev ?? ["명함", "LinkedIn"], evm: o.evm ?? "", av: o.av ?? "가능", avm: o.avm ?? "", fee: o.fee ?? e.fee, at: o.at, by: o.by }; }
+function v14exEdit(eid) {
+  const e = exOf(Number(eid)); const b = v14exB(e); const EV = ["재직 증명서", "명함", "LinkedIn", "레퍼런스 통화", "이전 자문 평가"];
+  modal(`<div class="h2">기본 정보 편집 <span class="v14scope all">모든 프로젝트에 적용</span></div><div class="xs muted" style="margin:4px 0 12px">${esc(e.name)} · 여기서 고치면 이 전문가가 들어간 모든 프로젝트에 반영돼요. 특정 프로젝트 메모 · 합의 자문료는 프로젝트 안에서 따로 고쳐요</div>
+  <div class="v14f"><label>경력</label><textarea id="v14ec" rows="4">${esc(b.car)}</textarea><label>산업 · 공정 태그</label><input id="v14eg" value="${esc(b.tags)}" placeholder="쉼표로 구분"><label>검증 근거</label><div>${EV.map((x) => `<label style="display:inline-flex;gap:4px;margin:0 10px 4px 0;font-size:13px;color:#191f28;padding:0"><input type="checkbox" class="v14ev" value="${x}" style="width:auto" ${b.ev.includes(x) ? "checked" : ""}>${x}</label>`).join("")}<input id="v14evm" value="${esc(b.evm)}" placeholder="확인 메모 (예: 12/02 재직 증명서 확인)" style="margin-top:4px"></div>
+  <label>활동 가능 여부</label><div style="display:flex;gap:6px"><select id="v14ea" style="width:120px">${["가능", "제한적", "불가"].map((x) => `<option ${x === b.av ? "selected" : ""}>${x}</option>`).join("")}</select><input id="v14eam" value="${esc(b.avm)}" placeholder="예: 1월까지 주 2회만"></div><label>기본 자문료</label><input id="v14ef" type="number" step="10000" value="${b.fee}"></div>
+  <div class="row" style="justify-content:flex-end;gap:6px;margin-top:14px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="v14e().exB[${e.id}]={car:v14val('v14ec'),tags:v14val('v14eg'),ev:[...document.querySelectorAll('.v14ev:checked')].map(x=>x.value),evm:v14val('v14evm'),av:v14val('v14ea'),avm:v14val('v14eam'),fee:Number(v14val('v14ef')),at:v14now(),by:V6_ME};save();modal('');render();toast('기본 정보를 저장했어요 · 모든 프로젝트에 적용돼요')">저장</button></div>`);
+}
+const _v14ExRec = v12ExRec;
+v12ExRec = function (id) {
+  const h = _v14ExRec(id); const e = exOf(Number(id)); if (!e) return h; const b = v14exB(e);
+  const P = Object.entries(v14e().exP).filter(([k]) => k.endsWith(":" + e.id) || k.split(":").pop() === String(e.id));
+  const card = `<div class="v9c" style="margin-bottom:14px"><div class="v9row v9sp"><b>기본 정보 <span class="v14scope all">모든 프로젝트에 적용</span></b><button class="v9btn sm p" onclick="v14exEdit(${e.id})">기본 정보 편집</button></div>
+  <div class="v14f" style="margin-top:10px;grid-template-columns:120px minmax(0,1fr)"><label style="padding:0">산업 · 공정 태그</label><div class="small">${esc(b.tags).split(", ").map((t) => `<span class="v9pill" style="margin:0 4px 4px 0">${t}</span>`).join("")}</div><label style="padding:0">검증 근거</label><div class="small">${b.ev.map((t) => `<span class="v9pill g" style="margin-right:4px">${t}</span>`).join("") || "—"} <span class="xs muted">${esc(b.evm)}</span></div><label style="padding:0">활동 가능</label><div class="small"><span class="v9pill ${b.av === "가능" ? "g" : b.av === "불가" ? "r" : "o"}">${b.av}</span> <span class="xs muted">${esc(b.avm)}</span></div><label style="padding:0">기본 자문료</label><div class="small"><b>${won(b.fee)}/h</b></div></div>
+  ${b.at ? `<div class="xs muted" style="margin-top:8px">마지막 수정 ${b.at} · ${esc(b.by)}</div>` : ""}
+  <div style="margin-top:12px;border-top:1px solid #f2f4f6;padding-top:10px"><b class="small">프로젝트별 메모 · 합의 자문료 <span class="v14scope one">해당 프로젝트에만 적용</span></b>${P.map(([k, v]) => `<div class="small" style="margin-top:6px">${esc(v6prj(Number(k.split(":")[0]))?.name || PROJECTS.find((x) => x.id === k.split(":")[0])?.name || k.split(":")[0])} · 합의 <b>${won(v.fee)}/h</b>${v.memo ? ` · ${esc(v.memo)}` : ""}</div>`).join("") || `<div class="xs muted" style="margin-top:6px">프로젝트 안 섭외 앵글의 [메모 · 자문료]에서 정해요</div>`}</div></div>`;
+  const k = h.indexOf('<div class="v12rec">'); return k > 0 ? h.slice(0, k) + card + h.slice(k) : h + card;
+};
+
+// ─────────── 탭에 끼워 넣기 (말한 곳만) ───────────
+const _v14PT2 = aProjectTabs;
+aProjectTabs = function (id, q) {
+  const tab = q.get("tab") || "ov"; const p = v6prj(id); if (!p) return _v14PT2(id, q);
+  if (tab === "req") { const head = v6ProjHead(p, v6pp(p.id), "req"); return head + v14ReqTab(p); }
+  const h = _v14PT2(id, q); const head = v6ProjHead(p, v6pp(p.id), tab); if (!h.startsWith(head)) return h; const body = h.slice(head.length);
+  if (tab === "sched") return head + v14SchedMgr(p) + `<div class="v14sec"><b>캘린더</b></div>` + body;
+  if (tab === "sheet") return head + v14DocMgr(p, "q") + body;
+  if (tab === "note") return head + v14DocMgr(p, "r") + body;
+  if (tab === "bill") return head + v14BillMgr(p) + body;
+  return h;
 };
 
 function render() {
