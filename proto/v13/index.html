@@ -5917,7 +5917,7 @@ const v13s = () => { S.v13 = S.v13 || {}; S.v13.plan = S.v13.plan || "pro"; retu
 const v13pro = () => v13s().plan === "pro";
 v12freeLeft = () => (v13pro() ? Math.max(0, V12_FREE_N - v12kb().kb.used) : 0);
 let V13_H = 900;
-const v13Dx = () => `<iframe id="v13dx" class="v13dx" src="d.html?plan=${v13s().plan}" scrolling="no" style="height:${V13_H}px" title="Expert X 인터뷰 화면 (D안)"></iframe>`;
+let v13Dx = () => `<iframe id="v13dx" class="v13dx" src="d.html?plan=${v13s().plan}" scrolling="no" style="height:${V13_H}px" title="Expert X 인터뷰 화면 (D안)"></iframe>`;
 function v13Plan(p) { v13s().plan = p; save(); const f = document.getElementById("v13dx"); if (f) { f.contentWindow.postMessage({ dx: "plan", plan: p }, "*"); v13PlanBar(); } else render(); toast(p === "pro" ? "프로 패키지로 보기" : "기본 패키지로 보기 · 리포트 · 무료 열람권이 잠겨요"); }
 function v13PlanBar() { document.querySelectorAll("#roles .v13plan a").forEach((a) => a.classList.toggle("on", a.dataset.p === v13s().plan)); }
 addEventListener("message", (e) => { const d = e.data || {}; const f = document.getElementById("v13dx"); if (!d.dx) return;
@@ -6075,6 +6075,39 @@ v12KbPanel = function (ty) {
     <td><input class="input" type="number" step="0.1" min="0" style="width:70px;padding:4px 6px;font-size:12px" value="${st.price}" ${st.mode !== "paid" ? "disabled" : ""} onchange="const k=v12kb().kbset;k['${it.id}']={...(k['${it.id}']||{}),price:Number(this.value)};save();render()"><div class="xs muted">${v12won(st.price)}</div></td>
     <td class="small" style="text-align:right">${s.length}</td><td class="small" style="text-align:right">${won(s.reduce((a, x) => a + x.amt, 0))}</td><td><a class="v9btn sm" href="#/client/library/${it.id}">고객 화면</a></td></tr>`; }).join("") || `<tr><td colspan="7" class="empty">자료가 없어요</td></tr>`}</tbody></table></div></div>`;
 };
+
+// ═════════════ V13 · 본문 컬러 이모지 → 흑백 선 아이콘 ═════════════
+Object.assign(V12_ICP, {
+  "⚠": '<path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/>', "🎉": '<path d="m4 20 5-14 9 9z"/><path d="M14 4v2M19 9h2M17 6l2-2"/>', "⬇": '<path d="M12 4v12M6 11l6 6 6-6M5 20h14"/>', "⬆": '<path d="M12 20V8M6 13l6-6 6 6M5 4h14"/>',
+  "🔒": '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>', "🧾": '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>', "📍": '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+  "🎓": '<path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/>', "🎙": '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>', "🎤": '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+  "📷": '<path d="M4 7h4l2-2h4l2 2h4v12H4z"/><circle cx="12" cy="13" r="3.5"/>', "⭐": '<path d="m12 3 2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4l-5.5 2.9 1-6.2L3 9.7l6.2-.9z"/>', "📄": '<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 13h6M9 17h6"/>', "📋": '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 12h6M9 16h4"/>',
+  "📝": '<path d="M5 4h10l4 4v12H5z"/><path d="m9 15 6-6 2 2-6 6H9z"/>', "🏦": '<path d="m3 9 9-5 9 5M5 9v9M9.5 9v9M14.5 9v9M19 9v9M3 20h18"/>', "📨": '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>', "📎": '<path d="M20 11 11.5 19.5a5 5 0 0 1-7-7L13 4a3.5 3.5 0 0 1 5 5l-8.5 8.5a2 2 0 0 1-3-3L14 7"/>',
+  "💾": '<path d="M5 3h11l3 3v15H5z"/><path d="M8 3v5h7V3M8 21v-7h8v7"/>', "🗑": '<path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14"/>', "⚖": '<path d="M12 4v16M6 20h12M4 8h16M7 8l-3 6a3 3 0 0 0 6 0zM17 8l-3 6a3 3 0 0 0 6 0z"/>', "🏭": '<path d="M3 21V10l6 4V10l6 4V5h6v16z"/>',
+  "👥": '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18 14.5c2.4.6 4 2.4 4 5.5"/>', "🕒": '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', "⏳": '<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',
+  "🎟": '<path d="M3 7h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/>', "🌐": '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>', "🪙": '<ellipse cx="12" cy="12" rx="8" ry="9"/><path d="M12 7v10M9.5 9.5h4a1.5 1.5 0 0 1 0 3h-3a1.5 1.5 0 0 0 0 3h4"/>',
+  "🖥": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>', "🪑": '<path d="M7 3h10v9H7zM5 12h14M7 12v9M17 12v9"/>', "🤝": '<path d="m3 12 4-4 4 2 3-2 7 4-4 4-3-2-3 3-4-1z"/>', "🙋": '<circle cx="12" cy="6" r="3"/><path d="M6 21v-5a6 6 0 0 1 12 0v5M18 11V3"/>', "📈": '<path d="M3 20h18M4 16l5-5 4 3 7-8M15 6h5v5"/>',
+});
+const V13_SWATCH = { "🟨": "#fff7c2;border:1px solid #e6cf4a", "⬜": "#fff;border:1px solid #c5ccd6" };
+const V13_EMO_RE = new RegExp(`(${Object.keys(V12_ICP).concat(Object.keys(V13_SWATCH)).map((k) => k.replace(/\uFE0F/g, "")).sort((a, b) => b.length - a.length).join("|")})\\uFE0F?`, "gu");
+(() => { const st = document.createElement("style"); st.textContent = `.v13ic{display:inline-flex;vertical-align:-0.14em;color:inherit}.v13ic svg{width:1em;height:1em;display:block}.v13sw{display:inline-block;width:.85em;height:.85em;border-radius:3px;vertical-align:-0.08em}`; document.head.appendChild(st); })();
+function v13Mono(root) {
+  if (!root || root.nodeType !== 1 && root.nodeType !== 9) return; const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && !n.parentElement.closest("script,style,textarea,[contenteditable],input,select,option,.v13ic") && V13_EMO_RE.test(n.nodeValue) ? (V13_EMO_RE.lastIndex = 0, NodeFilter.FILTER_ACCEPT) : (V13_EMO_RE.lastIndex = 0, NodeFilter.FILTER_REJECT)) });
+  const L = []; while (w.nextNode()) L.push(w.currentNode);
+  L.forEach((n) => { const html = esc(n.nodeValue).replace(V13_EMO_RE, (m, k) => (V13_SWATCH[k] ? `<span class="v13sw" style="background:${V13_SWATCH[k]}"></span>` : `<span class="v13ic">${v12svg(k in V12_ICP ? k : k + "\uFE0F", 18)}</span>`)); const sp = document.createElement("span"); sp.innerHTML = html; n.replaceWith(...sp.childNodes); });
+}
+let V13_MQ = 0; new MutationObserver(() => { if (V13_MQ) return; V13_MQ = requestAnimationFrame(() => { V13_MQ = 0; v13Mono(document.body); }); }).observe(document.documentElement, { childList: true, subtree: true, characterData: true });
+// 툴팁 · 알림(토스트)에 쓰는 이모지도 제거
+const _v13toast = toast; toast = function (m, ...a) { return _v13toast(String(m).replace(/[\u{1F300}-\u{1FAFF}]\uFE0F?\s?/gu, ""), ...a); };
+
+// ═════════════ V13 · D안 전체를 메뉴에 배치 ═════════════
+const V13_DMAP = { "/client": "home", "/client/projects": "projects", "/client/search": "search", "/client/room": "meet", "/client/design": "build", "/client/interviews": "list", "/client/d-report": "report", "/client/notes": "done" };
+v13Dx = (to) => `<iframe id="v13dx" class="v13dx" src="d.html?plan=${v13s().plan}&to=${to || "home"}" scrolling="no" style="height:${V13_H}px" title="Expert X 인터뷰 화면 (D안)"></iframe>`;
+(() => { const g = V11_NAV.client.find((x) => x.k === "prj");
+  g.subs = [["/client/projects", "프로젝트", []], ["/client/room", "인터뷰 룸 · 미팅 입장", []], ["/client/design", "질문지 만들기", []], ["/client/interviews", "인터뷰 리스트", []], ["/client/d-report", "리포트", []], ["/client/search", "검색", []]];
+  g.more = [["/client/notes", "완료 인터뷰 · 요약문"], ["/client/schedule", "일정"], ["/client/sheets", "데이터 시트"], ["/client/exclude", "제외 기업"]]; })();
+const _v13Rd = v11Route;
+v11Route = function (role, path, seg, q) { if (role === "client" && V13_DMAP[path]) return v13Dx(V13_DMAP[path]); return _v13Rd(role, path, seg, q); };
 
 function render() {
   const raw = location.hash.slice(1) || "/start";

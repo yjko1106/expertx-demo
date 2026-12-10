@@ -567,7 +567,7 @@ function timeRange(v){const m=v.date.match(/(\d+):(\d+)$/);if(!m||!v.dur)return 
 /* ---------- 상태 ---------- */
 const S={opt:'A',plan:'pro',st:{A:[{s:'home'}],B:[{s:'enter',f:'all'}],D:[{s:'home'}]},cam:true,mic:true,share:false,checked:{},rep:{},sel:{},col:{},showOff:false,more:{},showRel:false,fold:{},wide:false,qtab:'q',find:{},scrollTo:null,custom:{},bd:null};
 try{const o=JSON.parse(localStorage.getItem('xproto_v13_dx')||'null');if(o)Object.assign(S,o)}catch(e){}
-S.opt='D';{const q=new URLSearchParams(location.search);if(q.get('plan'))S.plan=q.get('plan');}
+S.opt='D';{const q=new URLSearchParams(location.search);if(q.get('plan'))S.plan=q.get('plan');S.__to=q.get('to');}
 const DESC={
  A:'<b>안 A · 프로젝트 룸</b>　프로젝트 하나가 한 화면입니다. 왼쪽에서 인터뷰를 고르면 오른쪽에 입장 · 자료가 보입니다.',
  B:'<b>안 B · 기능별 메뉴</b>　왼쪽 메뉴에서 입장 · 질문지 · 녹음 · 스크립트 · 요약문 · 리포트를 각각 봅니다.',
@@ -1096,6 +1096,16 @@ setTimeout(()=>{P.forEach(p=>p.ivs.forEach(v=>{if(v.st==='pr')v.st='done'}));ren
 let dxPlan=S.plan;const dxH=()=>{try{parent.postMessage({dx:'h',h:Math.max(document.getElementById('app').getBoundingClientRect().bottom+8,700)},'*')}catch(e){}};
 const _dxR=render;render=function(){_dxR();try{localStorage.setItem('xproto_v13_dx',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
 addEventListener('message',e=>{const d=e.data||{};if(d.dx==='plan'&&d.plan!==S.plan){S.plan=d.plan;dxPlan=d.plan;render()}});
+(function(){const to=S.__to;delete S.__to;if(!to)return;const H={s:'home'};const ivs=allIv();const up=ivs.filter(v=>v.st==='up').sort((x,y)=>x.k.localeCompare(y.k));const dn=ivs.filter(v=>v.st!=='up'&&v.st!=='pr').sort((x,y)=>y.k.localeCompare(x.k));const lp=P.filter(live)[0]||P[0];
+S.showOff=false;S.bd=null;S.dtab='q';
+if(to==='home')S.st.D=[H];
+else if(to==='projects'){S.st.D=[H];S.showOff=true;}
+else if(to==='search')S.st.D=[H,{s:'search',q:'납기',sc:'all'}];
+else if(to==='meet'&&up[0])S.st.D=[H,{s:'meet',id:up[0].id}];
+else if(to==='build'&&up[0])S.st.D=[H,{s:'room',id:up[0].p.id,sel:up[0].id,k:'summary'},{s:'build',id:up[0].id}];
+else if(to==='list'||to==='report')S.st.D=[H,{s:'room',id:lp.id,sel:to,k:'summary'}];
+else if(to==='done'&&dn[0])S.st.D=[H,{s:'room',id:dn[0].p.id,sel:dn[0].id,k:'summary'}];
+})();
 new ResizeObserver(dxH).observe(document.body);addEventListener('load',dxH);render();
 </script></body>
 </html>
