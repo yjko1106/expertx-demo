@@ -833,10 +833,10 @@ function room(g){
     const G=[['up','예정',p.ivs.filter(v=>v.st==='up')],['dn','완료',p.ivs.filter(v=>v.st!=='up').slice().reverse()]];
     h+='<div class="list">'+G.filter(x=>x[2].length).map(([k,t,arr])=>{const key=p.id+k,cl=S.col[key];return `<button class="gh" onclick="S.col['${key}']=!S.col['${key}'];render()"><span>${t} ${arr.length}</span><span>${cl?'펼치기 ▾':'접기 ▴'}</span></button>`+(cl?'':arr.map(liv).join(''))}).join('')+'</div>';
   }else h+='<div class="list">'+p.ivs.map(liv).join('')+'</div>';
-  h+='<div class="lh">프로젝트 전체</div><div class="list">'+[['list','인터뷰 리스트'],['report','리포트']].map(x=>`<button class="li fx ${c.sel===x[0]?'on':''}" onclick="cur().sel='${x[0]}';render()">${x[1]}</button>`).join('')+'</div>';
+  h+='<div class="lh">프로젝트 전체</div><div class="list">'+[['list','인터뷰 리스트'],['report','리포트'],['sheet','데이터 시트']].map(x=>`<button class="li fx ${c.sel===x[0]?'on':''}" onclick="cur().sel='${x[0]}';render()">${x[1]}</button>`).join('')+'</div>';
   h+='</div><div class="pane">';
   if(c.sel==='report')h+='<h2 style="margin-top:0">리포트</h2>'+reportBox(p);
-  else if(c.sel==='list')h+=ivList(p);
+  else if(c.sel==='list')h+=ivList(p);else if(c.sel==='sheet')h+=pSheet(p);
   else{
     const v=findIv(c.sel);
     const tabs=['qs','audio','script','summary','fu'];
@@ -1252,6 +1252,14 @@ setTimeout(()=>{P.forEach(p=>p.ivs.forEach(v=>{if(v.st==='pr')v.st='done'}));ren
 </script>
 
 <script>
+/* ---------- 프로젝트 데이터 시트 (프로젝트 전체 › 데이터 시트) ---------- */
+function psh(pid){S.psh=S.psh||{};if(!S.psh[pid]){const p=P.find(x=>x.id===pid);S.psh[pid]=p.id==='p1'?clone(QS_EPC.refs).map((r,i)=>({...r,id:'시트'+(i+1),title:r.title.replace(/^\[[^\]]*\]/,'[시트'+(i+1)+']')})):['연도별 전망','업체 비교'].map((n,i)=>{const t=clone(TT[n]);return {id:'시트'+(i+1),title:`[시트${i+1}] ${topicOf(p)} ${n}`,head:t.head,rows:t.rows}})}return S.psh[pid]}
+function pAdd(pid,name){const L=psh(pid),t=clone(TT[name]);L.push({id:'시트'+(L.length+1),title:name==='빈 표'?'제목을 입력하세요':`[시트${L.length+1}] ${name}`,head:t.head,rows:t.rows});render()}
+const _dxRefs=refsOf;refsOf=function(s){return s.startsWith('p:')?psh(s.slice(2)):_dxRefs(s)};
+function pSheet(p){const L=psh(p.id);S.pshm=S.pshm||{};const M=S.pshm[p.id]=S.pshm[p.id]||{};
+ return `<div class="qhd" style="margin:0 0 8px"><h2 style="margin:0">데이터 시트</h2><span style="display:flex;gap:8px"><button class="btn ghost" onclick="toast('데이터 시트 Excel 내려받기 (시연)')">Excel 받기</button><button class="btn" onclick="render();toast('데이터 시트를 저장했습니다.')">저장</button></span></div><div class="s" style="color:var(--sub);margin-bottom:12px;font-size:14px">이 프로젝트 인터뷰에서 모은 숫자를 표로 정리합니다. 칸을 드래그해 서식 · 합계 · 평균을 넣고, 칸 모서리를 끌어 채울 수 있습니다.</div>
+ <div class="stk2">${toolbar(true,`<select class="addsel sm" onchange="if(this.value)pAdd('${p.id}',this.value)"><option value="">+ 시트 추가</option>${Object.keys(TT).map(t=>`<option value="${t}">${t}</option>`).join('')}</select><span class="sep"></span>`)}</div>`+
+ (L.map((r,ti)=>`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="psh('${p.id}')[${ti}].title=this.value"><button class="tbw" onclick="tbl('p:${p.id}',${ti},'del')">시트 삭제</button></div>${edTable(r,ti,'p:'+p.id,true)}<textarea class="memo" placeholder="메모 (출처 · 가정 · 확인할 점)" oninput="S.pshm['${p.id}'][${ti}]=this.value">${esc(M[ti]||'')}</textarea></div>`).join('')||'<div class="empty">시트가 없습니다. 위에서 양식을 골라 추가하세요.</div>')}
 /* ---------- 홈 대시보드 (현재 현황) ---------- */
 const dxNav=to=>parent.postMessage({dx:'nav',to},'*');
 function dash(){
@@ -1290,6 +1298,7 @@ else if(to==='meet'&&up[0])S.st.D=[H,{s:'meet',id:up[0].id}];
 else if(to==='build'&&up[0])S.st.D=[H,{s:'room',id:up[0].p.id,sel:up[0].id,k:'qs'},{s:'build',id:up[0].id}];
 else if(to==='list'||to==='report')S.st.D=[H,{s:'room',id:lp.id,sel:to,k:'summary'}];
 else if(to==='done'&&dn[0])S.st.D=[H,{s:'room',id:dn[0].p.id,sel:dn[0].id,k:'summary'}];
+else if(to==='sheet')S.st.D=[H,{s:'room',id:lp.id,sel:'sheet',k:'summary'}];
 else if(to==='fu'&&dn[0])S.st.D=[H,{s:'room',id:dn[0].p.id,sel:dn[0].id,k:'fu'}];
 })();
 new ResizeObserver(dxH).observe(document.body);addEventListener('load',dxH);render();

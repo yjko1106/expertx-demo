@@ -6372,6 +6372,12 @@ v11Career = function () {
   return _v13car().replace('<div class="v9sec">내 기고</div>', `<div class="v9sec">내 기고 <button class="v9btn sm p" onclick="v13Write()">+ 새 기고 쓰기</button></div>${d.map((x) => `<div class="v9c v9row v9sp"><div><span class="v13fb">${V13_FMT[x.f][0]}</span><div class="v9t" style="margin-top:4px">${esc(x.t)}</div><div class="v9s">${x.at} · 작성 중 · 목차 ${V13_TPL[x.f].length + 1}개</div></div><button class="v9btn sm" onclick="toast('검수를 요청했어요 · 관리자 확인 후 게시돼요')">검수 요청</button></div>`).join("")}`);
 };
 
+// ═════════════ V13 · 관리자 메뉴 영어 표기 제거 · 데이터 시트를 프로젝트 안으로 ═════════════
+V10_NAV.forEach((g) => { g.en = ""; });
+(() => { const st = document.createElement("style"); st.textContent = `.v10g small:empty{display:none}`; document.head.appendChild(st); })();
+(() => { const g = V11_NAV.client.find((x) => x.k === "prj"); g.more = (g.more || []).filter((x) => x[0] !== "/client/sheets"); g.subs = g.subs.filter((x) => x[0] !== "/client/sheets"); })();
+V13_DMAP["/client/sheets"] = "sheet";
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
