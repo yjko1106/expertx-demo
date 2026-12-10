@@ -6427,11 +6427,7 @@ v10Route = function (path, seg, q) {
   if (path === "/admin/followups") return v14AdminFU();
   return _v14R10(path, seg, q);
 };
-const _v14shA = shellAdmin;
-shellAdmin = function (path, body) {
-  if (path === "/admin") { const n = v14reqs().reqs.filter((r) => r.st === "admin").length, w = v14reqs().reqs.filter((r) => r.st === "expert").length; body = `<a class="v14ban" href="#/admin/followups"><span><b>고객 추가 요청</b> <span class="small muted">· 확인 필요 ${n}건 · 전문가 회신 대기 ${w}건</span></span><span class="small" style="color:#1e46b8">처리하기 ›</span></a>` + body; }
-  return _v14shA(path, body);
-};
+// (대시보드 '고객 추가 요청'은 V14 대시보드 숫자 칸으로 옮김)
 
 // ── 전문가: 추가 요청 회신 (고객 · 프로젝트명은 보이지 않음) ──
 function v14Reply(id) { const o = v14reqs(); const r = o.reqs.find((x) => x.id === id); const a = r.qs.map((_, i) => (document.getElementById(`v14a-${id}-${i}`)?.value || "").trim()); if (a.some((x) => !x)) return toast("모든 질문에 답을 적어 주세요"); r.ans = a; r.st = "done"; r.ansAt = "12/09 " + new Date().toTimeString().slice(0, 5); v14save(o); toast("회신을 보냈어요 · 고객 요약문에 바로 추가돼요"); }
@@ -6459,6 +6455,130 @@ v11Route = function (role, path, seg, q) {
 // 전문가 기회 카드 영어 라벨 → 한글
 const _v14car = v11Career;
 v11Career = function () { return _v14car().replace(/<span class="v9pill">(talk|write|mentor|field|int|res|report|board|round)<\/span>/g, (m, k) => `<span class="v9pill">${{ talk: "강연", write: "기고", mentor: "멘토링", field: "현장 자문", int: "인터뷰", res: "리서치", report: "보고서", board: "자문역", round: "Roundtable" }[k]}</span>`); };
+
+// ═════════════ V14 · 관리자 대시보드 · 메시지 가독성 (깔끔 · 심플) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v14d .hd{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:18px}
+.v14d .hd h1{font-size:22px;font-weight:800;margin:2px 0 0;color:#191f28}
+.v14d .hd .s{font-size:13px;color:#8b95a1}
+.v14kp{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+.v14kp a{display:block;background:#fff;border:1px solid #eceef1;border-radius:14px;padding:14px 16px;color:inherit}
+.v14kp a:hover{border-color:#1e46b8}
+.v14kp .l{font-size:12.5px;color:#6b7684;display:flex;justify-content:space-between}
+.v14kp .n{font-size:26px;font-weight:800;line-height:1.2;margin-top:4px}
+.v14kp .n.z{color:#c5cad3}
+.v14kp .m{font-size:11.5px;color:#a0a8b3}
+.v14g{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;align-items:start}
+.v14box{background:#fff;border:1px solid #eceef1;border-radius:16px;padding:6px 18px 10px;margin-bottom:16px}
+.v14box>.t{display:flex;justify-content:space-between;align-items:center;padding:12px 0 8px;font-weight:700;font-size:15px}
+.v14box>.t a{font-size:12.5px;font-weight:500;color:#8b95a1}
+.v14row{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #f2f4f6}
+.v14row .ti{font-size:14px;font-weight:600;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v14row .su{font-size:12px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.v14tag{display:inline-block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 0;text-align:center;width:100%}
+.v14tag.r{background:#fdecea;color:#b42318}.v14tag.o{background:#fff3e6;color:#b25a0b}.v14tag.b{background:#eef3ff;color:#1e46b8}.v14tag.g{background:#e8f5ee;color:#1c7a43}
+.v14act{display:flex;gap:6px;align-items:center}
+.v14act .lk{font-size:12px;color:#a0a8b3;cursor:pointer;background:none;border:0}
+.v14sch{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid #f2f4f6;cursor:pointer}
+.v14sch .d{font-size:11.5px;color:#8b95a1;line-height:1.3}.v14sch .d b{display:block;font-size:13px;color:#191f28}
+.v14sch .ti{font-size:13px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.v14bud{padding:8px 0;border-top:1px solid #f2f4f6}
+.v14bud .r{display:flex;justify-content:space-between;font-size:13px}
+.v14bud .bar{height:6px;border-radius:6px;background:#eef1f6;overflow:hidden;display:flex;margin-top:5px}
+.v14num{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:8px 0 6px}
+.v14num a{background:#f7f8fa;border-radius:10px;padding:10px 12px;color:inherit;display:block}
+.v14num .l{font-size:11.5px;color:#8b95a1}.v14num b{font-size:16px}
+@media(max-width:1100px){.v14kp{grid-template-columns:repeat(3,1fr)}.v14g{grid-template-columns:1fr}}
+@media(max-width:640px){.v14kp{grid-template-columns:1fr 1fr}}
+/* 메시지 */
+.v14chat{display:grid;grid-template-columns:300px minmax(0,1fr);background:#fff;border:1px solid #eceef1;border-radius:16px;overflow:hidden;height:calc(100vh - 210px);min-height:520px}
+.v14chat .ls{border-right:1px solid #eceef1;display:flex;flex-direction:column;min-height:0;background:#fbfbfc}
+.v14chat .seg{display:flex;gap:4px;padding:10px;border-bottom:1px solid #eceef1}
+.v14chat .seg a{flex:1;text-align:center;font-size:12.5px;padding:7px 0;border-radius:8px;color:#6b7684;cursor:pointer}
+.v14chat .seg a.on{background:#191f28;color:#fff;font-weight:700}
+.v14chat .sc{overflow:auto;flex:1;padding:4px 8px 10px}
+.v14chat .gh{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;color:#8b95a1;padding:12px 8px 6px;letter-spacing:.02em}
+.v14chat .gh i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.v14it{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:10px;align-items:center;padding:9px 8px;border-radius:10px;cursor:pointer}
+.v14it:hover{background:#f2f4f6}
+.v14it.on{background:#fff;box-shadow:0 0 0 1px #dce4f8 inset}
+.v14it .av{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800}
+.v14it .av.c{background:#eef3ff;color:#1e46b8}.v14it .av.e{background:#e8f5ee;color:#1c7a43}
+.v14it .nm{font-size:13.5px;font-weight:600;color:#191f28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v14it .pv{font-size:12px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v14it .tm{font-size:11px;color:#a0a8b3;text-align:right}
+.v14it .dot{width:8px;height:8px;border-radius:50%;background:#1e46b8;margin:4px 0 0 auto}
+.v14th{display:flex;flex-direction:column;min-height:0}
+.v14th .hd{padding:14px 20px;border-bottom:1px solid #eceef1;display:flex;align-items:center;gap:10px}
+.v14th .hd .tp{font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px}
+.v14th .hd .tp.c{background:#eef3ff;color:#1e46b8}.v14th .hd .tp.e{background:#e8f5ee;color:#1c7a43}
+.v14th .nt{font-size:12px;color:#8b95a1;padding:8px 20px;background:#fbfbfc;border-bottom:1px solid #f2f4f6}
+.v14th .ms{flex:1;overflow:auto;padding:18px 20px;display:flex;flex-direction:column;gap:12px}
+.v14b{max-width:72%;display:flex;gap:8px;align-items:flex-end}
+.v14b .bb{background:#f2f4f6;border-radius:14px 14px 14px 4px;padding:9px 13px;font-size:14px;line-height:1.55;color:#191f28}
+.v14b .who{font-size:11.5px;color:#8b95a1;margin-bottom:3px}
+.v14b.me{align-self:flex-end;flex-direction:row-reverse}
+.v14b.me .bb{background:#1e46b8;color:#fff;border-radius:14px 14px 4px 14px}
+.v14b.me .who{text-align:right}
+.v14b .av{width:28px;height:28px;border-radius:50%;background:#eef1f6;color:#4e5968;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.v14th .in{display:flex;gap:8px;padding:12px 16px;border-top:1px solid #eceef1}
+@media(max-width:820px){.v14chat{grid-template-columns:1fr;height:auto}.v14chat .ls{max-height:260px}}
+`; document.head.appendChild(st); })();
+
+// ── 대시보드 ──
+v9Home = function () {
+  const ib = v7ibAll(), ap = v9apprs(), urgent = ib.filter((x) => x.pri <= 1);
+  const week = v6Events().filter((e) => v6days(e.d) >= 0 && v6days(e.d) <= 7 && e.ty !== "dep").sort((a, b) => a.d - b.d || String(a.t).localeCompare(String(b.t)));
+  const inv = v8invs(), ar = inv.reduce((s, x) => s + x.ar, 0), od = inv.filter((x) => x.status === "overdue").length;
+  const fails = v8s().runs.reduce((a, r) => a + Object.values(r.res || {}).filter((x) => x === "fail").length, 0);
+  const over = PROJECTS.filter((p) => (p.used + p.planned) / p.budget >= 0.8);
+  const fu = v14reqs().reqs.filter((r) => r.st === "admin").length;
+  const K = [["승인 대기", ap.length, "/admin/approvals", "결재함"], ["이해상충 · 예외", v6Conflicts().filter((x) => !x.res).length + exceptions().filter((x) => x.urgent).length, "/admin/compliance", "섭외 전 확인"], ["고객 추가 요청", fu, "/admin/followups", "전문가에게 전달"], ["연체 · 이체 실패", od + fails, "/admin/settle-issues", "정산 예외"], ["예산 80% 초과", over.length, "/admin/projects", "고객 · PM 알림"]];
+  const dn = ["일", "월", "화", "수", "목", "금", "토"];
+  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "Quick Ask": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
+  window.__v9ib = ib;
+  const todo = urgent.slice(0, 6).map((x) => `<div class="v14row"><span class="v14tag ${x.pri === 0 ? "r" : "o"}">${x.pri === 0 ? "지금" : "오늘"}</span><div style="min-width:0"><div class="ti">${esc(x.title)}</div><div class="su">${x.cat} · ${esc(x.pid ? v6prj(x.pid)?.name || "" : "")}${x.due ? ` · ${esc(x.due)}` : ""}</div></div><div class="v14act"><button class="lk" onclick="v7ibAct('done',['${x.id}'])">완료</button><button class="v9btn sm p" onclick="go('${x.go}')">${btn(x)}</button></div></div>`).join("") || `<div class="v14row"><span></span><span class="su">급한 일이 없어요</span><span></span></div>`;
+  const appr = ap.slice(0, 3).map((a) => `<div class="v14row"><span class="v14tag ${a.pill === "r" ? "r" : a.pill === "o" ? "o" : "b"}">${a.ty}</span><div style="min-width:0"><div class="ti">${esc(a.title)}</div><div class="su">${esc(a.sub)}</div></div><div class="v14act">${a.more ? `<button class="lk" onclick="${a.more}">자세히</button>` : ""}<button class="v9btn sm" onclick="${a.fn}">${a.no || "반려"}</button><button class="v9btn sm p" onclick="${a.fy}">${a.yes}</button></div></div>`).join("");
+  const sch = week.slice(0, 6).map((e) => `<div class="v14sch" onclick="go('${e.go}')"><div class="d">${e.d.getMonth() + 1}/${e.d.getDate()} (${dn[e.d.getDay()]})<b>${e.t || "종일"}</b></div><div style="min-width:0"><div class="ti">${esc(e.title)}</div>${e.who ? `<div class="su" style="font-size:11.5px;color:#a0a8b3">${esc(e.who)}</div>` : ""}</div></div>`).join("") || `<div class="v14sch"><span></span><span class="su">이번 주 일정이 없어요</span></div>`;
+  const bud = PROJECTS.slice().sort((a, b) => (b.used + b.planned) / b.budget - (a.used + a.planned) / a.budget).map((p) => { const u = p.used / p.budget, pl = p.planned / p.budget, r = u + pl; return `<div class="v14bud"><div class="r"><span>${p.name}</span><b style="color:${r >= 0.8 ? "#b42318" : "#191f28"}">${Math.round(r * 100)}%</b></div><div class="bar"><span style="width:${u * 100}%;background:#1e46b8"></span><span style="width:${Math.min(pl, 1 - u) * 100}%;background:#a9bdf0"></span></div></div>`; }).join("");
+  return `<div class="v14d"><div class="hd"><div><div class="s">2026년 12월 4일 금요일</div><h1>안녕하세요, ${V6_ME.slice(1)}님 · 오늘 처리할 일 <span style="color:#1e46b8">${urgent.length + ap.length + fu}개</span></h1></div></div>
+  <div class="v14kp">${K.map(([l, n, h, m]) => `<a href="#${h}"><div class="l"><span>${l}</span><span>›</span></div><div class="n ${n ? "" : "z"}" style="${n ? "color:#b42318" : ""}">${n}</div><div class="m">${m}</div></a>`).join("")}</div>
+  <div class="v14g"><div>
+    <div class="v14box"><div class="t"><span>오늘 할 일 <span style="color:#8b95a1;font-weight:500">${urgent.length}</span></span><a href="#/admin/todo">전체 ${ib.length} ›</a></div>${todo}</div>
+    ${ap.length ? `<div class="v14box"><div class="t"><span>결재 <span style="color:#8b95a1;font-weight:500">${ap.length}</span></span><a href="#/admin/approvals">결재함 ›</a></div>${appr}</div>` : ""}
+  </div><div>
+    <div class="v14box"><div class="t"><span>이번 주 일정</span><a href="#/admin/calendar">캘린더 ›</a></div>${sch}</div>
+    <div class="v14box"><div class="t"><span>숫자로 보기</span></div><div class="v14num"><a href="#/admin/projects"><div class="l">진행 중 프로젝트</div><b>${PRJ.filter((p) => p.status === "active").length}개</b></a><a href="#/admin/calendar"><div class="l">이번 주 인터뷰</div><b>${week.filter((e) => e.ty === "int").length}건</b></a><a href="#/admin/ar"><div class="l">미수금</div><b style="color:${od ? "#b42318" : "#191f28"}">${v9man(ar)}</b></a><a href="#/admin/ap"><div class="l">12/15 전문가 지급</div><b>${v9man(v7payItems().filter((x) => x.st !== "paid" && x.payable).reduce((a, x) => a + x.amt, 0))}</b></a></div></div>
+    <div class="v14box"><div class="t"><span>프로젝트 예산</span><span style="font-size:11.5px;font-weight:500;color:#a0a8b3">■ 사용 ■ 예정</span></div>${bud}</div>
+  </div></div></div>`;
+};
+
+// ── 메시지: 프로젝트 방(고객) / 전문가 방 구분 ──
+function v14Msg(role, q) {
+  const C = v12ch(role); if (!C.length) return v10h("메시지", "아직 대화방이 없어요");
+  const f = role === "admin" ? q.get("f") || "all" : "all"; const base = `/${role}/messages`;
+  const vis = C.filter((x) => f === "all" || x.aud === f); const id = q.get("ch") || vis[0]?.id; const c = C.find((x) => x.id === id) || vis[0] || C[0];
+  v12s().seen[c.id] = v12msgs(c.id).length; save();
+  const s = (q.get("s") || "").trim(); const L = v12msgs(c.id);
+  const hits = s ? C.flatMap((x) => v12msgs(x.id).filter((m) => m.t.includes(s)).map((m) => ({ ...m, ch: x }))) : null;
+  const me = (m) => (role === "admin" && m.r === "매니저") || (role === "client" && m.r === "고객") || (role === "expert" && m.r === "전문가");
+  const nm = (m) => (role === "expert" && m.r === "고객" ? "고객 (익명)" : role === "client" && m.r === "전문가" ? "전문가" : me(m) ? "나" : m.by);
+  const title = (x) => (role === "admin" ? x.label : x.name.replace(/^# /, ""));
+  const item = (x) => { const ms = v12msgs(x.id), last = ms[ms.length - 1] || {}; const un = x.id !== c.id && v12chUn(x);
+    return `<div class="v14it ${x.id === c.id ? "on" : ""}" onclick="go('${base}?${role === "admin" ? `f=${f}&` : ""}ch=${x.id}')"><span class="av ${x.aud === "client" ? "c" : "e"}">${role === "admin" ? (x.aud === "client" ? "고객" : "전문") : esc(title(x)[0])}</span><div style="min-width:0"><div class="nm" style="${un ? "font-weight:800" : ""}">${esc(title(x))}</div><div class="pv">${esc(last.t || "")}</div></div><div><div class="tm">${String(last.at || "").split(" ")[0]}</div>${un ? `<div class="dot"></div>` : ""}</div></div>`; };
+  const grp = (aud, t, col) => { const G = vis.filter((x) => x.aud === aud); return G.length ? `<div class="gh"><i style="background:${col}"></i>${t} · ${G.length}</div>${G.map(item).join("")}` : ""; };
+  const nC = C.filter((x) => x.aud === "client").length, nE = C.filter((x) => x.aud === "expert").length;
+  const isC = c.aud === "client";
+  return v10h("메시지", role === "admin" ? "프로젝트 방은 고객과, 전문가 방은 전문가와 이야기하는 곳이에요. 고객과 전문가는 서로의 방을 볼 수 없어요." : role === "client" ? "프로젝트마다 담당 매니저와 이야기해요." : "인터뷰마다 담당 매니저와 이야기해요. 고객 정보는 보이지 않아요.", `<input class="input" style="width:220px" placeholder="메시지 · 자료 검색" value="${esc(s)}" onchange="go('${base}?ch=${c.id}&s='+encodeURIComponent(this.value))">`) +
+  (hits ? `<div class="v9c"><b class="small">검색 결과 ${hits.length}건</b>${hits.map((m) => `<div class="small" style="margin-top:6px;cursor:pointer" onclick="go('${base}?ch=${m.ch.id}')"><span class="v9pill ${m.ch.aud === "client" ? "b" : "g"}">${m.ch.aud === "client" ? "프로젝트 방" : "전문가 방"} · ${esc(title(m.ch))}</span> ${esc(nm(m))}: ${esc(m.t)}</div>`).join("")}</div>` : "") +
+  `<div class="v14chat"><div class="ls">${role === "admin" ? `<div class="seg">${[["all", `전체 ${C.length}`], ["client", `프로젝트 방 ${nC}`], ["expert", `전문가 방 ${nE}`]].map(([k, l]) => `<a class="${f === k ? "on" : ""}" onclick="go('${base}?f=${k}')">${l}</a>`).join("")}</div>` : ""}
+  <div class="sc">${role === "admin" ? grp("client", "프로젝트 방 · 고객과 대화", "#1e46b8") + grp("expert", "전문가 방 · 전문가와 대화", "#1c7a43") : vis.map(item).join("")}</div></div>
+  <div class="v14th"><div class="hd">${role === "admin" ? `<span class="tp ${isC ? "c" : "e"}">${isC ? "프로젝트 방" : "전문가 방"}</span>` : ""}<b style="font-size:15px">${esc(title(c))}</b><span class="xs muted" style="margin-left:auto">${role === "admin" ? (isC ? `${esc(PRJ.find((p) => p.id === c.pid)?.org || "고객사")} · 매니저 ${V6_ME}` : `전문가 ${ENGS().filter((g) => g.pid === c.pid && g.resp !== "declined").length}명 · 매니저 ${V6_ME}`) : `담당 매니저 ${V6_ME}`}</span></div>
+  ${role === "admin" ? `<div class="nt">${isC ? "이 방은 고객과 룩센트 매니저만 봐요. 전문가 실명 · 연락처는 적지 말아 주세요." : "이 방은 전문가와 룩센트 매니저만 봐요. 전문가에게는 고객사 · 프로젝트명이 보이지 않아요."}</div>` : ""}
+  <div class="ms">${L.map((m) => `<div class="v14b ${me(m) ? "me" : ""}">${me(m) ? "" : `<span class="av">${esc(nm(m)[0])}</span>`}<div><div class="who">${esc(nm(m))}${m.r === "매니저" && !me(m) ? " · 룩센트 매니저" : ""} · ${m.at}</div><div class="bb">${esc(m.t)}</div></div></div>`).join("")}</div>
+  <div class="in"><button class="v9btn sm" onclick="toast('파일 첨부 (데모)')">첨부</button><input id="v12mi" class="input" style="flex:1" placeholder="${role !== "admin" ? "담당 매니저에게" : isC ? "고객에게" : "전문가에게"} 메시지 보내기" onkeydown="if(event.key==='Enter')v12Send('${c.id}','${role}')"><button class="v9btn sm p" onclick="v12Send('${c.id}','${role}')">보내기</button></div></div></div>`;
+}
+v12Messages = v14Msg;
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
