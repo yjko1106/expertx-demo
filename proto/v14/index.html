@@ -4642,8 +4642,8 @@ shellAdmin = function (path, body) {
     <div class="v9foot" style="margin-top:auto;border-top:1px solid #f2f4f6;padding-top:10px">${v8inFrame ? "" : `<a onclick="v8Preview()" style="cursor:pointer">📱 모바일 미리보기</a>`}<a href="#/pay">💳 고객 결제 화면</a><a href="#/insight">📰 Insight (공개)</a><div style="display:flex;align-items:center;gap:8px;padding:10px 14px 0"><div class="v9av" style="width:28px;height:28px;font-size:12px">${V6_ME[0]}</div><span style="font-size:12.5px;color:#4e5968">${V6_ME} · 운영 매니저</span></div></div></aside>`;
   const s = L.g.subs.find(([h]) => h === L.sub); const more = s ? s[2] : [];
   const chips = L.g.subs.length > 1 ? `<div class="v9sub">${L.g.subs.map(([h, l]) => `<a href="#${h}" class="${L.sub === h && !L.more ? "on" : ""}">${l}</a>`).join("")}${more.length ? `<details><summary style="${L.more ? "background:#191f28;color:#fff;border-color:#191f28" : ""}">${L.more ? L.cur : "더 보기"} ▾</summary><div class="m">${more.map(([h, l]) => `<a href="#${h}">${l}</a>`).join("")}</div></details>` : ""}</div>` : `<div style="flex:1"></div>`;
-  const icons = `<div class="v10ic"><button onclick="v7SearchOpen()">🔍 검색</button><a href="#/admin/approvals" style="${path === "/admin/approvals" ? "background:#191f28;color:#fff" : ""}">✅ 결재${nA ? `<span class="badge-n">${nA}</span>` : ""}</a></div>`;
-  const top = `<div class="v8mtop"><button onclick="document.body.classList.add('v8nav')" aria-label="메뉴">☰</button><b>${path === "/admin/approvals" ? "결재" : L.cur}</b><button onclick="go('/admin/approvals')" aria-label="결재">✅</button></div>`;
+  const icons = `<div class="v10ic"><button onclick="v7SearchOpen()">🔍 검색</button></div>`;
+  const top = `<div class="v8mtop"><button onclick="document.body.classList.add('v8nav')" aria-label="메뉴">☰</button><b>${path === "/admin/approvals" ? "결재" : L.cur}</b></div>`;
   const bn = [["/admin", "🏠", "대시보드", "dash"], ["/admin/projects", "📁", "프로젝트", "prj"], ["/admin/experts", "👤", "전문가", "ex"], ["/admin/settle", "💰", "정산", "st"]];
   const bot = `<nav class="v8mbot">${bn.map(([h, ic, l, k]) => `<a href="#${h}" class="${L.g.k === k ? "on" : ""}"><i>${ic}</i>${l}</a>`).join("")}<a onclick="document.body.classList.add('v8nav')" class="${["dash", "prj", "ex", "st"].includes(L.g.k) ? "" : "on"}"><i>☰</i>전체 메뉴</a></nav><div class="v8ov" onclick="document.body.classList.remove('v8nav')"></div>`;
   return `<div class="adm v9">${top}${side}<main><div class="wrap"><div class="v10top">${chips}${icons}</div>${body}</div></main>${bot}</div>`;
@@ -6579,6 +6579,145 @@ function v14Msg(role, q) {
   <div class="in"><button class="v9btn sm" onclick="toast('파일 첨부 (데모)')">첨부</button><input id="v12mi" class="input" style="flex:1" placeholder="${role !== "admin" ? "담당 매니저에게" : isC ? "고객에게" : "전문가에게"} 메시지 보내기" onkeydown="if(event.key==='Enter')v12Send('${c.id}','${role}')"><button class="v9btn sm p" onclick="v12Send('${c.id}','${role}')">보내기</button></div></div></div>`;
 }
 v12Messages = v14Msg;
+
+// ═════════════ V14 · 관리자 프로젝트 관리 정리 (1열 목록 · 프로젝트별 보드 · 개요에 앵글/배정/AI 추천 · 노트 공개 설정 · 정산 합계 · 메뉴 정리) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v14one{grid-template-columns:1fr!important}
+.v14pb{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.v14pb .col{background:#f7f8fa;border-radius:12px;padding:8px;min-height:92px}
+.v14pb h5{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#4e5968;margin:0 2px 6px}
+.v14pb h5 span:last-child{color:#a0a8b3;font-weight:500}
+.v14pb .cd{background:#fff;border:1px solid #eceef1;border-radius:9px;padding:7px 8px;margin-bottom:6px;cursor:pointer;font-size:12px;line-height:1.4}
+.v14pb .cd:hover{border-color:#1e46b8}
+.v14pb .cd b{display:block;font-size:12.5px}.v14pb .cd span{color:#8b95a1}
+.v14ang{background:#fff;border:1px solid #eceef1;border-radius:14px;margin-bottom:10px;overflow:hidden}
+.v14ang .ah{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 16px;border-bottom:1px solid #f2f4f6}
+.v14ang .ah b{font-size:14.5px}.v14ang .ah .s{font-size:12px;color:#8b95a1;margin-top:2px}
+.v14ang .lb{font-size:11.5px;font-weight:700;color:#6b7684;padding:10px 16px 4px}
+.v14ang .er{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:center;padding:7px 16px;font-size:13px}
+.v14ang .er .m{font-size:12px;color:#8b95a1}
+.v14ang .ai{background:#f7f8fa;border-top:1px solid #f2f4f6;padding-bottom:6px}
+.v14ang .ai .lb{color:#1e46b8}
+.v14vis{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.v14vis.priv{background:#f2f4f6;color:#4e5968}.v14vis.pub{background:#e8f5ee;color:#1c7a43}.v14vis.wait{background:#eef3ff;color:#1e46b8}
+.v14sum{width:100%;border-collapse:collapse;font-size:13.5px}
+.v14sum td,.v14sum th{padding:9px 14px;border-top:1px solid #f2f4f6;text-align:right}
+.v14sum th{font-size:12px;color:#8b95a1;font-weight:600;border-top:0}
+.v14sum td:first-child,.v14sum th:first-child{text-align:left}
+.v14sum tr.t td{font-weight:800;border-top:1px solid #dfe3e8}
+.v14sum tr.g td{background:#f7f8fa}
+@media(max-width:1100px){.v14pb{grid-template-columns:repeat(4,minmax(0,1fr))}}
+`; document.head.appendChild(st); })();
+
+// ⑥ 메뉴: 프로젝트 관리 = 전체 프로젝트만
+(() => { const g = V10_NAV.find((x) => x.k === "prj"); g.subs = g.subs.filter((s) => s[0] === "/admin/projects"); V10_EXTRA["/admin/interviews/"] = ["prj", "/admin/projects"]; V10_EXTRA["/admin/quickask/"] = ["prj", "/admin/projects"]; })();
+// 고객 추가 요청 → 어떤 관리자 프로젝트에 붙는지 (이름이 같으면 그 프로젝트, 없으면 첫 진행 중 프로젝트)
+const v14fuPid = (r) => (PRJ.find((p) => p.name === r.proj) || PRJ.find((p) => p.status === "active") || PRJ[0]).id;
+const _v14R10b = v10Route;
+v10Route = function (path, seg, q) {
+  const R = { "/admin/requests": "/admin/projects", "/admin/interviews": "/admin/projects", "/admin/projects-done": "/admin/projects", "/admin/followups": null };
+  if (path in R) { const fu = v14reqs().reqs[0]; const to = R[path] || `/admin/projects/${fu ? v14fuPid(fu) : 1}?tab=iv`; setTimeout(() => location.replace("#" + to), 0); return ""; }
+  return _v14R10b(path, seg, q);
+};
+
+// ① 목록 1열 · ② 보드 보기 삭제 (보드는 프로젝트 안으로)
+const _v14Prj = v12Projects;
+v12Projects = function (q) {
+  if (q.get("view") === "board") { setTimeout(() => location.replace("#/admin/projects"), 0); return ""; }
+  return _v14Prj(q).replace(/<a class="[^"]*" href="#\/admin\/projects\?view=board">[^<]*<\/a>/, "").replace(/class="v9g2"/g, 'class="v9g2 v14one"').replace("카드를 누르면 프로젝트 한 장으로 볼 수 있어요", "프로젝트를 누르면 보드 · 섭외 앵글 · 노트 · 정산을 볼 수 있어요");
+};
+
+// ③ 탭: 섭외 앵글 · 후보 · AI 추천 → 개요로 합침
+for (let i = V6_PTABS.length - 1; i >= 0; i--) if (["ang", "cand"].includes(V6_PTABS[i][0])) V6_PTABS.splice(i, 1);
+
+function v14Board(p) {
+  const L = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined");
+  return `<div class="v9row v9sp" style="margin:2px 0 8px"><b style="font-size:15px">프로젝트 보드</b><span class="xs muted">전문가 ${L.length}명 · 카드를 누르면 인터뷰 화면으로 가요</span></div>
+  <div class="v14pb">${ENG_STEPS.map((st, i) => { const C = L.filter((g) => g.step === i); return `<div class="col"><h5><span>${st}</span><span>${C.length}</span></h5>${C.map((g) => `<div class="cd" onclick="go('/admin/interviews/${g.id}')"><b>${esc(g.alias)}${g.hold ? ` <span class="v9pill r" style="font-size:10px">확인</span>` : ""}</b><span>${esc(exOf(g.eid)?.name || "")} · ${SVC[g.svc]?.ko || ""}</span></div>`).join("")}</div>`; }).join("")}</div>`;
+}
+const v14asg = () => (S.v14asg = S.v14asg || {});
+function v14Assign(pid, aid, eid) { const k = pid + ":" + aid; const a = v14asg(); (a[k] = a[k] || []).includes(eid) || a[k].push(eid); save(); render(); toast("앵글에 배정했어요 · 섭외를 시작해요"); }
+function v14Angles(p, pp) {
+  const has = pp && (ANGLES_INIT[pp.id] || (S.angAdd || {})[pp.id]);
+  const L = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined");
+  // 앵글이 정의되지 않은 프로젝트는 배정 전문가의 직무로 앵글을 묶어 보여 줌
+  const angs = has ? angOf(pp.id) : Object.entries(L.reduce((m, g) => { const k = exOf(g.eid)?.fn || "기타"; (m[k] = m[k] || []).push(g); return m; }, {})).map(([fn, gs], i) => ({ id: "g" + i, no: String(i + 1), name: fn, pos: `${p.topic || p.name} · ${fn}`, cos: [], need: gs.length + 1, gs }));
+  const ST = Object.fromEntries(CST.map(([k, l, c]) => [k, [l, c === "c-ok" ? "g" : c === "c-brand" ? "b" : c === "c-warn" ? "o" : ""]]));
+  const box = angs.map((a) => {
+    const key = (pp ? pp.id : p.id) + ":" + a.id;
+    let as = [], cands = [];
+    if (has) { const cs = candsOf(pp.id).filter((c) => c.ang === a.id); as = cs.filter((c) => ["pick", "sched", "done", "2nd"].includes(c.st)).map((c) => ({ n: c.code, m: `${c.pos}${c.src !== "x" ? " · " + CSRC[c.src][0] : ""}`, st: ST[c.st] })); cands = cs.filter((c) => c.st === "cand"); }
+    else as = a.gs.map((g) => ({ n: exOf(g.eid)?.name || g.alias, m: `${esc(exOf(g.eid)?.head || "").slice(0, 40)}`, st: [ENG_STEPS[g.step], g.step >= 5 ? "g" : g.step >= 4 ? "b" : "o"], href: `/admin/interviews/${g.id}` }));
+    (v14asg()[key] || []).forEach((eid) => { const e = exOf(eid); if (e) as.push({ n: e.name, m: esc(e.head).slice(0, 40), st: ["배정 · 섭외 시작", "o"] }); });
+    const taken = new Set([...(v14asg()[key] || []), ...(has ? [] : a.gs.map((g) => g.eid))]);
+    const ai = v5match(`${a.name} ${a.pos} ${p.topic || ""}`).filter((m) => !taken.has(m.e.id)).slice(0, 3);
+    const n = as.length;
+    return `<div class="v14ang"><div class="ah"><div><b>#${a.no} ${esc(a.name)}</b><div class="s">${esc(a.pos)}${a.cos && a.cos.length ? ` · 대상 ${esc(a.cos.join(", "))}` : ""}</div></div><span class="v9pill ${n >= a.need ? "g" : "o"}">배정 ${n} / 목표 ${a.need}</span></div>
+    <div class="lb">배정 전문가 ${n}명</div>${as.map((x) => `<div class="er" ${x.href ? `style="cursor:pointer" onclick="go('${x.href}')"` : ""}><div style="min-width:0"><b>${esc(x.n)}</b> <span class="m">${x.m}</span></div><span class="v9pill ${x.st[1]}">${x.st[0]}</span><span></span></div>`).join("") || `<div class="er"><span class="m">아직 배정된 전문가가 없어요</span><span></span><span></span></div>`}
+    ${cands.length ? `<div class="lb">고객 선택 대기 후보 ${cands.length}명</div>${cands.map((c) => `<div class="er"><div style="min-width:0"><b>${c.code}</b> <span class="m">${esc(c.pos)} · ${CSRC[c.src][0]}</span></div><span class="v9pill">후보</span><span></span></div>`).join("")}` : ""}
+    <div class="ai"><div class="lb">AI 추천 후보 · 아직 배정 전 (Expert X 풀)</div>${ai.map((m) => `<div class="er"><div style="min-width:0"><b>${esc(m.e.name)}</b> <span class="m">${esc(m.e.head).slice(0, 44)}${m.warn ? ` · <span style="color:#b42318">${esc(m.warn)}</span>` : ""}</span></div><span class="small" style="font-weight:700;color:#1e46b8">부합 ${m.score}%</span><button class="v9btn sm p" onclick="v14Assign('${pp ? pp.id : p.id}','${a.id}','${m.e.id}')">배정</button></div>`).join("") || `<div class="er"><span class="m">추천할 후보가 없어요</span><span></span><span></span></div>`}</div></div>`;
+  }).join("");
+  return `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">섭외 앵글 · ${angs.length}개</b><span class="xs muted">${has ? "앵글마다 배정 전문가와 AI 추천 후보를 나눠 봐요" : "앵글이 아직 정해지지 않아 배정 전문가의 직무로 묶었어요"}</span></div>${box}`;
+}
+
+// ④ 노트 공개 설정: 고객 플랜 기본값 + 관리자 변경
+const v14plan = (org) => (/B|D/.test(org || "") ? "basic" : "pro");
+const v14vis = () => (S.v14vis = S.v14vis || {});
+function v14visOf(p, g) {
+  const o = v14vis()[g.id]; if (o) return { v: o.v, src: `관리자 변경 · ${o.why}`, at: o.at };
+  if (v14plan(p.org) === "pro") return { v: "priv", src: "프로 플랜 기본값" };
+  const d = v6date(g.at)?.d; if (!d) return { v: "wait", src: "기본 플랜 기본값", day: "인터뷰 후 90일" };
+  const o90 = new Date(d.getTime() + 90 * 864e5); return o90 <= V6_TD ? { v: "pub", src: "기본 플랜 · 90일 지남" } : { v: "wait", src: "기본 플랜 기본값", day: `${o90.getMonth() + 1}/${o90.getDate()}` };
+}
+function v14setVis(gid, v) { const why = prompt(v === "pub" ? "공개로 바꾸는 이유를 적어 주세요 (감사 기록에 남아요)" : "비공개로 바꾸는 이유를 적어 주세요 (감사 기록에 남아요)", v === "pub" ? "고객 동의 받음" : "고객 요청"); if (why === null) return; v14vis()[gid] = { v, why: why || "사유 없음", at: "12/04" }; save(); render(); toast(v === "pub" ? "지식 라이브러리에 공개해요 (실명 가림)" : "비공개로 바꿨어요 · 이 고객만 볼 수 있어요"); }
+function v14visReset(gid) { delete v14vis()[gid]; save(); render(); toast("플랜 기본값으로 되돌렸어요"); }
+function v14Notes(p, pp, l) {
+  const gs = l.filter((g) => g.svc === "interview" && g.step >= 5); const pl = v14plan(p.org);
+  const VK = { priv: "비공개 · 고객 전용", pub: "공개 · 지식 라이브러리", wait: "공개 예정" };
+  return `<div class="v9c" style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><b>${esc(p.org)} · ${pl === "pro" ? "프로 플랜 (유료)" : "기본 플랜"}</b><div class="v9s">${pl === "pro" ? "노트는 기본 <b>비공개</b>예요. 이 고객만 볼 수 있어요." : "노트는 인터뷰 <b>90일 뒤 지식 라이브러리에 공개</b>돼요 (전문가 실명 · 회사 가림)."} 관리자가 노트마다 바꿀 수 있고, 바꾸면 사유가 감사 기록에 남아요.</div></div><a class="v9btn sm" href="#/admin/contracts">계약 · 플랜 보기</a></div>
+  <div class="card" style="padding:0;overflow:auto;margin-bottom:14px"><div class="h2" style="padding:12px 14px">인터뷰 노트 · ${gs.length}건</div><table class="t"><thead><tr><th>노트</th><th>작성 상태</th><th>공개 상태</th><th>기준</th><th></th></tr></thead><tbody>${gs.map((g) => { const ns = v6noteSt(g); const v = v14visOf(p, g); const ov = !!v14vis()[g.id];
+    return `<tr><td><b>${g.alias}</b> <span class="xs muted">${exOf(g.eid)?.name || ""} · ${g.at || ""}</span></td><td><span class="chip ${V6_NST[ns][1]}">${V6_NST[ns][0]}</span></td><td><span class="v14vis ${v.v}">${VK[v.v]}${v.day ? ` · ${v.day}` : ""}</span></td><td class="xs muted">${esc(v.src)}</td><td style="text-align:right;white-space:nowrap">${noteKeyOf(g) ? `<a class="btn sm" href="#/admin/notes/${noteKeyOf(g)}">노트</a> ` : ""}${v.v === "priv" ? `<button class="btn sm" onclick="v14setVis('${g.id}','pub')">공개로</button>` : `<button class="btn sm" onclick="v14setVis('${g.id}','priv')">비공개로</button>`}${ov ? ` <button class="btn sm" style="color:#8b95a1" onclick="v14visReset('${g.id}')">기본값</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="5" class="empty">완료된 인터뷰가 없습니다</td></tr>`}</tbody></table></div>`;
+}
+
+// ⑤ 정산 합계 (부가세 · 원천징수 · 마진)
+function v14BillSum(l) {
+  const A = (f) => l.filter(f).reduce((a, g) => ({ s: a.s + Math.round(costCr(g) * KRW_PER_CR), f: a.f + feeKrw(g), n: a.n + 1 }), { s: 0, f: 0, n: 0 });
+  const D = A(isDone), P = A((g) => !isDone(g)), T = { s: D.s + P.s, f: D.f + P.f, n: D.n + P.n };
+  const c3 = (fn, cls = "") => `<td class="${cls}">${won(fn(D))}</td><td class="${cls}">${won(fn(P))}</td><td class="${cls}"><b>${won(fn(T))}</b></td>`;
+  const vat = (x) => Math.round(x.s * 0.1), wh = (x) => Math.round(x.f * 0.033), mg = (x) => x.s - x.f;
+  return `<div class="card" style="padding:0;overflow:auto;margin-top:14px"><div class="between" style="padding:12px 14px"><span class="h2">합계</span><span class="xs muted">확정 ${D.n}건 · 예정 ${P.n}건 · 1 cr = ${won(KRW_PER_CR)}</span></div>
+  <table class="v14sum"><thead><tr><th>항목</th><th>확정</th><th>예정</th><th>합계</th></tr></thead><tbody>
+  <tr class="g"><td colspan="4" style="text-align:left;font-weight:700">고객 청구</td></tr>
+  <tr><td>공급가액</td>${c3((x) => x.s)}</tr><tr><td>부가세 (10%)</td>${c3(vat)}</tr><tr class="t"><td>청구 합계 (부가세 포함)</td>${c3((x) => x.s + vat(x))}</tr>
+  <tr class="g"><td colspan="4" style="text-align:left;font-weight:700">전문가 지급</td></tr>
+  <tr><td>사례비 (세전)</td>${c3((x) => x.f)}</tr><tr><td>원천징수 (3.3%)</td>${c3((x) => -wh(x))}</tr><tr class="t"><td>실지급액</td>${c3((x) => x.f - wh(x))}</tr>
+  <tr class="g"><td colspan="4" style="text-align:left;font-weight:700">룩센트</td></tr>
+  <tr class="t"><td>마진 (공급가액 − 사례비)</td>${[D, P, T].map((x, i) => `<td>${i === 2 ? "<b>" : ""}${won(mg(x))} <span class="xs muted">${x.s ? Math.round((mg(x) / x.s) * 100) : 0}%</span>${i === 2 ? "</b>" : ""}</td>`).join("")}</tr>
+  </tbody></table><div class="xs muted" style="padding:8px 14px 12px">원천징수 3.3%는 룩센트가 전문가 대신 신고 · 납부해요. 부가세는 고객 청구서에 따로 적혀요.</div></div>`;
+}
+
+// 고객 추가 요청 → 프로젝트 '인터뷰' 탭 안으로
+function v14FUBlock(p) {
+  const L = v14reqs().reqs.filter((r) => v14fuPid(r) === p.id); if (!L.length) return "";
+  return `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">고객 추가 요청 · ${L.length}건</b><span class="xs muted">확인 후 전문가에게 전달하면, 회신이 고객 요약문에 자동으로 붙어요 · 기본 범위 질문 5 · 시트 1</span></div>` +
+  L.map((r) => `<div class="v9c"><div class="v9row v9sp" style="flex-wrap:wrap;gap:8px"><div><b class="small">${r.id}</b> <span class="v9pill ${V14_ST[r.st][1]}">${V14_ST[r.st][0]}</span><div class="v9t" style="margin-top:4px">${esc(r.ivName)}${r.proj !== p.name ? ` <span class="xs muted">· 고객 화면 프로젝트: ${esc(r.proj)}</span>` : ""}</div><div class="v9s">${r.at} 요청 · 회신 기한 ${r.due} · 질문 ${r.qs.length}개 · 데이터 시트 ${r.ns}개</div></div>
+  <div class="v9row" style="gap:6px">${r.st === "admin" ? `<button class="v9btn sm" onclick="toast('고객에게 질문 수정을 요청했어요 (데모)')">수정 요청</button><button class="v9btn sm p" onclick="v14Fwd('${r.id}')">전문가에게 전달</button>` : r.st === "expert" ? `<button class="v9btn sm" onclick="toast('전문가에게 회신 독촉 알림을 보냈어요')">회신 독촉</button><a class="v9btn sm" href="#/expert/followups">전문가 화면으로 보기</a>` : `<a class="v9btn sm" href="#/client/followup">고객 화면으로 보기</a>`}</div></div>
+  <div style="margin-top:8px">${r.qs.map((q, i) => `<div class="v14q">Q${i + 1}. ${esc(q)}${r.ans[i] ? `<div style="color:#1c7a43;margin-top:2px">A. ${esc(r.ans[i])}</div>` : ""}</div>`).join("")}${r.note ? `<div class="v14q muted">고객 메모 · ${esc(r.note)}</div>` : ""}</div></div>`).join("");
+}
+
+const _v14PT = aProjectTabs;
+aProjectTabs = function (id, q) {
+  const t0 = q.get("tab"); if (t0 === "ang" || t0 === "cand" || t0 === "angles") q.set("tab", "ov");
+  const tab = q.get("tab") || "ov"; const h = _v14PT(id, q); const p = v6prj(id); if (!p) return h;
+  const pp = v6pp(p.id); const l = ENGS().filter((g) => g.pid === p.id); const head = v6ProjHead(p, pp, tab);
+  if (!h.startsWith(head)) return h; let body = h.slice(head.length);
+  if (tab === "ov") { const mk = '<div class="card" style="padding:0;overflow:hidden;margin-bottom:14px">'; const k = body.indexOf(mk); const ang = v14Angles(p, pp);
+    body = v14Board(p) + (k > 0 ? body.slice(0, k) + ang + `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">진행 상세</b></div>` + body.slice(k) : body + ang); }
+  else if (tab === "note") { const k = body.indexOf('<div class="card" style="padding:0;overflow:auto"><div class="h2" style="padding:12px 14px">리서치 · 산출물'); body = v14Notes(p, pp, l) + (k >= 0 ? body.slice(k) : ""); }
+  else if (tab === "bill") { const k = body.indexOf('<div class="row" style="gap:8px;margin-top:10px"><a class="btn sm" href="#/admin/billing">'); body = k > 0 ? body.slice(0, k) + v14BillSum(l) + body.slice(k) : body + v14BillSum(l); }
+  else if (tab === "iv") body = v14FUBlock(p) + (v14FUBlock(p) ? `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">인터뷰</b></div>` : "") + body;
+  return head + body;
+};
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
