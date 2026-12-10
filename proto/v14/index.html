@@ -7585,6 +7585,77 @@ function v14Site(p, q) {
 const _v14PT3 = aProjectTabs;
 aProjectTabs = function (id, q) { const tab = q.get("tab") || "ov"; const p = v6prj(id); if (tab !== "site" || !p) return _v14PT3(id, q); return v6ProjHead(p, v6pp(p.id), "site") + v14Site(p, q); };
 
+// ═════════════ V14 · 캘린더 IC 삭제 · 메시지 알림 · 프로젝트별 판매 설정 ═════════════
+// ── 1) 관리자 캘린더: IC 칩 · 문구 삭제 ──
+const _v14Cal = v13Cal;
+v13Cal = function () { return _v14Cal.apply(this, arguments).replace(/<button class="[^"]*" onclick="cxSet\('type','ic'\)">[\s\S]*?<\/button>/, "").replace("지급일 · IC를", "지급일을"); };
+
+// ── 2) 메시지 알림 ──
+(() => { const st = document.createElement("style"); st.textContent = `
+#v14nt{position:fixed;top:16px;right:16px;z-index:9999;display:flex;flex-direction:column;gap:8px;max-width:360px}
+.v14ntc{background:#191f28;color:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);display:flex;gap:10px;align-items:flex-start;animation:v14in .25s ease}
+.v14ntc .ic{width:34px;height:34px;border-radius:10px;background:#1e46b8;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;flex:none}
+.v14ntc .k{font-size:11.5px;color:#9db4f0;font-weight:700}.v14ntc .t{font-size:13.5px;font-weight:700;margin-top:1px}.v14ntc .m{font-size:12.5px;color:#c5cad3;margin-top:2px;line-height:1.45}
+.v14ntc .a{display:flex;gap:6px;margin-top:8px}.v14ntc .a button{font:inherit;font-size:12px;border:0;border-radius:7px;padding:5px 10px;cursor:pointer}
+.v14ntc .a .p{background:#fff;color:#191f28;font-weight:700}.v14ntc .a .g{background:transparent;color:#a0a8b3}
+@keyframes v14in{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.v14ub{min-width:18px;height:18px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;margin-left:auto}
+.v14it .ubn{min-width:18px;height:18px;border-radius:9px;background:#1e46b8;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 5px;margin:3px 0 0 auto}
+.v14unbar{display:flex;justify-content:space-between;align-items:center;gap:10px;background:#eef3ff;border:1px solid #c9d6f5;border-radius:12px;padding:10px 14px;margin-bottom:12px;font-size:13.5px;color:#1e46b8}
+`; document.head.appendChild(st); })();
+const v14unN = (c) => Math.max(0, v12msgs(c.id).length - (v12s().seen[c.id] ?? (c.aud === "client" ? 2 : 1)));
+function v14ntShow(role, c, m) {
+  let box = document.getElementById("v14nt"); if (!box) { box = document.createElement("div"); box.id = "v14nt"; document.body.appendChild(box); }
+  const el = document.createElement("div"); el.className = "v14ntc";
+  const room = role === "admin" ? `${c.aud === "client" ? "프로젝트 방" : "전문가 방"} · ${c.label}` : c.name.replace(/^# /, "");
+  el.innerHTML = `<div class="ic">${esc(String(m.by)[0])}</div><div style="flex:1;min-width:0"><div class="k">새 메시지 · ${esc(room)}</div><div class="t">${esc(role === "expert" && m.r === "고객" ? "고객 (익명)" : m.by)}</div><div class="m">${esc(m.t)}</div><div class="a"><button class="p">보기</button><button class="g">닫기</button></div></div>`;
+  el.querySelector(".p").onclick = () => { el.remove(); go(`/${role}/messages?ch=${c.id}`); };
+  el.querySelector(".g").onclick = () => el.remove();
+  box.appendChild(el); setTimeout(() => el.remove(), 9000);
+}
+// 데모: 화면을 연 뒤 잠시 후 새 메시지가 도착 (역할마다 한 번)
+function v14ntDemo() {
+  const raw = location.hash.slice(1); const role = raw.startsWith("/admin") ? "admin" : raw.startsWith("/expert") ? "expert" : raw.startsWith("/client") ? "client" : ""; if (!role) return;
+  const k = "v14nt_" + role; if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, "1");
+  setTimeout(() => {
+    const C = v12ch(role); const c = role === "admin" ? C.find((x) => x.aud === "client") : C[0]; if (!c) return;
+    const m = role === "admin" ? { by: "김서연", r: "고객", t: "다음 주 인터뷰 질문지에 원가 질문 2개 추가 가능할까요?", at: "12/04 지금" } : role === "client" ? { by: V6_ME, r: "매니저", t: "12/9 인터뷰 질문지 수정본 올렸어요. 확인 부탁드려요.", at: "12/04 지금" } : { by: V6_ME, r: "매니저", t: "12/9 인터뷰 사전 질문지 확인 부탁드려요. 답하기 어려운 부분은 비워 두셔도 돼요.", at: "12/04 지금" };
+    const v = v12s(); (v.msg[c.id] = v.msg[c.id] || []).push(m); save();
+    if (!(location.hash.includes("/messages") && location.hash.includes(c.id))) render();
+    v14ntShow(role, c, m);
+  }, 1500);
+}
+addEventListener("hashchange", v14ntDemo); setTimeout(v14ntDemo, 0);
+// 관리자 사이드 메뉴 '메시지'에 읽지 않은 대화 수
+const _v14shA3 = shellAdmin;
+shellAdmin = function (path, body) { const h = _v14shA3(path, body); const n = v12unread("admin"); return n ? h.replace("<b>메시지</b>", `<b>메시지</b></span><span class="v14ub">${n}</span><span style="display:none">`) : h; };
+// 메시지 화면: 읽지 않은 대화 띠 + 방마다 읽지 않은 개수
+const _v14Msg = v12Messages;
+v12Messages = function (role, q) {
+  const C = v12ch(role); const before = C.map((c) => [c, v14unN(c)]).filter(([, n]) => n > 0);
+  let h = _v14Msg(role, q);
+  before.forEach(([c, n]) => { h = h.replace(new RegExp(`(onclick="go\\('/${role}/messages\\?(?:f=[a-z]+&)?ch=${c.id}'\\)">[\\s\\S]*?)<div class="dot"><\\/div>`), `$1<span class="ubn">${n}</span>`); });
+  const un = C.filter((c) => v12chUn(c)); const tot = un.reduce((s, c) => s + v14unN(c), 0);
+  const bar = un.length ? `<div class="v14unbar"><span><b>읽지 않은 메시지 ${tot}개</b> · ${un.length}개 대화방 · ${un.slice(0, 3).map((c) => esc(role === "admin" ? `${c.label} (${c.aud === "client" ? "고객" : "전문가"})` : c.name.replace(/^# /, ""))).join(", ")}${un.length > 3 ? " 외" : ""}</span><button class="v9btn sm" onclick="v12ch('${role}').forEach(c=>v12s().seen[c.id]=v12msgs(c.id).length);save();render()">모두 읽음</button></div>` : "";
+  const k = h.indexOf('<div class="v14chat">'); return k > 0 ? h.slice(0, k) + bar + h.slice(k) : h;
+};
+
+// ── 3) 판매 설정 · 고객 열람 권한: 지식 · 데이터 관리 → 각 프로젝트 ──
+const _v14KbPanel = v12KbPanel;
+v12KbPanel = function (ty) { return window.__v14kbPrj ? _v14KbPanel(ty) : ""; };
+function v14PrjSales(p) {
+  const pp = v6pp(p.id); if (!pp) return "";
+  const _it = v12kbItems; let h = "";
+  v12kbItems = () => _it().filter((it) => it.pid === pp.id && (it.ty === "tr" || it.ty === "rs")).map((it) => ({ ...it, ty: "x" }));
+  window.__v14kbPrj = 1; try { h = _v14KbPanel("x"); } finally { window.__v14kbPrj = 0; v12kbItems = _it; }
+  return h.replace("요약 · 목차만 미리 보이고, 전체 내용은 유료 서비스로 판매해요", `이 프로젝트의 노트 · 리서치 자료예요 · 요약 · 목차만 미리 보이고, 전체 내용은 유료로 판매해요`);
+}
+const _v14PT4 = aProjectTabs;
+aProjectTabs = function (id, q) {
+  const h = _v14PT4(id, q); if ((q.get("tab") || "ov") !== "note") return h; const p = v6prj(id); if (!p) return h;
+  const k = h.indexOf('<div class="v14sec"><b>결과물 버전</b>'); const s = v14PrjSales(p); return k > 0 ? h.slice(0, k) + s + h.slice(k) : h + s;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
