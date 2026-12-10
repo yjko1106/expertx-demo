@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Expert X 인터뷰 화면 구조 비교</title>
+<title>Expert X</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/800.css">
 <style>
 :root{--navy:#1E46B8;--navy2:#163587;--ink:#16181D;--ink2:#3A3F4A;--sub:#5B6170;--line:#E3E6EB;--line2:#CDD2DA;--bg:#F5F6F8;--white:#fff;--soft:#F3F6FD;--tint:#DCE4F8;--ok:#1C7A43;--okS:#E7F5EC;--warn:#9A4A0B;--warnS:#FFF6EC;--red:#B42318}
@@ -189,7 +189,7 @@ mark{background:#FFF1B8;color:inherit;padding:0 1px}
 .nh{grid-template-columns:110px 28px 140px minmax(0,1fr)}
 .nr{display:grid;grid-template-columns:110px 28px 140px minmax(0,1fr);gap:16px;padding:12px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.65}
 .nr .g{font-weight:700;color:var(--navy)}.nr .nq{font-weight:500}
-.il{display:grid;grid-template-columns:32px minmax(0,1fr) 120px 48px 270px;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-size:14px;padding:0 8px}
+.il{display:grid;grid-template-columns:32px minmax(0,1fr) 80px 120px 48px 270px;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-size:14px;padding:0 8px}
 .il.ilh{background:var(--ink);color:#fff;min-height:40px;border-radius:8px 8px 0 0;font-weight:500}
 .il .tp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:13px;margin-top:2px}
 .il .ib{display:flex;gap:6px}
@@ -262,15 +262,84 @@ mark{background:#FFF1B8;color:inherit;padding:0 1px}
 .tb.ed .gr{background:#F3F4F6;color:var(--sub);font-size:12px;width:32px;padding:2px;text-align:center;border:1px solid var(--line)}
 .tb.ed .g0{background:#F3F4F6;width:32px}
 .tb.ed td.sel,.tb.ed th.sel{box-shadow:inset 0 0 0 2px var(--navy);background-image:linear-gradient(rgba(30,70,184,.10),rgba(30,70,184,.10))}
-.top,.desc{display:none!important}html,body{background:transparent!important;overflow:hidden}.frame{max-width:none!important;margin:0!important;padding:0!important}.meet{height:680px!important}#toast{display:none!important}</style>
+.tbar{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto}
+.sep{width:1px;height:22px;background:var(--line2);margin:0 4px;flex-shrink:0}
+.tbar .tbw{width:88px;flex-shrink:0}.tbar .tbb{flex-shrink:0}.tbar .sw{flex-shrink:0}.tbar .tl{white-space:nowrap}
+.tbx{display:grid;grid-template-columns:minmax(0,1fr) 28px;grid-template-rows:auto 30px;gap:4px;max-width:100%}
+.tbx table{grid-column:1;grid-row:1}
+.addc{grid-column:2;grid-row:1;border:1px dashed var(--line2);border-radius:6px;color:var(--sub);font-size:16px;background:#fff}
+.addr{grid-column:1;grid-row:2;border:1px dashed var(--line2);border-radius:6px;color:var(--sub);font-size:13px;background:#fff}
+.addc:hover,.addr:hover{border-color:var(--navy);color:var(--navy);background:var(--soft)}
+.tb.ed .gc,.tb.ed .gr{position:relative}
+.dx{display:none;position:absolute;right:2px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:4px;background:#fff;border:1px solid var(--line2);font-size:10px;color:#C62828;line-height:1}
+.tb.ed .gc:hover .dx,.tb.ed .gr:hover .dx{display:block}
+.tb.ed .gr .dx{right:auto;left:50%;transform:translate(-50%,-50%)}
+.memo{width:100%;min-height:56px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.5;resize:vertical;margin-top:8px;background:#FFFDF5}
+.memo:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.qs.wide .qbw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.qs.wide .memo{margin-top:0;min-height:100%}
+.memov{margin-top:8px;background:#FFFDF5;border:1px solid #F1E3B5;border-radius:8px;padding:8px 12px;font-size:14px;white-space:pre-wrap}
+.memov span{display:block;font-size:12px;font-weight:700;color:#9A7B00;margin-bottom:2px}
+.mdot{font-size:11px;background:#FFF1B8;color:#9A7B00;border-radius:999px;padding:1px 8px}
+.tools .svb,.svb{width:96px;height:32px;border-radius:8px;border:1px solid var(--line2);font-size:13px;font-weight:500;color:var(--ink2);background:#fff}
+.svb.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tools .sat{margin-left:4px}.sat{font-size:12px;color:var(--sub);white-space:nowrap}
+.tools{align-items:center}
+.recb{background:#FFFDF5;border:1px solid #F1E3B5;color:#7A6200;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.fus{border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.fur{display:grid;grid-template-columns:100px 1fr 120px 96px;gap:12px;align-items:center;height:52px;padding:0 16px;border-bottom:1px solid var(--line);font-size:14px}
+.fur:last-child{border-bottom:0}
+.fsec{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.fh{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15px}
+.cnt{font-size:13px;color:var(--navy);background:var(--soft);border-radius:999px;padding:2px 10px}
+.cnt.ov{color:var(--warn);background:var(--warnS)}
+.fq{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.fq input{flex:1;height:40px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font:inherit;font-size:14px}
+.fsend{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:8px}
+.fnote{font-size:13px;color:var(--sub);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.fxl{font-style:italic;font-weight:700;color:var(--sub);flex-shrink:0}
+.fxa{width:40px;height:34px;border:1px solid var(--line2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--navy);flex-shrink:0}
+.fxi{flex:1;min-width:140px;height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.fxi:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.addsel{width:240px;height:40px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink2)}
+.tbx,.tbr{position:relative}
+.tbr{display:inline-block;min-width:100%}
+.fhd{position:absolute;width:10px;height:10px;background:var(--navy);border:2px solid #fff;border-radius:2px;cursor:crosshair;z-index:4}
+.tb.ed td:focus,.tb.ed th:focus{box-shadow:inset 0 0 0 2px var(--navy)}
+.tb.ed .fillp{box-shadow:inset 0 0 0 1px var(--navy);background-image:linear-gradient(rgba(30,70,184,.06),rgba(30,70,184,.06));outline:1px dashed var(--navy);outline-offset:-3px}
+.fxrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.gx{display:none;position:absolute;inset:0;align-items:center;justify-content:center;gap:2px;background:#F3F4F6}
+.tb.ed .gc:hover .gx,.tb.ed .gr:hover .gx{display:flex}
+.tb.ed .gr .gx{flex-direction:column;gap:1px}
+.gx button{width:18px;height:16px;border-radius:3px;background:#fff;border:1px solid var(--line2);font-size:9px;color:var(--ink2);line-height:1;padding:0}
+.gx button:hover{border-color:var(--navy);color:var(--navy)}
+.gx button.del{color:#C62828}
+.tb.ed .gr{width:36px}
+.tb.ed .gut th{height:26px}
+.ferr{color:#C62828;font-size:12px}
+.stk2{position:sticky;top:64px;background:#fff;z-index:3;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:4px}
+.entry{display:block!important;padding:16px 20px!important}
+.en1{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.en1 b{font-size:18px}.en1 span{color:var(--sub);font-size:14px}
+.en2{display:flex;gap:8px;align-items:center}
+.link2{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 14px;color:var(--sub);font-size:15px;background:#fff}
+.addsel.sm{width:132px;height:34px;font-size:13px;flex-shrink:0}
+.tbar .tl{font-size:12px}
+.tbar{flex-wrap:nowrap!important;overflow:visible!important;gap:4px!important}
+.tbar .tbb{width:30px;height:30px;font-size:14px}
+.tbar .sw{width:22px;height:22px}
+.tbar .sep{margin:0 3px;height:18px}
+.tbs{height:30px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;font-size:13px;background:#fff;color:var(--ink2);white-space:nowrap;flex-shrink:0}
+.tbs:hover{border-color:var(--navy);color:var(--navy)}
+.addsel.sm{width:112px!important;height:30px!important}
+.top,.desc{display:none!important}html,body{background:transparent!important;overflow:hidden}.frame{max-width:none!important;margin:0!important;padding:0!important}.meet{height:680px!important}#toast{display:none!important}.dk{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}.dk button,.dk div.k{border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-align:left;background:#fff;display:flex;flex-direction:column;gap:4px}.dk button:hover{border-color:var(--navy);background:var(--soft)}.dk .l{font-size:13px;color:var(--sub)}.dk .v{font-size:26px;font-weight:700}.dk .m{font-size:12px;color:var(--sub)}.dg{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.dbox{border:1px solid var(--line);border-radius:12px;padding:18px 20px}.dbox h3{font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}.dr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;border-bottom:1px solid var(--line);font-size:14px}.dr:last-child{border-bottom:0}.dr .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr .m{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr .b{display:flex;gap:6px}.pt{display:grid;grid-template-columns:minmax(0,1.4fr) 1.2fr 64px 120px 112px 84px;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-size:14px;padding:0 8px}.pt.h{min-height:40px;background:var(--ink);color:#fff;border-radius:8px 8px 0 0;font-weight:500}.pbar{height:8px;background:#E5E9F1;border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--navy)}.tagq{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--bg);color:var(--sub);white-space:nowrap}.tagq.ok{background:var(--okS);color:var(--ok)}@media(max-width:900px){.dk{grid-template-columns:repeat(2,1fr)}.dg{grid-template-columns:1fr}.pt{grid-template-columns:1fr 90px 84px}.pt>:nth-child(2),.pt>:nth-child(3),.pt>:nth-child(4){display:none}}</style>
 </head>
 <body>
 <div class="top"><div class="top-in">
   <div class="brand" style="cursor:pointer" onclick="if(S.st[S.opt])home()">Expert <i>X</i></div>
-  <div class="opts" id="opts"></div>
+  
   <div class="plan">패키지 <div class="seg" id="plan"></div></div>
 </div></div>
-<div class="desc" id="desc"></div>
+
 <div class="frame"><div class="app" id="app"></div></div>
 <div class="toast" id="toast"></div>
 
@@ -522,7 +591,7 @@ const allIv=()=>P.flatMap(p=>p.ivs.map(v=>({...v,p,_o:v})));
 const findIv=id=>allIv().find(v=>v.id===id);
 const raw=id=>P.flatMap(p=>p.ivs).find(x=>x.id===id);
 const fname=(v,ext)=>`${v.p.name.split(' ')[0]}_${v.f}_${v.ds.replace(/[\/.]/g,'')}.${ext}`;
-const KN={summary:'요약문',script:'스크립트',qs:'질문지',audio:'녹음'};
+const KN={summary:'요약문',script:'스크립트',qs:'질문지',audio:'녹음',fu:'추가 요청'};
 
 /* ---------- 문서 데이터 ---------- */
 function getQ(v){
@@ -565,14 +634,9 @@ function getScript(v){
 function timeRange(v){const m=v.date.match(/(\d+):(\d+)$/);if(!m||!v.dur)return v.date;const st=+m[1]*60+ +m[2],en=st+parseInt(v.dur);return `${v.date}~${String(Math.floor(en/60)).padStart(2,'0')}:${String(en%60).padStart(2,'0')} (${v.dur})`}
 
 /* ---------- 상태 ---------- */
-const S={opt:'A',plan:'pro',st:{A:[{s:'home'}],B:[{s:'enter',f:'all'}],D:[{s:'home'}]},cam:true,mic:true,share:false,checked:{},rep:{},sel:{},col:{},showOff:false,more:{},showRel:false,fold:{},wide:false,qtab:'q',find:{},scrollTo:null,custom:{},bd:null};
-try{const o=JSON.parse(localStorage.getItem('xproto_v13_dx')||'null');if(o)Object.assign(S,o)}catch(e){}
+const S={opt:'D',plan:'pro',st:{D:[{s:'home'}]},cam:true,mic:true,share:false,checked:{},rep:{},sel:{},col:{},showOff:false,more:{},showRel:false,fold:{},wide:false,qtab:'q',find:{},scrollTo:null,custom:{},bd:null,rec:{},mrec:{},fu:{}};
+try{const o=JSON.parse(localStorage.getItem('xproto_v13_dx2')||'null');if(o)Object.assign(S,o)}catch(e){}
 S.opt='D';{const q=new URLSearchParams(location.search);if(q.get('plan'))S.plan=q.get('plan');S.__to=q.get('to');}
-const DESC={
- A:'<b>안 A · 프로젝트 룸</b>　프로젝트 하나가 한 화면입니다. 왼쪽에서 인터뷰를 고르면 오른쪽에 입장 · 자료가 보입니다.',
- B:'<b>안 B · 기능별 메뉴</b>　왼쪽 메뉴에서 입장 · 질문지 · 녹음 · 스크립트 · 요약문 · 리포트를 각각 봅니다.',
- D:'<b>안 D · 합친 안</b>　홈에서 다음 인터뷰와 검색, 프로젝트 안에서는 A안 방식입니다.',
- X:'<b>세 안 비교</b>　직접 눌러 본 뒤 아래 표로 정리해 보세요.'};
 const cur=()=>S.st[S.opt][S.st[S.opt].length-1];
 function go(o){S.st[S.opt].push(o);(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'));render()}
 function back(n=1){for(let i=0;i<n&&S.st[S.opt].length>1;i++)S.st[S.opt].pop();render()}
@@ -587,7 +651,8 @@ const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
 
 /* ---------- 질문지 (패널 · 문서 공용) ---------- */
 function qItems(v,mode){
-  const Q=getQ(v),ck=S.checked[v.id]||{},F=S.fold;let h='',last='';
+  const Q=getQ(v),ck=S.checked[v.id]||{},F=S.fold;let h='';
+  const memo=mode==='meet'?mrec(v).memo:((S.rec[v.id]||{}).memo||{});
   const groups=[...new Set(Q.items.map(i=>i.g1))];
   groups.forEach(g=>{
     const gk=v.id+'|g|'+g,gc=F[gk],arr=Q.items.filter(i=>i.g1===g);
@@ -595,37 +660,50 @@ function qItems(v,mode){
     h+=`<button class="qg" onclick="S.fold['${gk}']=!S.fold['${gk}'];render()"><span>${g}</span><span class="qgm">${mode==='meet'?done+'/'+arr.length+' · ':''}${gc?'펼치기 ▾':'접기 ▴'}</span></button>`;
     if(gc)return;
     arr.forEach(it=>{
-      const ik=v.id+'|i|'+it.no,ic=F[ik];
+      const ik=v.id+'|i|'+it.no,ic=F[ik],m=memo[it.no]||'';
+      const body=`<div>${it.html?`<div>${it.html}</div>`:it.t.map(l=>`<div class="${/^\s+-/.test(l)?'sub':''}">${esc(l.trim())}</div>`).join('')}${it.ref?`<button class="refc" onclick="openRef('${v.id}','${it.ref}','${mode}')">참고 ${it.ref} 보기</button>`:''}</div>`;
+      const mm=mode==='meet'?`<textarea class="memo" placeholder="메모" oninput="memoIn('${v.id}',${it.no},this)">${esc(m)}</textarea>`:(m?`<div class="memov"><span>메모</span>${esc(m)}</div>`:'');
       h+=`<div class="qi ${ck[it.no]&&mode==='meet'?'done':''}">
         <div class="qh">${mode==='meet'?`<button class="ck" title="질문 완료 표시" onclick="tq('${v.id}',${it.no})">${ck[it.no]?'✓':''}</button>`:''}
-          <button class="qt" onclick="S.fold['${ik}']=!S.fold['${ik}'];render()"><span class="qn">${it.no}</span><span class="q2">${it.g2}</span>${it.star?'<span class="star">★</span>':''}<span class="qa">${ic?'▾':'▴'}</span></button></div>
-        ${ic?'':`<div class="qb">${it.html?`<div>${it.html}</div>`:it.t.map(l=>`<div class="${/^\s+-/.test(l)?'sub':''}">${esc(l.trim())}</div>`).join('')}${it.ref?`<button class="refc" onclick="openRef('${v.id}','${it.ref}','${mode}')">참고 ${it.ref} 보기</button>`:''}</div>`}
+          <button class="qt" onclick="S.fold['${ik}']=!S.fold['${ik}'];render()"><span class="qn">${it.no}</span><span class="q2">${it.g2}</span>${m&&ic?'<span class="mdot">메모</span>':''}${it.star?'<span class="star">★</span>':''}<span class="qa">${ic?'▾':'▴'}</span></button></div>
+        ${ic?'':`<div class="qb qbw">${body}${mm}</div>`}
       </div>`;
     });
   });
   return h;
 }
+function refsView(v){return (S.rec[v.id]&&S.rec[v.id].refs)||getQ(v).refs}
 function qRefs(v,mode){
-  const Q=getQ(v);
-  if(!Q.refs.length)return '<div class="empty">참고 표가 없습니다</div>';
-  return '<div class="s" style="color:var(--sub);font-size:14px;margin-bottom:8px">노란 칸(?)은 전문가 의견을 여쭙는 부분입니다.</div>'+Q.refs.map(r=>`<div class="rt" id="ref-${mode}-${r.id}"><div class="rth"><b>${r.title}</b>${mode==='meet'?`<button class="lnk" onclick="S.qtab='q';render()">◀ 질문지로</button>`:''}</div>
-   <div class="tw"><table class="tb"><tr>${r.head.map((x,i)=>`<th style="${cellStyle(r,-1,i)}">${cellShow(r,-1,i)}</th>`).join('')}</tr>${r.rows.map((row,ri)=>`<tr>${row.map((x,i)=>`<td class="${isAsk(r,ri,i)?'ask':''} ${i===0?'f':''}" style="${cellStyle(r,ri,i)}">${cellShow(r,ri,i)}</td>`).join('')}</tr>`).join('')}</table></div></div>`).join('');
+  const list=mode==='meet'?mrec(v).refs:refsView(v);
+  if(!list.length)return '<div class="empty">참고 표가 없습니다</div>';
+  return ``+list.map((r,ti)=>`<div class="rt" id="ref-${mode}-${r.id}"><div class="rth"><b>${r.title}</b>${mode==='meet'?`<button class="lnk" onclick="S.qtab='q';render()">◀ 질문지로</button>`:''}</div>
+   ${mode==='meet'?edTable(r,ti,'m:'+v.id,false):`<div class="tw"><table class="tb"><tr>${r.head.map((x,i)=>`<th style="${cellStyle(r,-1,i)}">${cellShow(r,-1,i)}</th>`).join('')}</tr>${r.rows.map((row,ri)=>`<tr>${row.map((x,i)=>`<td class="${isAsk(r,ri,i)?'ask':''} ${i===0?'f':''}" style="${cellStyle(r,ri,i)}">${cellShow(r,ri,i)}</td>`).join('')}</tr>`).join('')}</table></div>`}</div>`).join('');
 }
 function openRef(vid,ref,mode){if(mode==='meet'){S.qtab='r'}else{S.dtab='r'}S.scrollTo='ref-'+mode+'-'+ref;render()}
 function tq(id,no){S.checked[id]=S.checked[id]||{};S.checked[id][no]=!S.checked[id][no];render()}
 function foldAll(v,val){const Q=getQ(v);Q.items.forEach(i=>S.fold[v.id+'|i|'+i.no]=val);[...new Set(Q.items.map(i=>i.g1))].forEach(g=>S.fold[v.id+'|g|'+g]=false);render()}
-function qHead(v){const Q=getQ(v);return `<div class="dh"><div><span>Date</span>${v.date}</div><div><span>Expert</span>${v.st==='up'?v.name:getN(v).who}</div><div><span>Interview Scope</span>${Q.scope}</div><div><span>인터뷰 취지</span>${Q.purpose}</div></div>`}
+function docHead(v){return `<div class="dh"><div><span>Date</span>${v.st==='up'?v.date:timeRange(v)}</div><div><span>Expert</span>${v.st==='up'?v.name:getN(v).who}</div></div>`}
+function qHead(v){return docHead(v)}
 function qDoc(v){
-  S.dtab=S.dtab||'q';
-  return `<div class="doc wide">${qHead(v)}
-   <div class="dl"><div class="seg2"><button class="${S.dtab==='q'?'on':''}" onclick="S.dtab='q';render()">질문지</button><button class="${S.dtab==='r'?'on':''}" onclick="S.dtab='r';render()">참고 표 ${getQ(v).refs.length}</button></div>
-   ${S.dtab==='q'?`<button class="btn ghost" onclick="foldAll(findIv('${v.id}'),false)">모두 펼치기</button><button class="btn ghost" onclick="foldAll(findIv('${v.id}'),true)">모두 접기</button>`:''}<button class="btn ghost" onclick="toast('질문지 Excel 내려받기 (시연)')">Excel 받기</button><span style="flex:1"></span><button class="btn" style="width:168px" onclick="S.bd=null;go({s:'build',id:'${v.id}'})">질문지 만들기 · 수정</button></div>
+  S.dtab=S.dtab||'q';const rc=S.rec[v.id];
+  return `<div class="doc wide">${rc?`<div class="recb">인터뷰 중 기록 포함 · ${[rc.qAt?'질문지 · 메모 '+rc.qAt:'',rc.rAt?'참고 표 '+rc.rAt:''].filter(Boolean).join(' / ')} 저장</div>`:''}${qHead(v)}
+   <div class="dl"><div class="seg2"><button class="${S.dtab==='q'?'on':''}" onclick="S.dtab='q';render()">질문지</button><button class="${S.dtab==='r'?'on':''}" onclick="S.dtab='r';render()">참고 표 ${refsView(v).length}</button></div>
+   ${S.dtab==='q'?`<button class="btn ghost" onclick="foldAll(findIv('${v.id}'),false)">모두 펼치기</button><button class="btn ghost" onclick="foldAll(findIv('${v.id}'),true)">모두 접기</button>`:''}<button class="btn ghost" onclick="toast('질문지 Excel 내려받기 (시연)')">Excel 받기</button></div>
    ${S.dtab==='q'?qItems(v,'doc'):qRefs(v,'doc')}</div>`;
 }
-
-/* ---------- 미팅 룸 ---------- */
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function mrec(v){if(!S.mrec[v.id]){const r=S.rec[v.id]||{};S.mrec[v.id]={memo:clone(r.memo||{}),refs:clone(r.refs||getQ(v).refs),dq:false,dr:false}}return S.mrec[v.id]}
+function memoIn(id,no,el){const m=S.mrec[id];m.memo[no]=el.value;m.dq=true;const b=document.getElementById('svq');b&&b.classList.add('on')}
+function saveAll(id){saveRec(id,'q',true);saveRec(id,'r',true);render();toast('저장했습니다.')}
+function saveRec(id,what,quiet){
+  const m=S.mrec[id],r=S.rec[id]=S.rec[id]||{};
+  if(what==='q'){r.memo=clone(m.memo);r.qAt=nowT();m.dq=false}
+  else{r.refs=clone(m.refs);r.rAt=nowT();m.dr=false}
+  if(!quiet){render();toast(what==='q'?'질문지와 메모를 저장했습니다.':'참고 표를 저장했습니다.')}
+}
 function meeting(v){
-  const Q=getQ(v),ck=S.checked[v.id]||{},n=Q.items.filter(i=>ck[i.no]).length;
+  const Q=getQ(v),ck=S.checked[v.id]||{},n=Q.items.filter(i=>ck[i.no]).length,m=mrec(v),rc=S.rec[v.id]||{};
+  const sv=()=>`<button id="svq" class="svb ${m.dq||m.dr?'on':''}" onclick="saveAll('${v.id}')">저장</button>`;
   return `<div class="meet"><div class="stage">
     <div class="mtop"><span>${v.p.name} · ${v.name}</span><span class="rec">● 녹음 중 12:34</span></div>
     <div class="vids">
@@ -641,21 +719,52 @@ function meeting(v){
     </div></div>
     <div class="qs ${S.wide?'wide':''}">
       <div class="qtop"><div><b style="font-size:17px">질문지</b> <span class="prog">${n} / ${Q.items.length} 완료</span></div><button class="lnk" onclick="S.wide=!S.wide;render()">${S.wide?'좁게 보기':'넓게 보기'}</button></div>
-      <div class="seg2" style="margin:12px 0"><button class="${S.qtab==='q'?'on':''}" onclick="S.qtab='q';render()">질문지</button><button class="${S.qtab==='r'?'on':''}" onclick="S.qtab='r';render()">참고 표 ${Q.refs.length}</button></div>
-      ${S.qtab==='q'?`<div class="tools"><button onclick="foldAll(findIv('${v.id}'),false)">모두 펼치기</button><button onclick="foldAll(findIv('${v.id}'),true)">모두 접기</button></div>`:''}
-      <div class="qscroll" id="qscroll" data-keep="1">${S.qtab==='q'?`<div class="scope"><b>Scope</b> ${Q.scope}</div>`+qItems(v,'meet'):qRefs(v,'meet')}</div>
+      <div class="seg2" style="margin:12px 0"><button class="${S.qtab==='q'?'on':''}" onclick="S.qtab='q';render()">질문지 · 메모</button><button class="${S.qtab==='r'?'on':''}" onclick="S.qtab='r';render()">참고 표 ${m.refs.length}</button></div>
+      <div class="tools">${S.qtab==='q'?`<button onclick="foldAll(findIv('${v.id}'),false)">모두 펼치기</button><button onclick="foldAll(findIv('${v.id}'),true)">모두 접기</button>`:''}<span style="flex:1"></span>${sv()}</div>
+      <div class="qscroll" id="qscroll" data-keep="1">${S.qtab==='q'?qItems(v,'meet'):qRefs(v,'meet')}</div>
     </div></div>`;
 }
 function endMeet(id){
+  const m=S.mrec[id];let auto=false;
+  if(m&&m.dq){saveRec(id,'q',true);auto=true}if(m&&m.dr){saveRec(id,'r',true);auto=true}
   const v=raw(id);v.st='pr';v.dur=v.dur||'44분';
-  back();toast('녹음 파일이 저장되었습니다. 스크립트와 요약문을 만드는 중입니다.');
+  back();toast((auto?'저장하지 않은 메모 · 참고 표를 자동 저장했습니다. ':'')+'스크립트와 요약문을 만드는 중입니다.');
   setTimeout(()=>{v.st='done';render();toast('스크립트와 요약문이 준비되었습니다.')},4000);
 }
+/* ---------- 추가 요청 (Follow-up) ---------- */
+function fuOf(id){return S.fu[id]=S.fu[id]||{qs:[''],sheets:[],due:'5일',note:'',sent:[]}}
+const FU_Q=5,FU_S=1;
+function fuSuggest(id){const v=findIv(id),Q=getQ(v),N=getN(v),f=fuOf(id);
+  const miss=Q.items.filter(i=>!N.ans[i.no]).map(i=>i.t[0].replace(/^\d\)\s*/,''));
+  const extra=['앞에서 말씀하신 수치의 근거 자료나 출처가 있다면 공유 부탁드립니다.','최근 1년 사이 달라진 점이 있다면 추가로 말씀 부탁드립니다.'];
+  const add=[...miss,...extra].filter(q=>!f.qs.includes(q)).slice(0,3);
+  f.qs=f.qs.filter(x=>x.trim());f.qs.push(...add);render();toast(add.length?`추가 질문 ${add.length}개를 추천했습니다.`:'더 추천할 질문이 없습니다.')}
+function fuSend(id){const f=fuOf(id),nq=f.qs.filter(x=>x.trim()).length,ns=f.sheets.length;
+  if(!nq&&!ns){toast('추가 질문이나 데이터 시트를 하나 이상 넣어 주세요');return}
+  const over=nq>FU_Q||ns>FU_S;const rec={at:nowT(),nq,ns,due:f.due,st:over?'비용 확인 중':'회신 대기'};f.sent.unshift(rec);
+  f.qs=[''];f.sheets=[];f.note='';render();toast(over?'기본 범위를 넘어 비용 안내 후 전문가에게 보내집니다.':'전문가에게 보냈습니다.');
+  setTimeout(()=>{rec.st='회신 완료';render();toast('전문가 회신이 도착했습니다. 요약문에 추가됩니다.')},over?9000:6000)}
+function followUp(v){
+  const f=fuOf(v.id),nq=f.qs.filter(x=>x.trim()).length,ns=f.sheets.length,over=nq>FU_Q||ns>FU_S;
+  let h=`<div class="doc wide"><div class="s" style="color:var(--sub);margin-bottom:16px">인터뷰 후 더 확인하고 싶은 내용을 전문가에게 보내 답을 받습니다.</div>`;
+  if(f.sent.length)h+='<div class="fus">'+f.sent.map(x=>`<div class="fur"><span>${x.at} 보냄</span><span>추가 질문 ${x.nq}개 · 데이터 시트 ${x.ns}개</span><span>회신 기한 ${x.due}</span><span class="badge ${x.st==='회신 완료'?'b-ok':x.st==='비용 확인 중'?'b-pr':'b-up'}" style="width:96px">${x.st}</span></div>`).join('')+'</div>';
+  h+=`<div class="fsec"><div class="fh"><b>추가 질문</b><span class="cnt ${nq>FU_Q?'ov':''}">${nq} / ${FU_Q}</span><span style="flex:1"></span><button class="tbw" style="width:120px" onclick="fuSuggest('${v.id}')">AI 질문 추천</button></div>
+    ${f.qs.map((q,i)=>`<div class="fq"><span class="qn">${i+1}</span><input value="${esc(q)}" placeholder="전문가에게 추가로 묻고 싶은 내용" oninput="fuOf('${v.id}').qs[${i}]=this.value"><button class="ib2" title="삭제" onclick="fuOf('${v.id}').qs.splice(${i},1);if(!fuOf('${v.id}').qs.length)fuOf('${v.id}').qs.push('');render()">✕</button></div>`).join('')}
+    <button class="btn ghost" style="margin-top:8px" onclick="fuOf('${v.id}').qs.push('');render()">+ 질문 추가</button></div>`;
+  h+=`<div class="fsec"><div class="fh"><b>데이터 시트</b><span class="cnt ${ns>FU_S?'ov':''}">${ns} / ${FU_S}</span></div>
+    <div class="stk2">${toolbar(f.sheets.length>0,`<select class="addsel sm" onchange="if(this.value)fuAddSheet('${v.id}',this.value)"><option value="">+ 시트 추가</option>${Object.keys(TT).map(t=>`<option value="${t}">${t}</option>`).join('')}</select><span class="sep"></span>`)}</div>
+    ${f.sheets.map((r,ti)=>`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="fuOf('${v.id}').sheets[${ti}].title=this.value"><button class="tbw" onclick="tbl('f:${v.id}',${ti},'del')">시트 삭제</button></div>${edTable(r,ti,'f:'+v.id,true)}</div>`).join('')||'<div class="s" style="color:var(--sub);font-size:14px">전문가가 채워 줄 표가 필요하면 위에서 양식을 고르세요.</div>'}</div>`;
+  h+=`<div class="fsec"><div class="fh"><b>회신 기한</b></div><div class="seg2">${['3일','5일','7일'].map(d=>`<button class="${f.due===d?'on':''}" onclick="fuOf('${v.id}').due='${d}';render()">${d}</button>`).join('')}</div>
+    <div class="fh" style="margin-top:16px"><b>전문가에게 남길 말</b></div><textarea class="ta" rows="3" placeholder="예: 지난 인터뷰에서 말씀해 주신 국가별 단가를 표로 정리해 주시면 감사하겠습니다." oninput="fuOf('${v.id}').note=this.value">${esc(f.note)}</textarea></div>
+    <div class="fsend"><div>${over?'<b style="color:var(--warn)">기본 범위를 넘었습니다. 보내기 전에 추가 비용을 안내해 드립니다.</b>':`<span class="s" style="color:var(--sub)">기본 범위 안입니다 (추가 질문 ${FU_Q}개 · 데이터 시트 ${FU_S}개까지)</span>`}</div><button class="btn" style="width:160px" onclick="fuSend('${v.id}')">전문가에게 보내기</button></div>
+    <div class="fnote">※ 요청 사항이 많으면 추가 비용이 발생할 수 있습니다. 추가 질문 ${FU_Q}개, 데이터 시트 ${FU_S}개를 넘으면 보내기 전에 비용을 먼저 안내해 드립니다.</div></div>`;
+  return h;
+}
+function fuAddSheet(id,name){const f=fuOf(id),tt=clone(TT[name]);f.sheets.push({id:'시트'+(f.sheets.length+1),title:name==='빈 표'?'제목을 입력하세요':name,head:tt.head,rows:tt.rows});render()}
+
 function preMeet(v){
-  return `<div class="entry"><div><div class="s" style="color:var(--sub)">${v.date}</div>
-    <div style="font-size:20px;font-weight:700;margin:4px 0 12px">${v.name}</div>
-    <div class="link" style="margin:0">meet.expertx.co/${v.p.id}-${v.id}</div></div>
-    <button class="btn big" onclick="go({s:'meet',id:'${v.id}'})">미팅 입장</button></div>`;
+  return `<div class="entry"><div class="en1"><b>${v.name}</b><span>${v.date}</span></div>
+    <div class="en2"><div class="link2">meet.expertx.co/${v.p.id}-${v.id}</div><button class="btn" onclick="go({s:'meet',id:'${v.id}'})">미팅 입장</button></div></div>`;
 }
 
 /* ---------- 문서 ---------- */
@@ -665,7 +774,7 @@ function script(v){
   const L=getScript(v),f=(S.find[v.id]||'').trim();
   const hit=f?L.filter(l=>l[2].includes(f)).length:0;
   const mk=t=>f?esc(t).split(esc(f)).join(`<mark>${esc(f)}</mark>`):esc(t);
-  return `<div class="doc wide"><div class="dh"><div><span>Date</span>${timeRange(v)}</div><div><span>Expert</span>${getN(v).who}</div></div>
+  return `<div class="doc wide">${docHead(v)}
   <div class="dl"><input class="fi" id="fi" placeholder="스크립트 안에서 찾기" value="${esc(f)}" onkeydown="if(event.key==='Enter'){S.find['${v.id}']=this.value;render()}"><button class="btn ghost" onclick="S.find['${v.id}']=document.getElementById('fi').value;render()">찾기</button>${f?`<span class="s" style="color:var(--sub);align-self:center">${hit}곳</span>`:''}<span style="flex:1"></span><button class="btn ghost" onclick="toast('Excel 내려받기 (시연)')">Excel 받기</button><button class="btn ghost" onclick="toast('Word 내려받기 (시연)')">Word 받기</button></div>
   <div class="sh"><span>화자</span><span>시간</span><span>내용</span></div>
   ${L.filter(l=>!f||true).map(l=>`<div class="line3 ${f&&l[2].includes(f)?'hit':''}"><span class="w ${l[0]==='룩센트'?'c':''}">${l[0]}</span><span class="tm">${l[1]}</span><span>${mk(l[2])}</span></div>`).join('')}</div>`;
@@ -673,7 +782,7 @@ function script(v){
 function summary(v){
   const N=getN(v),Q=getQ(v);
   const groups=[...new Set(Q.items.map(i=>i.g1))];
-  return `<div class="doc wide"><div class="dh"><div><span>Interview Qs</span>${N.who}</div><div><span>Date</span>${timeRange(v)}</div></div>
+  return `<div class="doc wide">${docHead(v)}
   <div class="dl"><button class="btn ghost" onclick="toast('요약문 Excel 내려받기 (시연)')">Excel 받기</button><button class="btn ghost" onclick="toast('Word 내려받기 (시연)')">Word 받기</button></div>
   <div class="ex"><div class="ext">Executive Summary</div>${N.exec.map(x=>`<div>- ${x}</div>`).join('')}</div>
   <div class="nh"><span>구분</span><span>No</span><span>Questionnaire</span><span>답변</span></div>
@@ -709,17 +818,17 @@ function report(p){
 
 /* ---------- 프로젝트 룸 (A · D 공용) ---------- */
 function nextOf(p){return p.ivs.find(v=>v.st==='up')}
-function openRoom(id){const p=P.find(x=>x.id===id);const nx=nextOf(p);go({s:'room',id,sel:nx?nx.id:p.ivs[p.ivs.length-1].id,k:'summary'})}
+function openRoom(id){const p=P.find(x=>x.id===id);const nx=nextOf(p);go({s:'room',id,sel:nx?nx.id:p.ivs[p.ivs.length-1].id,k:'qs'})}
 function ivList(p){
-  return `<h2 style="margin-top:0">인터뷰 리스트</h2><div class="il ilh"><span>No.</span><span>인터뷰 대상 · 주제</span><span>분류</span><span>일자</span><span>자료</span></div>`+
-   p.ivs.map((v0,i)=>{const v=findIv(v0.id);return `<div class="il"><span>${i+1}</span><span style="min-width:0;padding:8px 0"><b style="font-weight:500">${v.name}</b> ${badge(v.st)}<div class="tp" title="${esc(topic(v))}">${topic(v)}</div></span><span class="s">${cls(v)}</span><span class="s">${v.ds}</span><span class="ib">${[['summary','요약문'],['script','스크립트'],['qs','질문지']].map(([k,t])=>{const ok=k==='qs'||v.st==='done';return ok?`<button class="mini" onclick="selIv('${v.id}','${k}')">${t}</button>`:`<button class="mini off">${t}</button>`}).join('')}</span></div>`}).join('');
+  return `<h2 style="margin-top:0">인터뷰 리스트</h2><div class="il ilh"><span>No.</span><span>인터뷰 대상 · 주제</span><span>상태</span><span>분류</span><span>일자</span><span>자료</span></div>`+
+   p.ivs.map((v0,i)=>{const v=findIv(v0.id);return `<div class="il"><span>${i+1}</span><span style="min-width:0;padding:8px 0"><b style="font-weight:500">${v.name}</b><div class="tp" title="${esc(topic(v))}">${topic(v)}</div></span><span>${badge(v.st)}</span><span class="s">${cls(v)}</span><span class="s">${v.ds}</span><span class="ib">${[['summary','요약문'],['script','스크립트'],['qs','질문지']].map(([k,t])=>{const ok=k==='qs'||v.st==='done';return ok?`<button class="mini" onclick="selIv('${v.id}','${k}')">${t}</button>`:`<button class="mini off">${t}</button>`}).join('')}</span></div>`}).join('');
 }
 function selIv(id,k){const c=cur();c.sel=id;c.k=k;S.dtab='q';render();(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'))}
 function room(g){
   const c=cur(),p=P.find(x=>x.id===c.id);
   const prev=S.st[S.opt][S.st[S.opt].length-2];
   let h=(g?searchBar('',p.id):'')+nav(g&&prev&&prev.s==='search'?['홈',`'${prev.q}' 검색 결과`,p.name]:[g?'홈':'내 프로젝트',p.name])+`<h1>${p.name}</h1><div class="room"><div>`;
-  const liv=v=>`<button class="li ${c.sel===v.id?'on':''}" onclick="cur().sel='${v.id}';S.dtab='q';render()"><span><div class="t">${v.name}</div><div class="m">${v.date}</div></span>${badge(v.st)}</button>`;
+  const liv=v=>`<button class="li ${c.sel===v.id?'on':''}" onclick="cur().sel='${v.id}';cur().k='qs';S.dtab='q';render()"><span><div class="t">${v.name}</div><div class="m">${v.date}</div></span>${badge(v.st)}</button>`;
   if(g){
     const G=[['up','예정',p.ivs.filter(v=>v.st==='up')],['dn','완료',p.ivs.filter(v=>v.st!=='up').slice().reverse()]];
     h+='<div class="list">'+G.filter(x=>x[2].length).map(([k,t,arr])=>{const key=p.id+k,cl=S.col[key];return `<button class="gh" onclick="S.col['${key}']=!S.col['${key}'];render()"><span>${t} ${arr.length}</span><span>${cl?'펼치기 ▾':'접기 ▴'}</span></button>`+(cl?'':arr.map(liv).join(''))}).join('')+'</div>';
@@ -730,14 +839,14 @@ function room(g){
   else if(c.sel==='list')h+=ivList(p);
   else{
     const v=findIv(c.sel);
-    if(v.st==='up'){h+=preMeet(v)+`<div class="qhd"><h2 style="margin:0">질문지 ${S.custom[v.id]?'<span class="badge b-ok" style="width:auto;padding:0 10px">저장됨</span>':''}</h2><button class="btn" style="width:168px" onclick="S.bd=null;go({s:'build',id:'${v.id}'})">질문지 만들기 · 수정</button></div>`+qDoc(v)}
-    else{
-      const tabs=['summary','script','qs','audio'];
-      if(v.st==='pr'&&(c.k==='summary'||c.k==='script'))c.k='qs';
-      h+=`<div class="s" style="color:var(--sub)">${timeRange(v)}</div><div style="font-size:20px;font-weight:700;margin:4px 0 0">${v.name}</div>`;
-      h+='<div class="tabs" style="margin:16px 0 24px">'+tabs.map(k=>{const dis=v.st==='pr'&&(k==='summary'||k==='script');return `<button class="tab ${c.k===k?'on':''}" ${dis?'disabled style="opacity:.4;cursor:default"':''} onclick="cur().k='${k}';render()">${KN[k]}${dis?' (만드는 중)':''}</button>`}).join('')+'</div>';
-      h+=docBody(c.k,v);
-    }
+    const tabs=['qs','audio','script','summary','fu'];
+    const ready=k=>k==='qs'||(k==='audio'&&v.st!=='up')||v.st==='done';
+    if(!ready(c.k))c.k='qs';
+    if(v.st==='up')h+=preMeet(v);
+    else h+=`<div class="s" style="color:var(--sub)">${timeRange(v)}</div><div style="font-size:20px;font-weight:700;margin:4px 0 0">${v.name}</div>`;
+    h+='<div class="tabs" style="margin:16px 0 24px">'+tabs.map(k=>{const dis=!ready(k);return `<button class="tab ${c.k===k?'on':''}" ${dis?`disabled title="${v.st==='up'?'인터뷰 후 생성됩니다':'만드는 중입니다'}" style="opacity:.4;cursor:default"`:''} onclick="cur().k='${k}';render()">${KN[k]}</button>`}).join('')+'</div>';
+    if(c.k==='qs')h+=`<div class="qhd" style="margin:0 0 12px"><span>${S.custom[v.id]?'<span class="badge b-ok" style="width:auto;padding:0 10px">저장됨</span>':''}</span><button class="btn" style="width:168px" onclick="S.bd=null;go({s:'build',id:'${v.id}'})">질문지 생성 · 편집</button></div>`;
+    h+=c.k==='fu'?followUp(v):docBody(c.k,v);
   }
   return h+'</div></div>';
 }
@@ -746,85 +855,195 @@ function room(g){
 const COLS='ABCDEFGHIJKL';
 const rawOf=(r,ri,ci)=>String((ri<0?r.head[ci]:(r.rows[ri]||[])[ci])??'');
 const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.innerText.trim()};
-function cellNum(r,ref,dp){const ci=COLS.indexOf(ref[0]),ri=parseInt(ref.slice(1))-2;const raw=rawOf(r,ri,ci);const v=raw.startsWith('=')?evalF(r,raw,dp+1):parseFloat(plain(raw).replace(/[,%\s]/g,''));return isNaN(v)?null:v}
+function cellNum(r,ref,dp){const ci=COLS.indexOf(ref[0]),ri=parseInt(ref.slice(1))-2;const raw=rawOf(r,ri,ci);const v=raw.startsWith('=')?evalF(r,raw,dp+1):parseFloat(plain(raw).replace(/[,%\s]/g,''));return v===null||isNaN(v)?null:v}
+const FX={
+  _f:a=>a.flat(Infinity).filter(x=>typeof x==='number'&&!isNaN(x)),
+  SUM:(...a)=>FX._f(a).reduce((x,y)=>x+y,0),
+  AVERAGE:(...a)=>{const v=FX._f(a);if(!v.length)throw 'EMPTY';return v.reduce((x,y)=>x+y,0)/v.length},
+  MIN:(...a)=>Math.min(...FX._f(a)),MAX:(...a)=>Math.max(...FX._f(a)),COUNT:(...a)=>FX._f(a).length,
+  ROUND:(x,n=0)=>Math.round(x*10**n)/10**n,ROUNDUP:(x,n=0)=>Math.sign(x)*Math.ceil(Math.abs(x)*10**n)/10**n,ROUNDDOWN:(x,n=0)=>Math.sign(x)*Math.floor(Math.abs(x)*10**n)/10**n,
+  ABS:Math.abs,SQRT:Math.sqrt,POWER:(x,y)=>x**y,EXP:Math.exp,LN:Math.log,LOG:(x,b=10)=>Math.log(x)/Math.log(b),LOG10:Math.log10,INT:Math.floor,MOD:(a,b)=>((a%b)+b)%b,
+  IF:(c,a,b=0)=>c?a:b,IFERROR:(a,b)=>isFinite(a)?a:b,PI:()=>Math.PI,
+  PRODUCT:(...a)=>FX._f(a).reduce((x,y)=>x*y,1),AND:(...a)=>a.flat().every(Boolean),OR:(...a)=>a.flat().some(Boolean)
+};
+FX.AVG=FX.AVERAGE;FX['합계']=FX.SUM;FX['평균']=FX.AVERAGE;
 function evalF(r,raw,dp=0){
   if(dp>30)return NaN;
-  let e=raw.slice(1).toUpperCase().replace(/\s/g,'');
-  e=e.replace(/(SUM|AVERAGE|AVG|MIN|MAX|COUNT)\(([A-L])(\d+):([A-L])(\d+)\)/g,(m,f,c1,r1,c2,r2)=>{
-    const vs=[];for(let c=Math.min(COLS.indexOf(c1),COLS.indexOf(c2));c<=Math.max(COLS.indexOf(c1),COLS.indexOf(c2));c++)for(let n=Math.min(+r1,+r2);n<=Math.max(+r1,+r2);n++){const v=cellNum(r,COLS[c]+n,dp);if(v!==null)vs.push(v)}
-    const s=vs.reduce((a,b)=>a+b,0);const out={SUM:s,AVERAGE:vs.length?s/vs.length:NaN,AVG:vs.length?s/vs.length:NaN,MIN:Math.min(...vs),MAX:Math.max(...vs),COUNT:vs.length}[f];return '('+out+')'});
-  e=e.replace(/[A-L]\d+/g,m=>'('+(cellNum(r,m,dp)??0)+')');
-  if(!/^[0-9+\-*/().]*$/.test(e)||!e)return NaN;
-  try{return Function('return '+e)()}catch(x){return NaN}
+  let e=raw.slice(1).replace(/\s/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/，/g,',').replace(/（/g,'(').replace(/）/g,')').toUpperCase();
+  e=e.replace(/\$/g,'');
+  // 범위 → 배열, 칸 → 값
+  e=e.replace(/([A-L])(\d+):([A-L])(\d+)/g,(m,c1,r1,c2,r2)=>{const out=[];for(let c=Math.min(COLS.indexOf(c1),COLS.indexOf(c2));c<=Math.max(COLS.indexOf(c1),COLS.indexOf(c2));c++)for(let n=Math.min(+r1,+r2);n<=Math.max(+r1,+r2);n++){const v=cellNum(r,COLS[c]+n,dp);if(v!==null)out.push(v)}return '['+out.join(',')+']'});
+  e=e.replace(/(^|[^A-Z가-힣])([A-L])(\d+)(?![\d(])/g,(m,p,c,n)=>p+'('+(cellNum(r,c+n,dp)??0)+')');
+  e=e.replace(/%/g,'/100').replace(/<>/g,'!=').replace(/([^<>!=])=(?!=)/g,'$1==').replace(/\^/g,'**');
+  e=e.replace(/(^|[(,*\/+\-<>=])-(\d+(\.\d+)?)/g,'$1(-$2)');
+  // 함수 이름 확인
+  let bad=false;e=e.replace(/([A-Z가-힣][A-Z0-9가-힣]*)\(/g,(m,f)=>{if(!FX[f]){bad=true;return m}return 'FX["'+f+'"]('});
+  if(bad)return NaN;
+  const chk=e.replace(/FX\["[A-Z0-9가-힣]+"\]/g,'');
+  if(!/^[0-9+\-*/().,<>=!\[\]e]*$/.test(chk)||!chk.replace(/[()]/g,''))return NaN;
+  try{const v=Function('FX','return ('+e+')')(FX);return typeof v==='boolean'?(v?1:0):isFinite(v)?v:NaN}catch(x){return x==='EMPTY'?null:NaN}
 }
 const fmtN=v=>(Math.round(v*100)/100).toLocaleString('ko-KR');
-function cellShow(r,ri,ci){const raw=rawOf(r,ri,ci);if(raw.startsWith('=')){const v=evalF(r,raw);return isFinite(v)?fmtN(v):'#오류'}return raw}
-function cellStyle(r,ri,ci){const f=(r.fmt||{})[ri+','+ci];if(!f)return '';return (f.bg?`background:${f.bg};`:'')+(f.color?`color:${f.color};`:'')+(f.b?'font-weight:700;':'')+(f.i?'font-style:italic;':'')+(f.u?'text-decoration:underline;':'')}
-const isAsk=(r,ri,ci)=>plain(rawOf(r,ri,ci))==='?';
-const ds=el=>({t:+el.dataset.t,r:+el.dataset.r,c:+el.dataset.c});
-function cellEl(t,r,c){return document.querySelector(`.tb.ed [data-t="${t}"][data-r="${r}"][data-c="${c}"]`)}
-function setRaw(t,r,c,val){const R=S.bd.draft.refs[t];if(r<0)R.head[c]=val;else R.rows[r][c]=val}
-function cF(el){const {t,r,c}=ds(el);S.fx={t,r,c};const raw=rawOf(S.bd.draft.refs[t],r,c);if(raw.startsWith('='))el.innerText=raw;fxSync()}
-function cI(el){const {t,r,c}=ds(el);const tx=el.innerText.trim();setRaw(t,r,c,tx.startsWith('=')?tx:el.innerHTML);el.classList.toggle('ask',tx==='?');fxSync()}
-function cB(el){const {t,r,c}=ds(el);el.innerHTML=cellShow(S.bd.draft.refs[t],r,c);refreshT(t)}
-function refreshT(t){const R=S.bd.draft.refs[t];document.querySelectorAll(`.tb.ed [data-t="${t}"]`).forEach(e=>{if(e===document.activeElement)return;const {r,c}=ds(e);if(rawOf(R,r,c).startsWith('='))e.innerHTML=cellShow(R,r,c)})}
-function fxSync(){const a=document.getElementById('fxa'),i=document.getElementById('fxi');if(!a||!S.fx)return;const {t,r,c}=S.fx;a.textContent=COLS[c]+(r+2);const raw=rawOf(S.bd.draft.refs[t],r,c);i.value=raw.startsWith('=')?raw:plain(raw)}
-function fxIn(v){if(!S.fx)return;const {t,r,c}=S.fx;setRaw(t,r,c,v);const e=cellEl(t,r,c);if(e&&e!==document.activeElement)e.innerHTML=cellShow(S.bd.draft.refs[t],r,c);refreshT(t)}
+function cellShow(r,ri,ci){const raw=rawOf(r,ri,ci);if(raw.startsWith('=')){const v=evalF(r,raw);return v===null?'':isFinite(v)?fmtN(v):'<span class="ferr" title="수식을 확인해 주세요">수식 확인</span>'}return raw}
+function cellStyle(r,ri,ci){const f=(r.fmt||{})[ri+','+ci];if(!f)return '';return (f.bg?`background:${f.bg};`:'')+(f.color?`color:${f.color};`:'')+(f.b?'font-weight:700;':'')}
+const isAsk=()=>false;
+/* 표 저장소: b = 질문지 만들기, m:<id> = 미팅 기록, f:<id> = 추가 요청 */
+function refsOf(s){if(s==='b')return S.bd.draft.refs;const [k,id]=s.split(':');return k==='m'?S.mrec[id].refs:fuOf(id).sheets}
+function dirty(s){if(s.startsWith('m:')){const id=s.slice(2);S.mrec[id].dr=true;const b=document.getElementById('svq');b&&b.classList.add('on')}}
+const ds=el=>({s:el.dataset.s,t:+el.dataset.t,r:+el.dataset.r,c:+el.dataset.c});
+function cellEl(s,t,r,c){return document.querySelector(`.tb.ed [data-s="${s}"][data-t="${t}"][data-r="${r}"][data-c="${c}"]`)}
+function setRaw(s,t,r,c,val){const R=refsOf(s)[t];if(r<0)R.head[c]=val;else R.rows[r][c]=val}
+function cF(el){S.editCell=null;const {s,t,r,c}=ds(el);S.fx={s,t,r,c};const raw=rawOf(refsOf(s)[t],r,c);if(raw.startsWith('='))el.innerText=raw;fxSync();placeHandle()}
+function cI(el){const {s,t,r,c}=ds(el);const tx=el.innerText.trim();setRaw(s,t,r,c,tx.startsWith('=')?tx:el.innerHTML);dirty(s);fxSync()}
+function cB(el){const {s,t,r,c}=ds(el);el.innerHTML=cellShow(refsOf(s)[t],r,c);refreshT(s,t)}
+function refreshT(s,t){const R=refsOf(s)[t];document.querySelectorAll(`.tb.ed [data-s="${s}"][data-t="${t}"]`).forEach(e=>{if(e===document.activeElement)return;const {r,c}=ds(e);if(rawOf(R,r,c).startsWith('='))e.innerHTML=cellShow(R,r,c)})}
 /* 드래그로 여러 칸 고르기 */
-function sD(el){const {t,r,c}=ds(el);S.rs={t,r0:r,c0:c,r1:r,c1:c};S.drag=true;paintSel()}
-function sO(el){if(!S.drag)return;const {t,r,c}=ds(el);if(t!==S.rs.t)return;if(r!==S.rs.r1||c!==S.rs.c1){S.rs.r1=r;S.rs.c1=c;window.getSelection().removeAllRanges();paintSel()}}
+function sD(el){const {s,t,r,c}=ds(el);S.rs={s,t,r0:r,c0:c,r1:r,c1:c};S.drag=true;paintSel()}
+function sO(el){if(!S.drag||!S.rs)return;const {s,t,r,c}=ds(el);if(t!==S.rs.t||s!==S.rs.s)return;if(r!==S.rs.r1||c!==S.rs.c1){S.rs.r1=r;S.rs.c1=c;window.getSelection().removeAllRanges();paintSel()}}
 document.addEventListener('mouseup',()=>{S.drag=false});
-function rangeCells(){const s=S.rs;if(!s)return [];const out=[];for(let r=Math.min(s.r0,s.r1);r<=Math.max(s.r0,s.r1);r++)for(let c=Math.min(s.c0,s.c1);c<=Math.max(s.c0,s.c1);c++)out.push({t:s.t,r,c});return out}
-function paintSel(){document.querySelectorAll('.tb.ed .sel').forEach(e=>e.classList.remove('sel'));const cs=rangeCells();if(cs.length>1)cs.forEach(x=>{const e=cellEl(x.t,x.r,x.c);e&&e.classList.add('sel')});const n=document.getElementById('seln');if(n)n.textContent=cs.length>1?`${COLS[Math.min(S.rs.c0,S.rs.c1)]}${Math.min(S.rs.r0,S.rs.r1)+2}:${COLS[Math.max(S.rs.c0,S.rs.c1)]}${Math.max(S.rs.r0,S.rs.r1)+2} · ${cs.length}칸 선택`:''}
-function targets(){const cs=rangeCells();if(cs.length>1)return cs;if(S.fx&&document.activeElement&&document.activeElement.dataset&&document.activeElement.dataset.t!==undefined)return [S.fx];return []}
+function rangeCells(){const x=S.rs;if(!x)return [];const out=[];for(let r=Math.min(x.r0,x.r1);r<=Math.max(x.r0,x.r1);r++)for(let c=Math.min(x.c0,x.c1);c<=Math.max(x.c0,x.c1);c++)out.push({s:x.s,t:x.t,r,c});return out}
+function paintSel(){document.querySelectorAll('.tb.ed .sel').forEach(e=>e.classList.remove('sel'));const cs=rangeCells();if(cs.length>1)cs.forEach(x=>{const e=cellEl(x.s,x.t,x.r,x.c);e&&e.classList.add('sel')});placeHandle()}
+function targets(){const cs=rangeCells();if(cs.length>1)return cs;const a=document.activeElement;if(S.fx&&a&&a.dataset&&a.dataset.t!==undefined)return [S.fx];return []}
 function textSelected(){const s=window.getSelection();if(!s.rangeCount||s.isCollapsed)return false;const n=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);return !!(n&&n.closest('[contenteditable]'))}
 function tCmd(cmd,val){
   document.execCommand('styleWithCSS',false,true);
   if(textSelected()&&rangeCells().length<=1){document.execCommand(cmd,false,val);return}
   const ts=targets();if(!ts.length){toast('글자를 드래그하거나 표의 칸을 고른 뒤 눌러 주세요');return}
-  const R=S.bd.draft.refs[ts[0].t];R.fmt=R.fmt||{};
-  const key={bold:'b',italic:'i',underline:'u',foreColor:'color',hiliteColor:'bg'}[cmd];
+  const R=refsOf(ts[0].s)[ts[0].t];R.fmt=R.fmt||{};
+  const key={bold:'b',foreColor:'color'}[cmd];
   const on=!ts.every(x=>(R.fmt[x.r+','+x.c]||{})[key]);
-  ts.forEach(x=>{const k=x.r+','+x.c,f=R.fmt[k]=R.fmt[k]||{};if(val!==undefined)f[key]=val;else f[key]=on});
+  ts.forEach(x=>{const k=x.r+','+x.c,f=R.fmt[k]=R.fmt[k]||{};f[key]=val!==undefined?val:on});
   render();
 }
-function cellBg(col){const ts=targets();if(!ts.length){toast('표의 칸을 고르거나 드래그한 뒤 눌러 주세요');return}const R=S.bd.draft.refs[ts[0].t];R.fmt=R.fmt||{};ts.forEach(x=>{const k=x.r+','+x.c,f=R.fmt[k]=R.fmt[k]||{};if(col)f.bg=col;else delete f.bg});render()}
+function cellBg(col){const ts=targets();if(!ts.length){toast('표의 칸을 고르거나 드래그한 뒤 눌러 주세요');return}const R=refsOf(ts[0].s)[ts[0].t];R.fmt=R.fmt||{};ts.forEach(x=>{const k=x.r+','+x.c,f=R.fmt[k]=R.fmt[k]||{};f.bg=col});render()}
 function clearFmt(){
   if(textSelected()&&rangeCells().length<=1){document.execCommand('removeFormat');return}
   const ts=targets();if(!ts.length){toast('지울 글자나 칸을 골라 주세요');return}
-  const R=S.bd.draft.refs[ts[0].t];ts.forEach(x=>{if(R.fmt)delete R.fmt[x.r+','+x.c];const raw=rawOf(R,x.r,x.c);if(!raw.startsWith('='))setRaw(x.t,x.r,x.c,plain(raw))});render();
+  const R=refsOf(ts[0].s)[ts[0].t];ts.forEach(x=>{if(R.fmt)delete R.fmt[x.r+','+x.c];const raw=rawOf(R,x.r,x.c);if(!raw.startsWith('='))setRaw(x.s,x.t,x.r,x.c,plain(raw))});render();
 }
-function shiftF(R,kind,at){
-  const fix=raw=>typeof raw==='string'&&raw.startsWith('=')?raw.replace(/([A-L])(\d+)/g,(m,c,n)=>{let ci=COLS.indexOf(c),rn=+n;if(kind==='r'&&rn-2>=at)rn++;if(kind==='c'&&ci>=at)ci++;return COLS[ci]+rn}):raw;
+function shiftF(R,kind,at,d=1){
+  const fix=raw=>typeof raw==='string'&&raw.startsWith('=')?raw.replace(/([A-L])(\d+)/g,(m,c,n)=>{let ci=COLS.indexOf(c),rn=+n;if(kind==='r'&&rn-2>=at)rn+=d;if(kind==='c'&&ci>=at)ci+=d;return (COLS[ci]||c)+rn}):raw;
   R.head=R.head.map(fix);R.rows=R.rows.map(r=>r.map(fix));
-  if(R.fmt){const nf={};Object.entries(R.fmt).forEach(([k,v])=>{let [r,c]=k.split(',').map(Number);if(kind==='r'&&r>=at)r++;if(kind==='c'&&c>=at)c++;nf[r+','+c]=v});R.fmt=nf}
+  if(R.fmt){const nf={};Object.entries(R.fmt).forEach(([k,v])=>{let [r,c]=k.split(',').map(Number);if(kind==='r'&&r>=at)r+=d;if(kind==='c'&&c>=at)c+=d;nf[r+','+c]=v});R.fmt=nf}
 }
 function autoFn(fn){
   const cs=rangeCells();if(cs.length<2){toast('합계나 평균을 낼 칸을 드래그로 골라 주세요');return}
-  const s=S.rs,R=S.bd.draft.refs[s.t],r0=Math.max(0,Math.min(s.r0,s.r1)),r1=Math.max(s.r0,s.r1),c0=Math.min(s.c0,s.c1),c1=Math.max(s.c0,s.c1);
-  const out=[];
-  const lbl=fn==='SUM'?'합계':'평균';
-  if(c0===c1||r1>r0){ // 열 방향: 범위 바로 아래에 '합계/평균' 행
+  const x=S.rs,R=refsOf(x.s)[x.t],r0=Math.max(0,Math.min(x.r0,x.r1)),r1=Math.max(x.r0,x.r1),c0=Math.min(x.c0,x.c1),c1=Math.max(x.c0,x.c1);
+  const out=[],lbl=fn==='SUM'?'합계':'평균';
+  if(c0===c1||r1>r0){
     let tr=r1+1;if(!(R.rows[tr]&&plain(String(R.rows[tr][0]))===lbl)){R.rows.splice(tr,0,R.head.map(()=>''));R.rows[tr][0]=lbl;shiftF(R,'r',tr)}
     for(let c=c0;c<=c1;c++){if(c===0&&c0!==c1)continue;R.rows[tr][c]=`=${fn}(${COLS[c]}${r0+2}:${COLS[c]}${r1+2})`;out.push(COLS[c]+(tr+2))}
-  }else{ // 행 방향: 범위 바로 오른쪽에 '합계/평균' 열
-    let tc=c1+1;if(plain(String(R.head[tc]??''))!==lbl){R.head.splice(tc,0,lbl);R.rows.forEach(x=>x.splice(tc,0,''));shiftF(R,'c',tc)}
+  }else{
+    let tc=c1+1;if(plain(String(R.head[tc]??''))!==lbl){R.head.splice(tc,0,lbl);R.rows.forEach(y=>y.splice(tc,0,''));shiftF(R,'c',tc)}
     R.rows[r0][tc]=`=${fn}(${COLS[c0]}${r0+2}:${COLS[c1]}${r0+2})`;out.push(COLS[tc]+(r0+2));
   }
-  S.rs=null;render();toast(`${out.join(', ')} 에 ${fn==='SUM'?'합계':'평균'} 수식을 넣었습니다`);
+  S.rs=null;dirty(x.s);render();toast(`${out.join(', ')}에 ${lbl}${lbl==='합계'?'를':'을'} 넣었습니다`);
+}
+function swapRef(R,kind,a,b){
+  const fix=raw=>typeof raw==='string'&&raw.startsWith('=')?raw.replace(/([A-L])(\d+)/g,(m,c,n)=>{let ci=COLS.indexOf(c),rn=+n;if(kind==='c'){if(ci===a)ci=b;else if(ci===b)ci=a}else{if(rn-2===a)rn=b+2;else if(rn-2===b)rn=a+2}return COLS[ci]+rn}):raw;
+  R.head=R.head.map(fix);R.rows=R.rows.map(x=>x.map(fix));
+  if(R.fmt){const nf={};Object.entries(R.fmt).forEach(([k,v])=>{let [rr,cc]=k.split(',').map(Number);if(kind==='c'){if(cc===a)cc=b;else if(cc===b)cc=a}else{if(rr===a)rr=b;else if(rr===b)rr=a}nf[rr+','+cc]=v});R.fmt=nf}
+}
+function tbl(s,ti,op,idx,dir){
+  const list=refsOf(s),r=list[ti];
+  if(op==='mc'){const j=idx+dir;if(j<0||j>=r.head.length)return;[r.head[idx],r.head[j]]=[r.head[j],r.head[idx]];r.rows.forEach(x=>{[x[idx],x[j]]=[x[j],x[idx]]});swapRef(r,'c',idx,j)}
+  if(op==='mr'){const j=idx+dir;if(j<0||j>=r.rows.length)return;[r.rows[idx],r.rows[j]]=[r.rows[j],r.rows[idx]];swapRef(r,'r',idx,j)}
+  if(op==='+r')r.rows.push(r.head.map(()=>''));
+  if(op==='-r'&&r.rows.length>1){r.rows.splice(idx,1);if(r.fmt){Object.keys(r.fmt).filter(k=>+k.split(',')[0]===idx).forEach(k=>delete r.fmt[k])}shiftF(r,'r',idx+1,-1)}
+  if(op==='+c'){r.head.push('새 열');r.rows.forEach(x=>x.push(''))}
+  if(op==='-c'&&r.head.length>2){r.head.splice(idx,1);r.rows.forEach(x=>x.splice(idx,1));if(r.fmt){Object.keys(r.fmt).filter(k=>+k.split(',')[1]===idx).forEach(k=>delete r.fmt[k])}shiftF(r,'c',idx+1,-1)}
+  if(op==='fill'){r.rows.forEach(x=>x.forEach((c,ci)=>{if(ci>0&&c==='')x[ci]='?'}));toast('빈 칸을 질문 칸(?)으로 바꿨습니다.')}
+  if(op==='del'){list.splice(ti,1);if(s==='b')bRenum()}
+  dirty(s);render();
+}
+/* 편집 가능한 표: struct=true 이면 열 · 행 추가 · 삭제 */
+function edTable(r,ti,s,struct){
+  const cell=(tag,ri,ci,extra='')=>`<${tag} contenteditable="true" data-s="${s}" data-t="${ti}" data-r="${ri}" data-c="${ci}" class="${ri>=0&&isAsk(r,ri,ci)?'ask':''} ${ri>=0&&ci===0?'f':''} ${extra}" style="${cellStyle(r,ri,ci)}" onfocus="cF(this)" oninput="cI(this)" onblur="cB(this)" onkeydown="cK(this,event)" ondblclick="caretEnd(this)" onmouseup="cU(this)" onmousedown="sD(this)" onmouseover="sO(this)">${cellShow(r,ri,ci)}</${tag}>`;
+  const t=`<table class="tb ed">${struct?`<tr class="gut"><th class="g0"></th>${r.head.map((_,ci)=>`<th class="gc">${COLS[ci]}<span class="gx">${ci>0?`<button title="왼쪽으로" onclick="tbl('${s}',${ti},'mc',${ci},-1)">◀</button>`:''}${r.head.length>2?`<button title="열 삭제" class="del" onclick="tbl('${s}',${ti},'-c',${ci})">✕</button>`:''}${ci<r.head.length-1?`<button title="오른쪽으로" onclick="tbl('${s}',${ti},'mc',${ci},1)">▶</button>`:''}</span></th>`).join('')}</tr>`:''}
+    <tr>${struct?'<th class="gr">1</th>':''}${r.head.map((x,ci)=>cell('th',-1,ci)).join('')}</tr>
+    ${r.rows.map((row,ri)=>`<tr>${struct?`<td class="gr">${ri+2}<span class="gx">${ri>0?`<button title="위로" onclick="tbl('${s}',${ti},'mr',${ri},-1)">▲</button>`:''}${r.rows.length>1?`<button title="행 삭제" class="del" onclick="tbl('${s}',${ti},'-r',${ri})">✕</button>`:''}${ri<r.rows.length-1?`<button title="아래로" onclick="tbl('${s}',${ti},'mr',${ri},1)">▼</button>`:''}</span></td>`:''}${row.map((x,ci)=>cell('td',ri,ci)).join('')}</tr>`).join('')}</table>`;
+  if(!struct)return `<div class="tw"><div class="tbr">${t}</div></div>`;
+  return `<div class="tw"><div class="tbx">${t}<button class="addc" title="열 추가" onclick="tbl('${s}',${ti},'+c')">+</button><button class="addr" title="행 추가" onclick="tbl('${s}',${ti},'+r')">+ 행 추가</button></div></div>`;
 }
 function qeIn(i,el){const it=S.bd.draft.items[i];it.html=el.innerHTML;it.t=el.innerText.split('\n').filter((l,k,a)=>l!==''||k<a.length-1)}
-function toolbar(){
-  const sw=(cls,fn,cols)=>cols.map(([c,n])=>`<button class="sw ${cls}" title="${n}" style="--c:${c||'#fff'}" onmousedown="event.preventDefault()" onclick="${fn}('${c}')">${c?'':'✕'}</button>`).join('');
-  return `<div class="tbar">
-   <div class="tg"><button class="tbb" style="font-weight:800" title="굵게" onmousedown="event.preventDefault()" onclick="tCmd('bold')">B</button><button class="tbb" style="font-style:italic" title="기울임" onmousedown="event.preventDefault()" onclick="tCmd('italic')">I</button><button class="tbb" style="text-decoration:underline" title="밑줄" onmousedown="event.preventDefault()" onclick="tCmd('underline')">U</button></div>
-   <div class="tg"><span class="tl">글자색</span>${sw('tx',"tCmd.bind(null,'foreColor')",[['#16181D','검정'],['#C62828','빨강'],['#1E46B8','파랑'],['#1C7A43','초록']]).replace(/tCmd\.bind\(null,'foreColor'\)\('([^']*)'\)/g,"tCmd('foreColor','$1')")}</div>
-   <div class="tg"><span class="tl">형광펜</span>${sw('hl',"x",[['#FFF176','노랑'],['#C8F7C5','연두'],['#CFE3FF','하늘']]).replace(/onclick="x\('([^']*)'\)"/g,`onclick="tCmd('hiliteColor','$1')"`)}</div>
-   <div class="tg"><span class="tl">칸 색</span>${sw('bgc','cellBg',[['#FFF6CC','노랑'],['#E3ECFF','파랑'],['#EEF0F3','회색'],['','없음']])}</div>
-   <div class="tg"><button class="tbw" onmousedown="event.preventDefault()" onclick="clearFmt()">서식 지우기</button></div>
-   <div class="tg"><button class="tbw" onmousedown="event.preventDefault()" onclick="autoFn('SUM')">Σ 합계</button><button class="tbw" onmousedown="event.preventDefault()" onclick="autoFn('AVERAGE')">평균</button></div>
-   ${S.bd.tab==='r'?`<div class="fx"><span class="fxl">fx</span><span id="fxa" class="fxa">-</span><input id="fxi" placeholder="칸을 누르면 내용 · 수식이 보입니다 (예: =B2+B3, =SUM(B2:B5))" oninput="fxIn(this.value)" onkeydown="if(event.key==='Enter')this.blur()"><span id="seln" class="seln"></span></div>`:''}
-  </div>`;
+/* ---------- 수식 입력줄 · 키보드 이동 · 채우기 핸들 ---------- */
+function fxSync(){const a=document.getElementById('fxa'),i=document.getElementById('fxi');if(!a||!S.fx)return;const {s,t,r,c}=S.fx;let R;try{R=refsOf(s)[t]}catch(e){return}if(!R)return;a.textContent=COLS[c]+(r+2);const raw=rawOf(R,r,c);i.value=raw.startsWith('=')?raw:plain(raw)}
+function fxIn(v){if(!S.fx)return;const {s,t,r,c}=S.fx;setRaw(s,t,r,c,v);const e=cellEl(s,t,r,c);if(e){if(e===document.activeElement)e.innerText=v;else e.innerHTML=cellShow(refsOf(s)[t],r,c)}refreshT(s,t);dirty(s)}
+function fxKey(e){if(e.key==='Enter'){e.preventDefault();if(!S.fx)return;const {s,t,r,c}=S.fx;const el=cellEl(s,t,r,c);if(el){el.innerHTML=cellShow(refsOf(s)[t],r,c)}refreshT(s,t);moveTo(s,t,r+1,c)}}
+function cU(el){if(S.editCell!==el&&rangeCells().length<=1&&document.activeElement===el)selAll(el)}
+function caretEnd(el){S.editCell=el;const rg=document.createRange();rg.selectNodeContents(el);rg.collapse(false);const s2=window.getSelection();s2.removeAllRanges();s2.addRange(rg)}
+function selAll(el){const rg=document.createRange();rg.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rg)}
+function moveTo(s,t,r,c,keepRange){const R=refsOf(s)[t];r=Math.max(-1,Math.min(R.rows.length-1,r));c=Math.max(0,Math.min(R.head.length-1,c));const el=cellEl(s,t,r,c);if(!el)return;if(!keepRange)S.rs={s,t,r0:r,c0:c,r1:r,c1:c};el.focus();selAll(el);paintSel()}
+function caretAt(el,end){const sel=window.getSelection();if(!sel.rangeCount)return true;if(!sel.isCollapsed)return false;const rg=sel.getRangeAt(0),pre=rg.cloneRange();pre.selectNodeContents(el);if(end){pre.setStart(rg.endContainer,rg.endOffset);return pre.toString().length===0}pre.setEnd(rg.startContainer,rg.startOffset);return pre.toString().length===0}
+function cK(el,e){
+  const {s,t,r,c}=ds(el),k=e.key;
+  const step={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+  if(step&&e.shiftKey){e.preventDefault();if(!S.rs||S.rs.s!==s||S.rs.t!==t)S.rs={s,t,r0:r,c0:c,r1:r,c1:c};const R=refsOf(s)[t];S.rs.r1=Math.max(-1,Math.min(R.rows.length-1,S.rs.r1+step[0]));S.rs.c1=Math.max(0,Math.min(R.head.length-1,S.rs.c1+step[1]));window.getSelection().removeAllRanges();paintSel();return}
+  if(k==='Enter'){e.preventDefault();cB(el);moveTo(s,t,r+(e.shiftKey?-1:1),c);return}
+  if(k==='Tab'){e.preventDefault();cB(el);moveTo(s,t,r,c+(e.shiftKey?-1:1));return}
+  if(k==='Escape'){el.blur();return}
+  if(k==='F2'){e.preventDefault();caretEnd(el);return}
+  if(!step)return;
+  if(S.editCell===el&&(k==='ArrowLeft'||k==='ArrowRight'))return;
+  e.preventDefault();cB(el);moveTo(s,t,r+step[0],c+step[1]);
+}
+/* 채우기 핸들 (모서리 드래그) */
+function selBox(){const cs=rangeCells();if(cs.length)return {s:S.rs.s,t:S.rs.t,r0:Math.min(S.rs.r0,S.rs.r1),r1:Math.max(S.rs.r0,S.rs.r1),c0:Math.min(S.rs.c0,S.rs.c1),c1:Math.max(S.rs.c0,S.rs.c1)};if(S.fx)return {s:S.fx.s,t:S.fx.t,r0:S.fx.r,r1:S.fx.r,c0:S.fx.c,c1:S.fx.c};return null}
+function placeHandle(){
+  document.querySelectorAll('.fhd').forEach(e=>e.remove());
+  const b=selBox();if(!b)return;const el=cellEl(b.s,b.t,b.r1,b.c1);if(!el)return;
+  const cont=el.closest('.tbx,.tbr');if(!cont)return;
+  const cr=cont.getBoundingClientRect(),er=el.getBoundingClientRect();
+  const h=document.createElement('div');h.className='fhd';h.title='끌어서 채우기';
+  h.style.left=(er.right-cr.left-5)+'px';h.style.top=(er.bottom-cr.top-5)+'px';
+  h.onmousedown=fillStart;cont.appendChild(h);
+}
+function fillStart(e){e.preventDefault();e.stopPropagation();const b=selBox();if(!b)return;S.filling={...b,dir:null,n:0};document.addEventListener('mousemove',fillMove);document.addEventListener('mouseup',fillEnd,{once:true})}
+function fillMove(e){
+  const f=S.filling;if(!f)return;const el=document.elementFromPoint(e.clientX,e.clientY);const cell=el&&el.closest&&el.closest('[data-t][data-r]');
+  document.querySelectorAll('.fillp').forEach(x=>x.classList.remove('fillp'));
+  if(!cell)return;const d=ds(cell);if(d.s!==f.s||d.t!==f.t)return;
+  const dn=d.r-f.r1,rt=d.c-f.c1;
+  if(dn>0&&dn>=rt){f.dir='d';f.n=dn}else if(rt>0){f.dir='r';f.n=rt}else{f.dir=null;f.n=0}
+  if(!f.dir)return;
+  for(let k=1;k<=f.n;k++){if(f.dir==='d')for(let c=f.c0;c<=f.c1;c++){const x=cellEl(f.s,f.t,f.r1+k,c);x&&x.classList.add('fillp')}else for(let r=f.r0;r<=f.r1;r++){const x=cellEl(f.s,f.t,r,f.c1+k);x&&x.classList.add('fillp')}}
+}
+const numOf=raw=>{const v=parseFloat(plain(String(raw)).replace(/[,\s]/g,''));return String(raw).startsWith('=')||isNaN(v)||!/^-?[\d,.\s]+$/.test(plain(String(raw)))?null:v};
+function shiftRef(raw,dr,dc){return raw.replace(/([A-L])(\d+)/g,(m,c,n)=>(COLS[COLS.indexOf(c)+dc]||c)+(+n+dr))}
+function fillEnd(){
+  document.removeEventListener('mousemove',fillMove);document.querySelectorAll('.fillp').forEach(x=>x.classList.remove('fillp'));
+  const f=S.filling;S.filling=null;if(!f||!f.dir||!f.n)return;
+  const R=refsOf(f.s)[f.t];R.fmt=R.fmt||{};
+  const get=(r,c)=>rawOf(R,r,c);
+  const put=(r,c,v,fr,fc)=>{setRaw(f.s,f.t,r,c,v);const src=R.fmt[fr+','+fc];if(src)R.fmt[r+','+c]=clone(src)};
+  if(f.dir==='d'){
+    const r0=Math.max(0,f.r0);
+    for(let c=f.c0;c<=f.c1;c++){
+      const src=[];for(let r=r0;r<=f.r1;r++)src.push(get(r,c));const nums=src.map(numOf);
+      const series=src.length>=2&&nums.every(x=>x!==null),step=series?(nums[nums.length-1]-nums[0])/(nums.length-1):0;
+      for(let k=1;k<=f.n;k++){const tr=f.r1+k;if(tr>=R.rows.length)break;const si=(k-1)%src.length,raw=src[si];
+        let v=raw.startsWith('=')?shiftRef(raw,tr-(r0+si),0):series?String(Math.round((nums[nums.length-1]+step*k)*100)/100):raw;put(tr,c,v,r0+si,c)}
+    }
+  }else{
+    for(let r=f.r0;r<=f.r1;r++){
+      const src=[];for(let c=f.c0;c<=f.c1;c++)src.push(get(r,c));const nums=src.map(numOf);
+      const series=src.length>=2&&nums.every(x=>x!==null),step=series?(nums[nums.length-1]-nums[0])/(nums.length-1):0;
+      for(let k=1;k<=f.n;k++){const tc=f.c1+k;if(tc>=R.head.length)break;const si=(k-1)%src.length,raw=src[si];
+        let v=raw.startsWith('=')?shiftRef(raw,0,tc-(f.c0+si)):series?String(Math.round((nums[nums.length-1]+step*k)*100)/100):raw;put(r,tc,v,r,f.c0+si)}
+    }
+  }
+  S.rs={s:f.s,t:f.t,r0:f.r0,c0:f.c0,r1:f.dir==='d'?f.r1+f.n:f.r1,c1:f.dir==='r'?f.c1+f.n:f.c1};dirty(f.s);render();
+}
+
+function toolbar(fx,lead=''){
+  const md='onmousedown="event.preventDefault()"';
+  return `<div class="tbar">${lead}
+   <button class="tbb" style="font-weight:800" title="굵게" ${md} onclick="tCmd('bold')">B</button>
+   <span class="sep"></span>${[['#16181D','검정 글자'],['#C62828','빨강 글자'],['#1E46B8','파랑 글자'],['#1C7A43','초록 글자']].map(([c,n])=>`<button class="sw tx" title="${n}" style="--c:${c}" ${md} onclick="tCmd('foreColor','${c}')"></button>`).join('')}
+   <span class="sep"></span>${[['#FFF6CC','노랑 칸'],['#E3ECFF','파랑 칸'],['#EEF0F3','회색 칸']].map(([c,n])=>`<button class="sw bgc" title="${n}" style="--c:${c}" ${md} onclick="cellBg('${c}')"></button>`).join('')}
+   <span class="sep"></span><button class="tbs" title="서식 지우기" ${md} onclick="clearFmt()">지우기</button>
+   <span class="sep"></span><button class="tbs" title="합계" ${md} onclick="autoFn('SUM')">Σ 합계</button><button class="tbs" title="평균" ${md} onclick="autoFn('AVERAGE')">평균</button>
+  </div>${fx?`<div class="fxrow"><span class="fxl">fx</span><span id="fxa" class="fxa">-</span><input id="fxi" class="fxi" placeholder="=SUM(B2:B5)" oninput="fxIn(this.value)" onkeydown="fxKey(event)"></div>`:''}`;
 }
 
 /* ---------- 질문지 만들기 (AI · 템플릿 · 빈 양식) ---------- */
@@ -860,7 +1079,7 @@ const LIB={
 const TOPICS=Object.keys(LIB);
 const clone=o=>JSON.parse(JSON.stringify(o));
 function bState(vid){
-  if(!S.bd||S.bd.vid!==vid){const v=findIv(vid);S.bd={vid,mode:'ai',prompt:'',chips:{},len:'보통',tpl:'',tab:'q',busy:false,draft:clone(getQ(v)),dirty:false}}
+  if(!S.bd||S.bd.vid!==vid){const v=findIv(vid);S.bd={vid,mode:'ai',prompt:'',chips:{},len:'60분',tpl:'',tab:'q',busy:false,draft:clone(getQ(v)),dirty:false}}
   return S.bd;
 }
 function topicOf(p){return p.name.replace(/ (시장 조사|조사|분석|전망|시장)$/,'')}
@@ -870,7 +1089,7 @@ function aiMake(){
   const kw={'시장 전망':['시장','전망','성장','수요'],'구매 구조':['구매','조달','사는','발주','선정'],'경쟁 구도':['경쟁','점유율','업체'],'가격 · 원가':['가격','단가','원가','비용'],'공급사 교체':['교체','승인','바꾸'],'유지보수':['유지보수','정비','교체 주기']};
   TOPICS.forEach(t=>{if(!picks.includes(t)&&kw[t].some(k=>txt.includes(k)))picks.push(t)});
   if(!picks.length)picks=['시장 전망','구매 구조','경쟁 구도'];
-  const per=b.len==='짧게'?1:b.len==='길게'?3:2;
+  const per=b.len==='30분'?1:b.len==='90분'?3:2;
   const T=topicOf(v.p),items=[{g1:'전문가 배경',star:false,ref:'',g2:'경력 · 관여 범위',t:['1) 담당하셨던 업무를 간단히 소개 부탁드립니다.','   - '+T+' 관련 경험과 관여 범위']}],refs=[];
   picks.forEach((t,pi)=>{
     const L=LIB[t];let rid='';
@@ -907,25 +1126,16 @@ function bSuggest(){
 function bPolish(i){const it=S.bd.draft.items[i];it.html=null;const add='   - 숫자는 범위로 말씀 주셔도 됩니다';if(!it.t.includes(add))it.t.push(add);if(!/^\d\)/.test(it.t[0]))it.t[0]='1) '+it.t[0];render();toast('문장을 다듬고 보충 질문을 붙였습니다.')}
 function bRenum(){const R=S.bd.draft.refs,map={};R.forEach((r,i)=>{const nid='표'+(i+1);map[r.id]=nid;r.title=r.title.replace(/^\[[^\]]*\]/,`[${nid}]`);r.id=nid});S.bd.draft.items.forEach(it=>{if(it.ref)it.ref=map[it.ref]||''})}
 function bAddTbl(name){const R=S.bd.draft.refs,tt=clone(TT[name]),id='표'+(R.length+1);R.push({id,title:`[${id}] ${name==='빈 표'?'제목을 입력하세요':name}`,head:tt.head,rows:tt.rows});S.bd.tab='r';render()}
-function bTbl(ti,op){const r=S.bd.draft.refs[ti];
-  if(op==='+r')r.rows.push(r.head.map(()=>''));
-  if(op==='-r'&&r.rows.length>1)r.rows.pop();
-  if(op==='+c'){r.head.push('새 열');r.rows.forEach(x=>x.push(''))}
-  if(op==='-c'&&r.head.length>2){r.head.pop();r.rows.forEach(x=>x.pop())}
-  if(op==='del'){S.bd.draft.refs.splice(ti,1);bRenum()}
-  if(op==='fill'){r.rows.forEach(x=>x.forEach((c,ci)=>{if(ci>0&&c==='')x[ci]='?'}));toast('빈 칸을 질문 칸(?)으로 바꿨습니다.')}
-  render()}
-function cellIn(el,ti,ri,ci){const t=el.innerText.trim();if(ri<0)S.bd.draft.refs[ti].head[ci]=t;else S.bd.draft.refs[ti].rows[ri][ci]=t;el.classList.toggle('ask',t==='?')}
 function builder(){
   const c=cur(),v=findIv(c.id),b=bState(v.id),d=b.draft;
   const others=allIv().filter(x=>x.id!==v.id&&(x.p.id===v.p.id||x.st==='done')).sort((a,b2)=>(a.p.id===v.p.id?0:1)-(b2.p.id===v.p.id?0:1)||b2.k.localeCompare(a.k)).slice(0,6);
-  let h=nav(['홈',v.p.name,v.name+' · 질문지 만들기'])+`<div class="bhd"><h1 style="margin:0">질문지 만들기</h1><div class="s" style="color:var(--sub)">${v.p.name} · ${v.name} · ${v.date}</div></div><div class="bld"><div class="bl">`;
+  let h=nav(['홈',v.p.name,v.name+' · 질문지 만들기'])+`<div class="bhd"><h1 style="margin:0">질문지 만들기</h1><div class="s" style="color:var(--sub)">${v.p.name} | ${v.name} | ${v.date}</div></div><div class="bld"><div class="bl">`;
   h+='<div class="bt">1. 시작 방법</div><div class="m3">'+[['ai','AI로 만들기','원하는 내용을 쓰면 초안 작성'],['tpl','양식 불러오기','기본 양식 · 이전 인터뷰'],['blank','빈 양식','처음부터 직접 작성']].map(([k,t,m])=>`<button class="mc ${b.mode===k?'on':''}" onclick="S.bd.mode='${k}';render()"><b>${t}</b><span>${m}</span></button>`).join('')+'</div>';
   h+='<div class="bt">2. '+(b.mode==='ai'?'알고 싶은 내용':b.mode==='tpl'?'불러올 양식':'빈 양식')+'</div>';
   if(b.mode==='ai'){
     h+=`<textarea class="ta" rows="6" placeholder="예: 펌프 OEM이 주조품을 어디서, 어떤 기준으로 사는지 알고 싶다. 국가별 가격 차이와 공급사 교체 기간도 확인하고 싶다." oninput="S.bd.prompt=this.value">${esc(b.prompt)}</textarea>
       <div class="sl">다룰 주제 (선택)</div><div class="chips">${TOPICS.map(t=>`<button class="chip ${b.chips[t]?'on':''}" onclick="S.bd.chips['${t}']=!S.bd.chips['${t}'];render()">${t}</button>`).join('')}</div>
-      <div class="sl">문항 수</div><div class="seg2">${['짧게','보통','길게'].map(x=>`<button class="${b.len===x?'on':''}" onclick="S.bd.len='${x}';render()">${x}</button>`).join('')}</div>`;
+      <div class="sl">인터뷰 분량</div><div class="seg2">${['30분','60분','90분'].map(x=>`<button class="${b.len===x?'on':''}" onclick="S.bd.len='${x}';render()">${x}</button>`).join('')}</div>`;
   }else if(b.mode==='tpl'){
     const opt=(k,t,m)=>`<button class="tp2 ${b.tpl===k?'on':''}" onclick="S.bd.tpl='${k}';render()"><span class="rd">${b.tpl===k?'●':''}</span><span><b>${t}</b><br><span class="s" style="color:var(--sub);font-size:13px">${m}</span></span></button>`;
     h+='<div class="sl">기본 양식</div>'+opt('base:EPC','EPC 인터뷰','발주 전망 · 벤더 선정 · 소재 사양 / 10문항')+opt('base:OEM','부품 OEM 인터뷰','조달 구조 · 공급사 경쟁력 · 원가 / 9문항')+opt('base:OPS','운영사 인터뷰','교체 주기 · 유지보수 / 5문항');
@@ -935,9 +1145,9 @@ function builder(){
   // right
   h+='<div class="br">';
   if(b.busy)h+='<div class="busy"><div class="spin"></div><b>AI가 질문지와 참고 표를 만드는 중입니다</b></div>';
-  h+=`<div class="stk"><div class="brh"><div class="seg2"><button class="${b.tab==='q'?'on':''}" onclick="S.bd.tab='q';render()">질문지 ${d.items.length}</button><button class="${b.tab==='r'?'on':''}" onclick="S.bd.tab='r';render()">참고 표 ${d.refs.length}</button></div><span style="flex:1"></span><button class="btn ghost" onclick="S.bd=null;back()">취소</button><button class="btn" onclick="bSave()">저장</button></div>`+toolbar()+'</div>';
+  h+=`<div class="stk"><div class="brh"><div class="seg2"><button class="${b.tab==='q'?'on':''}" onclick="S.bd.tab='q';render()">질문지 ${d.items.length}</button><button class="${b.tab==='r'?'on':''}" onclick="S.bd.tab='r';render()">참고 표 ${d.refs.length}</button></div><span style="flex:1"></span><button class="btn ghost" onclick="S.bd=null;back()">취소</button><button class="btn" onclick="bSave()">저장</button></div>`+(S.bd.tab==='r'?toolbar(true):'')+'</div>';
   if(b.tab==='q'){
-    h+=`<div class="mf"><label>Interview Scope</label><input value="${esc(d.scope)}" oninput="S.bd.draft.scope=this.value"></div><div class="mf"><label>인터뷰 취지</label><input value="${esc(d.purpose)}" oninput="S.bd.draft.purpose=this.value"></div>`;
+    h+=``;
     const refOpts=r=>`<option value="">참고 표 없음</option>`+d.refs.map(x=>`<option ${r===x.id?'selected':''}>${x.id}</option>`).join('');
     let last=null;
     d.items.forEach((it,i)=>{
@@ -950,55 +1160,14 @@ function builder(){
     });
     h+=`<div class="badd"><button class="btn ghost" onclick="bAdd()">+ 문항 추가</button><button class="btn ghost" style="width:160px" onclick="bSuggest()">AI 문항 추천</button></div>`;
   }else{
-    h+=`<div class="sl" style="margin-top:0">표 추가 · 양식 고르기</div><div class="chips">${Object.keys(TT).map(t=>`<button class="chip" onclick="bAddTbl('${t}')">+ ${t}</button>`).join('')}</div><div class="s" style="color:var(--sub);font-size:13px;margin:8px 0 16px">칸을 눌러 바로 고칩니다. <b style="background:#FFF6CC;padding:0 6px">?</b> 를 넣으면 노란 질문 칸이 됩니다. 여러 칸은 드래그로 고르고, 수식은 <b>=B2+B3</b>, <b>=SUM(B2:B5)</b>, <b>=AVERAGE(C2:C4)</b> 처럼 씁니다.</div>`;
+    h+=`<select class="addsel" onchange="if(this.value)bAddTbl(this.value)"><option value="">+ 표 추가 (양식 선택)</option>${Object.keys(TT).map(t=>`<option value="${t}">${t}</option>`).join('')}</select><div style="height:16px"></div>`;
     if(!d.refs.length)h+='<div class="empty">참고 표가 없습니다. 위에서 양식을 골라 추가하세요.</div>';
     d.refs.forEach((r,ti)=>{
       const used=d.items.filter(x=>x.ref===r.id).map(x=>'#'+d.items.indexOf(x)).join(', ');
-      h+=`<div class="tc"><div class="bir" style="margin-bottom:8px"><input class="g2" value="${esc(r.title)}" oninput="S.bd.draft.refs[${ti}].title=this.value"><span class="s" style="color:var(--sub);font-size:13px;white-space:nowrap">${used?'연결 문항 '+used:'연결된 문항 없음'}</span></div>
-       <div class="tw"><table class="tb ed"><tr class="gut"><th class="g0"></th>${r.head.map((_,ci)=>`<th class="gc">${COLS[ci]}</th>`).join('')}</tr><tr><th class="gr">1</th>${r.head.map((x,ci)=>`<th contenteditable="true" data-t="${ti}" data-r="-1" data-c="${ci}" style="${cellStyle(r,-1,ci)}" onfocus="cF(this)" oninput="cI(this)" onblur="cB(this)" onmousedown="sD(this)" onmouseover="sO(this)">${cellShow(r,-1,ci)}</th>`).join('')}</tr>${r.rows.map((row,ri)=>`<tr><td class="gr">${ri+2}</td>${row.map((x,ci)=>`<td contenteditable="true" data-t="${ti}" data-r="${ri}" data-c="${ci}" class="${isAsk(r,ri,ci)?'ask':''} ${ci===0?'f':''}" style="${cellStyle(r,ri,ci)}" onfocus="cF(this)" oninput="cI(this)" onblur="cB(this)" onmousedown="sD(this)" onmouseover="sO(this)">${cellShow(r,ri,ci)}</td>`).join('')}</tr>`).join('')}</table></div>
-       <div class="tools" style="margin-top:8px">${[['+r','+ 행'],['-r','− 행'],['+c','+ 열'],['-c','− 열'],['fill','빈 칸 → ?'],['del','표 삭제']].map(([k,t])=>`<button onclick="bTbl(${ti},'${k}')">${t}</button>`).join('')}</div></div>`;
+      h+=`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="S.bd.draft.refs[${ti}].title=this.value"><button class="tbw" onclick="tbl('b',${ti},'del')">표 삭제</button></div>${edTable(r,ti,'b',true)}</div>`;
     });
   }
   return h+'</div></div>';
-}
-
-/* ---------- 안 A ---------- */
-function A(){
-  const c=cur();
-  if(c.s==='build')return '<div class="main">'+builder()+'</div>';
-  if(c.s==='meet')return meeting(findIv(c.id));
-  if(c.s==='room')return '<div class="main">'+room(false)+'</div>';
-  return '<div class="main"><h1>내 프로젝트</h1><div class="grid3">'+P.map(p=>{const nx=nextOf(p);return `<button class="card" onclick="openRoom('${p.id}')"><span class="t">${p.name}</span><span class="m">인터뷰 ${p.ivs.length}건 · 완료 ${p.ivs.filter(v=>v.st==='done').length}건<br><span class="pnext">${nx?'다음 '+nx.date:'예정된 인터뷰 없음'}</span></span></button>`}).join('')+'</div></div>';
-}
-
-/* ---------- 안 B ---------- */
-function B(){
-  const c=cur();
-  if(c.s==='build')return '<div class="main">'+builder()+'</div>';
-  if(c.s==='meet')return meeting(findIv(c.id));
-  const M=[['enter','인터뷰 입장'],['qs','질문지'],['audio','녹음'],['script','스크립트'],['summary','요약문'],['report','리포트']];
-  const root=S.st.B[0],f=root.f;
-  const ivs=allIv().filter(v=>f==='all'||v.p.id===f);
-  const cnt={enter:ivs.filter(v=>v.st==='up').length,qs:ivs.length,audio:ivs.filter(v=>v.st!=='up').length,script:ivs.filter(v=>v.st==='done').length,summary:ivs.filter(v=>v.st==='done').length,report:''};
-  const active=c.s==='doc'?c.k:c.s==='pre'?'enter':c.s;
-  let h='<div class="side">'+M.map(m=>`<button class="nav ${active===m[0]?'on':''}" onclick="S.st.B=[{s:'${m[0]}',f:'${f}'}];render()">${m[1]}<span class="n">${cnt[m[0]]}</span></button>`).join('')+'</div><div class="main">';
-  if(c.s==='doc'){const v=findIv(c.id);return h+nav([M.find(m=>m[0]===c.k)[1],v.p.name+' · '+v.name])+`<h1>${v.name} · ${KN[c.k]}</h1>`+docBody(c.k,v)+'</div>'}
-  if(c.s==='pre'){const v=findIv(c.id);return h+nav(['인터뷰 입장',v.name])+`<h1>${v.p.name}</h1>`+preMeet(v)+'<h2>질문지</h2>'+qDoc(v)+'</div>'}
-  const title=M.find(m=>m[0]===c.s)[1];
-  h+=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px"><h1 style="margin:0">${title}</h1>
-    <select onchange="S.st.B[0].f=this.value;render()"><option value="all">전체 프로젝트</option>${P.map(p=>`<option value="${p.id}" ${f===p.id?'selected':''}>${p.name}</option>`).join('')}</select></div>`;
-  if(c.s==='enter'){
-    const list=ivs.slice().sort((a,b)=>(a.st==='up'?0:1)-(b.st==='up'?0:1)||(a.st==='up'?a.k.localeCompare(b.k):b.k.localeCompare(a.k)));
-    h+=list.map(v=>`<div class="row" style="grid-template-columns:1fr 200px 80px 128px"><span><b style="font-weight:500">${v.name}</b><br><span class="s">${v.p.name}</span></span><span class="s">${v.date}</span>${badge(v.st)}${v.st==='up'?`<button class="btn" onclick="go({s:'pre',id:'${v.id}'})">입장</button>`:'<button class="btn gray">종료됨</button>'}</div>`).join('');
-  }else if(c.s==='report'){
-    const ps=f==='all'?P.filter(p=>p.ivs.some(v=>v.st==='done')):P.filter(p=>p.id===f);
-    h+=ps.map(p=>`<h2 style="margin-top:0">${p.name}</h2>${reportBox(p)}<div style="height:32px"></div>`).join('');
-  }else{
-    const ext={qs:'_질문지.xlsx',audio:'.m4a',script:'_스크립트.xlsx',summary:'_요약문.xlsx'}[c.s];
-    const list=ivs.filter(v=>c.s==='qs'?true:c.s==='audio'?v.st!=='up':v.st==='done').sort((a,b)=>b.k.localeCompare(a.k));
-    h+=list.length?list.map(v=>`<div class="row" style="grid-template-columns:1fr 160px 128px"><span>${fname(v,'x').replace('.x',ext)}<br><span class="s">${v.p.name} · ${v.name}</span></span><span class="s">${v.ds}</span><button class="btn ghost" onclick="S.dtab='q';go({s:'doc',id:'${v.id}',k:'${c.s}'})">보기</button></div>`).join(''):'<div class="empty">아직 없습니다</div>';
-  }
-  return h+'</div>';
 }
 
 /* ---------- 안 D ---------- */
@@ -1010,7 +1179,7 @@ function searchBar(q,pid,scope){
   return `<div class="srch"><select id="ss" style="width:180px;height:52px;border-radius:12px">${opts}</select><input id="sq" placeholder="인터뷰 · 자료 검색 (예: 주조품 가격)" value="${esc(q)}" onkeydown="if(event.key==='Enter')doSearch()"><button class="btn" onclick="doSearch()">검색</button></div>`}
 function doSearch(q){const sq=document.getElementById('sq'),ss=document.getElementById('ss');q=(q??sq.value).trim();if(!q)return;const sc=ss?ss.value:'all';
   const pid=sc!=='all'?sc:null;const c=cur();S.st[S.opt]=pid?[S.st[S.opt][0],{s:'room',id:pid,sel:c.sel||P.find(x=>x.id===pid).ivs[0].id,k:c.k||'summary'},{s:'search',q,sc:pid}]:[S.st[S.opt][0],{s:'search',q,sc:'all'}];S.more={};S.showRel=false;(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'));render()}
-function openAt(pid,vid){S.dtab='q';go({s:'room',id:pid,sel:vid,k:'summary'})}
+function openAt(pid,vid){S.dtab='q';go({s:'room',id:pid,sel:vid,k:'qs'})}
 function hl(t,ws){ws.slice().sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join('\u0001'+k+'\u0002')});return t.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>')}
 function runSearch(q,sc){
   const toks=q.split(/\s+/).filter(Boolean),ex=toks.map(t=>[t,...(SYN[t]||[])]);const words=[...new Set(ex.flat())];
@@ -1065,46 +1234,63 @@ function D(){
   return h+'</div>';
 }
 
-/* ---------- 비교 ---------- */
-function X(){
-  return `<div class="main"><h1>세 안 비교</h1><table class="cmp">
-  <tr><th></th><th>안 A · 프로젝트 룸</th><th>안 B · 기능별 메뉴</th><th>안 D · 합친 안</th></tr>
-  <tr><td>첫 화면</td><td>프로젝트 카드 전체</td><td>인터뷰 입장 목록</td><td>검색 + 다음 인터뷰 + 진행 중 프로젝트</td></tr>
-  <tr><td>미팅 입장까지</td><td>2번 클릭</td><td>2번 클릭</td><td>1번 클릭</td></tr>
-  <tr><td>한 인터뷰 자료 보기</td><td>한 화면에서 탭 전환</td><td>메뉴를 오가며 찾아야 함</td><td>한 화면에서 탭 전환</td></tr>
-  <tr><td>쌓였을 때</td><td>홈 카드가 계속 늘어남</td><td>메뉴마다 긴 목록</td><td>진행 중만 보이고, 지난 자료는 검색</td></tr>
-  <tr><td>잘 맞는 고객</td><td>프로젝트 수가 적은 고객</td><td>파일을 모아 내려받는 리서치 담당자</td><td>모든 고객 (추천)</td></tr>
-  </table></div>`;
-}
-
 /* ---------- render ---------- */
 function render(){
   const keep={};document.querySelectorAll('[data-keep]').forEach(e=>keep[e.id]=e.scrollTop);
-  document.getElementById('opts').innerHTML=[['A','안 A · 프로젝트 룸'],['B','안 B · 기능별 메뉴'],['D','안 D · 합친 안'],['X','비교']].map(o=>`<button class="opt ${S.opt===o[0]?'on':''}" onclick="S.opt='${o[0]}';render()">${o[1]}</button>`).join('');
+
   document.getElementById('plan').innerHTML=[['basic','기본'],['pro','프로']].map(o=>`<button class="${S.plan===o[0]?'on':''}" onclick="S.plan='${o[0]}';render()">${o[1]}</button>`).join('');
-  document.getElementById('desc').innerHTML=DESC[S.opt];
-  document.getElementById('app').innerHTML=({A,B,D,X})[S.opt]();
+
+  document.getElementById('app').innerHTML=D();
   Object.entries(keep).forEach(([id,t])=>{const e=document.getElementById(id);if(e)e.scrollTop=t});
+  if(S.rs||S.fx){paintSel()}
   if(S.scrollTo){const e=document.getElementById(S.scrollTo);S.scrollTo=null;if(e){const sc=document.getElementById('qscroll');if(sc&&sc.contains(e))sc.scrollTop=e.offsetTop-sc.offsetTop-8;else e.scrollIntoView({block:'start'})}}
 }
+[QS_EPC,QS_OEM,QS_OPS].forEach(q=>q.refs.forEach(r=>{r.rows=r.rows.map(x=>x.map(c=>c==='?'?'':c))}));Object.values(TT).forEach(r=>{r.rows=r.rows.map(x=>x.map(c=>c==='?'?'':c))});
 render();
 setTimeout(()=>{P.forEach(p=>p.ivs.forEach(v=>{if(v.st==='pr')v.st='done'}));render();toast('정리 중이던 인터뷰의 스크립트와 요약문이 준비되었습니다.')},30000);
 
 </script>
 
 <script>
+/* ---------- 홈 대시보드 (현재 현황) ---------- */
+const dxNav=to=>parent.postMessage({dx:'nav',to},'*');
+function dash(){
+  const all=allIv(),up=all.filter(v=>v.st==='up').sort((a,b)=>a.k.localeCompare(b.k)),pr=all.filter(v=>v.st==='pr'),dn=all.filter(v=>v.st==='done').sort((a,b)=>b.k.localeCompare(a.k));
+  const on=P.filter(live),off=P.length-on.length,wk=up.filter(v=>v.k<'2026121400'),mon=dn.filter(v=>v.k.startsWith('202612')).length;
+  const fuW=Object.entries(S.fu).flatMap(([id,f])=>f.sent.filter(x=>x.st!=='회신 완료')).length;
+  const qtag=v=>S.custom[v.id]?'<span class="tagq ok">질문지 저장됨</span>':'<span class="tagq">기본 질문지</span>';
+  const nx=up[0];
+  let h='<div class="main">'+searchBar('')+`<div class="bhd"><h1 style="margin:0">현재 현황</h1><div class="s" style="color:var(--sub)">2026년 12월 9일 (수) 기준</div></div>`;
+  h+='<div class="dk">'+[
+    ['진행 중 프로젝트',on.length+'개','종료 '+off+'개',"dxNav('/client/projects')"],
+    ['이번 주 인터뷰',wk.length+'건','12/07 ~ 12/13 예정',nx?`go({s:'meet',id:'${nx.id}'})`:''],
+    ['정리 중',pr.length+'건','스크립트 · 요약문 만드는 중',''],
+    ['이번 달 완료',mon+'건','요약문 · 스크립트 준비됨',"dxNav('/client/notes')"],
+    ['추가 요청',fuW+'건',fuW?'전문가 회신 대기':'회신 대기 없음',"dxNav('/client/followup')"]
+  ].map(([l,v,m,f])=>f?`<button onclick="${f}"><span class="l">${l}</span><span class="v">${v}</span><span class="m">${m}</span></button>`:`<div class="k"><span class="l">${l}</span><span class="v">${v}</span><span class="m">${m}</span></div>`).join('')+'</div>';
+  if(nx)h+=`<div class="next"><div><div class="k">다음 인터뷰 · ${nx.date}</div><div class="v">${nx.p.name} · ${nx.name}</div></div><div style="display:flex;gap:8px"><button class="btn ghost" style="width:150px;height:56px;background:transparent;color:#fff;border-color:#5B6170" onclick="S.bd=null;go({s:'build',id:'${nx.id}'})">질문지 준비</button><button class="btn big" style="width:180px" onclick="go({s:'meet',id:'${nx.id}'})">바로 입장</button></div></div>`;
+  h+='<div class="dg"><div class="dbox"><h3>다가오는 인터뷰 <span class="s" style="font-size:13px;color:var(--sub);font-weight:500">'+up.length+'건</span></h3>'+up.slice(0,6).map(v=>`<div class="dr"><span class="s" style="color:var(--sub)">${v.date.replace(/ \d\d:00$/,'')}<br>${v.date.slice(-5)}</span><span style="min-width:0"><div class="t">${v.name}</div><div class="m">${v.p.name} · ${qtag(v)}</div></span><span class="b"><button class="mini" onclick="openAt('${v.p.id}','${v.id}')">질문지</button><button class="mini" style="background:var(--navy);color:#fff;border-color:var(--navy)" onclick="go({s:'meet',id:'${v.id}'})">입장</button></span></div>`).join('')+'</div>';
+  h+='<div class="dbox"><h3>최근 완료 인터뷰 <span class="s" style="font-size:13px;color:var(--sub);font-weight:500">정리 중 '+pr.length+'건</span></h3>'+[...pr,...dn].slice(0,6).map(v=>`<div class="dr"><span class="s" style="color:var(--sub)">${v.ds}<br>${badge(v.st)}</span><span style="min-width:0"><div class="t">${v.name}</div><div class="m">${v.p.name} · ${v.dur||''}</div></span><span class="b">${v.st==='done'?`<button class="mini" onclick="go({s:'room',id:'${v.p.id}',sel:'${v.id}',k:'summary'})">요약문</button><button class="mini" onclick="go({s:'room',id:'${v.p.id}',sel:'${v.id}',k:'fu'})">추가 요청</button>`:`<button class="mini off">만드는 중</button>`}</span></div>`).join('')+'</div></div>';
+  h+=`<h2>프로젝트별 진행 현황</h2><div class="pt h"><span>프로젝트</span><span>인터뷰 진행</span><span>예정</span><span>다음 일정</span><span>리포트</span><span></span></div>`+on.map(p=>{const d=p.ivs.filter(v=>v.st==='done').length,n=p.ivs.length,x=nextOf(p),r=S.rep[p.id];
+    return `<div class="pt"><span style="font-weight:500">${p.name}</span><span style="display:flex;align-items:center;gap:8px"><span class="pbar" style="flex:1"><i style="width:${Math.round(d/n*100)}%"></i></span><span class="s" style="color:var(--sub);white-space:nowrap">${d}/${n}</span></span><span class="s">${p.ivs.filter(v=>v.st==='up').length}건</span><span class="s" style="color:var(--sub)">${x?x.date.replace(/^\d\d\./,''):'정리 중'}</span><span class="s">${S.plan!=='pro'?'<span class="tagq">프로 전용</span>':r==='done'?'<span class="tagq ok">준비됨</span>':d?'<span class="tagq">만들 수 있음</span>':'<span class="tagq">완료 후</span>'}</span><button class="mini" onclick="openRoom('${p.id}')">열기</button></div>`}).join('')+
+    `<button class="btn ghost" style="margin-top:16px;width:220px" onclick="dxNav('/client/projects')">종료 프로젝트 ${off}개 포함 전체 보기</button>`;
+  return h+'</div>';
+}
+const _dxD=D;D=function(){return cur().s==='dash'?dash():_dxD()};
 let dxPlan=S.plan;const dxH=()=>{try{parent.postMessage({dx:'h',h:Math.max(document.getElementById('app').getBoundingClientRect().bottom+8,700)},'*')}catch(e){}};
-const _dxR=render;render=function(){_dxR();try{localStorage.setItem('xproto_v13_dx',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
+const _dxR=render;render=function(){_dxR();try{localStorage.setItem('xproto_v13_dx2',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
 addEventListener('message',e=>{const d=e.data||{};if(d.dx==='plan'&&d.plan!==S.plan){S.plan=d.plan;dxPlan=d.plan;render()}});
-(function(){const to=S.__to;delete S.__to;if(!to)return;const H={s:'home'};const ivs=allIv();const up=ivs.filter(v=>v.st==='up').sort((x,y)=>x.k.localeCompare(y.k));const dn=ivs.filter(v=>v.st!=='up'&&v.st!=='pr').sort((x,y)=>y.k.localeCompare(x.k));const lp=P.filter(live)[0]||P[0];
+(function(){const to=S.__to;delete S.__to;if(!to)return;const H={s:'home'};const ivs=allIv();const up=ivs.filter(v=>v.st==='up').sort((x,y)=>x.k.localeCompare(y.k));const dn=ivs.filter(v=>v.st==='done').sort((x,y)=>y.k.localeCompare(x.k));const lp=P.filter(live)[0]||P[0];
 S.showOff=false;S.bd=null;S.dtab='q';
-if(to==='home')S.st.D=[H];
+if(to==='dash')S.st.D=[{s:'dash'}];
+else if(to==='home')S.st.D=[H];
 else if(to==='projects'){S.st.D=[H];S.showOff=true;}
 else if(to==='search')S.st.D=[H,{s:'search',q:'납기',sc:'all'}];
 else if(to==='meet'&&up[0])S.st.D=[H,{s:'meet',id:up[0].id}];
-else if(to==='build'&&up[0])S.st.D=[H,{s:'room',id:up[0].p.id,sel:up[0].id,k:'summary'},{s:'build',id:up[0].id}];
+else if(to==='build'&&up[0])S.st.D=[H,{s:'room',id:up[0].p.id,sel:up[0].id,k:'qs'},{s:'build',id:up[0].id}];
 else if(to==='list'||to==='report')S.st.D=[H,{s:'room',id:lp.id,sel:to,k:'summary'}];
 else if(to==='done'&&dn[0])S.st.D=[H,{s:'room',id:dn[0].p.id,sel:dn[0].id,k:'summary'}];
+else if(to==='fu'&&dn[0])S.st.D=[H,{s:'room',id:dn[0].p.id,sel:dn[0].id,k:'fu'}];
 })();
 new ResizeObserver(dxH).observe(document.body);addEventListener('load',dxH);render();
 </script></body>

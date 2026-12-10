@@ -6109,6 +6109,85 @@ v13Dx = (to) => `<iframe id="v13dx" class="v13dx" src="d.html?plan=${v13s().plan
 const _v13Rd = v11Route;
 v11Route = function (role, path, seg, q) { if (role === "client" && V13_DMAP[path]) return v13Dx(V13_DMAP[path]); return _v13Rd(role, path, seg, q); };
 
+// ═════════════ V13 · 고객사 요청: 홈 현황 · 드롭다운 메뉴 · 청구 내용 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v13c .v9sub{display:none}
+.side .v13car{margin-left:auto;padding:2px 6px;font-size:11px;color:#8b95a1;cursor:pointer;border-radius:4px}
+.side .v13car:hover{background:#e5e8eb;color:#191f28}
+.side .v13dd{display:none;margin:2px 0 8px 22px;border-left:1px solid #e5e8eb;padding-left:8px}
+.side .v13dd.open{display:block}
+.side .v13dd a{display:block;padding:6px 10px;font-size:13px;color:#4e5968;border-radius:6px;background:transparent}
+.side .v13dd a:hover{background:#f2f4f6;color:#191f28}
+.side .v13dd a.on{color:#1e46b8;font-weight:600;background:#eef2fc}
+.side .v13ddm{font-size:11px;color:#8b95a1;padding:8px 10px 2px}
+.v13strip{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.v13strip a{display:block;color:inherit;border:1px solid #e5e8eb;border-radius:12px;padding:14px 16px;background:#fff}
+.v13strip a:hover{border-color:#1e46b8}
+.v13inv{border:1px solid #e5e8eb;border-radius:12px;background:#fff;margin-bottom:10px;overflow:hidden}
+.v13inv>.h{display:grid;grid-template-columns:130px minmax(0,1fr) 70px 130px 92px auto 24px;gap:10px;align-items:center;padding:12px 16px;cursor:pointer}
+.v13inv>.h:hover{background:#f9fafb}
+.v13inv>.b{display:none;border-top:1px solid #f2f4f6;padding:12px 16px 16px;background:#fbfcfd}
+.v13inv.open>.b{display:block}
+.v13sum{display:grid;grid-template-columns:1fr 260px;gap:16px;margin-top:12px;align-items:start}
+.v13sum .r{display:flex;justify-content:space-between;padding:4px 0;font-size:13px}
+.v13sum .r.t{border-top:1px solid #e5e8eb;margin-top:4px;padding-top:8px;font-weight:700;font-size:14px}
+@media(max-width:820px){.v13strip{grid-template-columns:1fr}.v13inv>.h{grid-template-columns:1fr auto}.v13inv>.h>:nth-child(3),.v13inv>.h>:nth-child(4),.v13inv>.h>:nth-child(6),.v13inv>.h>:nth-child(7){display:none}.v13sum{grid-template-columns:1fr}}
+`; document.head.appendChild(st); })();
+
+// ── 메뉴: 추가 요청 화면 추가, 홈 = 대시보드 ──
+(() => { const g = V11_NAV.client.find((x) => x.k === "prj"); const i = g.subs.findIndex((x) => x[0] === "/client/interviews"); g.subs.splice(i + 1, 0, ["/client/followup", "추가 요청", []]); })();
+V13_DMAP["/client/followup"] = "fu";
+V13_DMAP["/client"] = "dash";
+addEventListener("message", (e) => { const d = e.data || {}; if (d.dx === "nav" && d.to) location.hash = "#" + d.to; });
+
+// ── ① 홈: 현재 현황 (결제 · 크레딧 · 열람권 + D안 인터뷰 현황) ──
+function v13Home() {
+  const L = v11cInv(), open = L.filter((x) => x.ar), budget = PROJECTS.reduce((a, p) => a + p.budget, 0), used = PROJECTS.reduce((a, p) => a + p.used + p.planned, 0), left = Math.max(0, budget - used);
+  const card = (h, l, v, m, c) => `<a href="#${h}"><div class="v9s">${l}</div><div class="v9t" style="margin:4px 0;${c ? "color:" + c : ""}">${v}</div><div class="xs muted">${m}</div></a>`;
+  return `<div class="v13strip">${card("/client/billing", "결제할 청구서", open.length ? `${open.length}건 · ${won(open.reduce((a, x) => a + x.ar, 0))}` : "없어요", open.some((x) => x.status === "overdue") ? "기한이 지난 청구서가 있어요 · 청구 내용 보기 ›" : "청구 내용 보기 ›", open.some((x) => x.status === "overdue") ? "#b42318" : "")}
+  ${card("/client/billing", "남은 크레딧", krw(left), `계약 ${krw(budget)} 중 ${Math.round((left / budget) * 100)}% 남음`)}
+  ${card("/client/library", "지식 라이브러리", v13pro() ? `이번 달 무료 열람 ${v12freeLeft()}건` : "건별 구매", v13pro() ? "프로 패키지 · 남은 무료 열람권 ›" : "기본 패키지 · 자료 보기 ›")}</div>` + v13Dx("dash");
+}
+const _v13Re = v11Route;
+v11Route = function (role, path, seg, q) { if (role === "client" && path === "/client") return v13Home(); return _v13Re(role, path, seg, q); };
+
+// ── ③ 왼쪽 메뉴 드롭다운 (하위 메뉴를 메뉴 아래로 펼침) ──
+function v13Tog(el, k) { const a = el.closest("a"), dd = a && a.nextElementSibling; if (!dd) return; const o = dd.classList.toggle("open"); el.textContent = o ? "▴" : "▾"; const s = v13s(); s.open = s.open || {}; s.open[k] = o ? 1 : 0; save(); }
+const _v13shT = shellTop;
+shellTop = function (role, path, body) {
+  let h = _v13shT(role, path, body); if (role !== "client") return h;
+  const L = v11loc(role, path), o = v13s().open || {};
+  V11_NAV.client.forEach((g) => {
+    const more = g.more || []; if (g.subs.length + more.length < 2) return;
+    const key = `href="#${g.subs[0][0]}" class="v9t`; const i = h.indexOf(key); if (i < 0) return; const j = h.indexOf("</a>", i);
+    const op = L.g === g ? o[g.k] !== 0 : o[g.k] === 1;
+    const dd = `<div class="v13dd ${op ? "open" : ""}">${g.subs.map(([x, l]) => `<a href="#${x}" class="${L.sub === x && !L.more ? "on" : ""}">${l}</a>`).join("")}${more.length ? `<div class="v13ddm">더 보기</div>` + more.map(([x, l]) => `<a href="#${x}" class="${L.sub === x && L.more ? "on" : ""}">${l}</a>`).join("") : ""}</div>`;
+    h = h.slice(0, j) + `<span class="v13car" title="하위 메뉴" onclick="event.preventDefault();event.stopPropagation();v13Tog(this,'${g.k}')">${op ? "▴" : "▾"}</span></a>` + dd + h.slice(j + 4);
+  });
+  return h.replace('class="adm v9 v11app v12', 'class="adm v9 v11app v12 v13c');
+};
+
+// ── ④ 결제 · 청구: 청구서마다 청구 내용(이용 내역 · 금액 · 결제 이력) ──
+function v13InvT(el) { el.closest(".v13inv").classList.toggle("open"); }
+function v13InvBody(x, pend) {
+  const cr = x.lines.reduce((a, l) => a + (l.cr || 0), 0); const kinds = {}; x.lines.forEach((l) => { kinds[l.kind] = (kinds[l.kind] || 0) + l.krw; });
+  const pays = (x.st.paid || []).map((p) => `<div class="r"><span>${p.at} · ${p.how}</span><span>${won(p.amt < 0 ? x.total : p.amt)}</span></div>`).join("");
+  return `<table class="v10tbl"><thead><tr><th>유형</th><th>이용 내용</th><th style="text-align:right">크레딧</th><th style="text-align:right">금액 (공급가)</th></tr></thead><tbody>${x.lines.map((l) => `<tr><td class="small">${esc(l.kind)}</td><td class="small">${esc(l.what || "")}</td><td class="small" style="text-align:right">${l.cr ? l.cr + " cr" : "-"}</td><td class="small" style="text-align:right">${won(l.krw)}</td></tr>`).join("")}</tbody></table>
+  <div class="v13sum"><div><div class="v9s" style="margin-bottom:4px">유형별 합계</div>${Object.entries(kinds).map(([k, v]) => `<div class="v13sum r" style="display:flex;justify-content:space-between;font-size:13px;padding:3px 0"><span>${esc(k)}</span><span>${won(v)}</span></div>`).join("")}<div class="xs muted" style="margin-top:8px">${pend ? "이용 중인 달이라 금액이 바뀔 수 있어요. 다음 달 1일에 청구서가 발행돼요." : `발행 ${x.st.issued} · 결제 기한 ${x.st.due} · 사용 크레딧 ${Math.round(cr * 100) / 100} cr`}</div></div>
+  <div style="border:1px solid #e5e8eb;border-radius:10px;padding:10px 14px;background:#fff"><div class="r"><span>공급가액</span><span>${won(x.supply)}</span></div>${x.st.disc ? `<div class="r"><span>할인</span><span>-${won(x.st.disc)}</span></div>` : ""}<div class="r"><span>부가세 (10%)</span><span>${won(x.vat)}</span></div><div class="r t"><span>청구 금액</span><span>${won(x.total)}</span></div>${pend ? "" : `${pays ? `<div class="v9s" style="margin-top:8px">결제 이력</div>${pays}` : ""}<div class="r t" style="color:${x.ar ? "#b42318" : "#1c7a43"}"><span>${x.ar ? "남은 금액" : "결제 완료"}</span><span>${won(x.ar)}</span></div>`}</div></div>
+  ${pend ? "" : `<div class="v9row" style="gap:6px;justify-content:flex-end;margin-top:10px">${x.docs.map((d) => `<button class="v9btn sm" onclick="toast('${x.id} ${d} PDF를 내려받았어요 (데모)')">${d}</button>`).join("")}${x.ar ? `<a class="v9btn sm p" href="#/pay?org=${encodeURIComponent(V11_CORG)}">${won(x.ar)} 결제하기</a>` : ""}</div>`}`;
+}
+v11cBilling = function () {
+  const L = v11cInv(); const pps = PROJECTS; const budget = pps.reduce((a, p) => a + p.budget, 0), used = pps.reduce((a, p) => a + p.used + p.planned, 0); const open = L.filter((x) => x.ar);
+  const pend = v8invs().filter((x) => x.org === V11_CORG && !x.st.issued);
+  const pill = (x) => `<span class="v9pill ${x.status === "paid" ? "g" : x.status === "overdue" ? "r" : "b"}">${x.status === "paid" ? "결제 완료" : x.status === "overdue" ? "기한 지남" : x.status === "partial" ? "일부 결제" : "결제 대기"}</span>`;
+  const row = (x, p) => `<div class="v13inv ${!p && x.ar ? "open" : ""}"><div class="h" onclick="v13InvT(this)"><b class="small">${p ? "청구 예정" : x.id}</b><span class="small" style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(x.prj)} <span class="xs muted">· ${x.lines.length}건</span></span><span class="small">${x.mon}월 이용</span><b style="text-align:right">${won(x.total)}</b>${p ? `<span class="v9pill">이용 중</span>` : pill(x)}<span class="xs muted">${p ? "" : x.ar ? `기한 ${x.st.due}` : ""}</span><span class="muted">▾</span></div><div class="b">${v13InvBody(x, p)}</div></div>`;
+  return v10h("청구서 · 결제", "청구서를 누르면 어떤 서비스를 얼마나 이용했는지 청구 내용이 보여요. 바로 결제할 수 있어요.", open.length ? `<a class="v9btn p" href="#/pay?org=${encodeURIComponent(V11_CORG)}">${won(open.reduce((a, x) => a + x.ar, 0))} 결제하기</a>` : "") +
+  v10kpi([["결제할 금액", won(open.reduce((a, x) => a + x.ar, 0)), `${open.length}건`, open.some((x) => x.status === "overdue") ? "#b42318" : ""], ["올해 결제한 금액", won(L.reduce((a, x) => a + x.paid, 0))], ["남은 크레딧", krw(Math.max(0, budget - used)), `${Math.round((Math.max(0, budget - used) / budget) * 100)}% 남음`], ["계약", "연간 크레딧", "1 cr = 1,000 USD"]]) +
+  (pend.length ? `<div class="v9sec">이번 달 이용 내역 · 다음 청구 예정</div>${pend.map((x) => row(x, 1)).join("")}` : "") +
+  `<div class="v9sec">청구서 · 청구 내용 <span class="xs muted">${L.length}건</span></div>${L.map((x) => row(x, 0)).join("") || `<div class="v9c empty">청구서가 없어요</div>`}`;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
