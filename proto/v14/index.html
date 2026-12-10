@@ -6624,7 +6624,7 @@ v10Route = function (path, seg, q) {
 const _v14Prj = v12Projects;
 v12Projects = function (q) {
   if (q.get("view") === "board") { setTimeout(() => location.replace("#/admin/projects"), 0); return ""; }
-  return _v14Prj(q).replace(/<a class="[^"]*" href="#\/admin\/projects\?view=board">[^<]*<\/a>/, "").replace(/class="v9g2"/g, 'class="v9g2 v14one"').replace("카드를 누르면 프로젝트 한 장으로 볼 수 있어요", "프로젝트를 누르면 보드 · 섭외 앵글 · 노트 · 정산을 볼 수 있어요");
+  return _v14Prj(q).replace(">▦ 카드<", ">▤ 목록<").replace(/<a class="[^"]*" href="#\/admin\/projects\?view=board">[^<]*<\/a>/, "").replace(/class="v9g2"/g, 'class="v9g2 v14one"').replace("카드를 누르면 프로젝트 한 장으로 볼 수 있어요", "프로젝트를 누르면 보드 · 섭외 앵글 · 노트 · 정산을 볼 수 있어요");
 };
 
 // ③ 탭: 섭외 앵글 · 후보 · AI 추천 → 개요로 합침
@@ -6717,6 +6717,64 @@ aProjectTabs = function (id, q) {
   else if (tab === "bill") { const k = body.indexOf('<div class="row" style="gap:8px;margin-top:10px"><a class="btn sm" href="#/admin/billing">'); body = k > 0 ? body.slice(0, k) + v14BillSum(l) + body.slice(k) : body + v14BillSum(l); }
   else if (tab === "iv") body = v14FUBlock(p) + (v14FUBlock(p) ? `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">인터뷰</b></div>` : "") + body;
   return head + body;
+};
+
+// ═════════════ V14 · 관리자 전체 프로젝트 목록 개선 (파란 진행 막대 → 의미 있는 정보 한 줄) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v14pl-tabs{display:flex;gap:2px;border-bottom:1px solid #eceef1;margin:14px 0 12px}
+.v14pl-tabs a{padding:9px 14px;font-size:14px;color:#6b7684;border-bottom:2px solid transparent;margin-bottom:-1px}
+.v14pl-tabs a.on{color:#191f28;font-weight:700;border-color:#191f28}.v14pl-tabs a span{color:#a0a8b3;font-weight:500;margin-left:3px}
+.v14pl-tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.v14pl-tools a.c{height:30px;padding:0 12px;border-radius:15px;border:1px solid #dfe3e8;background:#fff;font-size:12.5px;color:#4e5968;display:inline-flex;align-items:center}
+.v14pl-tools a.c.on{background:#eef3ff;border-color:#c9d6f5;color:#1e46b8;font-weight:700}
+.v14pl-tools input{margin-left:auto;height:32px;width:240px;border:1px solid #dfe3e8;border-radius:8px;padding:0 12px;font-size:13px}
+.v14pl{background:#fff;border:1px solid #eceef1;border-radius:14px;overflow:auto}
+.v14pl table{width:100%;border-collapse:collapse;min-width:1000px}
+.v14pl th{font-size:11.5px;color:#8b95a1;font-weight:600;text-align:left;padding:10px 14px;background:#fbfbfc;border-bottom:1px solid #eceef1;white-space:nowrap}
+.v14pl td{padding:12px 14px;border-bottom:1px solid #f2f4f6;vertical-align:middle;font-size:13px}
+.v14pl tr:last-child td{border-bottom:0}.v14pl tbody tr{cursor:pointer}.v14pl tbody tr:hover td{background:#fafbfd}
+.v14pl .nm{font-weight:700;font-size:14px;color:#191f28}.v14pl .mu{font-size:12px;color:#8b95a1}
+.v14st{display:flex;gap:3px;flex-wrap:wrap;max-width:230px}.v14pl .v9pill{white-space:nowrap}.v14pl td:first-child .mu{max-width:250px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v14st span{font-size:11px;border-radius:6px;padding:2px 6px;background:#f2f4f6;color:#a0a8b3;white-space:nowrap}
+.v14st span.h{background:#eef3ff;color:#1e46b8;font-weight:700}
+.v14cr{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.v14cr i{display:inline-block;width:70px;height:6px;border-radius:3px;background:#eef1f6;overflow:hidden;position:relative}
+.v14cr i b{position:absolute;left:0;top:0;bottom:0}
+.v14nx{font-size:12.5px;max-width:220px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+`; document.head.appendChild(st); })();
+
+const V14_STG = [["후보", [0, 1]], ["섭외", [2, 3]], ["일정 확정", [4]], ["인터뷰 완료", [5]], ["노트 공개", [6]]];
+function v14prjRow(p) {
+  const s = v9prjStat(p); const l = ENGS().filter((g) => g.pid === p.id);
+  const used = l.filter(isDone).reduce((a, g) => a + costCr(g), 0), plan = l.filter(isLive).reduce((a, g) => a + costCr(g), 0);
+  const r = p.budget ? (used + plan) / p.budget : 0;
+  const cnt = V14_STG.map(([n, ix]) => [n, s.gs.filter((g) => ix.includes(g.step)).length]);
+  const nx = s.todo.slice().sort((a, b) => a.pri - b.pri)[0];
+  const ddTxt = s.dd !== null ? `<span class="v9pill ${s.dd <= 14 ? "r" : s.dd <= 30 ? "o" : ""}">IC D-${s.dd}</span>` : p.due ? `<span class="mu">종료 ${esc(p.due)}</span>` : `<span class="mu">—</span>`;
+  return { p, s, r, used, plan, hot: r >= 0.8, soon: s.dd !== null && s.dd <= 14, html: `<tr onclick="go('/admin/projects/${p.id}')">
+  <td><div class="nm">${esc(p.name)}</div><div class="mu">${esc(p.topic || "")}</div></td>
+  <td>${esc(p.org)}<div class="mu">담당 ${v6mgr(p.id)}</div></td>
+  <td><div class="v14st">${cnt.filter(([n, c]) => c).map(([n, c]) => `<span class="h">${n} ${c}</span>`).join("") || `<span>배정 전</span>`}</div></td>
+  <td style="white-space:nowrap"><b>${s.done}</b><span class="mu"> / ${s.gs.length}건</span></td>
+  <td><div class="v14cr"><i><b style="width:${Math.min(1, used / p.budget) * 100}%;background:#1e46b8"></b><b style="left:${Math.min(1, used / p.budget) * 100}%;width:${Math.max(0, Math.min(1 - used / p.budget, plan / p.budget)) * 100}%;background:#a9bdf0"></b></i><b style="color:${r >= 0.8 ? "#b42318" : "#191f28"}">${Math.round(r * 100)}%</b></div><div class="mu">남은 ${cr(Math.max(0, p.budget - used - plan))}</div></td>
+  <td>${ddTxt}</td>
+  <td>${nx ? `<div class="v14nx"><span class="v9pill ${nx.pri === 0 ? "r" : "o"}" style="margin-right:4px">${nx.pri === 0 ? "지금" : nx.pri === 1 ? "오늘" : "이번 주"}</span>${esc(nx.title)}</div>${s.todo.length > 1 ? `<div class="mu">외 ${s.todo.length - 1}건</div>` : ""}` : `<span class="v9pill g">밀린 일 없음</span>`}</td></tr>` };
+}
+v9Projects = function (q) {
+  const tab = q.get("t") === "done" ? "done" : "act"; const f = q.get("f") || ""; const s = (q.get("s") || "").trim();
+  const act = PRJ.filter((p) => p.status === "active"), rest = PRJ.filter((p) => p.status !== "active");
+  let rows = (tab === "act" ? act : rest).map(v14prjRow);
+  const all = rows;
+  const F = [["", "전체", () => true], ["mine", "내 담당", (x) => v6mgr(x.p.id) === V6_ME], ["soon", "IC 2주 이내", (x) => x.soon], ["hot", "예산 80% 넘음", (x) => x.hot], ["todo", "할 일 있음", (x) => x.s.todo.length > 0]];
+  const ff = F.find((x) => x[0] === f) || F[0]; rows = rows.filter(ff[2]);
+  if (s) rows = rows.filter((x) => (x.p.name + x.p.org + (x.p.topic || "")).includes(s));
+  rows.sort((a, b) => (a.s.dd ?? 999) - (b.s.dd ?? 999));
+  const u = (o) => { const p = new URLSearchParams({ t: tab, f, s, ...o }); [...p.keys()].forEach((k) => !p.get(k) && p.delete(k)); const z = p.toString(); return "#/admin/projects" + (z ? "?" + z : ""); };
+  return `<div class="v9row v9sp" style="align-items:flex-end"><div><h1 class="v9h">전체 프로젝트</h1><p class="v9p" style="margin-bottom:0">IC가 가까운 순서예요 · 한 줄을 누르면 프로젝트 안(보드 · 섭외 · 노트 · 정산)으로 들어가요</p></div></div>
+  <div class="v14pl-tabs"><a class="${tab === "act" ? "on" : ""}" href="${u({ t: "", f: "" })}">진행 중<span>${act.length}</span></a><a class="${tab === "done" ? "on" : ""}" href="${u({ t: "done", f: "" })}">끝난 프로젝트<span>${rest.length}</span></a></div>
+  <div class="v14pl-tools">${F.map(([k, l, fn]) => `<a class="c ${f === k ? "on" : ""}" href="${u({ f: k })}">${l} ${all.filter(fn).length}</a>`).join("")}<input placeholder="프로젝트 · 고객사 검색" value="${esc(s)}" onchange="go('/admin/projects?t=${tab}&f=${f}&s='+encodeURIComponent(this.value))"></div>
+  <div class="v14pl"><table><thead><tr><th>프로젝트</th><th>고객사 · 담당</th><th>전문가 현황 (단계별 인원)</th><th>인터뷰 완료</th><th>크레딧 사용 (확정+예정)</th><th>IC · 마감</th><th>다음 할 일</th></tr></thead><tbody>${rows.map((x) => x.html).join("") || `<tr><td colspan="7" class="mu" style="text-align:center;padding:30px">조건에 맞는 프로젝트가 없어요</td></tr>`}</tbody></table></div>
+  <div class="xs muted" style="margin-top:8px">크레딧 막대: 진한 파랑 = 확정 사용 · 연한 파랑 = 예정 · 80% 넘으면 빨간 숫자</div>`;
 };
 
 function render() {
