@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 관리자 프로젝트 관리</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:#f5f6f8;color:#191f28;font-size:14px}
+a{color:inherit;text-decoration:none}button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.bar{background:#191f28;color:#fff;padding:10px 20px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:9}
+.bar b{margin-right:10px;font-size:13px}.bar button{padding:6px 12px;border-radius:8px;font-size:13px;color:#c5cad3}
+.bar button.on{background:#fff;color:#191f28;font-weight:700}
+.app{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:calc(100vh - 44px)}
+.side{background:#fff;border-right:1px solid #eceef1;padding:18px 12px}
+.logo{font-weight:900;font-size:18px;letter-spacing:-.3px;padding:0 10px 16px}.logo i{font-style:normal;color:#1e46b8}
+.g{display:flex;gap:10px;align-items:center;padding:9px 12px;border-radius:9px;font-size:14.5px;font-weight:600;color:#4e5968;letter-spacing:-.2px}
+.g.on{color:#191f28}
+.sub{margin:2px 0 8px 22px;border-left:1px solid #eceef1}
+.sub a{display:flex;justify-content:space-between;padding:6px 12px;font-size:13px;color:#6b7684;cursor:pointer}
+.sub a.on{color:#1e46b8;font-weight:700}
+.sub a .n{font-size:11px;background:#fdecea;color:#b42318;border-radius:9px;padding:0 6px;font-weight:700}
+.sub a .new{font-size:10px;color:#1e46b8;border:1px solid #c9d6f5;border-radius:5px;padding:0 4px}
+.main{padding:22px 28px 60px;min-width:0}
+.top{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:14px;gap:12px}
+h1{font-size:22px;font-weight:800;letter-spacing:-.4px}.desc{font-size:13px;color:#8b95a1;margin-top:3px}
+.btn{height:34px;padding:0 14px;border-radius:8px;border:1px solid #dfe3e8;background:#fff;font-size:13px;font-weight:600}
+.btn.p{background:#1e46b8;border-color:#1e46b8;color:#fff}.btn.sm{height:28px;padding:0 10px;font-size:12px}
+.tabs{display:flex;gap:2px;border-bottom:1px solid #eceef1;margin-bottom:14px}
+.tabs a{padding:9px 14px;font-size:14px;color:#6b7684;border-bottom:2px solid transparent;margin-bottom:-1px;cursor:pointer}
+.tabs a.on{color:#191f28;font-weight:700;border-color:#191f28}.tabs a span{color:#a0a8b3;font-weight:500;margin-left:3px}
+.tools{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
+.chip{height:30px;padding:0 12px;border-radius:15px;border:1px solid #dfe3e8;background:#fff;font-size:12.5px;color:#4e5968;display:inline-flex;align-items:center;gap:5px}
+.chip.on{background:#eef3ff;border-color:#c9d6f5;color:#1e46b8;font-weight:700}
+.search{margin-left:auto;height:32px;width:240px;border:1px solid #dfe3e8;border-radius:8px;padding:0 12px;font-size:13px;color:#a0a8b3;display:flex;align-items:center}
+.box{background:#fff;border:1px solid #eceef1;border-radius:14px;overflow:hidden}
+.tbl{width:100%;border-collapse:collapse}
+.tbl th{font-size:11.5px;color:#8b95a1;font-weight:600;text-align:left;padding:10px 14px;background:#fbfbfc;border-bottom:1px solid #eceef1;white-space:nowrap}
+.tbl td{padding:12px 14px;border-bottom:1px solid #f2f4f6;vertical-align:middle;font-size:13px}
+.tbl tr:last-child td{border-bottom:0}.tbl tr.click:hover td{background:#fafbfd;cursor:pointer}
+.nm{font-weight:700;font-size:14px}.mu{font-size:12px;color:#8b95a1}
+.pill{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.r{background:#fdecea;color:#b42318}.o{background:#fff3e6;color:#b25a0b}.b{background:#eef3ff;color:#1e46b8}.gn{background:#e8f5ee;color:#1c7a43}.gy{background:#f2f4f6;color:#6b7684}
+.steps{display:flex;gap:3px}.steps i{width:16px;height:6px;border-radius:3px;background:#e5e8ec}.steps i.d{background:#1e46b8}.steps i.c{background:#a9bdf0}
+.mb{width:90px;height:6px;border-radius:3px;background:#eef1f6;overflow:hidden;display:inline-block;vertical-align:middle;margin-right:6px}.mb span{display:block;height:100%;background:#1e46b8}
+.note{font-size:12px;color:#8b95a1;margin-top:10px}
+/* 프로젝트 안 */
+.sum{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:14px 18px;display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) auto;gap:18px;align-items:center;margin-bottom:12px;position:sticky;top:44px;z-index:5}
+.sum .l{font-size:11.5px;color:#8b95a1}.sum b{font-size:16px}
+.track{display:flex;gap:4px;margin-top:6px}.track span{flex:1;font-size:11px;text-align:center;padding:4px 0;border-radius:6px;background:#f2f4f6;color:#a0a8b3}
+.track span.d{background:#1e46b8;color:#fff}.track span.c{background:#eef3ff;color:#1e46b8;font-weight:700;box-shadow:0 0 0 1px #1e46b8 inset}
+.two{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;align-items:start}
+.sec{display:flex;justify-content:space-between;align-items:center;margin:4px 0 8px}.sec b{font-size:15px}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.col{background:#f7f8fa;border-radius:12px;padding:8px;min-height:150px}
+.col h5{display:flex;justify-content:space-between;font-size:12.5px;color:#4e5968;margin:2px 4px 8px}.col h5 span{color:#a0a8b3;font-weight:500}
+.cd{background:#fff;border:1px solid #eceef1;border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:12.5px}
+.cd b{display:block;font-size:13px;margin-bottom:2px}.cd .mu{font-size:11.5px}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:16px}
+.kp div{background:#fff;border:1px solid #eceef1;border-radius:12px;padding:12px 14px}.kp b{font-size:20px;display:block;margin-top:2px}
+.todo{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:6px 16px 10px}
+.todo .t{font-weight:700;padding:10px 0 6px}
+.todo .i{display:grid;grid-template-columns:44px minmax(0,1fr);gap:8px;padding:9px 0;border-top:1px solid #f2f4f6;font-size:13px;align-items:start}
+.ang{background:#fff;border:1px solid #eceef1;border-radius:14px;margin-bottom:10px;overflow:hidden}
+.ang .h{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #f2f4f6}
+.ang .lb{font-size:11.5px;font-weight:700;color:#6b7684;padding:9px 16px 3px}
+.ang .e{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:6px 16px;align-items:center;font-size:13px}
+.ang .ai{background:#f7f8fa;border-top:1px solid #f2f4f6;padding-bottom:6px}.ang .ai .lb{color:#1e46b8}
+.q{display:grid;grid-template-columns:110px minmax(0,1fr) 150px 90px 250px;gap:12px;align-items:center;padding:12px 16px;border-top:1px solid #f2f4f6}
+.q:first-child{border-top:0}.q>.pill{justify-self:start}.q>div:last-child{justify-content:flex-end}
+.gh{font-size:12px;font-weight:700;color:#6b7684;padding:14px 4px 8px;display:flex;gap:8px;align-items:center}
+.gh i{width:8px;height:8px;border-radius:2px;display:inline-block}
+.scr{display:none}.scr.on{display:block}
+.tag{position:fixed;right:16px;bottom:16px;background:#191f28;color:#fff;font-size:12px;padding:8px 12px;border-radius:10px;opacity:.85}
+#queue .tbl{table-layout:fixed}#queue .tbl td:nth-child(1){width:30%}#queue .tbl td:nth-child(2){width:30%}#queue .tbl td:nth-child(3){width:22%}
+</style></head><body>
+<div class="bar"><b>시안 · 관리자 › 프로젝트 관리</b>
+<button class="on" data-s="list">① 전체 프로젝트</button><button data-s="room">② 프로젝트 안 (개요)</button><button data-s="ang">③ 프로젝트 안 (섭외)</button><button data-s="inbox">④ 요청 접수함</button><button data-s="queue">⑤ 섭외 대기열</button><button data-s="qa">⑥ 산출물 검수</button></div>
+<div class="app">
+<aside class="side"><div class="logo">EXPERT <i>X</i></div>
+<div class="g">🏠 대시보드</div>
+<div class="g on">📁 프로젝트 관리</div>
+<div class="sub"><a data-s="list" class="on">전체 프로젝트</a><a data-s="inbox">요청 접수함 <span class="n">4</span></a><a data-s="queue">섭외 대기열 <span class="n">6</span></a><a data-s="qa">산출물 검수 <span class="n">3</span></a></div>
+<div class="g">👤 전문가 관리</div><div class="g">🏢 고객사 관리</div><div class="g">📚 지식 · 데이터 관리</div><div class="g">💰 정산 관리</div><div class="g">📊 성과 분석</div><div class="g">🛡️ 컴플라이언스</div><div class="g">⚙️ 시스템 설정</div>
+</aside>
+<main class="main">
+
+<!-- ① 전체 프로젝트 -->
+<section class="scr on" id="list">
+<div class="top"><div><h1>전체 프로젝트</h1><div class="desc">한 줄에 한 프로젝트 · 누르면 프로젝트 안으로 들어가요</div></div><button class="btn p">+ 새 프로젝트</button></div>
+<div class="tabs"><a class="on">진행 중<span>7</span></a><a>끝난 프로젝트<span>16</span></a></div>
+<div class="tools"><span class="chip on">내 담당 5</span><span class="chip">IC 2주 이내 2</span><span class="chip">예산 80% 넘음 1</span><span class="chip">확인 필요 있음 3</span><span class="chip">고객사 ▾</span><div class="search">프로젝트 · 고객사 검색</div></div>
+<div class="box"><table class="tbl"><thead><tr><th>프로젝트</th><th>고객사 · 담당</th><th>진행 단계</th><th>인터뷰</th><th>크레딧</th><th>IC</th><th>확인 필요</th></tr></thead><tbody>
+<tr class="click" data-s="room"><td><div class="nm">2차전지 장비 경쟁 분석</div><div class="mu">셀 업체 장비 발주 계획과 장비사 경쟁 구도</div></td><td>가상 PE A<div class="mu">고유진</div></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="c"></i><i></i><i></i></div><div class="mu" style="margin-top:4px">일정 확정</div></td><td>6 / 12</td><td><span class="mb"><span style="width:84%"></span></span><b style="color:#b42318">84%</b></td><td><span class="pill r">D-12</span></td><td><span class="pill o">3건</span></td></tr>
+<tr class="click"><td><div class="nm">반도체 소재 수요 전망</div><div class="mu">팹 가동률과 소재 국산화 · 공급사 교체 조건</div></td><td>가상 PE C<div class="mu">고유진</div></td><td><div class="steps"><i class="d"></i><i class="c"></i><i></i><i></i><i></i></div><div class="mu" style="margin-top:4px">섭외</div></td><td>2 / 8</td><td><span class="mb"><span style="width:41%"></span></span>41%</td><td><span class="pill b">D-26</span></td><td><span class="pill o">1건</span></td></tr>
+<tr class="click"><td><div class="nm">해수담수화 시장 조사</div><div class="mu">중동 IWP 발주와 펌프 · 밸브 공급망</div></td><td>가상 PE A<div class="mu">김민수</div></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i><i></i></div><div class="mu" style="margin-top:4px">인터뷰 완료</div></td><td>9 / 10</td><td><span class="mb"><span style="width:72%"></span></span>72%</td><td><span class="pill b">D-19</span></td><td><span class="pill o">2건</span></td></tr>
+<tr class="click"><td><div class="nm">펫푸드 시장 조사</div><div class="mu">프리미엄 펫푸드 수요와 유통 채널 변화</div></td><td>가상 PE B<div class="mu">고유진</div></td><td><div class="steps"><i class="d"></i><i class="d"></i><i class="d"></i><i class="d"></i><i class="c"></i></div><div class="mu" style="margin-top:4px">노트 공개</div></td><td>8 / 8</td><td><span class="mb"><span style="width:63%"></span></span>63%</td><td><span class="pill gy">D-40</span></td><td>—</td></tr>
+<tr class="click"><td><div class="nm">물류센터 자동화 시장</div><div class="mu">자동화 투자 우선순위와 회수 기간</div></td><td>가상 PE D<div class="mu">이정민</div></td><td><div class="steps"><i class="c"></i><i></i><i></i><i></i><i></i></div><div class="mu" style="margin-top:4px">후보</div></td><td>0 / 6</td><td><span class="mb"><span style="width:8%"></span></span>8%</td><td><span class="pill gy">D-55</span></td><td>—</td></tr>
+</tbody></table></div>
+<div class="note">진행 단계 막대: 후보 · 섭외 · 일정 확정 · 인터뷰 완료 · 노트 공개 (파란 테두리 = 지금 단계)</div>
+</section>
+
+<!-- ② 프로젝트 안 · 개요 -->
+<section class="scr" id="room">
+<a class="mu" data-s="list" style="cursor:pointer">← 전체 프로젝트</a>
+<div class="top" style="margin-top:4px"><div><h1>2차전지 장비 경쟁 분석 <span style="font-size:15px;color:#8b95a1;font-weight:500">· 가상 PE A</span></h1></div><div style="display:flex;gap:6px"><button class="btn">미팅 만들기</button><button class="btn">고객 화면으로 보기</button></div></div>
+<div class="sum"><div><div class="l">진행 단계</div><div class="track"><span class="d">후보</span><span class="d">섭외</span><span class="c">일정 확정</span><span>인터뷰 완료</span><span>노트 공개</span></div></div><div><div class="l">IC까지</div><b style="color:#b42318">12일</b></div><div><div class="l">인터뷰</div><b>6 / 12건</b></div><div><div class="l">크레딧</div><b style="color:#b42318">84%</b> <span class="mu">· 남은 1.9 cr</span></div><div><div class="l">담당</div><b style="font-size:14px">고유진</b></div></div>
+<div class="tabs"><a class="on">개요</a><a data-s="ang">섭외<span>6</span></a><a>인터뷰<span>12</span></a><a>산출물<span>5</span></a><a>가설 · IC 메모</a><a>정산</a></div>
+<div class="two"><div>
+<div class="sec"><b>프로젝트 보드</b><span class="mu">전문가 12명 · 카드를 끌어 단계를 옮겨요</span></div>
+<div class="board">
+<div class="col"><h5>후보<span>3</span></h5><div class="cd"><b>EX-0137</b><span class="mu">공정기술 팀장 · 현직</span></div><div class="cd"><b>NB-2231</b><span class="mu">구매팀장 · 외부 ENS</span></div><div class="cd"><b>PV-118</b><span class="mu">Procurement Mgr</span></div></div>
+<div class="col"><h5>섭외<span>2</span></h5><div class="cd"><b>EX-0164</b><span class="mu">SCM 기획 차장</span><div style="margin-top:4px"><span class="pill o">응답 대기 2일</span></div></div><div class="cd"><b>EX-0302</b><span class="mu">장비 영업 상무</span><div style="margin-top:4px"><span class="pill r">이해상충 확인</span></div></div></div>
+<div class="col"><h5>일정 확정<span>1</span></h5><div class="cd"><b>EX-0211</b><span class="mu">12/09 (수) 15:00</span></div></div>
+<div class="col"><h5>인터뷰 완료<span>4</span></h5><div class="cd"><b>EX-0003</b><span class="mu">노트 작성 중</span></div><div class="cd"><b>EX-0088</b><span class="mu">노트 검수 대기</span></div><div class="cd" style="color:#8b95a1;text-align:center">+2</div></div>
+<div class="col"><h5>노트 공개<span>2</span></h5><div class="cd"><b>EX-0045</b><span class="mu">비공개 · 고객 전용</span></div><div class="cd"><b>EX-0019</b><span class="mu">비공개 · 고객 전용</span></div></div>
+</div>
+<div class="kp"><div><span class="mu">계약 크레딧</span><b>12.00 cr</b></div><div><span class="mu">확정 사용</span><b>7.20 cr</b></div><div><span class="mu">예정</span><b>2.90 cr</b></div><div><span class="mu">남은 크레딧</span><b style="color:#b42318">1.90 cr</b></div></div>
+</div>
+<div class="todo"><div class="t">다음 할 일 <span class="mu">4</span></div>
+<div class="i"><span class="pill r">지금</span><div><b>EX-0302 이해상충 확인</b><div class="mu">대상 회사 경쟁사 재직 이력</div><button class="btn sm p" style="margin-top:6px">확인하기</button></div></div>
+<div class="i"><span class="pill o">오늘</span><div><b>EX-0164 응답 독촉</b><div class="mu">섭외 요청 2일째 응답 없음</div></div></div>
+<div class="i"><span class="pill o">오늘</span><div><b>EX-0088 노트 검수</b><div class="mu">실명 · 수치 점검 후 고객 공개</div></div></div>
+<div class="i"><span class="pill b">이번 주</span><div><b>크레딧 84% · 고객에게 충전 안내</b><div class="mu">남은 인터뷰 6건에 약 3.6 cr 필요</div></div></div>
+</div></div>
+</section>
+
+<!-- ③ 프로젝트 안 · 섭외 -->
+<section class="scr" id="ang">
+<a class="mu" data-s="list" style="cursor:pointer">← 전체 프로젝트</a>
+<div class="top" style="margin-top:4px"><div><h1>2차전지 장비 경쟁 분석 <span style="font-size:15px;color:#8b95a1;font-weight:500">· 가상 PE A</span></h1></div></div>
+<div class="tabs"><a data-s="room">개요</a><a class="on">섭외<span>6</span></a><a>인터뷰<span>12</span></a><a>산출물<span>5</span></a><a>가설 · IC 메모</a><a>정산</a></div>
+<div class="tools"><span class="chip on">섭외 앵글 6</span><span class="chip">제외 기업 · 이해상충 <span class="pill r" style="padding:0 6px">1</span></span><button class="btn sm" style="margin-left:auto">+ 앵글 추가</button></div>
+<div class="ang"><div class="h"><div><b>#1 셀사 구매 (최종 고객)</b><div class="mu">양극재 구매 · SCM 팀장급 이상 · 대상 다온배터리, 셀사 B</div></div><span class="pill o">배정 2 / 목표 3</span></div>
+<div class="lb">배정 전문가 2명</div><div class="e"><div><b>EX-0003</b> <span class="mu">구매본부 상무 · 퇴직 4년</span></div><span class="pill gn">인터뷰 완료</span><span></span></div><div class="e"><div><b>EX-0164</b> <span class="mu">SCM 기획 차장 · 퇴직 2년</span></div><span class="pill o">섭외 중</span><span></span></div>
+<div class="ai"><div class="lb">AI 추천 후보 · 아직 배정 전</div><div class="e"><div><b>김○○</b> <span class="mu">셀사 원료 구매 팀장 출신 · 15년</span></div><b style="color:#1e46b8;font-size:12.5px">부합 91%</b><button class="btn sm p">배정</button></div><div class="e"><div><b>박○○</b> <span class="mu">셀사 품질 · 공급사 인증</span></div><b style="color:#1e46b8;font-size:12.5px">부합 84%</b><button class="btn sm p">배정</button></div></div></div>
+<div class="ang"><div class="h"><div><b>#2 양극재 경쟁사</b><div class="mu">생산기술 · 기술영업 · 사업기획</div></div><span class="pill gn">배정 3 / 목표 3</span></div>
+<div class="lb">배정 전문가 3명</div><div class="e"><div><b>EX-0211</b> <span class="mu">구매팀장 · 퇴직 5년</span></div><span class="pill b">일정 확정</span><span></span></div><div class="e"><div><b>EX-0045</b> <span class="mu">기술영업 부장</span></div><span class="pill gn">노트 공개</span><span></span></div><div class="e"><div><b>EX-0019</b> <span class="mu">사업기획 차장</span></div><span class="pill gn">노트 공개</span><span></span></div>
+<div class="ai"><div class="lb">AI 추천 후보 · 목표를 채워 접어 두었어요 <a style="color:#1e46b8;font-weight:500">펼치기 ›</a></div></div></div>
+</section>
+
+<!-- ④ 요청 접수함 -->
+<section class="scr" id="inbox">
+<div class="top"><div><h1>요청 접수함</h1><div class="desc">고객이 보낸 모든 요청이 여기로 모여요 · 24시간 안에 접수해요</div></div></div>
+<div class="tabs"><a class="on">접수 대기<span>4</span></a><a>진행 중<span>9</span></a><a>완료<span>31</span></a></div>
+<div class="tools"><span class="chip on">전체</span><span class="chip">새 프로젝트 1</span><span class="chip">Quick Ask 1</span><span class="chip">리서치 주문 0</span><span class="chip">추가 요청 2</span></div>
+<div class="box">
+<div class="q"><span class="pill b">새 프로젝트</span><div><div class="nm">폐배터리 재활용 시장 실사</div><div class="mu">가상 PE C · 인터뷰 8건 · IC 1/20</div></div><span class="mu">12/04 09:12 · 3시간 전</span><span class="pill o">담당 미정</span><div style="display:flex;gap:6px"><button class="btn sm">담당 배정</button><button class="btn sm p">프로젝트로 만들기</button></div></div>
+<div class="q"><span class="pill gy">Quick Ask</span><div><div class="nm">중국산 저압 펌프 부품 단가 범위</div><div class="mu">가상 PE A · 답변 3명 · 48시간</div></div><span class="mu">12/04 08:40</span><span class="pill o">담당 미정</span><div style="display:flex;gap:6px"><button class="btn sm">담당 배정</button><button class="btn sm p">접수</button></div></div>
+<div class="q"><span class="pill gn">추가 요청</span><div><div class="nm">FU-1207 · 펌프 OEM 기술영업 팀장</div><div class="mu">해수담수화 시장 조사 · 질문 2 · 시트 1</div></div><span class="mu">12/07 17:40</span><span class="pill b">범위 안</span><div style="display:flex;gap:6px"><button class="btn sm">수정 요청</button><button class="btn sm p">전문가에게 전달</button></div></div>
+<div class="q"><span class="pill gn">추가 요청</span><div><div class="nm">FU-1209 · EPC 사업개발 전 임원</div><div class="mu">해수담수화 시장 조사 · 질문 7 · 시트 2</div></div><span class="mu">12/08 10:05</span><span class="pill r">범위 초과</span><div style="display:flex;gap:6px"><button class="btn sm">비용 안내</button><button class="btn sm p">전문가에게 전달</button></div></div>
+</div>
+<div class="note">접수하면 해당 프로젝트 안으로 들어가고, 진행 중 탭으로 옮겨져요.</div>
+</section>
+
+<!-- ⑤ 섭외 대기열 -->
+<section class="scr" id="queue">
+<div class="top"><div><h1>섭외 대기열</h1><div class="desc">모든 프로젝트의 섭외를 단계별로 모아 봐요 · 위에서부터 처리하면 돼요</div></div><span class="chip on">내 담당만</span></div>
+<div class="gh"><i style="background:#b42318"></i>이해상충 확인 · 2</div>
+<div class="box"><table class="tbl"><tbody>
+<tr><td style="width:34%"><b>EX-0302</b> <span class="mu">장비 영업 상무</span></td><td class="mu">2차전지 장비 경쟁 분석 · #3 장비사</td><td><span class="pill r">경쟁사 재직 이력</span></td><td style="text-align:right"><button class="btn sm">차단</button> <button class="btn sm p">통과</button></td></tr>
+<tr><td><b>EX-0412</b> <span class="mu">소재 구매 팀장</span></td><td class="mu">반도체 소재 수요 전망 · #1 팹 구매</td><td><span class="pill r">현직 · 대상 회사 고객사</span></td><td style="text-align:right"><button class="btn sm">차단</button> <button class="btn sm p">통과</button></td></tr>
+</tbody></table></div>
+<div class="gh"><i style="background:#b25a0b"></i>전문가 응답 대기 · 2</div>
+<div class="box"><table class="tbl"><tbody>
+<tr><td style="width:34%"><b>EX-0164</b> <span class="mu">SCM 기획 차장</span></td><td class="mu">2차전지 장비 경쟁 분석</td><td><span class="pill o">2일째 응답 없음</span></td><td style="text-align:right"><button class="btn sm">다른 후보로</button> <button class="btn sm p">독촉</button></td></tr>
+<tr><td><b>EX-0220</b> <span class="mu">EPC 조달 부장</span></td><td class="mu">해수담수화 시장 조사</td><td><span class="pill gy">1일째</span></td><td style="text-align:right"><button class="btn sm p">독촉</button></td></tr>
+</tbody></table></div>
+<div class="gh"><i style="background:#1e46b8"></i>일정 미확정 · 2</div>
+<div class="box"><table class="tbl"><tbody>
+<tr><td style="width:34%"><b>EX-0211</b> <span class="mu">구매팀장</span></td><td class="mu">반도체 소재 수요 전망</td><td><span class="pill b">고객 가능 시간 3개 받음</span></td><td style="text-align:right"><button class="btn sm p">일정 잡기</button></td></tr>
+<tr><td><b>EX-0090</b> <span class="mu">물류 자동화 PM</span></td><td class="mu">물류센터 자동화 시장</td><td><span class="pill b">전문가 시간 대기</span></td><td style="text-align:right"><button class="btn sm p">일정 잡기</button></td></tr>
+</tbody></table></div>
+<div class="gh"><i style="background:#a0a8b3"></i>후보 발송 대기 · 0</div>
+</section>
+
+<!-- ⑥ 산출물 검수 -->
+<section class="scr" id="qa">
+<div class="top"><div><h1>산출물 검수</h1><div class="desc">고객에게 나가기 전 마지막 확인 · 실명 · 회사명 · 미공개 정보를 점검해요</div></div></div>
+<div class="tabs"><a class="on">검수 대기<span>3</span></a><a>수정 요청<span>1</span></a><a>승인 완료<span>42</span></a></div>
+<div class="box"><table class="tbl"><thead><tr><th>산출물</th><th>프로젝트</th><th>자동 점검</th><th>공개 설정</th><th></th></tr></thead><tbody>
+<tr><td><span class="pill gy">노트</span> <b>EX-0088 인터뷰 요약</b><div class="mu">12/03 · 61분</div></td><td class="mu">2차전지 장비 경쟁 분석</td><td><span class="pill r">회사명 2곳 노출</span></td><td><span class="pill gy">비공개 · 프로 플랜</span></td><td style="text-align:right"><button class="btn sm">열어 보기</button> <button class="btn sm p">승인</button></td></tr>
+<tr><td><span class="pill gy">데이터 시트</span> <b>국가별 펌프 단가표</b><div class="mu">FU-1207 회신</div></td><td class="mu">해수담수화 시장 조사</td><td><span class="pill gn">통과</span></td><td><span class="pill gy">비공개 · 프로 플랜</span></td><td style="text-align:right"><button class="btn sm">열어 보기</button> <button class="btn sm p">승인</button></td></tr>
+<tr><td><span class="pill gy">노트</span> <b>EX-0031 인터뷰 요약</b><div class="mu">11/28 · 55분</div></td><td class="mu">펫푸드 시장 조사</td><td><span class="pill o">수치 확인 필요 1</span></td><td><span class="pill b">공개 예정 · 2/26</span></td><td style="text-align:right"><button class="btn sm">열어 보기</button> <button class="btn sm p">승인</button></td></tr>
+</tbody></table></div>
+</section>
+</main></div>
+<div class="tag">시안 · 실제 V14에는 아직 반영 전이에요</div>
+<script>
+document.addEventListener('click',e=>{const t=e.target.closest('[data-s]');if(!t)return;const s=t.dataset.s;
+document.querySelectorAll('.scr').forEach(x=>x.classList.toggle('on',x.id===s));
+document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+const m={room:'list',ang:'list'}[s]||s;document.querySelectorAll('.sub a').forEach(x=>x.classList.toggle('on',x.dataset.s===m));scrollTo(0,0)});
+const h=location.hash.slice(1);if(h){const b=document.querySelector('.bar [data-s="'+h+'"]');b&&b.click()}
+</script>
+</body></html>
