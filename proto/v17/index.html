@@ -8663,6 +8663,12 @@ v16Reports = function () {
   (sel ? `<div class="v9row v9sp" style="margin:0 0 10px"><b style="font-size:16px">${esc(sel.name)}</b><a class="xs" style="color:#1e46b8" href="#/admin/projects/${sel.id}?tab=note">프로젝트 화면에서 보기 →</a></div>${v16Block(sel)}` : `<div class="v16emp">프로젝트의 [열기]를 누르면 여기서 노트와 리포트를 검토 · 공개해요</div>`);
 };
 
+// ═════════════ V17-e · 프로젝트 상세 '한눈에': 막대 그래프 · 인터뷰 n/m 완료 삭제 ═════════════
+const _v17Top = v9ProjTop;
+v9ProjTop = function (id) {
+  return _v17Top(id).replace(/<div class="v9prog"><span style="width:[^"]*"><\/span><\/div>/, "").replace(/(<div class="v9s">)인터뷰 \d+\/\d+ 완료 · /, "$1");
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
