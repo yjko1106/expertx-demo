@@ -8733,7 +8733,7 @@ function v17prjInfo(p) {
   else if (R.r >= 0.8) { sig = "wn"; why = `크레딧 ${Math.round(R.r * 100)}% 사용`; }
   return { p, R, ph, phl, nx, sig, why, dd, nEx, done };
 }
-const V17_SG = { ok: "순항", wn: "주의", rk: "손봐야 함", dn: "종료" };
+const V17_SG = { ok: "순항", wn: "주의", rk: "조치 필요", dn: "종료" };
 v9Projects = function (q) {
   const tab = q.get("t") === "done" ? "done" : "act"; const f = q.get("f") || ""; const o = q.get("o") || "pri"; const sq = (q.get("s") || "").trim();
   const act = PRJ.filter((p) => p.status === "active"), rest = PRJ.filter((p) => p.status !== "active");
@@ -8755,12 +8755,12 @@ v9Projects = function (q) {
   else if (o === "org") list = v7uniq(rows.map((x) => x.p.org)).sort().map((org) => `<div class="grp">${esc(org)} <span>${rows.filter((x) => x.p.org === org).length}</span></div>` + rows.filter((x) => x.p.org === org).map(row).join("")).join("");
   else list = (tab === "act" ? ["rk", "wn", "ok"] : ["dn"]).map((k) => { const L = rows.filter((x) => x.sig === k).sort((a, b) => (a.dd ?? 999) - (b.dd ?? 999)); return L.length ? `<div class="grp">${sg(k)}<span>${L.length}</span></div>` + L.map(row).join("") : ""; }).join("");
   const nR = A.filter((x) => x.sig === "rk").length, nW = A.filter((x) => x.sig === "wn").length;
-  return `<div class="v17p"><div class="hd"><div><h1>${tab === "act" ? "전체 프로젝트" : "끝난 프로젝트"}</h1><p>${tab === "act" ? "손봐야 할 프로젝트가 위에 와요 · 줄을 누르면 프로젝트 안으로 들어가요" : `<a href="#/admin/projects" style="color:#1e46b8">‹ 진행 중 프로젝트로</a>`}</p></div><button class="v9btn p" onclick="v14newPrj()">+ 새 프로젝트</button></div>
+  return `<div class="v17p"><div class="hd"><div><h1>${tab === "act" ? "전체 프로젝트" : "끝난 프로젝트"}</h1><p>${tab === "act" ? "조치가 필요한 프로젝트가 위에 와요 · 줄을 누르면 프로젝트 안으로 들어가요" : `<a href="#/admin/projects" style="color:#1e46b8">‹ 진행 중 프로젝트로</a>`}</p></div><button class="v9btn p" onclick="v14newPrj()">+ 새 프로젝트</button></div>
   ${tab === "act" ? `<div class="sum"><a class="${!f ? "on" : ""}" href="${lnk("f", "")}"><span>진행 중</span><b>${act.length}</b><small onclick="event.preventDefault();event.stopPropagation();go('/admin/projects?t=done')" style="cursor:pointer">끝난 프로젝트 ${rest.length} ›</small></a>
-  <a class="${f === "rk" ? "on" : ""}" href="${lnk("f", f === "rk" ? "" : "rk")}"><span>${sg("rk", "지금 손봐야 함")}</span><b style="color:#b42318">${nR}</b><small>마감 3주 이내 · 지금 처리할 일</small></a>
+  <a class="${f === "rk" ? "on" : ""}" href="${lnk("f", f === "rk" ? "" : "rk")}"><span>${sg("rk", "조치 필요")}</span><b style="color:#b42318">${nR}</b><small>마감 3주 이내 · 지금 처리할 일</small></a>
   <a class="${f === "wn" ? "on" : ""}" href="${lnk("f", f === "wn" ? "" : "wn")}"><span>${sg("wn", "주의")}</span><b style="color:#b25a0b">${nW}</b><small>승인 대기 · 섭외 부족 · 크레딧</small></a>
   <a href="#/admin/calendar"><span>이번 주 미팅</span><b>${week.length}건</b><small>인터뷰 ${week.filter((e) => e.ty === "int").length} · 현장 ${week.filter((e) => e.ty === "adv").length}</small></a></div>` : ""}
-  <div class="tool"><div class="seg">${[["pri", "손볼 순서"], ["due", "마감 순서"], ["org", "고객사별"]].map(([k, l]) => `<a class="${o === k ? "on" : ""}" href="${lnk("o", k === "pri" ? "" : k)}">${l}</a>`).join("")}</div>
+  <div class="tool"><div class="seg">${[["pri", "우선순위순"], ["due", "마감일순"], ["org", "고객사별"]].map(([k, l]) => `<a class="${o === k ? "on" : ""}" href="${lnk("o", k === "pri" ? "" : k)}">${l}</a>`).join("")}</div>
   <input class="srch" placeholder="🔍 프로젝트 · 고객사 · 담당자 검색" value="${esc(sq)}" onchange="go('${lnk("s", "").slice(1)}'+(this.value?('${lnk("s", "").includes("?") ? "&" : "?"}s='+encodeURIComponent(this.value)):''))"></div>
   ${list || `<div class="emp">조건에 맞는 프로젝트가 없어요</div>`}</div>`;
 };
@@ -8771,6 +8771,26 @@ shellAdmin = function (path, body) {
   const h = _v17shG(path, body);
   return path === "/admin/projects" ? h.replace(/<div class="v12views"><a class="on" href="#\/admin\/projects">▤ 목록<\/a><\/div>/, "") : h;
 };
+
+// ═════════════ V17-h · 정산: 단계 상자(1 금액 확정 · 2 승인 · 3 지급 등) → '지금 할 일' 한 줄 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v17nx{display:flex;align-items:center;gap:8px;margin:12px 0 4px;font-size:13px;color:#4e5968;flex-wrap:wrap}
+.v17nx .k{font-size:11.5px;font-weight:700;color:#1e46b8;background:#eef3ff;border-radius:6px;padding:2px 8px}
+.v17nx b{color:#191f28}.v17nx .ok{color:#1c7a43;font-weight:700}
+`; document.head.appendChild(st); })();
+const _v17Set = v9Settle;
+v9Settle = function () {
+  return _v17Set.apply(this, arguments)
+    .replace("해야 할 단계만 순서대로 보여 드려요.", "지금 할 일만 보여 드려요.")
+    .replace(/<div class="v9steps">((?:<div class="[^"]*"><b>[^<]*<\/b>[^<]*<\/div>)+)<\/div>/g, (m, inner) => {
+      const S = [...inner.matchAll(/<div class="([^"]*)"><b>([^<]*)<\/b>([^<]*)<\/div>/g)].map((x) => ({ c: x[1], t: x[2].replace(/^(✓ |\d+ )/, ""), s: x[3] }));
+      const i = S.findIndex((x) => x.c === "n"); if (i < 0) return `<div class="v17nx"><span class="ok">✓ 이번 달 처리 완료</span></div>`;
+      const nx = S[i + 1];
+      return `<div class="v17nx"><span class="k">지금 할 일</span><b>${S[i].t}</b><span>· ${S[i].s}</span>${nx ? `<span style="color:#8b95a1">· 다음: ${nx.t} (${nx.s})</span>` : ""}</div>`;
+    });
+};
+const _v17SetW = v9Settle;
+v9Settle = function () { return _v17SetW.apply(this, arguments).replace('<div class="v9s">전문가에게 줄 돈</div>', '<div class="v9s">전문가 지급 예정액</div>').replace('<div class="v9s">고객에게 받을 돈</div>', '<div class="v9s">고객 청구 · 미수금</div>'); };
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
