@@ -9040,6 +9040,70 @@ function aHomepage() {
 const _v18R10 = v10Route;
 v10Route = function (path, seg, q) { if (path === "/admin/homepage") return aHomepage(); return _v18R10(path, seg, q); };
 
+// ═════════════ V18-b · 인터뷰 노트: 시사점 승인 + 옆에 AI 리포트 초안(수정 · 승인 · 보류) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v18nt{grid-template-columns:minmax(0,1fr) 380px!important}
+.v18nt>.v16ls{grid-column:1/-1;display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.v18nt>.v16ls a{margin:0!important}
+.v18nt .v16imp .v16act{margin-top:12px;padding-top:12px;border-top:1px dashed #dfe3e8}
+.v18rp{position:sticky;top:12px;background:#fff;border:1px solid #c9d6f5;border-top:3px solid #1e46b8;border-radius:14px;padding:14px 16px;font-size:13px;min-width:0}
+.v18rp .hd{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:8px}
+.v18rp .ai{font-size:11px;font-weight:800;color:#fff;background:#1e46b8;border-radius:5px;padding:2px 7px}
+.v18rp h4{margin:2px 0 2px;font-size:15.5px;font-weight:800;letter-spacing:-.3px;line-height:1.35}
+.v18rp .mt{font-size:12px;color:#8b95a1}
+.v18rp .src{display:flex;flex-direction:column;gap:5px;margin:10px 0}
+.v18rp .src a{display:flex;align-items:center;gap:6px;border:1px solid #eceef1;border-radius:8px;padding:6px 9px;font-size:12.5px;cursor:pointer;color:#333d4b}
+.v18rp .src a.on{border-color:#1e46b8;background:#f4f7ff}.v18rp .src a b{font-size:11px;color:#fff;background:#1e46b8;border-radius:4px;padding:1px 5px}.v18rp .src a span{margin-left:auto;color:#8b95a1;font-size:11.5px}
+.v18rp .k{font-size:12px;font-weight:700;color:#6b7684;margin:12px 0 6px}
+.v18rp .sm{background:#f4f7ff;border-left:3px solid #1e46b8;border-radius:8px;padding:10px 12px;line-height:1.65;color:#333d4b}
+.v18rp .f{padding:9px 0;border-bottom:1px solid #f2f4f6;display:grid;grid-template-columns:22px minmax(0,1fr);gap:4px 8px}
+.v18rp .f i{font-style:normal;width:20px;height:20px;border-radius:50%;background:#191f28;color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.v18rp .f b{font-size:13.5px;line-height:1.4}.v18rp .f p{grid-column:2;margin:0;font-size:12.5px;color:#4e5968;line-height:1.6}
+.v18rp .f .e{grid-column:2;display:flex;gap:4px;flex-wrap:wrap;font-size:11.5px;color:#8b95a1;align-items:center}
+.v18rp ul{margin:0;padding-left:17px;line-height:1.75;color:#333d4b}
+.v18rp .v16act{margin-top:14px;flex-wrap:wrap}
+.v18rp .emp{color:#6b7684;line-height:1.6;background:#f7f8fa;border-radius:10px;padding:12px}
+.v18rp .emp button{margin-top:10px;width:100%;height:38px;border-radius:9px;border:0;background:#1e46b8;color:#fff;font-weight:700;cursor:pointer}
+.v18rp .emp button:disabled{background:#c5cad3;cursor:default}
+@media(max-width:1100px){.v18nt{grid-template-columns:1fr!important}.v18rp{position:static}}
+`; document.head.appendChild(st); })();
+
+function v18RepPanel(p) {
+  const s = v16s(); const pid = p.id; const T = v17Stat(p); const D = T.D; const N = D.notes; const b = T.b; const rk = `${pid}:rep`; const rOk = b && T.rs === "ok";
+  const name = (n) => { const g = ENGS().find((x) => x.pid === pid && x.alias === n.alias); const e = g && exOf(g.eid); return e ? e.name : n.alias; };
+  const selId = (N.find((n) => n.id === s.sel[pid]) || N.find((n) => !n.proc) || N[0]).id;
+  if (!b) {
+    const okN = N.filter((n) => v17nst(pid, n) === "ok").length;
+    return `<div class="v18rp"><div class="hd"><span class="ai">AI 초안</span><span class="mt">리포트 초안</span></div>
+    <div class="emp">아직 리포트 초안이 없어요.<br>승인한 노트 <b>${okN}건</b>${T.dr ? ` · 검토 전 노트 ${T.dr}건` : ""}${T.proc ? ` · AI 정리 중 ${T.proc}건` : ""}
+    <button ${okN && D.rep ? "" : "disabled"} onclick="v17Bundle(${pid})">AI로 리포트 초안 만들기 · 노트 ${okN}건</button>
+    <div class="xs muted" style="margin-top:6px">${D.rep ? "노트를 골라서 묶으려면 '리포트 만들기' 탭에서 골라요" : "노트가 더 모이면 리포트를 만들 수 있어요"}</div></div></div>`;
+  }
+  const R = D.rep; const NS = N.filter((n) => b.includes(n.id));
+  const finds = R.finds.map(([t, d, ev]) => [t, d, ev.filter(([n]) => b.includes(n))]).filter((f) => f[2].length);
+  return `<div class="v18rp"><div class="hd"><span class="ai">AI 초안</span>${rOk ? `<span class="v16st ok">고객 공개됨</span>` : v16stB(T.rs)}</div>
+  <h4>${esc(R.title)}</h4><div class="mt">리서치 리포트 초안 · 인터뷰 ${NS.length}건 묶음</div>
+  <div class="src">${NS.map((n) => `<a class="${n.id === selId ? "on" : ""}" onclick="v16Set(${pid},'sel','${n.id}')"><b>${n.id}</b>${n.pv} · ${esc(name(n))}<span>${n.at.split(" · ")[0]}</span></a>`).join("")}</div>
+  <div class="k">요약</div><div class="sm" data-v16ed="${rk}" ${v16ed(rk)}>${s.txt[rk] ?? v16md(R.sum)}</div>
+  <div class="k">핵심 발견 ${finds.length}</div>${finds.map(([t, d, ev], i) => `<div class="f"><i>${i + 1}</i><b>${esc(t)}</b><p>${v16md(d)}</p><div class="e">근거 ${ev.map(([n, q]) => `<span class="v16ev" onclick="v16Set(${pid},'sel','${n}')">${n} ${N.find((x) => x.id === n)?.pv || ""} ${q}</span>`).join("")}</div></div>`).join("")}
+  <div class="k">다음 단계</div><ul>${R.next.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+  ${rOk ? `<div class="v16act"><span>고객에게 공개됐어요</span><button onclick="v16St('${rk}','dr')" style="border:0;color:#8b95a1">공개 취소</button></div>`
+    : `<div class="v16act"><button onclick="v16Edit('${rk}')">${s.ed === rk ? "저장" : "수정"}</button><button class="p" onclick="v16St('${rk}','ok')">승인</button><button onclick="v16St('${rk}','hd')">보류</button><span>승인하면 고객에게 공개돼요</span></div>`}</div>`;
+}
+
+const _v18Blk = v16Block;
+v16Block = function (p) {
+  const s = v16s(); const D = V16_NR[p.id]; const had = s.v[p.id];
+  if (D && had === undefined) s.v[p.id] = "note";
+  let h; try { h = _v18Blk(p); } finally { if (had === undefined) delete s.v[p.id]; }
+  if (!D || !h.includes('<div class="v16nt">') || !h.endsWith("</div></div>")) return h;
+  h = h.replace(/(<div class="v16imp">[\s\S]*?<\/ol>)<\/div>\s*(<div class="v16act">[\s\S]*?<\/span><\/div>)/, "$1$2</div>");
+  h = h.replace('<div class="v16nt">', '<div class="v16nt v18nt">');
+  return h.slice(0, -12) + v18RepPanel(p) + "</div></div>";
+};
+const _v18Rps = v16Reports;
+v16Reports = function () { if (S.v16rp === undefined) S.v16rp = 1; return _v18Rps(); };
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
