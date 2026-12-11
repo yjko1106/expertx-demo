@@ -8817,6 +8817,42 @@ const V17_WORDS = [
 const _v17shW = shellAdmin;
 shellAdmin = function (path, body) { let h = _v17shW(path, body); if (typeof h === "string") V17_WORDS.forEach(([a, b]) => { h = h.split(a).join(b); }); return h; };
 
+// ═════════════ V17-j · 전문가 Pool: 반복 정보 정리 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v12pool .v17two b{display:block;font-weight:600;font-size:13px;color:#191f28}.v12pool .v17two span{display:block;font-size:12px;color:#8b95a1;margin-top:2px}
+.v12pool .v17two .v9pill{display:inline-block;margin-top:3px}
+.v12pool td.v17num{text-align:left!important;white-space:nowrap}.v12pool thead th{white-space:nowrap}
+`; document.head.appendChild(st); })();
+const _v17PoolJ = v12Pool;
+v12Pool = function () {
+  let h = _v17PoolJ.apply(this, arguments);
+  // 설명 한 줄로
+  h = h.replace(/(<p class="v9p" style="margin-bottom:0">)(\d+)명 · 활동 지표로[^<]*(<\/p>)/, "$1$2명 · 위 숫자를 누르면 그 활동 상태만 보여요 · 머리글을 누르면 정렬돼요$3");
+  // '활동' 필터는 위 숫자 칸과 같은 기능 → 삭제
+  h = h.replace(/<details><summary[^>]*>활동 ▾<\/summary>[\s\S]*?<\/details>/, "");
+  // 머리글: 12칸 → 8칸
+  h = h.replace(/<thead><tr>([\s\S]*?)<\/tr><\/thead>/, (m, inner) => {
+    const TH = {}; [...inner.matchAll(/<th class="so[^"]*"[^>]*>([^<]*)[\s\S]*?<\/th>/g)].forEach((x) => { TH[x[1].trim().replace(/ ▼| ▲/, "")] = x[0]; });
+    const re = (k, l) => (TH[k] ? TH[k].replace(/>([^<]*?)( ▼| ▲)?(<span|<\/th>)/, (mm, a, b, c) => `>${l}${b || " "}${c}`) : `<th>${l}</th>`);
+    return `<thead><tr>${re("이름", "이름")}${re("경력", "경력")}${re("산업", "산업 · 직무")}${re("등급", "등급 · 상태")}${re("활동 지표", "활동")}${re("최근 활동", "최근 활동")}${re("90일 참여", "참여(90일) · 응답")}${re("자문", "자문 · 평점")}<th></th></tr></thead>`;
+  });
+  // 행: 같은 내용 합치기
+  h = h.replace(/<tr class="click"([^>]*)>([\s\S]*?)<\/tr>/g, (m, attr, inner) => {
+    const C = [...inner.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/g)]; if (C.length < 12) return m;
+    const K = ["이름", "경력", "산업", "직무", "등급", "상태", "활동 지표", "최근 활동", "90일 참여", "응답률", "자문", "평점"]; const T = {}; K.forEach((k, i) => { T[k] = C[i][1]; });
+    const tail = C[12] ? C[12][0] : "<td></td>";
+    const last = String(T["최근 활동"] || "").replace(/^([^<]*)<div class="xs muted">([^<]*)<\/div>/, (mm, d, ago) => `<b title="${d}">${ago}</b><span>${d}</span>`);
+    return `<tr class="click"${attr}><td data-l="이름">${T["이름"]}</td><td class="small" data-l="경력">${T["경력"]}</td>
+    <td class="v17two" data-l="산업 · 직무"><b>${T["산업"]}</b><span>${T["직무"]}</span></td>
+    <td class="v17two" data-l="등급 · 상태"><b>${T["등급"]}</b>${T["상태"]}</td>
+    <td data-l="활동">${String(T["활동 지표"] || "").replace(/<span class="v12bar">[\s\S]*?<\/span>/, "").replace(/요청 응답률 \d+%/g, "응답률 낮음")}</td>
+    <td class="v17two" data-l="최근 활동">${last}</td>
+    <td class="v17two v17num" data-l="90일 참여 · 응답률"><b>${T["90일 참여"]}건</b><span>응답률 ${T["응답률"]}</span></td>
+    <td class="v17two v17num" data-l="자문 · 평점"><b>${T["자문"]}건</b><span>★ ${T["평점"]}</span></td>${tail}</tr>`;
+  });
+  return h;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
