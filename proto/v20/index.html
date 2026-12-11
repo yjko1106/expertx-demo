@@ -9623,6 +9623,33 @@ aProjectTabs = function (id, q) {
   return h.slice(0, i) + `<details class="v20dt" ${S.v20dt ? "open" : ""} ontoggle="S.v20dt=this.open"><summary>진행 상세 — 배정 전문가 전체${n ? `<span>${n}명 · 진행 단계 · 일정 · 크레딧</span>` : ""}</summary>${tbl}</details>` + h.slice(j);
 };
 
+// ═════════════ V20-b · 지식·데이터 관리: 위 탭 → 왼쪽 하위 메뉴 · 녹음 전사 정리 ═════════════
+(() => {
+  const kb = V10_NAV.find((x) => x.k === "kb"); if (kb) kb.subs = V18_KBT.map(([h, l]) => [h, l, []]);
+  V18_KBT.forEach(([t]) => { delete V10_EXTRA[t]; }); V18_KBT.length = 0;
+  const st = document.createElement("style"); st.textContent = `
+.between:has(>div>.v20tr){display:block!important}.v20tr{width:100%;box-sizing:border-box;border-color:#eceef1!important;margin-top:14px}
+.v20tr table{width:100%}
+.v20dl{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:600;color:#1e46b8;background:#eef3ff;border:1px solid #c9d6f5;border-radius:7px;padding:3px 8px;cursor:pointer;white-space:nowrap}
+.v20dl:hover{background:#1e46b8;color:#fff}`; document.head.appendChild(st);
+})();
+const V20_DL = [["녹음", "mp3"], ["전사", "txt"], ["요약", "docx"]];
+const _v20Trs = v5TrsPanel;
+v5TrsPanel = function () {
+  const h = _v20Trs.apply(this, arguments); const T = document.createElement("template"); T.innerHTML = h;
+  const card = T.content.firstElementChild; if (card) { card.classList.add("v20tr"); card.style.borderColor = ""; }
+  T.content.querySelectorAll("tbody tr").forEach((tr) => {
+    const td = tr.querySelectorAll("td"); const nm = (td[0]?.querySelector("b")?.textContent || "interview").replace(/\s+/g, "_") + "_" + (td[0]?.textContent.match(/전문가 [A-Z]/) || ["전문가"])[0].replace(" ", "");
+    V20_DL.forEach(([l, ext], i) => { const c = td[i + 1]; if (c && c.querySelector(".chip.c-ok")) c.innerHTML = `<button class="v20dl" onclick="toast('${nm}_${l}.${ext} 내려받기 (데모)')" title="${l} 파일 내려받기">⬇ ${ext.toUpperCase()}</button>`; });
+  });
+  return T.innerHTML;
+};
+const _v20shK = shellAdmin;
+shellAdmin = function (path, body) {
+  if (path === "/admin/transcribe" && typeof body === "string") body = body.replace(/<span class="chip c-ok">● 네이버 CLOVA 연결됨 \(데모\)<\/span>/, "");
+  return _v20shK(path, body);
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
