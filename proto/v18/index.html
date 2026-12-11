@@ -9193,6 +9193,10 @@ aProjectTabs = function (id, q) {
   return h.slice(0, i) + v18SvcCards(p) + h.slice(i);
 };
 
+
+// ═════════════ V18-f · 관리자 홈: '지금 1순위' 카드 삭제 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = ".adm .v14hm .h-one{display:none!important}"; document.head.appendChild(st); })();
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
