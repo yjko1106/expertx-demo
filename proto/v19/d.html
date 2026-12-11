@@ -1,0 +1,1397 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Expert X</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5/400.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5/500.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-kr@5/700.css"><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/montserrat@5/800.css">
+<style>
+:root{--navy:#1E46B8;--navy2:#163587;--ink:#16181D;--ink2:#3A3F4A;--sub:#5B6170;--line:#E3E6EB;--line2:#CDD2DA;--bg:#F5F6F8;--white:#fff;--soft:#F3F6FD;--tint:#DCE4F8;--ok:#1C7A43;--okS:#E7F5EC;--warn:#9A4A0B;--warnS:#FFF6EC;--red:#B42318}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans KR",system-ui,"Malgun Gothic",sans-serif;font-size:16px;color:var(--ink);background:var(--bg);line-height:1.5}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.top{background:var(--white);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.top-in{max-width:1400px;margin:0 auto;padding:16px 24px;display:flex;align-items:center;gap:24px}
+.brand{font-family:Montserrat,"Arial Black",sans-serif;font-weight:800;font-size:20px;color:var(--ink);width:140px;letter-spacing:-.3px}.brand i{font-style:normal;color:var(--navy)}
+.opts{display:flex;gap:8px}
+.opt{width:140px;height:44px;border:1px solid var(--line);border-radius:8px;font-weight:600;color:var(--sub);background:var(--white)}
+.opt.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.plan{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:14px;color:var(--sub)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{width:88px;height:36px;font-size:14px}
+.seg button.on{background:var(--ink);color:#fff}
+.desc{max-width:1400px;margin:0 auto;padding:16px 24px 0;color:var(--sub);font-size:15px}
+.desc b{color:var(--navy)}
+.frame{max-width:1400px;margin:16px auto 40px;padding:0 24px}
+.app{background:var(--white);border:1px solid var(--line);border-radius:12px;box-shadow:0 1px 2px rgba(22,24,29,.04);min-height:640px;overflow:hidden;display:flex}
+.main{flex:1;padding:32px;min-width:0}
+.crumb{font-size:14px;color:var(--sub);margin-bottom:8px;display:flex;gap:6px;align-items:center}
+.crumb button{color:var(--navy);font-size:14px}
+h1{font-size:24px;font-weight:700;margin-bottom:24px}
+h2{font-size:18px;font-weight:700;margin:32px 0 12px}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{height:128px;border:1px solid var(--line);border-radius:12px;padding:20px;display:flex;flex-direction:column;justify-content:space-between;background:var(--white);text-align:left;transition:border-color .15s}
+.card:hover{border-color:var(--navy);background:var(--soft)}
+.card .t{font-weight:700;font-size:17px}
+.card .m{font-size:14px;color:var(--sub)}
+.row{height:64px;border-bottom:1px solid var(--line);display:grid;align-items:center;gap:16px;padding:0 8px}
+.row:first-child{border-top:1px solid var(--line)}
+.row .s{font-size:14px;color:var(--sub)}
+.btn{width:128px;height:44px;border-radius:8px;background:var(--navy);color:#fff;font-weight:500;font-size:15px;border:1px solid var(--navy)}.btn:hover{background:var(--navy2)}
+.btn.ghost{background:var(--white);color:var(--ink2);border:1px solid var(--line2)}.btn.ghost:hover{border-color:var(--navy);color:var(--navy);background:#fff}
+.btn.gray{background:#EEF0F3;color:#9AA1AE;border-color:#EEF0F3;cursor:default}.btn.gray:hover{background:#EEF0F3}
+.btn.big{width:240px;height:56px;font-size:17px}
+.badge{display:inline-flex;align-items:center;justify-content:center;width:72px;height:28px;border-radius:999px;font-size:13px;font-weight:500}
+.b-up{background:var(--soft);color:var(--navy)}
+.b-pr{background:var(--warnS);color:var(--warn)}
+.b-ok{background:var(--okS);color:var(--ok)}
+.tabs{display:flex;border-bottom:1px solid var(--line);margin-top:32px}
+.tab{width:128px;height:48px;font-weight:600;color:var(--sub);border-bottom:3px solid transparent}
+.tab.on{color:var(--navy);border-color:var(--navy)}
+.empty{height:128px;display:flex;align-items:center;justify-content:center;color:var(--sub);border:1px dashed var(--line);border-radius:12px;margin-top:16px}
+.side{width:236px;padding:24px 14px;background:var(--ink)}
+.nav{width:208px;height:48px;border-radius:8px;text-align:left;padding:0 16px;font-weight:500;color:#AEB4C0;display:flex;justify-content:space-between;align-items:center}
+.nav:hover{background:#262A33;color:#fff}.nav.on{background:var(--navy);color:#fff}
+.nav .n{font-size:13px;opacity:.8}
+select{font:inherit;height:44px;width:260px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:#fff}
+.box{border:1px solid var(--line);border-radius:12px;padding:24px}
+.next{height:96px;border-radius:12px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;margin-bottom:32px}
+.next .k{font-size:14px;opacity:.8}.next .v{font-size:19px;font-weight:700}
+.next .btn{background:#fff;color:var(--navy)}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.step{height:44px;border-radius:8px;border:1px solid var(--line);font-size:14px;font-weight:600;color:#A6ADBA;background:#FAFBFD}
+.step.ok{border-color:var(--tint);color:var(--navy);background:var(--soft)}
+.step.ok:hover{border-color:var(--navy)}
+.step.wait{color:var(--warn);border-color:#F3DFC6;background:var(--warnS)}
+.ivrow{border:1px solid var(--line);border-radius:12px;padding:20px 24px;margin-bottom:16px;display:grid;grid-template-columns:280px 1fr;gap:24px;align-items:center;height:120px}
+/* meeting */
+.meet{display:flex;flex:1;background:var(--ink);color:#fff;height:calc(100vh - 150px);min-height:640px}
+.stage{flex:1;display:flex;flex-direction:column;padding:24px}
+.mtop{display:flex;justify-content:space-between;font-size:15px;opacity:.9;margin-bottom:16px}
+.rec{color:#FF6B6B;font-weight:700}
+.vids{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.vid{border-radius:12px;background:#262A33;display:flex;align-items:center;justify-content:center;position:relative;font-size:18px}
+.vid .nm{position:absolute;left:16px;bottom:12px;font-size:14px;opacity:.85}
+.vid .av{width:96px;height:96px;border-radius:48px;background:#3A3F4A;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700}
+.vid.share{grid-column:1/3;background:#F4F6FA;color:var(--ink)}
+.ctrl{display:flex;justify-content:center;gap:12px;margin-top:20px}
+.cb{width:112px;height:56px;border-radius:12px;background:#2E333D;color:#fff;font-size:14px;font-weight:600}
+.cb.off{background:#4A2226;color:#FFB4B4}
+.cb.on2{background:var(--navy)}
+.cb.end{background:var(--red)}
+.qs{width:460px;background:#fff;color:var(--ink);padding:20px 20px 0;display:flex;flex-direction:column;min-height:0}.qs.wide{width:55%}
+.qs h3{font-size:17px;margin-bottom:4px}
+.q{display:grid;grid-template-columns:28px 1fr;gap:10px;padding:14px 0;border-bottom:1px solid var(--line);font-size:15px;cursor:pointer;text-align:left;width:100%}
+.ck{width:24px;height:24px;border-radius:6px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:14px;color:#fff}
+.q.done .ck{background:var(--navy);border-color:var(--navy)}
+.q.done .qt{color:#9AA1AE;text-decoration:line-through}
+/* docs */
+.doc{max-width:820px}
+.player{height:72px;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:56px 1fr 80px;gap:16px;align-items:center;padding:0 16px}
+.play{width:44px;height:44px;border-radius:22px;background:var(--navy);color:#fff;font-size:16px}
+.bar{height:6px;background:#E5E9F1;border-radius:3px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;width:30%;background:var(--navy);border-radius:3px}
+.line{display:grid;grid-template-columns:96px 1fr;gap:16px;padding:12px 0;border-bottom:1px solid #EEF0F5;font-size:15px}
+.line .w{font-weight:700;color:var(--navy)}
+.line .w.c{color:var(--sub)}
+.sum h4{font-size:16px;color:var(--navy);margin:24px 0 8px}
+.sum li{margin:6px 0 6px 20px;font-size:15px}
+.hm{background:var(--soft);border:1px solid var(--tint);border-radius:12px;padding:20px 24px;font-weight:700;color:var(--navy);font-size:17px}
+.dl{display:flex;gap:8px;margin:16px 0 24px}
+.pick{display:grid;grid-template-columns:28px 1fr 120px;gap:12px;align-items:center;height:56px;border-bottom:1px solid var(--line);text-align:left;width:100%;padding:0 8px}
+.lock{height:200px;border:1px solid var(--line);border-radius:12px;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.lock .t{font-weight:700;font-size:18px}
+.lock .m{color:var(--sub);font-size:15px}
+.toast{position:fixed;left:50%;bottom:32px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:14px 24px;border-radius:12px;font-size:15px;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+.cmp{width:100%;border-collapse:collapse;font-size:15px}
+.cmp th,.cmp td{border:1px solid var(--line);padding:16px;text-align:left;vertical-align:top;width:20%}
+.cmp th{background:var(--ink);color:#fff;font-weight:500}
+.cmp td:first-child{font-weight:700;background:#FAFBFD}
+.link{height:56px;border:1px solid var(--line);border-radius:12px;display:flex;align-items:center;padding:0 16px;color:var(--sub);font-size:15px;width:480px;margin:12px 0 24px;background:#FAFBFD}
+.room{display:grid;grid-template-columns:320px 1fr;gap:24px;align-items:start}
+.list{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.li{width:100%;height:72px;display:grid;grid-template-columns:1fr 72px;align-items:center;gap:8px;padding:0 16px;border-bottom:1px solid var(--line);text-align:left;background:#fff}
+.li:last-child{border-bottom:0}
+.li:hover{background:var(--soft)}
+.li.on{background:var(--soft);box-shadow:inset 0 0 0 2px var(--navy)}
+.li .t{font-weight:500;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.li .m{font-size:13px;color:var(--sub)}
+.li.fx{grid-template-columns:1fr;font-weight:700;color:var(--navy)}
+.lh{font-size:13px;color:var(--sub);font-weight:500;padding:16px 4px 8px}
+.pane{border:1px solid var(--line);border-radius:12px;padding:28px;min-height:560px}
+.mat{display:grid;grid-template-columns:1fr 112px 112px 112px;gap:8px;align-items:center;height:64px;border-bottom:1px solid var(--line)}
+.mat .btn{width:112px}
+.pnext{font-size:13px;color:var(--navy);font-weight:500}
+.srch{display:flex;gap:8px;margin-bottom:28px}
+.srch input{flex:1;height:52px;border:1px solid var(--line2);border-radius:12px;padding:0 18px;font:inherit;font-size:16px}
+.srch input:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.srch .btn{height:52px}
+.qk{display:flex;gap:8px;margin:-16px 0 28px;align-items:center;font-size:14px;color:var(--sub)}
+.qk button{width:88px;height:32px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:14px}
+.gh{width:100%;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 16px;background:var(--bg);border-bottom:1px solid var(--line);font-size:14px;font-weight:700;color:var(--ink2);text-align:left}
+.res{display:grid;grid-template-columns:1fr 128px;gap:16px;align-items:center;height:88px;border-bottom:1px solid var(--line)}
+.res .p{font-size:13px;color:var(--sub)}
+.res .x{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+mark{background:#FFF1B8;color:inherit;padding:0 1px}
+
+.bk{display:flex;align-items:center;gap:16px;margin-bottom:12px}
+.back{width:96px;height:36px;border:1px solid var(--line2);border-radius:8px;background:#fff;font-size:14px;color:var(--ink2);flex-shrink:0}
+.back:hover{border-color:var(--navy);color:var(--navy)}
+.qtop{display:flex;justify-content:space-between;align-items:center}
+.prog{font-size:13px;color:var(--navy);background:var(--soft);border-radius:999px;padding:2px 10px;margin-left:6px}
+.lnk{color:var(--navy);font-size:14px;font-weight:500}
+.seg2{display:inline-flex;border:1px solid var(--line2);border-radius:8px;overflow:hidden;flex-shrink:0}
+.seg2 button{width:112px;height:40px;font-size:14px;color:var(--ink2)}
+.seg2 button.on{background:var(--ink);color:#fff}
+.tools{display:flex;gap:8px;margin-bottom:8px}
+.tools button{width:96px;height:32px;border:1px solid var(--line2);border-radius:8px;font-size:13px;color:var(--ink2)}
+.qscroll{flex:1;overflow:auto;padding-bottom:24px;min-height:0}
+.scope{font-size:13px;color:var(--sub);background:var(--bg);border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.qg{width:100%;height:44px;display:flex;justify-content:space-between;align-items:center;padding:0 12px;margin-top:12px;background:var(--soft);border-radius:8px;font-weight:700;color:var(--navy);font-size:15px;text-align:left}
+.qgm{font-size:13px;font-weight:500;color:var(--sub)}
+.qi{border-bottom:1px solid var(--line);padding:10px 4px}
+.qh{display:flex;align-items:center;gap:10px}
+.qh .ck{flex-shrink:0;cursor:pointer;color:#fff}
+.qi.done .ck{background:var(--navy);border-color:var(--navy)}
+.qi.done .q2,.qi.done .qb{color:#9AA1AE}
+.qt{flex:1;display:flex;align-items:center;gap:8px;text-align:left;min-height:32px}
+.qn{width:28px;height:24px;border-radius:6px;background:var(--bg);font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
+.q2{font-weight:500;font-size:15px;flex:1}
+.star{color:#E0A100;font-size:14px}
+.qa{color:var(--sub);font-size:12px;width:16px}
+.qb{font-size:15px;line-height:1.65;padding:6px 0 4px 38px;white-space:pre-wrap}
+.qh .ck + .qt + * {}
+.qb .sub{padding-left:16px;color:var(--ink2);font-size:14px}
+.refc{margin-top:8px;width:120px;height:30px;border-radius:999px;background:var(--soft);color:var(--navy);font-size:13px;font-weight:500}
+.rt{margin:12px 0 24px}
+.rth{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:15px}
+.tw{overflow:auto}
+.tb{border-collapse:collapse;width:100%;font-size:14px}
+.tb th{background:var(--ink);color:#fff;font-weight:500;padding:8px 10px;text-align:center;white-space:nowrap}
+.tb td{border:1px solid var(--line);padding:8px 10px;text-align:center;height:38px}
+.tb td.f{text-align:left;font-weight:500;background:#FAFBFD}
+.tb td.ask{background:#FFF6CC;color:#9A7B00;font-weight:700}
+.doc.wide{max-width:none}
+.dh{border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:grid;gap:6px;font-size:15px;margin-bottom:4px}
+.dh span{display:inline-block;width:132px;color:var(--sub);font-size:14px}
+.dl{display:flex;gap:8px;margin:16px 0;align-items:center;flex-wrap:wrap}
+.entry{flex-wrap:wrap;display:flex;justify-content:space-between;align-items:center;gap:24px;border:1px solid var(--tint);background:var(--soft);border-radius:12px;padding:24px}
+.fi{height:44px;width:260px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font:inherit;font-size:15px}
+.sh,.nh{display:grid;background:var(--ink);color:#fff;font-size:14px;font-weight:500;border-radius:8px 8px 0 0;height:40px;align-items:center;padding:0 12px;gap:16px}
+.sh{grid-template-columns:80px 56px 1fr}
+.line3{display:grid;grid-template-columns:80px 56px 1fr;gap:16px;padding:10px 12px;border-bottom:1px solid #EEF0F5;font-size:15px}
+.line3 .w{font-weight:700;color:var(--navy)}.line3 .w.c{color:var(--sub)}
+.line3 .tm{color:var(--sub);font-size:13px;padding-top:2px}
+.line3.hit{background:#FFFBEA}
+.ex{border:1px solid var(--tint);background:var(--soft);border-radius:12px;padding:16px 20px;font-size:15px;line-height:1.7;margin-bottom:20px}
+.ext{font-weight:700;color:var(--navy);margin-bottom:6px}
+.nh{grid-template-columns:110px 28px 140px minmax(0,1fr)}
+.nr{display:grid;grid-template-columns:110px 28px 140px minmax(0,1fr);gap:16px;padding:12px;border-bottom:1px solid var(--line);font-size:15px;line-height:1.65}
+.nr .g{font-weight:700;color:var(--navy)}.nr .nq{font-weight:500}
+.il{display:grid;grid-template-columns:32px minmax(0,1fr) 80px 120px 48px 270px;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-size:14px;padding:0 8px}
+.il.ilh{background:var(--ink);color:#fff;min-height:40px;border-radius:8px 8px 0 0;font-weight:500}
+.il .tp{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--sub);font-size:13px;margin-top:2px}
+.il .ib{display:flex;gap:6px}
+.mini{width:84px;height:32px;border:1px solid var(--line2);border-radius:8px;font-size:13px;color:var(--ink2);background:#fff}
+.mini:hover{border-color:var(--navy);color:var(--navy)}
+.mini.off{color:#B8BDC7;background:#F5F6F8;cursor:default}
+.room{grid-template-columns:300px minmax(0,1fr) !important}.pane{min-width:0}
+.qhd{display:flex;justify-content:space-between;align-items:center;margin:32px 0 12px}
+.bhd{display:flex;align-items:baseline;gap:16px;margin-bottom:20px}
+.bld{display:grid;grid-template-columns:390px minmax(0,1fr);gap:24px;align-items:start}
+.bl{border:1px solid var(--line);border-radius:12px;padding:20px;position:sticky;top:96px}
+.bt{font-weight:700;font-size:15px;margin:4px 0 10px}
+.bt+.m3{margin-bottom:20px}
+.m3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mc{height:96px;border:1px solid var(--line2);border-radius:10px;padding:10px;display:flex;flex-direction:column;justify-content:center;gap:4px;text-align:left;background:#fff}
+.mc b{font-size:14px}.mc span{font-size:12px;color:var(--sub);line-height:1.35}
+.mc.on{border:2px solid var(--navy);background:var(--soft)}
+.ta,.ta2{width:100%;border:1px solid var(--line2);border-radius:10px;padding:12px;font:inherit;font-size:15px;line-height:1.6;resize:vertical}
+.ta:focus,.ta2:focus,.mf input:focus,.bir input:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.sl{font-size:13px;color:var(--sub);font-weight:500;margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{width:auto;padding:0 14px;height:34px;border-radius:999px;border:1px solid var(--line2);font-size:14px;color:var(--ink2);background:#fff}
+.chip.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.chip:hover{border-color:var(--navy)}
+.tp2{width:100%;display:grid;grid-template-columns:24px 1fr;gap:10px;align-items:center;min-height:60px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;margin-bottom:6px;text-align:left;background:#fff;font-size:14px}
+.tp2.on{border:2px solid var(--navy);background:var(--soft)}
+.rd{width:20px;height:20px;border-radius:10px;border:2px solid var(--line2);display:flex;align-items:center;justify-content:center;color:var(--navy);font-size:12px}
+.note{font-size:14px;color:var(--ink2);background:var(--bg);border-radius:10px;padding:14px}
+.br{border:1px solid var(--line);border-radius:12px;padding:20px;position:relative;min-height:600px}
+.brh{display:flex;gap:8px;align-items:center;margin-bottom:16px;position:sticky;top:72px;background:#fff;z-index:2;padding:8px 0}
+.mf{display:grid;grid-template-columns:132px 1fr;align-items:center;gap:12px;margin-bottom:8px}
+.mf label{font-size:14px;color:var(--sub)}
+.mf input,.bir input,.rs{height:40px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:#fff;min-width:0}
+.bg{margin:20px 0 8px;font-weight:700;color:var(--navy);background:var(--soft);border-radius:8px;padding:10px 12px;font-size:15px}
+.bi{border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:8px;display:grid;gap:8px}
+.bir{display:flex;gap:6px;align-items:center}
+.bir .g1{width:150px}.bir .g2{flex:1}.rs{width:128px}
+.ib2{width:36px;height:36px;border:1px solid var(--line2);border-radius:8px;color:var(--sub);flex-shrink:0;background:#fff}
+.ib2.on{color:#E0A100;border-color:#F0D27A;background:#FFF8E1}
+.ib2:hover{border-color:var(--navy)}
+.ta2{font-size:14px;padding:10px}
+.bi .lnk{justify-self:start}
+.badd{display:flex;gap:8px;margin-top:12px}
+.tc{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:16px}
+.tb.ed td,.tb.ed th{outline:none;cursor:text}
+.tb.ed td:focus{box-shadow:inset 0 0 0 2px var(--navy)}
+.tb.ed th:focus{box-shadow:inset 0 0 0 2px #fff}
+.busy{position:absolute;inset:0;background:rgba(255,255,255,.88);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;border-radius:12px;font-size:16px}
+.spin{width:40px;height:40px;border-radius:20px;border:4px solid var(--tint);border-top-color:var(--navy);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.stk{position:sticky;top:64px;background:#fff;z-index:3;margin:-8px -20px 12px;padding:8px 20px 8px;border-bottom:1px solid var(--line)}
+.stk .brh{position:static;margin-bottom:8px;padding:0}
+.tbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.tg{display:flex;gap:4px;align-items:center}
+.tl{font-size:12px;color:var(--sub);margin-right:2px}
+.tbb{width:34px;height:34px;border:1px solid var(--line2);border-radius:8px;font-size:15px;background:#fff}
+.tbw{width:96px;height:34px;border:1px solid var(--line2);border-radius:8px;font-size:13px;background:#fff;color:var(--ink2)}
+.tbb:hover,.tbw:hover{border-color:var(--navy);color:var(--navy)}
+.sw{width:26px;height:26px;border-radius:6px;border:1px solid var(--line2);font-size:11px;color:var(--sub)}
+.sw.tx{background:#fff}.sw.tx::after{content:'가';font-weight:800;color:var(--c);font-size:13px}
+.sw.hl,.sw.bgc{background:var(--c)}
+.fx{display:flex;align-items:center;gap:8px;width:100%;margin-top:2px}
+.fxl{font-style:italic;font-weight:700;color:var(--sub);width:20px}
+.fxa{width:44px;height:34px;border:1px solid var(--line2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--navy)}
+.fx input{flex:1;height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;font-size:14px;font-family:ui-monospace,monospace}
+.seln{font-size:12px;color:var(--navy);white-space:nowrap}
+.qe{border:1px solid var(--line2);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.7;min-height:56px;outline:none}
+.qe:focus{border-color:var(--navy);box-shadow:0 0 0 1px var(--navy)}
+.tb.ed .gut th{background:#F3F4F6;color:var(--sub);font-size:12px;font-weight:500;height:24px;padding:2px}
+.tb.ed .gr{background:#F3F4F6;color:var(--sub);font-size:12px;width:32px;padding:2px;text-align:center;border:1px solid var(--line)}
+.tb.ed .g0{background:#F3F4F6;width:32px}
+.tb.ed td.sel,.tb.ed th.sel{box-shadow:inset 0 0 0 2px var(--navy);background-image:linear-gradient(rgba(30,70,184,.10),rgba(30,70,184,.10))}
+.tbar{display:flex;flex-wrap:nowrap;gap:6px;align-items:center;overflow-x:auto}
+.sep{width:1px;height:22px;background:var(--line2);margin:0 4px;flex-shrink:0}
+.tbar .tbw{width:88px;flex-shrink:0}.tbar .tbb{flex-shrink:0}.tbar .sw{flex-shrink:0}.tbar .tl{white-space:nowrap}
+.tbx{display:grid;grid-template-columns:minmax(0,1fr) 28px;grid-template-rows:auto 30px;gap:4px;max-width:100%}
+.tbx table{grid-column:1;grid-row:1}
+.addc{grid-column:2;grid-row:1;border:1px dashed var(--line2);border-radius:6px;color:var(--sub);font-size:16px;background:#fff}
+.addr{grid-column:1;grid-row:2;border:1px dashed var(--line2);border-radius:6px;color:var(--sub);font-size:13px;background:#fff}
+.addc:hover,.addr:hover{border-color:var(--navy);color:var(--navy);background:var(--soft)}
+.tb.ed .gc,.tb.ed .gr{position:relative}
+.dx{display:none;position:absolute;right:2px;top:50%;transform:translateY(-50%);width:18px;height:18px;border-radius:4px;background:#fff;border:1px solid var(--line2);font-size:10px;color:#C62828;line-height:1}
+.tb.ed .gc:hover .dx,.tb.ed .gr:hover .dx{display:block}
+.tb.ed .gr .dx{right:auto;left:50%;transform:translate(-50%,-50%)}
+.memo{width:100%;min-height:56px;border:1px solid var(--line2);border-radius:8px;padding:8px 10px;font:inherit;font-size:14px;line-height:1.5;resize:vertical;margin-top:8px;background:#FFFDF5}
+.memo:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.qs.wide .qbw{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+.qs.wide .memo{margin-top:0;min-height:100%}
+.memov{margin-top:8px;background:#FFFDF5;border:1px solid #F1E3B5;border-radius:8px;padding:8px 12px;font-size:14px;white-space:pre-wrap}
+.memov span{display:block;font-size:12px;font-weight:700;color:#9A7B00;margin-bottom:2px}
+.mdot{font-size:11px;background:#FFF1B8;color:#9A7B00;border-radius:999px;padding:1px 8px}
+.tools .svb,.svb{width:96px;height:32px;border-radius:8px;border:1px solid var(--line2);font-size:13px;font-weight:500;color:var(--ink2);background:#fff}
+.svb.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tools .sat{margin-left:4px}.sat{font-size:12px;color:var(--sub);white-space:nowrap}
+.tools{align-items:center}
+.recb{background:#FFFDF5;border:1px solid #F1E3B5;color:#7A6200;border-radius:10px;padding:10px 14px;font-size:14px;margin-bottom:12px}
+.fus{border:1px solid var(--line);border-radius:12px;margin-bottom:20px}
+.fur{display:grid;grid-template-columns:100px 1fr 120px 96px;gap:12px;align-items:center;height:52px;padding:0 16px;border-bottom:1px solid var(--line);font-size:14px}
+.fur:last-child{border-bottom:0}
+.fsec{border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.fh{display:flex;align-items:center;gap:10px;margin-bottom:12px;font-size:15px}
+.cnt{font-size:13px;color:var(--navy);background:var(--soft);border-radius:999px;padding:2px 10px}
+.cnt.ov{color:var(--warn);background:var(--warnS)}
+.fq{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+.fq input{flex:1;height:40px;border:1px solid var(--line2);border-radius:8px;padding:0 12px;font:inherit;font-size:14px}
+.fsend{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:8px}
+.fnote{font-size:13px;color:var(--sub);margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.fxl{font-style:italic;font-weight:700;color:var(--sub);flex-shrink:0}
+.fxa{width:40px;height:34px;border:1px solid var(--line2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;color:var(--navy);flex-shrink:0}
+.fxi{flex:1;min-width:140px;height:34px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;font-size:14px;font-family:ui-monospace,Menlo,monospace}
+.fxi:focus{outline:2px solid var(--navy);border-color:var(--navy)}
+.addsel{width:240px;height:40px;border:1px solid var(--line2);border-radius:8px;padding:0 10px;font:inherit;font-size:14px;background:#fff;color:var(--ink2)}
+.tbx,.tbr{position:relative}
+.tbr{display:inline-block;min-width:100%}
+.fhd{position:absolute;width:10px;height:10px;background:var(--navy);border:2px solid #fff;border-radius:2px;cursor:crosshair;z-index:4}
+.tb.ed td:focus,.tb.ed th:focus{box-shadow:inset 0 0 0 2px var(--navy)}
+.tb.ed .fillp{box-shadow:inset 0 0 0 1px var(--navy);background-image:linear-gradient(rgba(30,70,184,.06),rgba(30,70,184,.06));outline:1px dashed var(--navy);outline-offset:-3px}
+.fxrow{display:flex;align-items:center;gap:8px;margin-top:8px}
+.gx{display:none;position:absolute;inset:0;align-items:center;justify-content:center;gap:2px;background:#F3F4F6}
+.tb.ed .gc:hover .gx,.tb.ed .gr:hover .gx{display:flex}
+.tb.ed .gr .gx{flex-direction:column;gap:1px}
+.gx button{width:18px;height:16px;border-radius:3px;background:#fff;border:1px solid var(--line2);font-size:9px;color:var(--ink2);line-height:1;padding:0}
+.gx button:hover{border-color:var(--navy);color:var(--navy)}
+.gx button.del{color:#C62828}
+.tb.ed .gr{width:36px}
+.tb.ed .gut th{height:26px}
+.ferr{color:#C62828;font-size:12px}
+.stk2{position:sticky;top:64px;background:#fff;z-index:3;padding:8px 0;border-bottom:1px solid var(--line);margin-bottom:4px}
+.entry{display:block!important;padding:16px 20px!important}
+.en1{display:flex;align-items:baseline;gap:12px;margin-bottom:10px}.en1 b{font-size:18px}.en1 span{color:var(--sub);font-size:14px}
+.en2{display:flex;gap:8px;align-items:center}
+.link2{flex:1;height:44px;border:1px solid var(--line);border-radius:8px;display:flex;align-items:center;padding:0 14px;color:var(--sub);font-size:15px;background:#fff}
+.addsel.sm{width:132px;height:34px;font-size:13px;flex-shrink:0}
+.tbar .tl{font-size:12px}
+.tbar{flex-wrap:nowrap!important;overflow:visible!important;gap:4px!important}
+.tbar .tbb{width:30px;height:30px;font-size:14px}
+.tbar .sw{width:22px;height:22px}
+.tbar .sep{margin:0 3px;height:18px}
+.tbs{height:30px;padding:0 10px;border:1px solid var(--line2);border-radius:8px;font-size:13px;background:#fff;color:var(--ink2);white-space:nowrap;flex-shrink:0}
+.tbs:hover{border-color:var(--navy);color:var(--navy)}
+.addsel.sm{width:112px!important;height:30px!important}
+.top,.desc{display:none!important}html,body{background:transparent!important;overflow:hidden}.frame{max-width:none!important;margin:0!important;padding:0!important}.meet{height:680px!important}#toast{display:none!important}.dk{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:24px}.dk button,.dk div.k{border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-align:left;background:#fff;display:flex;flex-direction:column;gap:4px}.dk button:hover{border-color:var(--navy);background:var(--soft)}.dk .l{font-size:13px;color:var(--sub)}.dk .v{font-size:26px;font-weight:700}.dk .m{font-size:12px;color:var(--sub)}.dg{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start}.dbox{border:1px solid var(--line);border-radius:12px;padding:18px 20px}.dbox h3{font-size:16px;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}.dr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;gap:12px;align-items:center;min-height:60px;border-bottom:1px solid var(--line);font-size:14px}.dr:last-child{border-bottom:0}.dr .t{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr .m{font-size:12px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dr .b{display:flex;gap:6px}.pt{display:grid;grid-template-columns:minmax(0,1.4fr) 1.2fr 64px 120px 112px 84px;gap:12px;align-items:center;min-height:56px;border-bottom:1px solid var(--line);font-size:14px;padding:0 8px}.pt.h{min-height:40px;background:var(--ink);color:#fff;border-radius:8px 8px 0 0;font-weight:500}.pbar{height:8px;background:#E5E9F1;border-radius:4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--navy)}.tagq{font-size:12px;border-radius:999px;padding:2px 8px;background:var(--bg);color:var(--sub);white-space:nowrap}.tagq.ok{background:var(--okS);color:var(--ok)}@media(max-width:900px){.dk{grid-template-columns:repeat(2,1fr)}.dg{grid-template-columns:1fr}.pt{grid-template-columns:1fr 90px 84px}.pt>:nth-child(2),.pt>:nth-child(3),.pt>:nth-child(4){display:none}}</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <div class="brand" style="cursor:pointer" onclick="if(S.st[S.opt])home()">Expert <i>X</i></div>
+  
+  <div class="plan">패키지 <div class="seg" id="plan"></div></div>
+</div></div>
+
+<div class="frame"><div class="app" id="app"></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const P=[
+ {id:'p1',name:'해수담수화 시장 조사',
+  qs:['향후 5년 해수담수화 발주 전망은?','대형 RO 프로젝트의 주요 발주처는?','펌프 공급사 선정 기준은?','국내 공급사의 경쟁력과 한계는?','가격 협상 구조와 단가 추이는?'],
+  hm:'중동 대형 RO 중심으로 연 6~8% 성장, 공급사 선정은 레퍼런스가 핵심',
+  pts:[['시장 전망',['중동 대형 RO 중심, 연 6~8% 성장','사우디 · UAE가 발주의 대부분']],['공급사 선정',['레퍼런스 › 납기 › 가격 순','소재 사양은 EPC가 지정']],['국내 공급사',['가격 경쟁력 우위','대형 프로젝트 레퍼런스 부족']]],
+  ivs:[
+   {id:'a',name:'EPC 사업개발 전 임원',date:'12/02 (수) 14:00',st:'done',dur:'52분',f:'EPC사업개발'},
+   {id:'b',name:'펌프 OEM 기술영업 팀장',date:'12/04 (금) 10:00',st:'done',dur:'47분',f:'OEM기술영업'},
+   {id:'c',name:'해외 EPC 프로젝트 매니저',date:'12/08 (화) 17:00',st:'pr',dur:'41분',f:'해외EPC'},
+   {id:'d',name:'펌프 OEM 구매 담당',date:'12/11 (금) 10:00',st:'up',dur:'',f:'OEM구매'},
+   {id:'e',name:'담수 플랜트 운영사 팀장',date:'12/15 (화) 15:00',st:'up',dur:'',f:'플랜트운영'}]},
+ {id:'p2',name:'특수강 단조 시장 조사',
+  qs:['최근 3년 단조품 수요 변화는?','주요 고객사의 공급사 다변화 움직임은?','원소재 가격이 단가에 반영되는 구조는?','설비 증설 계획이 있는 경쟁사는?','신규 공급사 승인에 걸리는 기간은?'],
+  hm:'조선 · 에너지 수요 회복으로 가동률 상승, 원소재 연동제가 수익성의 열쇠',
+  pts:[['수요',['조선 · 에너지 발주 회복으로 가동률 80%대','대형 단조품 리드타임 장기화']],['가격 구조',['원소재 연동 계약 비중 확대','연동 시차 3~6개월']],['경쟁',['상위 3사 증설 검토 중','신규 승인에 1~2년 소요']]],
+  ivs:[
+   {id:'f',name:'단조사 생산 전 공장장',date:'11/27 (금) 15:00',st:'done',dur:'58분',f:'단조생산'},
+   {id:'g',name:'조선사 구매 팀장',date:'12/03 (목) 11:00',st:'done',dur:'45분',f:'조선구매'},
+   {id:'h',name:'원소재 유통사 대표',date:'12/10 (목) 14:00',st:'up',dur:'',f:'원소재유통'}]},
+ {id:'p3',name:'2차전지 장비 경쟁 분석',
+  qs:['셀 업체의 장비 발주 계획은?','국내 장비사 간 기술 격차는?','중국 장비사의 위협 수준은?','장비 선정 시 가장 중요한 요소는?','유지보수 매출 비중은?'],
+  hm:'발주는 북미 신규 라인 중심, 중국 장비사 가격 공세가 최대 변수',
+  pts:[['발주',['북미 신규 라인 중심, 국내는 교체 수요','2027년까지 발주 둔화 후 회복']],['경쟁',['조립 공정은 국내 상위사 우위','중국사는 30% 낮은 가격으로 진입']],['선정 기준',['수율 · 가동률 레퍼런스','현지 서비스 인력 확보 여부']]],
+  ivs:[
+   {id:'i',name:'장비사 영업 전 상무',date:'12/01 (화) 10:00',st:'done',dur:'61분',f:'장비영업'},
+   {id:'j',name:'셀 제조사 설비 담당',date:'12/14 (월) 16:00',st:'up',dur:'',f:'셀설비'},
+   {id:'k',name:'장비 부품사 대표',date:'12/16 (수) 11:00',st:'up',dur:'',f:'장비부품'}]},
+ {id:'p4',name:'반도체 소재 수요 전망',
+  qs:['내년 팹 가동률 전망은?','소재 국산화 진행 상황은?','공급사 교체가 일어나는 조건은?','가격 협상 주기와 방식은?','신규 공정이 소재 수요에 주는 영향은?'],
+  hm:'메모리 가동률 회복으로 소재 수요 반등, 국산화는 일부 품목에 집중',
+  pts:[['수요',['메모리 가동률 내년 상반기 90% 회복','첨단 공정용 소재 수요 증가']],['국산화',['식각 · 세정 소재 중심 진행','고순도 전구체는 수입 의존']],['공급사 교체',['품질 이슈 또는 공급 차질 시에만','인증에 6~12개월 소요']]],
+  ivs:[
+   {id:'l',name:'팹 구매 전 임원',date:'11/24 (화) 15:00',st:'done',dur:'55분',f:'팹구매'},
+   {id:'m',name:'소재사 R&D 팀장',date:'11/26 (목) 10:00',st:'done',dur:'49분',f:'소재RnD'},
+   {id:'n',name:'증권사 반도체 애널리스트',date:'11/30 (월) 16:00',st:'done',dur:'38분',f:'애널리스트'},
+   {id:'o',name:'소재 수입상 대표',date:'12/07 (월) 14:00',st:'pr',dur:'43분',f:'소재수입'}]},
+ {id:'p5',name:'물류센터 자동화 시장',
+  qs:['자동화 투자 우선순위는?','도입 비용 회수 기간은?','주요 솔루션 업체 평가는?','도입 시 가장 큰 어려움은?','향후 3년 투자 계획은?'],
+  hm:'대형 3PL 중심으로 자동화 투자 확대, 회수 기간 3~4년이 의사결정 기준',
+  pts:[['투자',['분류 · 피킹 자동화 우선','대형 3PL 중심으로 확대']],['경제성',['회수 기간 3~4년 기준','인건비 상승이 주요 동인']],['어려움',['기존 센터 구조 제약','운영 인력 재교육']]],
+  ivs:[
+   {id:'q',name:'3PL 센터 운영 팀장',date:'12/10 (목) 10:00',st:'up',dur:'',f:'3PL운영'}]},
+ {id:'p6',name:'수소 충전소 시장 조사',
+  qs:['충전소 구축 단가 추이는?','주요 설비 공급사는?','정부 보조금 변화 영향은?','운영 수익성은?','향후 구축 계획은?'],
+  hm:'보조금 의존도 높아 수익성 낮음, 압축기 · 디스펜서 국산화가 원가 절감의 핵심',
+  pts:[['구축 단가',['충전소당 30억 원 수준, 완만한 하락','압축기가 원가의 40%']],['수익성',['가동률 30% 미만 다수','보조금 없이는 적자']],['공급사',['압축기 · 디스펜서 수입 비중 높음','국산화 제품 인증 진행 중']]],
+  ivs:[
+   {id:'r',name:'충전소 운영사 본부장',date:'10/21 (수) 15:00',st:'done',dur:'50분',f:'충전소운영'},
+   {id:'s1',name:'압축기 제조사 영업 팀장',date:'10/23 (금) 10:00',st:'done',dur:'44분',f:'압축기영업'}]},
+ {id:'p7',name:'폐배터리 재활용 시장',
+  qs:['폐배터리 발생량 전망은?','회수 경로와 단가는?','전처리 · 후처리 경쟁 구도는?','금속 가격이 수익에 주는 영향은?','규제 변화의 영향은?'],
+  hm:'2030년 이후 발생량 급증, 원료 확보력이 경쟁력을 결정',
+  pts:[['발생량',['2030년 이후 급증','당분간 공정 스크랩이 주 원료']],['회수 · 구매',['원료 확보 경쟁으로 구매 단가 상승','완성차와 장기 계약 확대']],['수익성',['니켈 · 리튬 가격에 크게 좌우','후처리 수율이 핵심']]],
+  ivs:[
+   {id:'t',name:'재활용사 사업개발 상무',date:'10/14 (수) 14:00',st:'done',dur:'57분',f:'재활용사업개발'},
+   {id:'u',name:'완성차 배터리 구매 팀장',date:'10/16 (금) 11:00',st:'done',dur:'46분',f:'완성차구매'},
+   {id:'w',name:'비철금속 트레이더',date:'10/20 (화) 16:00',st:'done',dur:'39분',f:'금속트레이딩'}]}
+];
+
+
+/* ---------- 해수담수화 프로젝트: Looxent 양식 예시 데이터 (가상 내용) ---------- */
+const QS_EPC={
+ scope:'해수담수화 플랜트 발주 전망, EPC–OEM 발주 구조, 펌프 벤더 선정 기준, 고압펌프 소재 사양',
+ purpose:'EPC 관점에서 (1) 중동 중심 신규 발주 전망과 (2) 펌프 벤더 선정 · 소재 사양이 정해지는 구조 확인',
+ items:[
+  {g1:'전문가 배경',no:0,g2:'경력 · 관여 범위',star:false,ref:'',t:['1) 담당하셨던 업무를 간단히 소개 부탁드립니다.','   - 해수담수화 프로젝트 입찰 · 설계 · 수행 경험','   - 펌프 등 기자재 구매에 관여한 범위 (사양 결정 / 업체 선정 / 계약)']},
+  {g1:'[A] 시장 전망',no:1,g2:'시장 규모 · 성장률',star:true,ref:'표1',t:['1) 글로벌 해수담수화 신규 증설 규모를 어떻게 보고 계신가요? 저희가 공개 자료로 정리한 [표1] 수치가 실제와 맞는지 확인 부탁드립니다.','2) 2026~2030년 연평균 성장률은 어느 정도로 보시나요?','   - 리서치 기관 전망치가 실제 발주보다 과대 추정되는 경향이 있는지']},
+  {g1:'[A] 시장 전망',no:2,g2:'지역별 수요',star:true,ref:'표1',t:['1) 사우디, UAE 등 중동 국가별 주요 발주 계획을 아시는 범위에서 말씀 부탁드립니다.','2) 중동 외에 성장하는 지역이 있다면 어디인가요?','   - 북아프리카, 남아시아, 미주 등']},
+  {g1:'[A] 시장 전망',no:3,g2:'수요 동인 · 대체 기술',star:false,ref:'',t:['1) 담수화 수요를 이끄는 가장 큰 요인은 무엇인가요?','2) 하수 재이용 등 대체 수원이 담수화 수요를 잠식할 가능성은 어느 정도인가요?','   - 생산 단가 비교 (톤당)']},
+  {g1:'[B] 발주 구조',no:4,g2:'플랜트 규모 · 공기',star:false,ref:'',t:['1) 대형 RO 플랜트(일 50만 m³ 이상) 1기의 일반적인 공사 기간은 어느 정도인가요?','2) EPC 계약 후 펌프 등 핵심 기자재는 언제 발주하나요?']},
+  {g1:'[B] 발주 구조',no:5,g2:'EPC–OEM 발주 구조',star:true,ref:'',t:['1) 펌프는 EPC가 직접 업체를 고르나요, 발주처가 지정하나요?','   - 벤더 리스트(AVL) 등록 절차와 기간','   - 발주처가 특정 OEM을 지정하는 비중','2) 패키지(펌프 + 에너지 회수 장치)로 발주하는 경우가 있나요?']},
+  {g1:'[B] 발주 구조',no:6,g2:'벤더 선정 기준',star:true,ref:'표2',t:['1) 펌프 OEM을 고를 때 가장 중요하게 보는 기준은 무엇인가요? [표2]에 우선순위를 매겨 주시면 됩니다.','   - 레퍼런스 / 납기 / 가격 / 기술 지원 / 현지화','2) 최근 몇 년 사이 우선순위가 바뀐 부분이 있나요?']},
+  {g1:'[B] 발주 구조',no:7,g2:'펌프 OEM 경쟁 구도',star:true,ref:'표3',t:['1) RO 고압펌프 시장에서 주요 OEM별 점유율은 어느 정도로 보시나요? ([표3])','2) 중국 OEM은 실제 입찰에서 어느 수준까지 들어오고 있나요?','   - 가격 차이, 발주처 수용 여부']},
+  {g1:'[C] 소재 · 조달',no:8,g2:'고압펌프 소재',star:false,ref:'',t:['1) RO 고압펌프에 Duplex와 Super Duplex는 어떤 기준으로 선택하나요?','2) 소재 사양은 누가 정하나요? (EPC / 발주처 / OEM)']},
+  {g1:'[C] 소재 · 조달',no:9,g2:'주조품 조달 영향',star:true,ref:'',t:['1) 펌프 케이싱 · 임펠러 주조품의 원산지를 EPC가 확인하거나 제한하나요?','2) 주조품 때문에 납기가 지연된 사례가 있나요?','   - 지연 기간, 대응 방식']},
+  {g1:'마무리',no:10,g2:'유지보수 · 교체',star:false,ref:'',t:['1) 고압펌프 오버홀 · 교체 주기는 어느 정도인가요?','2) 준공 후 유지보수 계약은 보통 누가 가져가나요?']}
+ ],
+ refs:[
+  {id:'표1',title:'[표1] 지역별 해수담수화 신규 증설 규모 (만 m³/일)',head:['지역',"'24","'25","'26E","'28E","'30E",'비고'],rows:[['중동','310','340','?','?','?','사우디 · UAE 대형 RO 중심'],['아시아','80','90','?','?','?',''],['미주','30','35','?','?','?',''],['기타','40','45','?','?','?','북아프리카 포함'],['합계','460','510','?','?','?','공개 자료 기준']]},
+  {id:'표2',title:'[표2] 펌프 OEM 선정 기준 우선순위',head:['기준','우선순위 (1~5)','가중치 (%)','비고'],rows:[['레퍼런스','?','?','동급 용량 수행 실적'],['납기','?','?',''],['가격','?','?',''],['기술 지원','?','?','시운전 · 현지 서비스'],['현지화','?','?','현지 조달 의무 비율']]},
+  {id:'표3',title:'[표3] RO 고압펌프 OEM 점유율',head:['OEM','국적','점유율 (%)','강점 / 약점'],rows:[['A사','유럽','?',''],['B사','일본','?',''],['C사','미국','?',''],['D사','중국','?','가격 경쟁력'],['기타','','?','']]}
+ ]
+};
+const QS_OEM={
+ scope:'펌프 OEM 관점: 담수용 펌프 수요, 주조품 조달 구조, 국가별 주조사 경쟁력, 공급사 선정 · 교체',
+ purpose:'펌프 OEM의 (1) 담수용 펌프 납품 전망과 (2) 케이싱 · 임펠러 주조품을 누구에게, 왜 사는지 확인',
+ items:[
+  {g1:'전문가 배경',no:0,g2:'경력 · 관여 범위',star:false,ref:'',t:['1) 현재 담당 업무와 범위를 소개 부탁드립니다.','   - 담당 기간, 사업부, 근무 거점','   - 주조품 조달에 관여하는 방식 (구매 / 품질 / 기술)']},
+  {g1:'[A] 수요',no:1,g2:'담수용 펌프 수요',star:true,ref:'표1',t:['1) 귀사 펌프 매출에서 해수담수화가 차지하는 비중은 어느 정도인가요?','2) 2026~2030년 담수용 펌프 수주 · 납품 전망을 [표1]에 범위로 말씀 부탁드립니다.']},
+  {g1:'[A] 수요',no:2,g2:'제품별 비중',star:false,ref:'',t:['1) 담수 플랜트 1기에 들어가는 펌프 중 고압펌프 / 취수펌프 / 부스터펌프 비중은 금액 기준으로 어느 정도인가요?']},
+  {g1:'[B] 조달 구조',no:3,g2:'주조품 조달처',star:true,ref:'표2',t:['1) 케이싱 · 임펠러 주조품은 주로 어느 국가, 어느 업체에서 조달하나요?','2) 최근 3년 사이 조달 구조에 변화가 있었나요?','   - 중국 · 인도산 비중 확대 여부']},
+  {g1:'[B] 조달 구조',no:4,g2:'국가별 주조사 경쟁력',star:true,ref:'표2',t:['1) 한국 · 일본 · 중국 · 인도 주조사를 가격, 품질, 납기로 비교하면 어떤가요? ([표2])','2) 한국산을 계속 쓰는 이유는 무엇인가요?']},
+  {g1:'[B] 조달 구조',no:5,g2:'대체가 어려운 품목',star:true,ref:'',t:['1) 케이싱과 임펠러 중 중국 · 인도산으로 바꾸기 어려운 품목은 무엇이고, 이유는 무엇인가요?','   - 복잡한 형상, 주조 결함, 가공 정밀도, 품질 검사 기준']},
+  {g1:'[C] 선정 · 배분',no:6,g2:'선정 기준 · 물량 배분',star:true,ref:'표3',t:['1) 주조 업체를 고르고 물량을 나누는 기준은 무엇인가요?','   - 품질 / 가격 / 생산능력 / 납기 / 실적 우선순위','2) 한 프로젝트 물량을 보통 몇 곳에 나눠 주나요? ([표3]에서 가장 가까운 것을 골라 주세요)']},
+  {g1:'[C] 선정 · 배분',no:7,g2:'공급사 교체',star:false,ref:'',t:['1) 기존 주조 공급사를 얼마나 자주 바꾸나요?','2) 신규 공급사 승인에는 보통 얼마나 걸리나요?','   - 샘플 → 시험 → 승인 단계별 기간']},
+  {g1:'[D] 가격',no:8,g2:'가격 · 원가 구조',star:true,ref:'',t:['1) 고압펌프 판가에서 주조품이 차지하는 비중은 어느 정도인가요?','2) 니켈 등 원소재 가격 변동은 주조품 단가에 어떻게 반영되나요?','   - 연동 주기, 연동 비율']},
+  {g1:'마무리',no:9,g2:'향후 전망',star:false,ref:'',t:['1) 귀사 수주가 늘면 한국 주조사 발주량도 비례해서 늘어날까요?','2) 앞으로 3~5년 조달 전략에서 가장 큰 변화는 무엇일까요?']}
+ ],
+ refs:[
+  {id:'표1',title:'[표1] 담수용 펌프 수주 · 납품 전망',head:['구분','단위',"2025A","2026E","2027E","2028E","2030E"],rows:[['글로벌 신규 증설','만 m³/일','510','?','?','?','?'],['당사 수주','백만 USD','?','?','?','?','?'],['당사 납품','대','?','?','?','?','?']]},
+  {id:'표2',title:'[표2] 국가별 주조사 비교',head:['국가','가격 Index (한국=100)','품질','납기 (주)','주요 품목'],rows:[['한국','100','?','?','고압 케이싱 · 임펠러'],['일본','?','?','?',''],['중국','?','?','?','대형 · 저압 부품'],['인도','?','?','?','']]},
+  {id:'표3',title:'[표3] 물량 배분 가설',head:['가설','내용','해당 여부'],rows:[['A','한 곳에 전량 발주','?'],['B','주력 1곳 70% + 보조 1곳 30%','?'],['C','2곳에 비슷하게 나눔','?'],['D','품목별로 업체를 나눔 (케이싱 / 임펠러)','?']]}
+ ]
+};
+const QS_OPS={
+ scope:'플랜트 운영 관점: 펌프 고장 · 교체 주기, 유지보수 구조, 부품 조달',
+ purpose:'운영사 관점에서 펌프 교체 · 유지보수 수요가 언제, 얼마나 생기는지 확인',
+ items:[
+  {g1:'전문가 배경',no:0,g2:'경력 · 관여 범위',star:false,ref:'',t:['1) 운영하셨던 플랜트 규모와 담당 업무를 소개 부탁드립니다.']},
+  {g1:'[A] 유지보수',no:1,g2:'고장 · 교체 주기',star:true,ref:'표1',t:['1) 고압펌프 주요 부품(임펠러, 케이싱, 실)의 교체 주기는 어느 정도인가요? ([표1])','2) 해수 수질에 따라 주기가 얼마나 달라지나요?']},
+  {g1:'[A] 유지보수',no:2,g2:'유지보수 계약 구조',star:true,ref:'',t:['1) 유지보수는 OEM과 장기 계약을 맺나요, 필요할 때 발주하나요?','2) 순정 부품 대신 호환 부품을 쓰는 경우가 있나요?']},
+  {g1:'[B] 조달',no:3,g2:'예비 부품 조달',star:false,ref:'',t:['1) 예비 부품은 얼마나 보유하나요?','2) 긴급 조달 시 납기는 어느 정도 걸리나요?']},
+  {g1:'[B] 조달',no:4,g2:'운영비 구조',star:false,ref:'',t:['1) 운영비 중 전력비, 막 교체, 펌프 유지보수 비중은 어느 정도인가요?']},
+  {g1:'마무리',no:5,g2:'향후 변화',star:false,ref:'',t:['1) 노후 플랜트 개보수(리트로핏) 수요가 늘고 있나요?']}
+ ],
+ refs:[{id:'표1',title:'[표1] 고압펌프 부품별 교체 주기',head:['부품','교체 주기 (년)','교체 비용 (백만 원)','비고'],rows:[['임펠러','?','?',''],['케이싱','?','?','대부분 플랜트 수명과 같음'],['메커니컬 실','?','?',''],['베어링','?','?','']]}]
+};
+
+const NOTES={
+ a:{who:'국내 대형 건설사 (前) 플랜트사업본부 상무 / 중동 해수담수화 EPC 입찰 · 수행 약 15년',cls:'EPC (전방)',topic:'해수담수화 시장 규모 · 전망, 지역별 수요, EPC–OEM 발주 구조, 벤더 선정 기준, 펌프 OEM 경쟁 구도, 고압펌프 소재, 주조품 납기',
+  exec:['전문가는 대형 EPC에서 중동 해수담수화 플랜트 입찰 · 설계 · 기자재 구매를 총괄한 경험을 바탕으로 답변함','글로벌 신규 증설은 \'25년 약 500만 m³/일 수준이며, \'26~\'30년에도 연 450~550만 m³/일 수준이 유지될 전망. 리서치 기관의 2배 성장 전망은 과도하다는 평가','중동이 글로벌 발주의 60~70%를 차지하며, 사우디가 단일 국가 최대 시장. 다만 전쟁 · 재정 상황에 따라 단년도 발주 변동이 큼','펌프 OEM은 발주처 AVL 안에서 EPC가 고르며, 레퍼런스 › 납기 › 가격 순으로 판단. 최근 2~3년은 납기 비중이 크게 높아짐','고압펌프는 유럽 A사와 일본 B사 2강 구도이며, 중국 D사는 소형 · 저압 위주로 진입 중'],
+  ans:{0:['대형 EPC에서 중동 RO 플랜트 입찰 · 설계 · 공급업체 선정 · 공사 수행을 약 15년 담당','펌프 등 기자재는 사양 검토와 업체 선정까지 관여했으며, 계약은 구매팀이 수행','준공 후 운영(O&M) 경험은 없다고 명시함'],
+   1:['\'25년 공개된 신규 증설은 약 500만 m³/일로 [표1] 수치와 비슷한 수준으로 판단','\'26~\'30년 연 450~550만 m³/일 수준 유지 전망. 연평균 성장률은 3~5% 수준으로 봄','리서치 기관 전망은 사우디 장기 계획 발표를 그대로 반영해 실제 발주보다 과대 추정되는 경향이 있음'],
+   2:['중동이 글로벌 발주의 60~70%. 사우디가 최대이며, UAE · 카타르가 뒤를 이음','사우디는 국영 수자원 공사 주도로 대형 IWP(독립 담수 사업) 발주가 이어지는 중','중동 외에는 북아프리카(모로코 · 이집트)와 인도 서부를 성장 지역으로 언급'],
+   3:['물 부족, 인구 증가가 기본 동인이며, 최근 반도체 · 데이터센터 등 산업용수 수요가 추가됨','하수 재이용은 생산 단가가 담수화 대비 30~40% 낮아 일부 지역에서 담수화 수요를 잠식','다만 고순도 공업용수와 식수는 담수화 선호가 유지될 것으로 봄'],
+   4:['일 50만 m³ 이상 대형 RO 플랜트는 착공 후 준공까지 30~36개월','고압펌프는 장납기 품목이라 EPC 계약 후 3~6개월 안에 발주'],
+   5:['발주처가 AVL(승인 벤더 목록)을 정하고, EPC가 그 안에서 업체를 고르는 구조가 일반적','AVL 신규 등록에는 1~2년이 걸리며, 동급 용량 실적이 없으면 등록이 어려움','발주처가 특정 OEM을 지정하는 경우는 전체의 20% 안팎으로 추정','에너지 회수 장치(ERD)와 묶어 패키지로 발주하는 경우가 늘고 있음'],
+   6:['우선순위: 레퍼런스 › 납기 › 가격 › 기술 지원 › 현지화','최근 2~3년은 공급망 차질로 납기 가중치가 크게 올라, 가격이 10% 비싸도 납기가 확실한 업체를 고르는 경우가 많음','사우디는 현지 조달 비율 요건이 강화되어 현지화 항목이 점점 중요해지는 중'],
+   7:['고압펌프는 유럽 A사 40~45%, 일본 B사 30~35%로 2강 구도','미국 C사는 10% 안팎이며, 중국 D사는 5% 미만','중국 OEM은 유럽 대비 25~30% 저렴하나 대형 고압펌프는 발주처가 아직 수용하지 않음'],
+   8:['고압부는 Super Duplex가 표준. 염도가 낮은 지역은 Duplex도 허용','소재 사양은 EPC 설계 기준서에 명시하며, 발주처 기준이 있으면 그것을 따름'],
+   9:['EPC가 주조품 원산지를 직접 제한하지는 않으나, 품질 서류(재질 성적서)는 확인함','최근 프로젝트에서 Super Duplex 케이싱 주조 불량으로 펌프 납기가 약 4개월 지연된 사례가 있었음','그 뒤로 OEM 선정 시 주조 공급사 이원화 여부를 묻는 경우가 생김'],
+   10:['고압펌프 오버홀은 3~5년, 임펠러 교체는 5~7년 주기','유지보수는 운영사가 OEM과 장기 계약을 맺는 경우가 많아 EPC 몫은 거의 없음']}},
+ b:{who:'글로벌 펌프 OEM (現) 기술영업 팀장 / 중동 담수 프로젝트 펌프 공급 약 10년',cls:'고객사 (펌프 OEM)',topic:'담수용 펌프 수요, 주조품 조달처, 국가별 주조사 경쟁력, 대체가 어려운 품목, 물량 배분, 공급사 교체, 주조품 원가 비중',
+  exec:['전문가는 펌프 OEM 기술영업 팀장으로 구매 · 품질 부서 자료를 근거로 답변함','담수용 펌프는 회사 펌프 매출의 15~20%이며, \'26~\'28년 수주는 연 5~10% 증가 전망','고압 케이싱 · 임펠러는 한국 주조사 의존도가 높고(60% 이상), 중국 · 인도산은 저압 · 대형 부품 위주','물량은 주력 1곳 70% + 보조 1곳 30% 구조가 일반적(가설 B). 신규 공급사 승인에 12~18개월 소요','고압펌프 판가 중 주조품 비중은 20~25%이며, 니켈 가격은 분기 단위로 단가에 연동'],
+  ans:{0:['펌프 OEM에서 중동 담수 프로젝트 기술영업을 약 10년 담당','주조품 조달은 직접 담당하지 않으나, 공급사 품질 감사와 신규 승인 회의에 참여'],
+   1:['담수용 펌프는 회사 펌프 매출의 15~20%','\'26년 수주는 전년 대비 약 10% 증가, \'27~\'28년은 연 5% 안팎 증가 전망','중동 대형 프로젝트 2~3건의 발주 시점에 따라 연도별 변동이 큼'],
+   2:['금액 기준 고압펌프 60~65%, 취수펌프 20%, 부스터펌프 15% 안팎','고압펌프는 Super Duplex 사용으로 단가가 다른 펌프의 3~4배'],
+   3:['고압 케이싱 · 임펠러는 한국 주조사 60% 이상, 유럽 20%, 기타 20%','최근 3년 사이 저압 · 대형 부품은 중국산 비중이 10%에서 25%로 확대','인도산은 테스트 중이며 아직 본격 조달 전'],
+   4:['가격 Index: 한국 100 기준 일본 120~130, 중국 70~75, 인도 70 수준','품질은 일본 ≥ 한국 › 중국 · 인도, 납기는 한국 12~16주로 가장 안정적','한국산을 계속 쓰는 이유는 Super Duplex 주조 경험과 품질 서류 대응력'],
+   5:['고압 임펠러가 가장 대체 어려움. 복잡한 형상과 정밀 가공, 비파괴 검사 기준이 까다로움','케이싱은 크기가 커서 중국 대형 주조사도 일부 가능하나, 고압용은 결함률이 높아 아직 제한적'],
+   6:['선정 기준은 품질 › 납기 › 가격 › 생산능력 순','한 프로젝트 물량은 주력 1곳 70% + 보조 1곳 30%가 일반적(가설 B)','품목별로 나누는 경우(가설 D)도 일부 있음. 케이싱은 A 주조사, 임펠러는 B 주조사'],
+   7:['기존 공급사는 품질 사고가 없으면 거의 바꾸지 않음. 최근 5년 교체 사례 1건','신규 승인은 샘플 3개월 → 시험 6개월 → 현장 검증 3~9개월로 총 12~18개월'],
+   8:['고압펌프 판가 중 주조품 비중은 20~25%','니켈 · 몰리브덴 가격은 분기 단위로 주조품 단가에 연동되며, 연동 비율은 원소재 원가의 80~100%'],
+   9:['수주 증가분은 대체로 기존 한국 주조사 발주로 이어진다고 봄','다만 중국산 비중 확대로 한국 주조사 몫은 수주 증가율보다 낮게 늘어날 것']}},
+ c:{who:'해외 EPC (現) 프로젝트 매니저 / 사우디 RO 플랜트 2건 수행',cls:'EPC (전방)',topic:'사우디 발주 일정, 현지화 요건, 펌프 납기, 벤더 선정',
+  exec:['전문가는 사우디 RO 플랜트 2건을 수행 중인 현직 PM으로, 현장 경험 위주로 답변함','사우디는 \'27년까지 대형 IWP 3~4건 발주 예정이나, 재정 상황으로 1건 이상 지연 가능성','현지 조달 비율 요건이 30% → 40%로 강화되면서 펌프도 현지 조립 · 서비스 거점 요구가 늘어남','고압펌프 납기는 현재 50~60주로 3년 전보다 약 15주 늘어남'],
+  ans:{0:['해외 EPC에서 사우디 RO 플랜트 2건의 PM 담당. 기자재 납기 관리가 주 업무'],
+   2:['사우디는 \'27년까지 대형 IWP 3~4건 발주 예정','국가 재정 상황에 따라 1건 이상 지연될 가능성이 있다고 봄'],
+   5:['AVL은 발주처가 정하며 EPC 재량은 그 안에서만 있음','현지 조달 비율이 30% → 40%로 강화되면서 펌프도 현지 조립 · 서비스 거점 요구가 늘어남'],
+   6:['현장 입장에서는 납기가 가장 중요하며, 가격 차이가 10% 이내면 납기가 짧은 업체를 고름'],
+   9:['고압펌프 납기는 현재 50~60주로 3년 전보다 약 15주 늘어남','지연 원인은 대부분 Super Duplex 주조품과 모터 수급']}}
+};
+const P1META={
+ a:{q:QS_EPC,cls:'EPC (전방)'},b:{q:QS_OEM,cls:'고객사 (펌프 OEM)'},c:{q:QS_EPC,cls:'EPC (전방)'},d:{q:QS_OEM,cls:'고객사 (펌프 OEM)'},e:{q:QS_OPS,cls:'운영사 (후방)'}
+};
+
+/* ---------- 누적 데이터 생성 ---------- */
+const T=[
+ ['주조품 공급망 조사','2026-06-08',['주조사 생산 전 공장장','완성차 소재 구매 팀장','주물 원소재 유통사 대표','중견 주조사 영업 상무','부품사 품질 팀장','산업 애널리스트'],
+  ['주조품 수요 전망은?','주조품 단가 결정 구조는?','공급사 교체 조건은?','원소재 가격 전가 수준은?','해외 주조사와의 경쟁은?'],
+  '전기차 전환으로 주조품 수요 구조 변화, 단가는 원소재 연동이 기본',
+  [['수요',['엔진 부품 감소, 경량 구조재 증가','대형 일체형 주조 확대']],['주조품 단가',['원소재 연동 비중 70% 이상','에너지 비용 전가가 협상 쟁점']],['구매 · 공급사',['품질 인증 후 교체는 드묾','동남아 주조사 구매 검토 증가']]]],
+ ['산업용 로봇 시장 진입 전략','2026-03-10',['로봇사 영업 전 상무','자동차 공장 설비 팀장','SI 업체 대표','감속기 제조사 R&D 팀장','전자 공장 생산기술 팀장'],
+  ['로봇 도입 수요 전망은?','도입 시 가격 기준은?','국산 로봇 경쟁력은?','유지보수 수요는?','신규 진입자의 기회는?'],
+  '중소 제조 현장의 협동로봇 수요 확대, 가격보다 SI 역량이 선택 기준',
+  [['수요',['자동차 · 전자 외 식품 · 물류로 확산','협동로봇 연 20% 성장']],['가격 · 구매',['로봇 단가보다 총 구축비 중시','SI 업체가 구매 의사결정 주도']],['경쟁',['감속기 등 핵심 부품 수입 의존','국산은 가격 우위, 신뢰성 열위']]]],
+ ['데이터센터 냉각 솔루션','2026-01-12',['데이터센터 운영사 인프라 팀장','냉각장비 제조사 영업 팀장','건설사 기계설비 PM','하이퍼스케일러 구매 담당','전력 컨설턴트','칠러 제조사 R&D 팀장','설계사무소 소장'],
+  ['냉각 방식 전환 전망은?','액침냉각 도입 장벽은?','장비 가격 추이는?','공급사 선정 기준은?','전력 비용 영향은?'],
+  'AI 서버 확산으로 수랭 전환 가속, 공급사 선정은 레퍼런스와 납기',
+  [['전망',['공랭 → 수랭 전환 2027년 본격화','액침냉각은 일부 고밀도 랙에 한정']],['가격 · 구매',['칠러 단가 상승, 납기 장기화','하이퍼스케일러는 장기 구매 계약 선호']],['경쟁',['글로벌 3사 점유율 높음','국산은 중소형 센터 중심']]]],
+ ['건자재 유통 구조 분석','2025-11-03',['건자재 유통사 대표','건설사 자재 구매 팀장','레미콘사 영업 상무','인테리어 업체 대표','시멘트사 물류 팀장'],
+  ['유통 단계별 마진 구조는?','건설사 구매 방식 변화는?','가격 변동 요인은?','온라인 유통 확산 가능성은?','지역별 수요 차이는?'],
+  '건설 경기 둔화로 유통 마진 축소, 대형 건설사 직구매 확대',
+  [['유통 구조',['2~3단계 유통, 단계당 마진 5~8%','대형 건설사 직구매 확대']],['가격',['시멘트 · 철근 가격 연동 강함','운송비 비중 상승']],['수요',['수도권 정비사업 중심','지방은 수요 감소']]]],
+ ['의료기기 해외 진출','2025-09-15',['의료기기사 해외영업 전 이사','현지 유통사 대표','병원 구매 담당','인허가 컨설턴트','경쟁사 마케팅 팀장','현지 의사'],
+  ['진출 우선 국가는?','현지 인허가 기간은?','병원 구매 결정 구조는?','가격 경쟁력 수준은?','유통 파트너 선정 기준은?'],
+  '동남아 우선 진출, 인허가와 유통 파트너 확보가 성패 좌우',
+  [['진출국',['베트남 · 인도네시아 우선','중동은 인허가 장벽 높음']],['구매 구조',['공공병원은 입찰, 민간은 의사 영향력','가격보다 사후 서비스 중시']],['유통',['독점 유통 계약이 일반적','파트너 실적 검증 필수']]]],
+ ['식품 첨가물 시장 조사','2025-07-07',['식품사 R&D 팀장','첨가물 제조사 영업 팀장','식품사 원료 구매 팀장','수입 대행사 대표'],
+  ['첨가물 수요 변화는?','천연 원료 전환 속도는?','구매 단가 협상 방식은?','수입 의존 품목은?','규제 변화 영향은?'],
+  '천연 · 저당 트렌드로 대체 원료 수요 증가, 구매는 연 단위 단가 계약',
+  [['수요',['저당 · 천연 원료 연 10% 성장','합성 첨가물은 정체']],['구매 · 가격',['연 단위 단가 계약 일반적','수입 원료는 환율 영향 큼']],['경쟁',['글로벌 원료사가 고부가 품목 장악','국내사는 가공 · 배합 중심']]]],
+ ['풍력 부품 공급망','2025-05-12',['풍력 터빈사 구매 전 임원','타워 제조사 대표','베어링 제조사 영업 팀장','해상풍력 개발사 PM','선급 검사관','항만 운영사 팀장','EPC 사업개발 팀장','에너지 애널리스트'],
+  ['해상풍력 발주 전망은?','핵심 부품 공급사 현황은?','부품 가격 추이는?','국산화 가능 품목은?','공급망 병목은?'],
+  '해상풍력 발주 지연 속 부품 단가 상승, 타워 · 하부구조물이 국산화 기회',
+  [['발주 전망',['인허가 지연으로 발주 1~2년 지연','2028년 이후 본격화']],['가격',['강재 · 물류비로 부품 단가 20% 상승','장기 공급 계약 선호']],['공급망',['베어링 · 블레이드 수입 의존','설치선 부족이 병목']]]],
+ ['B2B 결제 솔루션','2025-03-17',['핀테크사 사업개발 팀장','중견기업 재무 팀장','은행 기업금융 부장','ERP 업체 영업 팀장','유통사 정산 담당'],
+  ['기업 결제 방식 변화는?','도입 의사결정자는?','수수료 수준은?','ERP 연동 중요도는?','경쟁 솔루션 평가는?'],
+  '어음 대체 수요로 B2B 결제 성장, ERP 연동이 도입 결정 요인',
+  [['시장',['어음 · 외상매출 대체 수요 증가','중견기업 중심 확산']],['도입 결정',['재무 팀장이 주도','ERP 연동 여부가 1순위']],['가격',['수수료 0.3~0.8%','대형사는 정액 계약 요구']]]],
+ ['화장품 OEM 경쟁 구도','2025-02-10',['화장품 OEM사 영업 상무','브랜드사 생산 팀장','원료사 영업 팀장','온라인 브랜드 대표','수출 대행사 대표','업계 애널리스트'],
+  ['OEM 수요 전망은?','브랜드사의 OEM 선정 기준은?','가격 협상 구조는?','상위 OEM사 경쟁력은?','수출 확대 영향은?'],
+  '인디 브랜드 수출 증가로 OEM 호황, 상위 2사 집중 심화',
+  [['수요',['미국 · 일본 수출 인디 브랜드 급증','소량 다품종 주문 증가']],['선정 · 가격',['처방 개발력 › 품질 › 가격','원가 연동 단가 협상']],['경쟁',['상위 2사 점유율 60%','중소 OEM은 가격 경쟁']]]],
+ ['2차전지 소재 리사이클','2026-08-03',['리사이클사 공정 팀장','셀 제조사 구매 팀장','양극재사 원료 구매 담당','환경 컨설턴트'],
+  ['스크랩 발생 전망은?','원료 구매 단가는?','회수율 수준은?','경쟁사 증설 현황은?','규제 영향은?'],
+  '공정 스크랩 중심 성장, 원료 구매 경쟁 심화로 마진 압박',
+  [['원료',['공정 스크랩이 원료의 70%','구매 단가 지속 상승']],['수익성',['금속 가격 하락으로 마진 축소','회수율 95% 이상이 경쟁력']],['경쟁',['상위 3사 증설 진행','완성차와 직계약 확대']]]],
+ ['조선 기자재 수요 전망','2026-09-14',['조선사 기자재 구매 팀장','엔진 제조사 영업 상무','밸브 제조사 대표','선박 설계사 팀장','해운사 신조 담당'],
+  ['신조 발주 전망은?','기자재 구매 방식은?','기자재 단가 추이는?','친환경 선박 영향은?','국산 기자재 경쟁력은?'],
+  '친환경 선박 발주로 기자재 고부가화, 구매는 선주 지정 비중 증가',
+  [['발주',['LNG · 메탄올 추진선 중심','2027년까지 수주 잔고 견조']],['구매 · 가격',['선주 지정 기자재 비중 증가','기자재 단가 연 5~10% 상승']],['경쟁',['엔진 · 밸브는 국산 경쟁력','친환경 연료 장비는 수입 의존']]]],
+ ['반도체 장비 부품 국산화','2025-10-13',['장비사 구매 전 임원','부품사 대표','팹 설비 엔지니어','소재 R&D 팀장','증권사 애널리스트','협회 연구위원'],
+  ['국산화 진행 품목은?','부품 구매 결정 구조는?','국산 부품 가격 수준은?','인증 기간은?','투자 동향은?'],
+  '소모성 부품 중심 국산화, 인증 기간과 레퍼런스가 진입장벽',
+  [['국산화',['소모성 부품 국산화율 50% 이상','핵심 모듈은 수입 의존']],['구매 · 가격',['국산은 20~30% 저렴','장비사 승인 후 팹 구매']],['진입장벽',['인증 6~18개월','레퍼런스 없으면 테스트 기회 없음']]]],
+ ['프랜차이즈 외식 시장','2026-04-20',['프랜차이즈 본부 영업 상무','가맹점주','식자재 유통사 구매 팀장','상권 분석 전문가'],
+  ['가맹점 수익성은?','식자재 구매 구조는?','원가 상승 대응은?','신규 브랜드 성공 요인은?','배달 비중 변화는?'],
+  '원가 · 인건비 상승으로 가맹점 수익성 악화, 본부 구매력이 경쟁력',
+  [['수익성',['가맹점 영업이익률 8~12%','배달 수수료 부담 증가']],['구매 · 원가',['본부 일괄 구매로 단가 절감','식자재 가격 전가 한계']],['성공 요인',['메뉴 단순화 · 회전율','본부 물류 역량']]]],
+ ['전력기기 수출 경쟁력','2026-11-23',['변압기 제조사 해외영업 상무','미국 유틸리티 구매 담당','전력 EPC PM','차단기 제조사 R&D 팀장','전력 애널리스트','현지 대리점 대표'],
+  ['미국 변압기 수요 전망은?','유틸리티 구매 기준은?','변압기 가격 추이는?','납기 경쟁력은?','현지 생산 필요성은?'],
+  '미국 전력망 투자로 변압기 공급 부족, 납기가 가격보다 중요한 구매 기준',
+  [['수요',['노후 설비 교체 · 데이터센터 수요','공급 부족 2028년까지 지속']],['구매 · 가격',['납기 › 품질 › 가격 순','변압기 단가 3년간 60% 상승']],['경쟁',['국내 3사 점유율 상승','현지 생산 요구 증가']]]],
+ ['스마트팩토리 SW 시장','2026-11-30',['MES 업체 영업 팀장','중견 제조사 IT 팀장','공장 생산 팀장','클라우드사 파트너 매니저','정부 지원사업 담당'],
+  ['SW 도입 수요는?','도입 의사결정 구조는?','라이선스 가격 수준은?','구축 실패 요인은?','클라우드 전환 속도는?'],
+  '중견 제조사 중심 MES 교체 수요, 가격보다 구축 레퍼런스 중시',
+  [['수요',['노후 MES 교체 수요','정부 지원사업 연계 도입']],['구매 · 가격',['구축비 2~5억 원 수준','IT 팀과 생산 팀 공동 결정']],['리스크',['현장 요구 반영 부족 시 실패','클라우드 전환은 아직 초기']]]],
+ ['펫푸드 시장 조사','2026-12-01',['펫푸드 브랜드 대표','동물병원 원장','대형마트 바이어','OEM 제조사 공장장'],
+  ['시장 성장률은?','프리미엄 수요는?','유통 채널 변화는?','원료 구매 단가는?','OEM 경쟁 구도는?'],
+  '프리미엄 · 기능성 중심 성장, 온라인 비중 60% 돌파',
+  [['성장',['연 10% 이상 성장','프리미엄 비중 확대']],['유통',['온라인 비중 60% 이상','대형마트 비중 감소']],['원가 · 구매',['원료 구매 단가 상승','OEM 단가 협상력 약화']]]]
+];
+(function(){
+  const today=new Date('2026-12-09T09:00');let n=0;
+  T.forEach((t,ti)=>{
+    const [name,start,roles,qs,hm,pts]=t,st=new Date(start+'T10:00');
+    const ivs=roles.map((r,i)=>{const d=new Date(st);d.setDate(d.getDate()+i*2+(i%3));d.setHours([10,14,16,11,15][i%5]);
+      const diff=(today-d)/864e5;const s=diff<0?'up':(diff<2&&i%2?'pr':'done');
+      return {id:'g'+(n++),name:r,_d:d,st:s,dur:s==='up'?'':(38+(i*7+ti*3)%25)+'분',f:r.split(' ')[0]}});
+    P.push({id:'q'+ti,name,qs,hm,pts,ivs});
+  });
+  const W='일월화수목금토';
+  P.forEach(p=>p.ivs.forEach(v=>{
+    if(!v._d){const m=v.date.match(/(\d+)\/(\d+) \(.\) (\d+):(\d+)/);v._d=new Date(2026,m[1]-1,+m[2],+m[3],+m[4])}
+    const d=v._d,y=d.getFullYear(),mm=String(d.getMonth()+1).padStart(2,'0'),dd=String(d.getDate()).padStart(2,'0'),hh=String(d.getHours()).padStart(2,'0');
+    v.k=`${y}${mm}${dd}${hh}`;v.ds=y===2026?`${mm}/${dd}`:`${String(y).slice(2)}.${mm}.${dd}`;
+    v.date=(y===2026?'':String(y).slice(2)+'.')+`${mm}/${dd} (${W[d.getDay()]}) ${hh}:00`;
+  }));
+  P.forEach(p=>{p.ivs.sort((a,b)=>a.k.localeCompare(b.k));p.end=p.ivs[p.ivs.length-1].k});
+  P.sort((a,b)=>b.end.localeCompare(a.end));
+})();
+
+const allIv=()=>P.flatMap(p=>p.ivs.map(v=>({...v,p,_o:v})));
+const findIv=id=>allIv().find(v=>v.id===id);
+const raw=id=>P.flatMap(p=>p.ivs).find(x=>x.id===id);
+const fname=(v,ext)=>`${v.p.name.split(' ')[0]}_${v.f}_${v.ds.replace(/[\/.]/g,'')}.${ext}`;
+const KN={summary:'요약문',script:'스크립트',qs:'질문지',audio:'녹음',fu:'추가 요청'};
+
+/* ---------- 문서 데이터 ---------- */
+function getQ(v){
+  if(S.custom[v.id])return S.custom[v.id];
+  if(v.p.id==='p1')return P1META[v.id].q;
+  const p=v.p;
+  return {scope:p.name+' — '+p.pts.map(x=>x[0]).join(', '),purpose:p.name+'의 핵심 쟁점 확인',refs:[],
+    items:[{g1:'전문가 배경',no:0,g2:'경력 · 관여 범위',star:false,ref:'',t:['1) 담당하셨던 업무를 간단히 소개 부탁드립니다.']}]
+      .concat(p.qs.map((q,i)=>({g1:i<2?'[A] 시장':'[B] 구조 · 경쟁',no:i+1,g2:q.replace(/[은는]\?$|\?$/,''),star:i<3,ref:'',t:['1) '+q]})))};
+}
+function getN(v){
+  if(v.p.id==='p1'&&NOTES[v.id])return NOTES[v.id];
+  const p=v.p,ans={0:[v.name+'로서 실무 경험을 바탕으로 답변함']};
+  p.qs.forEach((q,i)=>{ans[i+1]=p.pts[i%p.pts.length][1]});
+  return {who:v.name,cls:'-',topic:p.qs.map(q=>q.replace('?','')).join(', '),exec:[p.hm,...p.pts.map(x=>x[0]+': '+x[1][0])],ans};
+}
+function cls(v){return v.p.id==='p1'?P1META[v.id].cls:'-'}
+function topic(v){return v.st==='done'||v.st==='pr'?getN(v).topic:getQ(v).scope}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0');
+function speak(a,i){
+  let x=a.replace(/함$/,'합니다').replace(/봄$/,'봅니다').replace(/있음$/,'있습니다').replace(/었음$/,'었습니다').replace(/(음|됨)$/,m=>m==='됨'?'됩니다':'습니다');
+  if(!/[.다요]$/.test(x))x+='입니다';
+  return ['네, ','그건 ','제가 알기로는 ','음, ','그러니까 '][i%5]+x+(/[.]$/.test(x)?'':'.');
+}
+const SCR={};
+function getScript(v){
+  if(SCR[v.id])return SCR[v.id];
+  const Q=getQ(v),N=getN(v),L=[];let t=0;
+  const push=(w,x)=>{L.push([w,fmt(t),x]);t+=Math.max(5,Math.round(x.length/4))+(w==='전문가'?6:3)};
+  [['룩센트','안녕하세요, 전문가님. 소리 잘 들리시나요?'],['전문가','네, 잘 들립니다.'],['룩센트','시간 내주셔서 감사합니다. 저희는 '+v.p.name.replace(/ (조사|분석|전망)$/,'')+' 관련 리서치를 하고 있는 룩센트입니다. 화면에 질문지 공유드렸는데 보이시나요?'],['전문가','네, 잘 보입니다.'],['룩센트','오늘 1시간 정도 진행하겠습니다. 숫자는 정확하지 않아도 되고 범위로 말씀 주셔도 괜찮습니다.'],['전문가','네, 알겠습니다.']].forEach(x=>push(...x));
+  Q.items.forEach(it=>{
+    const a=N.ans[it.no];if(!a)return;
+    const qs=it.t.filter(l=>/^\d\)/.test(l)).map(l=>l.replace(/^\d\)\s*/,''));
+    push('룩센트',(it.no===0?'':'다음은 '+it.g2+' 관련해서 여쭙겠습니다. ')+qs[0]);
+    a.forEach((x,i)=>{if(i>0&&qs[i])push('룩센트','네. 그러면 '+qs[i]);else if(i>0)push('룩센트','네네.');push('전문가',speak(x,i))});
+  });
+  push('룩센트','오늘 자세하게 말씀해 주셔서 감사합니다. 추가로 여쭤볼 내용이 있으면 메일로 연락드리겠습니다.');push('전문가','네, 감사합니다. 수고하셨습니다.');
+  return SCR[v.id]=L;
+}
+function timeRange(v){const m=v.date.match(/(\d+):(\d+)$/);if(!m||!v.dur)return v.date;const st=+m[1]*60+ +m[2],en=st+parseInt(v.dur);return `${v.date}~${String(Math.floor(en/60)).padStart(2,'0')}:${String(en%60).padStart(2,'0')} (${v.dur})`}
+
+/* ---------- 상태 ---------- */
+const S={opt:'D',plan:'pro',st:{D:[{s:'home'}]},cam:true,mic:true,share:false,checked:{},rep:{},sel:{},col:{},showOff:false,more:{},showRel:false,fold:{},wide:false,qtab:'q',find:{},scrollTo:null,custom:{},bd:null,rec:{},mrec:{},fu:{}};
+try{const o=JSON.parse(localStorage.getItem('xproto_v19_dx')||'null');if(o)Object.assign(S,o)}catch(e){}
+S.opt='D';{const q=new URLSearchParams(location.search);if(q.get('plan'))S.plan=q.get('plan');S.__to=q.get('to');}
+const cur=()=>S.st[S.opt][S.st[S.opt].length-1];
+function go(o){S.st[S.opt].push(o);(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'));render()}
+function back(n=1){for(let i=0;i<n&&S.st[S.opt].length>1;i++)S.st[S.opt].pop();render()}
+function home(){S.st[S.opt]=[S.st[S.opt][0]];render()}
+function toast(t){try{parent.postMessage({dx:'toast',m:t},'*')}catch(e){}const e=document.getElementById('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2200)}
+const badge=st=>st==='up'?'<span class="badge b-up">예정</span>':st==='pr'?'<span class="badge b-pr">정리 중</span>':'<span class="badge b-ok">완료</span>';
+function nav(items){
+  const c=items.map((t,i)=>i===items.length-1?`<span>${t}</span>`:i===0?`<button onclick="home()">${t}</button> ›`:`<button onclick="back(${items.length-1-i})">${t}</button> ›`).join(' ');
+  return `<div class="bk">${S.st[S.opt].length>1?'<button class="back" onclick="back()">← 뒤로</button>':''}<div class="crumb" style="margin:0">${c}</div></div>`;
+}
+const esc=t=>String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+
+/* ---------- 질문지 (패널 · 문서 공용) ---------- */
+function qItems(v,mode){
+  const Q=getQ(v),ck=S.checked[v.id]||{},F=S.fold;let h='';
+  const memo=mode==='meet'?mrec(v).memo:((S.rec[v.id]||{}).memo||{});
+  const groups=[...new Set(Q.items.map(i=>i.g1))];
+  groups.forEach(g=>{
+    const gk=v.id+'|g|'+g,gc=F[gk],arr=Q.items.filter(i=>i.g1===g);
+    const done=arr.filter(i=>ck[i.no]).length;
+    h+=`<button class="qg" onclick="S.fold['${gk}']=!S.fold['${gk}'];render()"><span>${g}</span><span class="qgm">${mode==='meet'?done+'/'+arr.length+' · ':''}${gc?'펼치기 ▾':'접기 ▴'}</span></button>`;
+    if(gc)return;
+    arr.forEach(it=>{
+      const ik=v.id+'|i|'+it.no,ic=F[ik],m=memo[it.no]||'';
+      const body=`<div>${it.html?`<div>${it.html}</div>`:it.t.map(l=>`<div class="${/^\s+-/.test(l)?'sub':''}">${esc(l.trim())}</div>`).join('')}${it.ref?`<button class="refc" onclick="openRef('${v.id}','${it.ref}','${mode}')">참고 ${it.ref} 보기</button>`:''}</div>`;
+      const mm=mode==='meet'?`<textarea class="memo" placeholder="메모" oninput="memoIn('${v.id}',${it.no},this)">${esc(m)}</textarea>`:(m?`<div class="memov"><span>메모</span>${esc(m)}</div>`:'');
+      h+=`<div class="qi ${ck[it.no]&&mode==='meet'?'done':''}">
+        <div class="qh">${mode==='meet'?`<button class="ck" title="질문 완료 표시" onclick="tq('${v.id}',${it.no})">${ck[it.no]?'✓':''}</button>`:''}
+          <button class="qt" onclick="S.fold['${ik}']=!S.fold['${ik}'];render()"><span class="qn">${it.no}</span><span class="q2">${it.g2}</span>${m&&ic?'<span class="mdot">메모</span>':''}${it.star?'<span class="star">★</span>':''}<span class="qa">${ic?'▾':'▴'}</span></button></div>
+        ${ic?'':`<div class="qb qbw">${body}${mm}</div>`}
+      </div>`;
+    });
+  });
+  return h;
+}
+function refsView(v){return (S.rec[v.id]&&S.rec[v.id].refs)||getQ(v).refs}
+function qRefs(v,mode){
+  const list=mode==='meet'?mrec(v).refs:refsView(v);
+  if(!list.length)return '<div class="empty">참고 표가 없습니다</div>';
+  return ``+list.map((r,ti)=>`<div class="rt" id="ref-${mode}-${r.id}"><div class="rth"><b>${r.title}</b>${mode==='meet'?`<button class="lnk" onclick="S.qtab='q';render()">◀ 질문지로</button>`:''}</div>
+   ${mode==='meet'?edTable(r,ti,'m:'+v.id,false):`<div class="tw"><table class="tb"><tr>${r.head.map((x,i)=>`<th style="${cellStyle(r,-1,i)}">${cellShow(r,-1,i)}</th>`).join('')}</tr>${r.rows.map((row,ri)=>`<tr>${row.map((x,i)=>`<td class="${isAsk(r,ri,i)?'ask':''} ${i===0?'f':''}" style="${cellStyle(r,ri,i)}">${cellShow(r,ri,i)}</td>`).join('')}</tr>`).join('')}</table></div>`}</div>`).join('');
+}
+function openRef(vid,ref,mode){if(mode==='meet'){S.qtab='r'}else{S.dtab='r'}S.scrollTo='ref-'+mode+'-'+ref;render()}
+function tq(id,no){S.checked[id]=S.checked[id]||{};S.checked[id][no]=!S.checked[id][no];render()}
+function foldAll(v,val){const Q=getQ(v);Q.items.forEach(i=>S.fold[v.id+'|i|'+i.no]=val);[...new Set(Q.items.map(i=>i.g1))].forEach(g=>S.fold[v.id+'|g|'+g]=false);render()}
+function docHead(v){return `<div class="dh"><div><span>Date</span>${v.st==='up'?v.date:timeRange(v)}</div><div><span>Expert</span>${v.st==='up'?v.name:getN(v).who}</div></div>`}
+function qHead(v){return docHead(v)}
+function qDoc(v){
+  S.dtab=S.dtab||'q';const rc=S.rec[v.id];
+  return `<div class="doc wide">${rc?`<div class="recb">인터뷰 중 기록 포함 · ${[rc.qAt?'질문지 · 메모 '+rc.qAt:'',rc.rAt?'참고 표 '+rc.rAt:''].filter(Boolean).join(' / ')} 저장</div>`:''}${qHead(v)}
+   <div class="dl"><div class="seg2"><button class="${S.dtab==='q'?'on':''}" onclick="S.dtab='q';render()">질문지</button><button class="${S.dtab==='r'?'on':''}" onclick="S.dtab='r';render()">참고 표 ${refsView(v).length}</button></div>
+   ${S.dtab==='q'?`<button class="btn ghost" onclick="foldAll(findIv('${v.id}'),false)">모두 펼치기</button><button class="btn ghost" onclick="foldAll(findIv('${v.id}'),true)">모두 접기</button>`:''}<button class="btn ghost" onclick="toast('질문지 Excel 내려받기 (시연)')">Excel 받기</button></div>
+   ${S.dtab==='q'?qItems(v,'doc'):qRefs(v,'doc')}</div>`;
+}
+const nowT=()=>{const d=new Date();return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')};
+function mrec(v){if(!S.mrec[v.id]){const r=S.rec[v.id]||{};S.mrec[v.id]={memo:clone(r.memo||{}),refs:clone(r.refs||getQ(v).refs),dq:false,dr:false}}return S.mrec[v.id]}
+function memoIn(id,no,el){const m=S.mrec[id];m.memo[no]=el.value;m.dq=true;const b=document.getElementById('svq');b&&b.classList.add('on')}
+function saveAll(id){saveRec(id,'q',true);saveRec(id,'r',true);render();toast('저장했습니다.')}
+function saveRec(id,what,quiet){
+  const m=S.mrec[id],r=S.rec[id]=S.rec[id]||{};
+  if(what==='q'){r.memo=clone(m.memo);r.qAt=nowT();m.dq=false}
+  else{r.refs=clone(m.refs);r.rAt=nowT();m.dr=false}
+  if(!quiet){render();toast(what==='q'?'질문지와 메모를 저장했습니다.':'참고 표를 저장했습니다.')}
+}
+function meeting(v){
+  const Q=getQ(v),ck=S.checked[v.id]||{},n=Q.items.filter(i=>ck[i.no]).length,m=mrec(v),rc=S.rec[v.id]||{};
+  const sv=()=>`<button id="svq" class="svb ${m.dq||m.dr?'on':''}" onclick="saveAll('${v.id}')">저장</button>`;
+  return `<div class="meet"><div class="stage">
+    <div class="mtop"><span>${v.p.name} · ${v.name}</span><span class="rec">● 녹음 중 12:34</span></div>
+    <div class="vids">
+      ${S.share?'<div class="vid share">질문지 · 참고 표 화면 공유 중</div>':''}
+      <div class="vid"><div class="av">전</div><span class="nm">전문가</span></div>
+      <div class="vid">${S.cam?'<div class="av">나</div>':'카메라 꺼짐'}<span class="nm">나 ${S.mic?'':'· 음소거'}</span></div>
+    </div>
+    <div class="ctrl">
+      <button class="cb ${S.cam?'':'off'}" onclick="S.cam=!S.cam;render()">카메라 ${S.cam?'켬':'끔'}</button>
+      <button class="cb ${S.mic?'':'off'}" onclick="S.mic=!S.mic;render()">마이크 ${S.mic?'켬':'끔'}</button>
+      <button class="cb ${S.share?'on2':''}" onclick="S.share=!S.share;render()">화면 공유</button>
+      <button class="cb end" onclick="endMeet('${v.id}')">나가기</button>
+    </div></div>
+    <div class="qs ${S.wide?'wide':''}">
+      <div class="qtop"><div><b style="font-size:17px">질문지</b> <span class="prog">${n} / ${Q.items.length} 완료</span></div><button class="lnk" onclick="S.wide=!S.wide;render()">${S.wide?'좁게 보기':'넓게 보기'}</button></div>
+      <div class="seg2" style="margin:12px 0"><button class="${S.qtab==='q'?'on':''}" onclick="S.qtab='q';render()">질문지 · 메모</button><button class="${S.qtab==='r'?'on':''}" onclick="S.qtab='r';render()">참고 표 ${m.refs.length}</button></div>
+      <div class="tools">${S.qtab==='q'?`<button onclick="foldAll(findIv('${v.id}'),false)">모두 펼치기</button><button onclick="foldAll(findIv('${v.id}'),true)">모두 접기</button>`:''}<span style="flex:1"></span>${sv()}</div>
+      <div class="qscroll" id="qscroll" data-keep="1">${S.qtab==='q'?qItems(v,'meet'):qRefs(v,'meet')}</div>
+    </div></div>`;
+}
+function endMeet(id){
+  const m=S.mrec[id];let auto=false;
+  if(m&&m.dq){saveRec(id,'q',true);auto=true}if(m&&m.dr){saveRec(id,'r',true);auto=true}
+  const v=raw(id);v.st='pr';v.dur=v.dur||'44분';
+  back();toast((auto?'저장하지 않은 메모 · 참고 표를 자동 저장했습니다. ':'')+'스크립트와 요약문을 만드는 중입니다.');
+  setTimeout(()=>{v.st='done';render();toast('스크립트와 요약문이 준비되었습니다.')},4000);
+}
+/* ---------- 추가 요청 (Follow-up) ---------- */
+function fuOf(id){return S.fu[id]=S.fu[id]||{qs:[''],sheets:[],due:'5일',note:'',sent:[]}}
+const FU_Q=5,FU_S=1;
+function fuSuggest(id){const v=findIv(id),Q=getQ(v),N=getN(v),f=fuOf(id);
+  const miss=Q.items.filter(i=>!N.ans[i.no]).map(i=>i.t[0].replace(/^\d\)\s*/,''));
+  const extra=['앞에서 말씀하신 수치의 근거 자료나 출처가 있다면 공유 부탁드립니다.','최근 1년 사이 달라진 점이 있다면 추가로 말씀 부탁드립니다.'];
+  const add=[...miss,...extra].filter(q=>!f.qs.includes(q)).slice(0,3);
+  f.qs=f.qs.filter(x=>x.trim());f.qs.push(...add);render();toast(add.length?`추가 질문 ${add.length}개를 추천했습니다.`:'더 추천할 질문이 없습니다.')}
+function fuSend(id){const f=fuOf(id),nq=f.qs.filter(x=>x.trim()).length,ns=f.sheets.length;
+  if(!nq&&!ns){toast('추가 질문이나 데이터 시트를 하나 이상 넣어 주세요');return}
+  const over=nq>FU_Q||ns>FU_S;const rec={at:nowT(),nq,ns,due:f.due,st:over?'비용 확인 중':'회신 대기'};f.sent.unshift(rec);
+  f.qs=[''];f.sheets=[];f.note='';render();toast(over?'기본 범위를 넘어 비용 안내 후 전문가에게 보내집니다.':'전문가에게 보냈습니다.');
+  setTimeout(()=>{rec.st='회신 완료';render();toast('전문가 회신이 도착했습니다. 요약문에 추가됩니다.')},over?9000:6000)}
+function followUp(v){
+  const f=fuOf(v.id),nq=f.qs.filter(x=>x.trim()).length,ns=f.sheets.length,over=nq>FU_Q||ns>FU_S;
+  let h=`<div class="doc wide"><div class="s" style="color:var(--sub);margin-bottom:16px">인터뷰 후 더 확인하고 싶은 내용을 전문가에게 보내 답을 받습니다.</div>`;
+  if(f.sent.length)h+='<div class="fus">'+f.sent.map(x=>`<div class="fur"><span>${x.at} 보냄</span><span>추가 질문 ${x.nq}개 · 데이터 시트 ${x.ns}개</span><span>회신 기한 ${x.due}</span><span class="badge ${x.st==='회신 완료'?'b-ok':x.st==='비용 확인 중'?'b-pr':'b-up'}" style="width:96px">${x.st}</span></div>`).join('')+'</div>';
+  h+=`<div class="fsec"><div class="fh"><b>추가 질문</b><span class="cnt ${nq>FU_Q?'ov':''}">${nq} / ${FU_Q}</span><span style="flex:1"></span><button class="tbw" style="width:120px" onclick="fuSuggest('${v.id}')">AI 질문 추천</button></div>
+    ${f.qs.map((q,i)=>`<div class="fq"><span class="qn">${i+1}</span><input value="${esc(q)}" placeholder="전문가에게 추가로 묻고 싶은 내용" oninput="fuOf('${v.id}').qs[${i}]=this.value"><button class="ib2" title="삭제" onclick="fuOf('${v.id}').qs.splice(${i},1);if(!fuOf('${v.id}').qs.length)fuOf('${v.id}').qs.push('');render()">✕</button></div>`).join('')}
+    <button class="btn ghost" style="margin-top:8px" onclick="fuOf('${v.id}').qs.push('');render()">+ 질문 추가</button></div>`;
+  h+=`<div class="fsec"><div class="fh"><b>데이터 시트</b><span class="cnt ${ns>FU_S?'ov':''}">${ns} / ${FU_S}</span></div>
+    <div class="stk2">${toolbar(f.sheets.length>0,`<select class="addsel sm" onchange="if(this.value)fuAddSheet('${v.id}',this.value)"><option value="">+ 시트 추가</option>${Object.keys(TT).map(t=>`<option value="${t}">${t}</option>`).join('')}</select><span class="sep"></span>`)}</div>
+    ${f.sheets.map((r,ti)=>`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="fuOf('${v.id}').sheets[${ti}].title=this.value"><button class="tbw" onclick="tbl('f:${v.id}',${ti},'del')">시트 삭제</button></div>${edTable(r,ti,'f:'+v.id,true)}</div>`).join('')||'<div class="s" style="color:var(--sub);font-size:14px">전문가가 채워 줄 표가 필요하면 위에서 양식을 고르세요.</div>'}</div>`;
+  h+=`<div class="fsec"><div class="fh"><b>회신 기한</b></div><div class="seg2">${['3일','5일','7일'].map(d=>`<button class="${f.due===d?'on':''}" onclick="fuOf('${v.id}').due='${d}';render()">${d}</button>`).join('')}</div>
+    <div class="fh" style="margin-top:16px"><b>전문가에게 남길 말</b></div><textarea class="ta" rows="3" placeholder="예: 지난 인터뷰에서 말씀해 주신 국가별 단가를 표로 정리해 주시면 감사하겠습니다." oninput="fuOf('${v.id}').note=this.value">${esc(f.note)}</textarea></div>
+    <div class="fsend"><div>${over?'<b style="color:var(--warn)">기본 범위를 넘었습니다. 보내기 전에 추가 비용을 안내해 드립니다.</b>':`<span class="s" style="color:var(--sub)">기본 범위 안입니다 (추가 질문 ${FU_Q}개 · 데이터 시트 ${FU_S}개까지)</span>`}</div><button class="btn" style="width:160px" onclick="fuSend('${v.id}')">전문가에게 보내기</button></div>
+    <div class="fnote">※ 요청 사항이 많으면 추가 비용이 발생할 수 있습니다. 추가 질문 ${FU_Q}개, 데이터 시트 ${FU_S}개를 넘으면 보내기 전에 비용을 먼저 안내해 드립니다.</div></div>`;
+  return h;
+}
+function fuAddSheet(id,name){const f=fuOf(id),tt=clone(TT[name]);f.sheets.push({id:'시트'+(f.sheets.length+1),title:name==='빈 표'?'제목을 입력하세요':name,head:tt.head,rows:tt.rows});render()}
+
+function preMeet(v){
+  return `<div class="entry"><div class="en1"><b>${v.name}</b><span>${v.date}</span></div>
+    <div class="en2"><div class="link2">meet.expertx.co/${v.p.id}-${v.id}</div><button class="btn" onclick="go({s:'meet',id:'${v.id}'})">미팅 입장</button></div></div>`;
+}
+
+/* ---------- 문서 ---------- */
+function audio(v){return `<div class="doc"><div class="player"><button class="play" onclick="toast('재생 (시연)')">▶</button><div class="bar"><i></i></div><span class="s" style="color:var(--sub)">${v.dur}</span></div>
+  <div class="dl"><button class="btn ghost" onclick="toast('${fname(v,'m4a')} 내려받기 (시연)')">내려받기</button></div><div style="color:var(--sub)">${fname(v,'m4a')}</div></div>`}
+function script(v){
+  const L=getScript(v),f=(S.find[v.id]||'').trim();
+  const hit=f?L.filter(l=>l[2].includes(f)).length:0;
+  const mk=t=>f?esc(t).split(esc(f)).join(`<mark>${esc(f)}</mark>`):esc(t);
+  return `<div class="doc wide">${docHead(v)}
+  <div class="dl"><input class="fi" id="fi" placeholder="스크립트 안에서 찾기" value="${esc(f)}" onkeydown="if(event.key==='Enter'){S.find['${v.id}']=this.value;render()}"><button class="btn ghost" onclick="S.find['${v.id}']=document.getElementById('fi').value;render()">찾기</button>${f?`<span class="s" style="color:var(--sub);align-self:center">${hit}곳</span>`:''}<span style="flex:1"></span><button class="btn ghost" onclick="toast('Excel 내려받기 (시연)')">Excel 받기</button><button class="btn ghost" onclick="toast('Word 내려받기 (시연)')">Word 받기</button></div>
+  <div class="sh"><span>화자</span><span>시간</span><span>내용</span></div>
+  ${L.filter(l=>!f||true).map(l=>`<div class="line3 ${f&&l[2].includes(f)?'hit':''}"><span class="w ${l[0]==='룩센트'?'c':''}">${l[0]}</span><span class="tm">${l[1]}</span><span>${mk(l[2])}</span></div>`).join('')}</div>`;
+}
+function summary(v){
+  const N=getN(v),Q=getQ(v);
+  const groups=[...new Set(Q.items.map(i=>i.g1))];
+  return `<div class="doc wide">${docHead(v)}
+  <div class="dl"><button class="btn ghost" onclick="toast('요약문 Excel 내려받기 (시연)')">Excel 받기</button><button class="btn ghost" onclick="toast('Word 내려받기 (시연)')">Word 받기</button></div>
+  <div class="ex"><div class="ext">Executive Summary</div>${N.exec.map(x=>`<div>- ${x}</div>`).join('')}</div>
+  <div class="nh"><span>구분</span><span>No</span><span>Questionnaire</span><span>답변</span></div>
+  ${groups.map(g=>{const arr=Q.items.filter(i=>i.g1===g&&N.ans[i.no]);if(!arr.length)return '';
+    return arr.map((it,k)=>`<div class="nr"><span class="g">${k===0?g:''}</span><span>${it.no}</span><span class="nq">${it.g2}</span><span>${N.ans[it.no].map(a=>`<div>- ${a}</div>`).join('')}</span></div>`).join('')}).join('')}
+  ${Q.items.some(i=>!N.ans[i.no])?`<div class="s" style="color:var(--sub);font-size:14px;margin-top:12px">미질문 항목: ${Q.items.filter(i=>!N.ans[i.no]).map(i=>i.no+'. '+i.g2).join(', ')} (시간 관계상)</div>`:''}</div>`;
+}
+function docBody(k,v){return k==='audio'?audio(v):k==='script'?script(v):k==='qs'?qDoc(v):summary(v)}
+
+/* ---------- 리포트 ---------- */
+function reportBox(p){
+  if(S.plan!=='pro')return `<div class="lock"><div class="t">리포트는 프로 패키지에서 제공됩니다</div><div class="m">여러 인터뷰를 묶어 보고서로 만들어 드립니다</div><button class="btn" onclick="S.plan='pro';render();toast('프로 패키지로 변경했습니다 (시연)')">패키지 보기</button></div>`;
+  const r=S.rep[p.id];
+  if(r==='ing')return `<div class="lock"><div class="t">리포트를 만드는 중입니다</div><div class="m">완료되면 알려 드립니다</div></div>`;
+  if(r)return report(p);
+  const done=p.ivs.filter(v=>v.st==='done');
+  if(!done.length)return '<div class="empty">완료된 인터뷰가 없습니다</div>';
+  S.sel[p.id]=S.sel[p.id]||Object.fromEntries(done.map(v=>[v.id,true]));
+  const sel=S.sel[p.id];
+  return `<div class="box"><div style="font-weight:700;margin-bottom:8px">리포트에 넣을 인터뷰</div>
+   ${done.map(v=>`<button class="pick" onclick="S.sel['${p.id}']['${v.id}']=!S.sel['${p.id}']['${v.id}'];render()"><span class="ck" style="${sel[v.id]?'background:var(--navy);border-color:var(--navy);color:#fff':''}">${sel[v.id]?'✓':''}</span><span>${v.name}</span><span class="s" style="color:var(--sub)">${v.ds}</span></button>`).join('')}
+   <div style="margin-top:20px"><button class="btn" onclick="mkRep('${p.id}')">리포트 만들기</button></div></div>`;
+}
+function mkRep(pid){S.rep[pid]='ing';render();setTimeout(()=>{S.rep[pid]='done';render();toast('리포트가 준비되었습니다.')},2500)}
+function report(p){
+  const n=Object.values(S.sel[p.id]||{}).filter(Boolean).length;
+  return `<div class="doc sum"><div class="hm">${p.name}: ${p.hm}</div>
+  <div class="dl"><button class="btn ghost" onclick="toast('PPT 내려받기 (시연)')">PPT 받기</button><button class="btn ghost" onclick="toast('PDF 내려받기 (시연)')">PDF 받기</button><button class="btn ghost" onclick="S.rep['${p.id}']=null;render()">다시 만들기</button></div>
+  <div class="s" style="color:var(--sub);font-size:14px">인터뷰 ${n}건 종합</div>
+  ${p.pts.map((x,i)=>`<h4>${i+1}. ${x[0]}</h4><ul>${x[1].map(y=>`<li>${y}</li>`).join('')}</ul>`).join('')}
+  <h4>${p.pts.length+1}. 시사점</h4><ul><li>${p.hm}</li></ul></div>`;
+}
+
+/* ---------- 프로젝트 룸 (A · D 공용) ---------- */
+function nextOf(p){return p.ivs.find(v=>v.st==='up')}
+function openRoom(id){const p=P.find(x=>x.id===id);const nx=nextOf(p);go({s:'room',id,sel:nx?nx.id:p.ivs[p.ivs.length-1].id,k:'qs'})}
+function ivList(p){
+  return `<h2 style="margin-top:0">인터뷰 리스트</h2><div class="il ilh"><span>No.</span><span>인터뷰 대상 · 주제</span><span>상태</span><span>분류</span><span>일자</span><span>자료</span></div>`+
+   p.ivs.map((v0,i)=>{const v=findIv(v0.id);return `<div class="il"><span>${i+1}</span><span style="min-width:0;padding:8px 0"><b style="font-weight:500">${v.name}</b><div class="tp" title="${esc(topic(v))}">${topic(v)}</div></span><span>${badge(v.st)}</span><span class="s">${cls(v)}</span><span class="s">${v.ds}</span><span class="ib">${[['summary','요약문'],['script','스크립트'],['qs','질문지']].map(([k,t])=>{const ok=k==='qs'||v.st==='done';return ok?`<button class="mini" onclick="selIv('${v.id}','${k}')">${t}</button>`:`<button class="mini off">${t}</button>`}).join('')}</span></div>`}).join('');
+}
+function selIv(id,k){const c=cur();c.sel=id;c.k=k;S.dtab='q';render();(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'))}
+function room(g){
+  const c=cur(),p=P.find(x=>x.id===c.id);
+  const prev=S.st[S.opt][S.st[S.opt].length-2];
+  let h=(g?searchBar('',p.id):'')+nav(g&&prev&&prev.s==='search'?['홈',`'${prev.q}' 검색 결과`,p.name]:[g?'홈':'내 프로젝트',p.name])+`<h1>${p.name}</h1><div class="room"><div>`;
+  const liv=v=>`<button class="li ${c.sel===v.id?'on':''}" onclick="cur().sel='${v.id}';cur().k='qs';S.dtab='q';render()"><span><div class="t">${v.name}</div><div class="m">${v.date}</div></span>${badge(v.st)}</button>`;
+  if(g){
+    const G=[['up','예정',p.ivs.filter(v=>v.st==='up')],['dn','완료',p.ivs.filter(v=>v.st!=='up').slice().reverse()]];
+    h+='<div class="list">'+G.filter(x=>x[2].length).map(([k,t,arr])=>{const key=p.id+k,cl=S.col[key];return `<button class="gh" onclick="S.col['${key}']=!S.col['${key}'];render()"><span>${t} ${arr.length}</span><span>${cl?'펼치기 ▾':'접기 ▴'}</span></button>`+(cl?'':arr.map(liv).join(''))}).join('')+'</div>';
+  }else h+='<div class="list">'+p.ivs.map(liv).join('')+'</div>';
+  h+='<div class="lh">프로젝트 전체</div><div class="list">'+[['list','인터뷰 리스트'],['report','리포트'],['hyp','가설 검증표'],['num','숫자 교차 확인'],['sheet','데이터 시트']].map(x=>`<button class="li fx ${c.sel===x[0]?'on':''}" onclick="cur().sel='${x[0]}';render()">${x[1]}</button>`).join('')+'</div>';
+  h+='</div><div class="pane">';
+  if(c.sel==='report')h+='<h2 style="margin-top:0">리포트</h2>'+reportBox(p);
+  else if(c.sel==='list')h+=ivList(p);else if(c.sel==='sheet')h+=pSheet(p);else if(c.sel==='hyp')h+=hypView(p);else if(c.sel==='num')h+=numView(p);
+  else{
+    const v=findIv(c.sel);
+    const tabs=['qs','audio','script','summary','fu'];
+    const ready=k=>k==='qs'||(k==='audio'&&v.st!=='up')||v.st==='done';
+    if(!ready(c.k))c.k='qs';
+    if(v.st==='up')h+=preMeet(v);
+    else h+=`<div class="s" style="color:var(--sub)">${timeRange(v)}</div><div style="font-size:20px;font-weight:700;margin:4px 0 0">${v.name}</div>`;
+    h+='<div class="tabs" style="margin:16px 0 24px">'+tabs.map(k=>{const dis=!ready(k);return `<button class="tab ${c.k===k?'on':''}" ${dis?`disabled title="${v.st==='up'?'인터뷰 후 생성됩니다':'만드는 중입니다'}" style="opacity:.4;cursor:default"`:''} onclick="cur().k='${k}';render()">${KN[k]}</button>`}).join('')+'</div>';
+    if(c.k==='qs')h+=`<div class="qhd" style="margin:0 0 12px"><span>${S.custom[v.id]?'<span class="badge b-ok" style="width:auto;padding:0 10px">저장됨</span>':''}</span><button class="btn" style="width:168px" onclick="S.bd=null;go({s:'build',id:'${v.id}'})">질문지 생성 · 편집</button></div>`;
+    h+=c.k==='fu'?followUp(v):docBody(c.k,v);
+  }
+  return h+'</div></div>';
+}
+
+/* ---------- 서식 · 수식 ---------- */
+const COLS='ABCDEFGHIJKL';
+const rawOf=(r,ri,ci)=>String((ri<0?r.head[ci]:(r.rows[ri]||[])[ci])??'');
+const plain=h=>{const d=document.createElement('div');d.innerHTML=h;return d.innerText.trim()};
+function cellNum(r,ref,dp){const ci=COLS.indexOf(ref[0]),ri=parseInt(ref.slice(1))-2;const raw=rawOf(r,ri,ci);const v=raw.startsWith('=')?evalF(r,raw,dp+1):parseFloat(plain(raw).replace(/[,%\s]/g,''));return v===null||isNaN(v)?null:v}
+const FX={
+  _f:a=>a.flat(Infinity).filter(x=>typeof x==='number'&&!isNaN(x)),
+  SUM:(...a)=>FX._f(a).reduce((x,y)=>x+y,0),
+  AVERAGE:(...a)=>{const v=FX._f(a);if(!v.length)throw 'EMPTY';return v.reduce((x,y)=>x+y,0)/v.length},
+  MIN:(...a)=>Math.min(...FX._f(a)),MAX:(...a)=>Math.max(...FX._f(a)),COUNT:(...a)=>FX._f(a).length,
+  ROUND:(x,n=0)=>Math.round(x*10**n)/10**n,ROUNDUP:(x,n=0)=>Math.sign(x)*Math.ceil(Math.abs(x)*10**n)/10**n,ROUNDDOWN:(x,n=0)=>Math.sign(x)*Math.floor(Math.abs(x)*10**n)/10**n,
+  ABS:Math.abs,SQRT:Math.sqrt,POWER:(x,y)=>x**y,EXP:Math.exp,LN:Math.log,LOG:(x,b=10)=>Math.log(x)/Math.log(b),LOG10:Math.log10,INT:Math.floor,MOD:(a,b)=>((a%b)+b)%b,
+  IF:(c,a,b=0)=>c?a:b,IFERROR:(a,b)=>isFinite(a)?a:b,PI:()=>Math.PI,
+  PRODUCT:(...a)=>FX._f(a).reduce((x,y)=>x*y,1),AND:(...a)=>a.flat().every(Boolean),OR:(...a)=>a.flat().some(Boolean)
+};
+FX.AVG=FX.AVERAGE;FX['합계']=FX.SUM;FX['평균']=FX.AVERAGE;
+function evalF(r,raw,dp=0){
+  if(dp>30)return NaN;
+  let e=raw.slice(1).replace(/\s/g,'').replace(/×/g,'*').replace(/÷/g,'/').replace(/，/g,',').replace(/（/g,'(').replace(/）/g,')').toUpperCase();
+  e=e.replace(/\$/g,'');
+  // 범위 → 배열, 칸 → 값
+  e=e.replace(/([A-L])(\d+):([A-L])(\d+)/g,(m,c1,r1,c2,r2)=>{const out=[];for(let c=Math.min(COLS.indexOf(c1),COLS.indexOf(c2));c<=Math.max(COLS.indexOf(c1),COLS.indexOf(c2));c++)for(let n=Math.min(+r1,+r2);n<=Math.max(+r1,+r2);n++){const v=cellNum(r,COLS[c]+n,dp);if(v!==null)out.push(v)}return '['+out.join(',')+']'});
+  e=e.replace(/(^|[^A-Z가-힣])([A-L])(\d+)(?![\d(])/g,(m,p,c,n)=>p+'('+(cellNum(r,c+n,dp)??0)+')');
+  e=e.replace(/%/g,'/100').replace(/<>/g,'!=').replace(/([^<>!=])=(?!=)/g,'$1==').replace(/\^/g,'**');
+  e=e.replace(/(^|[(,*\/+\-<>=])-(\d+(\.\d+)?)/g,'$1(-$2)');
+  // 함수 이름 확인
+  let bad=false;e=e.replace(/([A-Z가-힣][A-Z0-9가-힣]*)\(/g,(m,f)=>{if(!FX[f]){bad=true;return m}return 'FX["'+f+'"]('});
+  if(bad)return NaN;
+  const chk=e.replace(/FX\["[A-Z0-9가-힣]+"\]/g,'');
+  if(!/^[0-9+\-*/().,<>=!\[\]e]*$/.test(chk)||!chk.replace(/[()]/g,''))return NaN;
+  try{const v=Function('FX','return ('+e+')')(FX);return typeof v==='boolean'?(v?1:0):isFinite(v)?v:NaN}catch(x){return x==='EMPTY'?null:NaN}
+}
+const fmtN=v=>(Math.round(v*100)/100).toLocaleString('ko-KR');
+function cellShow(r,ri,ci){const raw=rawOf(r,ri,ci);if(raw.startsWith('=')){const v=evalF(r,raw);return v===null?'':isFinite(v)?fmtN(v):'<span class="ferr" title="수식을 확인해 주세요">수식 확인</span>'}return raw}
+function cellStyle(r,ri,ci){const f=(r.fmt||{})[ri+','+ci];if(!f)return '';return (f.bg?`background:${f.bg};`:'')+(f.color?`color:${f.color};`:'')+(f.b?'font-weight:700;':'')}
+const isAsk=()=>false;
+/* 표 저장소: b = 질문지 만들기, m:<id> = 미팅 기록, f:<id> = 추가 요청 */
+function refsOf(s){if(s==='b')return S.bd.draft.refs;const [k,id]=s.split(':');return k==='m'?S.mrec[id].refs:fuOf(id).sheets}
+function dirty(s){if(s.startsWith('m:')){const id=s.slice(2);S.mrec[id].dr=true;const b=document.getElementById('svq');b&&b.classList.add('on')}}
+const ds=el=>({s:el.dataset.s,t:+el.dataset.t,r:+el.dataset.r,c:+el.dataset.c});
+function cellEl(s,t,r,c){return document.querySelector(`.tb.ed [data-s="${s}"][data-t="${t}"][data-r="${r}"][data-c="${c}"]`)}
+function setRaw(s,t,r,c,val){const R=refsOf(s)[t];if(r<0)R.head[c]=val;else R.rows[r][c]=val}
+function cF(el){S.editCell=null;const {s,t,r,c}=ds(el);S.fx={s,t,r,c};const raw=rawOf(refsOf(s)[t],r,c);if(raw.startsWith('='))el.innerText=raw;fxSync();placeHandle()}
+function cI(el){const {s,t,r,c}=ds(el);const tx=el.innerText.trim();setRaw(s,t,r,c,tx.startsWith('=')?tx:el.innerHTML);dirty(s);fxSync()}
+function cB(el){const {s,t,r,c}=ds(el);el.innerHTML=cellShow(refsOf(s)[t],r,c);refreshT(s,t)}
+function refreshT(s,t){const R=refsOf(s)[t];document.querySelectorAll(`.tb.ed [data-s="${s}"][data-t="${t}"]`).forEach(e=>{if(e===document.activeElement)return;const {r,c}=ds(e);if(rawOf(R,r,c).startsWith('='))e.innerHTML=cellShow(R,r,c)})}
+/* 드래그로 여러 칸 고르기 */
+function sD(el){const {s,t,r,c}=ds(el);S.rs={s,t,r0:r,c0:c,r1:r,c1:c};S.drag=true;paintSel()}
+function sO(el){if(!S.drag||!S.rs)return;const {s,t,r,c}=ds(el);if(t!==S.rs.t||s!==S.rs.s)return;if(r!==S.rs.r1||c!==S.rs.c1){S.rs.r1=r;S.rs.c1=c;window.getSelection().removeAllRanges();paintSel()}}
+document.addEventListener('mouseup',()=>{S.drag=false});
+function rangeCells(){const x=S.rs;if(!x)return [];const out=[];for(let r=Math.min(x.r0,x.r1);r<=Math.max(x.r0,x.r1);r++)for(let c=Math.min(x.c0,x.c1);c<=Math.max(x.c0,x.c1);c++)out.push({s:x.s,t:x.t,r,c});return out}
+function paintSel(){document.querySelectorAll('.tb.ed .sel').forEach(e=>e.classList.remove('sel'));const cs=rangeCells();if(cs.length>1)cs.forEach(x=>{const e=cellEl(x.s,x.t,x.r,x.c);e&&e.classList.add('sel')});placeHandle()}
+function targets(){const cs=rangeCells();if(cs.length>1)return cs;const a=document.activeElement;if(S.fx&&a&&a.dataset&&a.dataset.t!==undefined)return [S.fx];return []}
+function textSelected(){const s=window.getSelection();if(!s.rangeCount||s.isCollapsed)return false;const n=s.anchorNode&&(s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentElement);return !!(n&&n.closest('[contenteditable]'))}
+function tCmd(cmd,val){
+  document.execCommand('styleWithCSS',false,true);
+  if(textSelected()&&rangeCells().length<=1){document.execCommand(cmd,false,val);return}
+  const ts=targets();if(!ts.length){toast('글자를 드래그하거나 표의 칸을 고른 뒤 눌러 주세요');return}
+  const R=refsOf(ts[0].s)[ts[0].t];R.fmt=R.fmt||{};
+  const key={bold:'b',foreColor:'color'}[cmd];
+  const on=!ts.every(x=>(R.fmt[x.r+','+x.c]||{})[key]);
+  ts.forEach(x=>{const k=x.r+','+x.c,f=R.fmt[k]=R.fmt[k]||{};f[key]=val!==undefined?val:on});
+  render();
+}
+function cellBg(col){const ts=targets();if(!ts.length){toast('표의 칸을 고르거나 드래그한 뒤 눌러 주세요');return}const R=refsOf(ts[0].s)[ts[0].t];R.fmt=R.fmt||{};ts.forEach(x=>{const k=x.r+','+x.c,f=R.fmt[k]=R.fmt[k]||{};f.bg=col});render()}
+function clearFmt(){
+  if(textSelected()&&rangeCells().length<=1){document.execCommand('removeFormat');return}
+  const ts=targets();if(!ts.length){toast('지울 글자나 칸을 골라 주세요');return}
+  const R=refsOf(ts[0].s)[ts[0].t];ts.forEach(x=>{if(R.fmt)delete R.fmt[x.r+','+x.c];const raw=rawOf(R,x.r,x.c);if(!raw.startsWith('='))setRaw(x.s,x.t,x.r,x.c,plain(raw))});render();
+}
+function shiftF(R,kind,at,d=1){
+  const fix=raw=>typeof raw==='string'&&raw.startsWith('=')?raw.replace(/([A-L])(\d+)/g,(m,c,n)=>{let ci=COLS.indexOf(c),rn=+n;if(kind==='r'&&rn-2>=at)rn+=d;if(kind==='c'&&ci>=at)ci+=d;return (COLS[ci]||c)+rn}):raw;
+  R.head=R.head.map(fix);R.rows=R.rows.map(r=>r.map(fix));
+  if(R.fmt){const nf={};Object.entries(R.fmt).forEach(([k,v])=>{let [r,c]=k.split(',').map(Number);if(kind==='r'&&r>=at)r+=d;if(kind==='c'&&c>=at)c+=d;nf[r+','+c]=v});R.fmt=nf}
+}
+function autoFn(fn){
+  const cs=rangeCells();if(cs.length<2){toast('합계나 평균을 낼 칸을 드래그로 골라 주세요');return}
+  const x=S.rs,R=refsOf(x.s)[x.t],r0=Math.max(0,Math.min(x.r0,x.r1)),r1=Math.max(x.r0,x.r1),c0=Math.min(x.c0,x.c1),c1=Math.max(x.c0,x.c1);
+  const out=[],lbl=fn==='SUM'?'합계':'평균';
+  if(c0===c1||r1>r0){
+    let tr=r1+1;if(!(R.rows[tr]&&plain(String(R.rows[tr][0]))===lbl)){R.rows.splice(tr,0,R.head.map(()=>''));R.rows[tr][0]=lbl;shiftF(R,'r',tr)}
+    for(let c=c0;c<=c1;c++){if(c===0&&c0!==c1)continue;R.rows[tr][c]=`=${fn}(${COLS[c]}${r0+2}:${COLS[c]}${r1+2})`;out.push(COLS[c]+(tr+2))}
+  }else{
+    let tc=c1+1;if(plain(String(R.head[tc]??''))!==lbl){R.head.splice(tc,0,lbl);R.rows.forEach(y=>y.splice(tc,0,''));shiftF(R,'c',tc)}
+    R.rows[r0][tc]=`=${fn}(${COLS[c0]}${r0+2}:${COLS[c1]}${r0+2})`;out.push(COLS[tc]+(r0+2));
+  }
+  S.rs=null;dirty(x.s);render();toast(`${out.join(', ')}에 ${lbl}${lbl==='합계'?'를':'을'} 넣었습니다`);
+}
+function swapRef(R,kind,a,b){
+  const fix=raw=>typeof raw==='string'&&raw.startsWith('=')?raw.replace(/([A-L])(\d+)/g,(m,c,n)=>{let ci=COLS.indexOf(c),rn=+n;if(kind==='c'){if(ci===a)ci=b;else if(ci===b)ci=a}else{if(rn-2===a)rn=b+2;else if(rn-2===b)rn=a+2}return COLS[ci]+rn}):raw;
+  R.head=R.head.map(fix);R.rows=R.rows.map(x=>x.map(fix));
+  if(R.fmt){const nf={};Object.entries(R.fmt).forEach(([k,v])=>{let [rr,cc]=k.split(',').map(Number);if(kind==='c'){if(cc===a)cc=b;else if(cc===b)cc=a}else{if(rr===a)rr=b;else if(rr===b)rr=a}nf[rr+','+cc]=v});R.fmt=nf}
+}
+function tbl(s,ti,op,idx,dir){
+  const list=refsOf(s),r=list[ti];
+  if(op==='mc'){const j=idx+dir;if(j<0||j>=r.head.length)return;[r.head[idx],r.head[j]]=[r.head[j],r.head[idx]];r.rows.forEach(x=>{[x[idx],x[j]]=[x[j],x[idx]]});swapRef(r,'c',idx,j)}
+  if(op==='mr'){const j=idx+dir;if(j<0||j>=r.rows.length)return;[r.rows[idx],r.rows[j]]=[r.rows[j],r.rows[idx]];swapRef(r,'r',idx,j)}
+  if(op==='+r')r.rows.push(r.head.map(()=>''));
+  if(op==='-r'&&r.rows.length>1){r.rows.splice(idx,1);if(r.fmt){Object.keys(r.fmt).filter(k=>+k.split(',')[0]===idx).forEach(k=>delete r.fmt[k])}shiftF(r,'r',idx+1,-1)}
+  if(op==='+c'){r.head.push('새 열');r.rows.forEach(x=>x.push(''))}
+  if(op==='-c'&&r.head.length>2){r.head.splice(idx,1);r.rows.forEach(x=>x.splice(idx,1));if(r.fmt){Object.keys(r.fmt).filter(k=>+k.split(',')[1]===idx).forEach(k=>delete r.fmt[k])}shiftF(r,'c',idx+1,-1)}
+  if(op==='fill'){r.rows.forEach(x=>x.forEach((c,ci)=>{if(ci>0&&c==='')x[ci]='?'}));toast('빈 칸을 질문 칸(?)으로 바꿨습니다.')}
+  if(op==='del'){list.splice(ti,1);if(s==='b')bRenum()}
+  dirty(s);render();
+}
+/* 편집 가능한 표: struct=true 이면 열 · 행 추가 · 삭제 */
+function edTable(r,ti,s,struct){
+  const cell=(tag,ri,ci,extra='')=>`<${tag} contenteditable="true" data-s="${s}" data-t="${ti}" data-r="${ri}" data-c="${ci}" class="${ri>=0&&isAsk(r,ri,ci)?'ask':''} ${ri>=0&&ci===0?'f':''} ${extra}" style="${cellStyle(r,ri,ci)}" onfocus="cF(this)" oninput="cI(this)" onblur="cB(this)" onkeydown="cK(this,event)" ondblclick="caretEnd(this)" onmouseup="cU(this)" onmousedown="sD(this)" onmouseover="sO(this)">${cellShow(r,ri,ci)}</${tag}>`;
+  const t=`<table class="tb ed">${struct?`<tr class="gut"><th class="g0"></th>${r.head.map((_,ci)=>`<th class="gc">${COLS[ci]}<span class="gx">${ci>0?`<button title="왼쪽으로" onclick="tbl('${s}',${ti},'mc',${ci},-1)">◀</button>`:''}${r.head.length>2?`<button title="열 삭제" class="del" onclick="tbl('${s}',${ti},'-c',${ci})">✕</button>`:''}${ci<r.head.length-1?`<button title="오른쪽으로" onclick="tbl('${s}',${ti},'mc',${ci},1)">▶</button>`:''}</span></th>`).join('')}</tr>`:''}
+    <tr>${struct?'<th class="gr">1</th>':''}${r.head.map((x,ci)=>cell('th',-1,ci)).join('')}</tr>
+    ${r.rows.map((row,ri)=>`<tr>${struct?`<td class="gr">${ri+2}<span class="gx">${ri>0?`<button title="위로" onclick="tbl('${s}',${ti},'mr',${ri},-1)">▲</button>`:''}${r.rows.length>1?`<button title="행 삭제" class="del" onclick="tbl('${s}',${ti},'-r',${ri})">✕</button>`:''}${ri<r.rows.length-1?`<button title="아래로" onclick="tbl('${s}',${ti},'mr',${ri},1)">▼</button>`:''}</span></td>`:''}${row.map((x,ci)=>cell('td',ri,ci)).join('')}</tr>`).join('')}</table>`;
+  if(!struct)return `<div class="tw"><div class="tbr">${t}</div></div>`;
+  return `<div class="tw"><div class="tbx">${t}<button class="addc" title="열 추가" onclick="tbl('${s}',${ti},'+c')">+</button><button class="addr" title="행 추가" onclick="tbl('${s}',${ti},'+r')">+ 행 추가</button></div></div>`;
+}
+function qeIn(i,el){const it=S.bd.draft.items[i];it.html=el.innerHTML;it.t=el.innerText.split('\n').filter((l,k,a)=>l!==''||k<a.length-1)}
+/* ---------- 수식 입력줄 · 키보드 이동 · 채우기 핸들 ---------- */
+function fxSync(){const a=document.getElementById('fxa'),i=document.getElementById('fxi');if(!a||!S.fx)return;const {s,t,r,c}=S.fx;let R;try{R=refsOf(s)[t]}catch(e){return}if(!R)return;a.textContent=COLS[c]+(r+2);const raw=rawOf(R,r,c);i.value=raw.startsWith('=')?raw:plain(raw)}
+function fxIn(v){if(!S.fx)return;const {s,t,r,c}=S.fx;setRaw(s,t,r,c,v);const e=cellEl(s,t,r,c);if(e){if(e===document.activeElement)e.innerText=v;else e.innerHTML=cellShow(refsOf(s)[t],r,c)}refreshT(s,t);dirty(s)}
+function fxKey(e){if(e.key==='Enter'){e.preventDefault();if(!S.fx)return;const {s,t,r,c}=S.fx;const el=cellEl(s,t,r,c);if(el){el.innerHTML=cellShow(refsOf(s)[t],r,c)}refreshT(s,t);moveTo(s,t,r+1,c)}}
+function cU(el){if(S.editCell!==el&&rangeCells().length<=1&&document.activeElement===el)selAll(el)}
+function caretEnd(el){S.editCell=el;const rg=document.createRange();rg.selectNodeContents(el);rg.collapse(false);const s2=window.getSelection();s2.removeAllRanges();s2.addRange(rg)}
+function selAll(el){const rg=document.createRange();rg.selectNodeContents(el);const sel=window.getSelection();sel.removeAllRanges();sel.addRange(rg)}
+function moveTo(s,t,r,c,keepRange){const R=refsOf(s)[t];r=Math.max(-1,Math.min(R.rows.length-1,r));c=Math.max(0,Math.min(R.head.length-1,c));const el=cellEl(s,t,r,c);if(!el)return;if(!keepRange)S.rs={s,t,r0:r,c0:c,r1:r,c1:c};el.focus();selAll(el);paintSel()}
+function caretAt(el,end){const sel=window.getSelection();if(!sel.rangeCount)return true;if(!sel.isCollapsed)return false;const rg=sel.getRangeAt(0),pre=rg.cloneRange();pre.selectNodeContents(el);if(end){pre.setStart(rg.endContainer,rg.endOffset);return pre.toString().length===0}pre.setEnd(rg.startContainer,rg.startOffset);return pre.toString().length===0}
+function cK(el,e){
+  const {s,t,r,c}=ds(el),k=e.key;
+  const step={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[k];
+  if(step&&e.shiftKey){e.preventDefault();if(!S.rs||S.rs.s!==s||S.rs.t!==t)S.rs={s,t,r0:r,c0:c,r1:r,c1:c};const R=refsOf(s)[t];S.rs.r1=Math.max(-1,Math.min(R.rows.length-1,S.rs.r1+step[0]));S.rs.c1=Math.max(0,Math.min(R.head.length-1,S.rs.c1+step[1]));window.getSelection().removeAllRanges();paintSel();return}
+  if(k==='Enter'){e.preventDefault();cB(el);moveTo(s,t,r+(e.shiftKey?-1:1),c);return}
+  if(k==='Tab'){e.preventDefault();cB(el);moveTo(s,t,r,c+(e.shiftKey?-1:1));return}
+  if(k==='Escape'){el.blur();return}
+  if(k==='F2'){e.preventDefault();caretEnd(el);return}
+  if(!step)return;
+  if(S.editCell===el&&(k==='ArrowLeft'||k==='ArrowRight'))return;
+  e.preventDefault();cB(el);moveTo(s,t,r+step[0],c+step[1]);
+}
+/* 채우기 핸들 (모서리 드래그) */
+function selBox(){const cs=rangeCells();if(cs.length)return {s:S.rs.s,t:S.rs.t,r0:Math.min(S.rs.r0,S.rs.r1),r1:Math.max(S.rs.r0,S.rs.r1),c0:Math.min(S.rs.c0,S.rs.c1),c1:Math.max(S.rs.c0,S.rs.c1)};if(S.fx)return {s:S.fx.s,t:S.fx.t,r0:S.fx.r,r1:S.fx.r,c0:S.fx.c,c1:S.fx.c};return null}
+function placeHandle(){
+  document.querySelectorAll('.fhd').forEach(e=>e.remove());
+  const b=selBox();if(!b)return;const el=cellEl(b.s,b.t,b.r1,b.c1);if(!el)return;
+  const cont=el.closest('.tbx,.tbr');if(!cont)return;
+  const cr=cont.getBoundingClientRect(),er=el.getBoundingClientRect();
+  const h=document.createElement('div');h.className='fhd';h.title='끌어서 채우기';
+  h.style.left=(er.right-cr.left-5)+'px';h.style.top=(er.bottom-cr.top-5)+'px';
+  h.onmousedown=fillStart;cont.appendChild(h);
+}
+function fillStart(e){e.preventDefault();e.stopPropagation();const b=selBox();if(!b)return;S.filling={...b,dir:null,n:0};document.addEventListener('mousemove',fillMove);document.addEventListener('mouseup',fillEnd,{once:true})}
+function fillMove(e){
+  const f=S.filling;if(!f)return;const el=document.elementFromPoint(e.clientX,e.clientY);const cell=el&&el.closest&&el.closest('[data-t][data-r]');
+  document.querySelectorAll('.fillp').forEach(x=>x.classList.remove('fillp'));
+  if(!cell)return;const d=ds(cell);if(d.s!==f.s||d.t!==f.t)return;
+  const dn=d.r-f.r1,rt=d.c-f.c1;
+  if(dn>0&&dn>=rt){f.dir='d';f.n=dn}else if(rt>0){f.dir='r';f.n=rt}else{f.dir=null;f.n=0}
+  if(!f.dir)return;
+  for(let k=1;k<=f.n;k++){if(f.dir==='d')for(let c=f.c0;c<=f.c1;c++){const x=cellEl(f.s,f.t,f.r1+k,c);x&&x.classList.add('fillp')}else for(let r=f.r0;r<=f.r1;r++){const x=cellEl(f.s,f.t,r,f.c1+k);x&&x.classList.add('fillp')}}
+}
+const numOf=raw=>{const v=parseFloat(plain(String(raw)).replace(/[,\s]/g,''));return String(raw).startsWith('=')||isNaN(v)||!/^-?[\d,.\s]+$/.test(plain(String(raw)))?null:v};
+function shiftRef(raw,dr,dc){return raw.replace(/([A-L])(\d+)/g,(m,c,n)=>(COLS[COLS.indexOf(c)+dc]||c)+(+n+dr))}
+function fillEnd(){
+  document.removeEventListener('mousemove',fillMove);document.querySelectorAll('.fillp').forEach(x=>x.classList.remove('fillp'));
+  const f=S.filling;S.filling=null;if(!f||!f.dir||!f.n)return;
+  const R=refsOf(f.s)[f.t];R.fmt=R.fmt||{};
+  const get=(r,c)=>rawOf(R,r,c);
+  const put=(r,c,v,fr,fc)=>{setRaw(f.s,f.t,r,c,v);const src=R.fmt[fr+','+fc];if(src)R.fmt[r+','+c]=clone(src)};
+  if(f.dir==='d'){
+    const r0=Math.max(0,f.r0);
+    for(let c=f.c0;c<=f.c1;c++){
+      const src=[];for(let r=r0;r<=f.r1;r++)src.push(get(r,c));const nums=src.map(numOf);
+      const series=src.length>=2&&nums.every(x=>x!==null),step=series?(nums[nums.length-1]-nums[0])/(nums.length-1):0;
+      for(let k=1;k<=f.n;k++){const tr=f.r1+k;if(tr>=R.rows.length)break;const si=(k-1)%src.length,raw=src[si];
+        let v=raw.startsWith('=')?shiftRef(raw,tr-(r0+si),0):series?String(Math.round((nums[nums.length-1]+step*k)*100)/100):raw;put(tr,c,v,r0+si,c)}
+    }
+  }else{
+    for(let r=f.r0;r<=f.r1;r++){
+      const src=[];for(let c=f.c0;c<=f.c1;c++)src.push(get(r,c));const nums=src.map(numOf);
+      const series=src.length>=2&&nums.every(x=>x!==null),step=series?(nums[nums.length-1]-nums[0])/(nums.length-1):0;
+      for(let k=1;k<=f.n;k++){const tc=f.c1+k;if(tc>=R.head.length)break;const si=(k-1)%src.length,raw=src[si];
+        let v=raw.startsWith('=')?shiftRef(raw,0,tc-(f.c0+si)):series?String(Math.round((nums[nums.length-1]+step*k)*100)/100):raw;put(r,tc,v,r,f.c0+si)}
+    }
+  }
+  S.rs={s:f.s,t:f.t,r0:f.r0,c0:f.c0,r1:f.dir==='d'?f.r1+f.n:f.r1,c1:f.dir==='r'?f.c1+f.n:f.c1};dirty(f.s);render();
+}
+
+function toolbar(fx,lead=''){
+  const md='onmousedown="event.preventDefault()"';
+  return `<div class="tbar">${lead}
+   <button class="tbb" style="font-weight:800" title="굵게" ${md} onclick="tCmd('bold')">B</button>
+   <span class="sep"></span>${[['#16181D','검정 글자'],['#C62828','빨강 글자'],['#1E46B8','파랑 글자'],['#1C7A43','초록 글자']].map(([c,n])=>`<button class="sw tx" title="${n}" style="--c:${c}" ${md} onclick="tCmd('foreColor','${c}')"></button>`).join('')}
+   <span class="sep"></span>${[['#FFF6CC','노랑 칸'],['#E3ECFF','파랑 칸'],['#EEF0F3','회색 칸']].map(([c,n])=>`<button class="sw bgc" title="${n}" style="--c:${c}" ${md} onclick="cellBg('${c}')"></button>`).join('')}
+   <span class="sep"></span><button class="tbs" title="서식 지우기" ${md} onclick="clearFmt()">지우기</button>
+   <span class="sep"></span><button class="tbs" title="합계" ${md} onclick="autoFn('SUM')">Σ 합계</button><button class="tbs" title="평균" ${md} onclick="autoFn('AVERAGE')">평균</button>
+  </div>${fx?`<div class="fxrow"><span class="fxl">fx</span><span id="fxa" class="fxa">-</span><input id="fxi" class="fxi" placeholder="=SUM(B2:B5)" oninput="fxIn(this.value)" onkeydown="fxKey(event)"></div>`:''}`;
+}
+
+/* ---------- 질문지 만들기 (AI · 템플릿 · 빈 양식) ---------- */
+const TT={
+ '연도별 전망':{head:['구분','단위',"'25A","'26E","'27E","'28E","'30E"],rows:[['시장 규모','','?','?','?','?','?'],['성장률','%','?','?','?','?','?'],['주요 동인','','','','','','']]},
+ '점유율':{head:['업체','국적','점유율 (%)','강점 / 약점'],rows:[['A사','','?','?'],['B사','','?','?'],['C사','','?','?'],['기타','','?','']]},
+ '우선순위':{head:['기준','우선순위 (1~5)','가중치 (%)','비고'],rows:[['품질','?','?',''],['가격','?','?',''],['납기','?','?',''],['기술 지원','?','?',''],['실적','?','?','']]},
+ '업체 비교':{head:['항목','A사','B사','C사'],rows:[['가격','?','?','?'],['품질','?','?','?'],['납기','?','?','?'],['생산능력','?','?','?']]},
+ '원가 구성':{head:['항목','금액','비중 (%)','비고'],rows:[['판매가','?','100',''],['재료비','?','?',''],['가공비','?','?',''],['기타','?','?','']]},
+ '단계 · 기간':{head:['단계','담당','소요 기간','비고'],rows:[['샘플','','?',''],['시험','','?',''],['승인','','?','']]},
+ '빈 표':{head:['항목','열 1','열 2'],rows:[['','',''],['','','']]}
+};
+const LIB={
+ '시장 전망':{tbl:'연도별 전망',items:[
+   {g2:'시장 규모 · 성장률',star:true,ref:1,t:['1) {T} 시장 규모를 어떻게 보고 계신가요? 저희가 정리한 [표]의 수치가 맞는지 확인 부탁드립니다.','2) 향후 5년 연평균 성장률은 어느 정도로 보시나요?','   - 성장 요인과 위험 요인']},
+   {g2:'지역 · 고객별 수요',star:false,t:['1) 수요가 가장 많이 늘어나는 지역이나 고객군은 어디인가요?','2) 반대로 줄어드는 곳이 있다면 어디인가요?']}]},
+ '구매 구조':{tbl:'우선순위',items:[
+   {g2:'구매 의사결정 구조',star:true,t:['1) 누가 사양을 정하고, 누가 업체를 고르나요?','   - 현업 / 구매팀 / 본사','2) 연간 단가 계약인가요, 필요할 때마다 발주하나요?']},
+   {g2:'공급사 선정 기준',star:true,ref:1,t:['1) 공급사를 고를 때 가장 중요하게 보는 기준은 무엇인가요? [표]에 우선순위를 매겨 주세요.','2) 최근 우선순위가 바뀐 부분이 있나요?']}]},
+ '경쟁 구도':{tbl:'점유율',items:[
+   {g2:'주요 업체 · 점유율',star:true,ref:1,t:['1) 주요 업체별 점유율은 어느 정도로 보시나요? ([표])','2) 최근 3년 사이 순위 변화가 있었나요?']},
+   {g2:'업체별 강점 · 약점',star:false,t:['1) 1위 업체가 앞서는 이유는 무엇인가요?','2) 신규 업체가 들어오기 어려운 이유는 무엇인가요?']}]},
+ '가격 · 원가':{tbl:'원가 구성',items:[
+   {g2:'가격 수준 · 추이',star:true,t:['1) 최근 3년 가격은 어떻게 움직였나요?','   - 원소재 가격, 환율 영향']},
+   {g2:'원가 구조',star:true,ref:1,t:['1) 판매가를 100으로 보면 재료비, 가공비 비중은 어느 정도인가요? ([표])','2) 원소재 가격 변동은 단가에 어떻게 반영되나요?']}]},
+ '공급사 교체':{tbl:'단계 · 기간',items:[
+   {g2:'교체 주기 · 사례',star:false,t:['1) 기존 공급사를 얼마나 자주 바꾸나요?','2) 최근 교체 사례와 이유를 말씀 부탁드립니다.']},
+   {g2:'신규 승인 절차',star:true,ref:1,t:['1) 새 공급사를 승인하는 데 단계별로 얼마나 걸리나요? ([표])']}]},
+ '유지보수':{tbl:null,items:[
+   {g2:'교체 · 정비 주기',star:true,t:['1) 주요 부품의 교체 주기는 어느 정도인가요?','2) 사용 환경에 따라 주기가 얼마나 달라지나요?']},
+   {g2:'유지보수 계약',star:false,t:['1) 유지보수는 제조사와 장기 계약을 맺나요, 필요할 때 발주하나요?']}]}
+};
+const TOPICS=Object.keys(LIB);
+const clone=o=>JSON.parse(JSON.stringify(o));
+function bState(vid){
+  if(!S.bd||S.bd.vid!==vid){const v=findIv(vid);S.bd={vid,mode:'ai',prompt:'',chips:{},len:'60분',tpl:'',tab:'q',busy:false,draft:clone(getQ(v)),dirty:false}}
+  return S.bd;
+}
+function topicOf(p){return p.name.replace(/ (시장 조사|조사|분석|전망|시장)$/,'')}
+function aiMake(){
+  const b=S.bd,v=findIv(b.vid),txt=b.prompt;
+  let picks=TOPICS.filter(t=>b.chips[t]);
+  const kw={'시장 전망':['시장','전망','성장','수요'],'구매 구조':['구매','조달','사는','발주','선정'],'경쟁 구도':['경쟁','점유율','업체'],'가격 · 원가':['가격','단가','원가','비용'],'공급사 교체':['교체','승인','바꾸'],'유지보수':['유지보수','정비','교체 주기']};
+  TOPICS.forEach(t=>{if(!picks.includes(t)&&kw[t].some(k=>txt.includes(k)))picks.push(t)});
+  if(!picks.length)picks=['시장 전망','구매 구조','경쟁 구도'];
+  const per=b.len==='30분'?1:b.len==='90분'?3:2;
+  const T=topicOf(v.p),items=[{g1:'전문가 배경',star:false,ref:'',g2:'경력 · 관여 범위',t:['1) 담당하셨던 업무를 간단히 소개 부탁드립니다.','   - '+T+' 관련 경험과 관여 범위']}],refs=[];
+  picks.forEach((t,pi)=>{
+    const L=LIB[t];let rid='';
+    if(L.tbl){rid='표'+(refs.length+1);const tt=clone(TT[L.tbl]);refs.push({id:rid,title:`[${rid}] ${T} ${L.tbl}`,head:tt.head,rows:tt.rows})}
+    const base=L.items.slice(0,per);
+    if(per===3)base.push({g2:t.split(' ')[0]+' 관련 추가 확인',star:false,t:['1) 앞에서 말씀하신 내용 중 저희가 더 확인해야 할 부분이 있을까요?']});
+    base.forEach(it=>items.push({g1:`[${String.fromCharCode(65+pi)}] ${t}`,g2:it.g2,star:it.star,ref:it.ref?rid:'',t:it.t.map(l=>l.replace('{T}',T).replace('[표]',rid?`[${rid}]`:'').replace('([표])',rid?`([${rid}])`:''))}));
+  });
+  items.push({g1:'마무리',g2:'향후 전망',star:false,ref:'',t:['1) 앞으로 3~5년 사이 가장 큰 변화는 무엇일까요?','2) 저희가 추가로 만나 보면 좋을 분이 있을까요?']});
+  return {scope:(txt?txt.slice(0,60)+(txt.length>60?'…':''):picks.join(', ')),purpose:`${v.name} 관점에서 ${picks.join(' · ')} 확인`,items:items.map((x,i)=>({...x,no:i})),refs};
+}
+function bRun(){
+  const b=S.bd,v=findIv(b.vid);
+  if(b.mode==='tpl'&&!b.tpl){toast('불러올 양식을 골라 주세요');return}
+  b.busy=true;render();
+  setTimeout(()=>{
+    if(b.mode==='ai')b.draft=aiMake();
+    else if(b.mode==='blank')b.draft={scope:'',purpose:'',items:[{g1:'전문가 배경',no:0,g2:'경력 · 관여 범위',star:false,ref:'',t:['1) ']}],refs:[]};
+    else{const [k,id]=b.tpl.split(':');b.draft=clone(k==='base'?{EPC:QS_EPC,OEM:QS_OEM,OPS:QS_OPS}[id]:getQ(findIv(id)))}
+    b.busy=false;b.dirty=true;b.tab='q';render();
+    toast(b.mode==='ai'?'AI 초안이 만들어졌습니다. 오른쪽에서 고칠 수 있습니다.':'양식을 불러왔습니다.');
+  },b.mode==='ai'?1600:400);
+}
+function bSave(){const b=S.bd;b.draft.items.forEach((x,i)=>x.no=i);S.custom[b.vid]=clone(b.draft);SCR[b.vid]=null;S.bd=null;back();toast('질문지를 저장했습니다.')}
+function bItem(i,k,val){S.bd.draft.items[i][k]=val;S.bd.dirty=true}
+function bMove(i,d){const a=S.bd.draft.items,j=i+d;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];render()}
+function bDel(i){S.bd.draft.items.splice(i,1);render()}
+function bAdd(){const a=S.bd.draft.items,g=a.length?a[a.length-1].g1:'[A] 주요 질문';a.push({g1:g==='마무리'?'[추가] 질문':g,g2:'',star:false,ref:'',t:['1) ']});render();setTimeout(()=>{const e=document.querySelectorAll('.bi');e[e.length-1]&&e[e.length-1].scrollIntoView({block:'center'})},0)}
+function bSuggest(){
+  const have=new Set(S.bd.draft.items.map(x=>x.g2));const T=topicOf(findIv(S.bd.vid).p);
+  for(const t of TOPICS)for(const it of LIB[t].items)if(!have.has(it.g2)){S.bd.draft.items.splice(S.bd.draft.items.length-(S.bd.draft.items.at(-1)?.g1==='마무리'?1:0),0,{g1:'[추가] '+t,g2:it.g2,star:it.star,ref:'',t:it.t.map(l=>l.replace('{T}',T).replace(/\s?\(?\[표\]\)?/,''))});render();toast(`'${it.g2}' 문항을 추천했습니다.`);return}
+  toast('더 추천할 문항이 없습니다.');
+}
+function bPolish(i){const it=S.bd.draft.items[i];it.html=null;const add='   - 숫자는 범위로 말씀 주셔도 됩니다';if(!it.t.includes(add))it.t.push(add);if(!/^\d\)/.test(it.t[0]))it.t[0]='1) '+it.t[0];render();toast('문장을 다듬고 보충 질문을 붙였습니다.')}
+function bRenum(){const R=S.bd.draft.refs,map={};R.forEach((r,i)=>{const nid='표'+(i+1);map[r.id]=nid;r.title=r.title.replace(/^\[[^\]]*\]/,`[${nid}]`);r.id=nid});S.bd.draft.items.forEach(it=>{if(it.ref)it.ref=map[it.ref]||''})}
+function bAddTbl(name){const R=S.bd.draft.refs,tt=clone(TT[name]),id='표'+(R.length+1);R.push({id,title:`[${id}] ${name==='빈 표'?'제목을 입력하세요':name}`,head:tt.head,rows:tt.rows});S.bd.tab='r';render()}
+function builder(){
+  const c=cur(),v=findIv(c.id),b=bState(v.id),d=b.draft;
+  const others=allIv().filter(x=>x.id!==v.id&&(x.p.id===v.p.id||x.st==='done')).sort((a,b2)=>(a.p.id===v.p.id?0:1)-(b2.p.id===v.p.id?0:1)||b2.k.localeCompare(a.k)).slice(0,6);
+  let h=nav(['홈',v.p.name,v.name+' · 질문지 만들기'])+`<div class="bhd"><h1 style="margin:0">질문지 만들기</h1><div class="s" style="color:var(--sub)">${v.p.name} | ${v.name} | ${v.date}</div></div><div class="bld"><div class="bl">`;
+  h+='<div class="bt">1. 시작 방법</div><div class="m3">'+[['ai','AI로 만들기','원하는 내용을 쓰면 초안 작성'],['tpl','양식 불러오기','기본 양식 · 이전 인터뷰'],['blank','빈 양식','처음부터 직접 작성']].map(([k,t,m])=>`<button class="mc ${b.mode===k?'on':''}" onclick="S.bd.mode='${k}';render()"><b>${t}</b><span>${m}</span></button>`).join('')+'</div>';
+  h+='<div class="bt">2. '+(b.mode==='ai'?'알고 싶은 내용':b.mode==='tpl'?'불러올 양식':'빈 양식')+'</div>';
+  if(b.mode==='ai'){
+    h+=`<textarea class="ta" rows="6" placeholder="예: 펌프 OEM이 주조품을 어디서, 어떤 기준으로 사는지 알고 싶다. 국가별 가격 차이와 공급사 교체 기간도 확인하고 싶다." oninput="S.bd.prompt=this.value">${esc(b.prompt)}</textarea>
+      <div class="sl">다룰 주제 (선택)</div><div class="chips">${TOPICS.map(t=>`<button class="chip ${b.chips[t]?'on':''}" onclick="S.bd.chips['${t}']=!S.bd.chips['${t}'];render()">${t}</button>`).join('')}</div>
+      <div class="sl">인터뷰 분량</div><div class="seg2">${['30분','60분','90분'].map(x=>`<button class="${b.len===x?'on':''}" onclick="S.bd.len='${x}';render()">${x}</button>`).join('')}</div>`;
+  }else if(b.mode==='tpl'){
+    const opt=(k,t,m)=>`<button class="tp2 ${b.tpl===k?'on':''}" onclick="S.bd.tpl='${k}';render()"><span class="rd">${b.tpl===k?'●':''}</span><span><b>${t}</b><br><span class="s" style="color:var(--sub);font-size:13px">${m}</span></span></button>`;
+    h+='<div class="sl">기본 양식</div>'+opt('base:EPC','EPC 인터뷰','발주 전망 · 벤더 선정 · 소재 사양 / 10문항')+opt('base:OEM','부품 OEM 인터뷰','조달 구조 · 공급사 경쟁력 · 원가 / 9문항')+opt('base:OPS','운영사 인터뷰','교체 주기 · 유지보수 / 5문항');
+    h+='<div class="sl">이전 인터뷰에서 가져오기</div>'+others.map(o=>opt('iv:'+o.id,o.name,o.p.name+' · '+o.ds)).join('');
+  }else h+='<div class="note">전문가 배경 문항 하나만 있는 빈 양식에서 시작합니다. 참고 표도 직접 추가합니다.</div>';
+  h+=`<button class="btn" style="width:100%;height:52px;margin-top:20px" onclick="bRun()">${b.mode==='ai'?'AI로 질문지 만들기':b.mode==='tpl'?'불러오기':'빈 양식으로 시작'}</button><div class="s" style="color:var(--sub);font-size:13px;margin-top:8px">오른쪽 내용이 새 질문지로 바뀝니다.</div></div>`;
+  // right
+  h+='<div class="br">';
+  if(b.busy)h+='<div class="busy"><div class="spin"></div><b>AI가 질문지와 참고 표를 만드는 중입니다</b></div>';
+  h+=`<div class="stk"><div class="brh"><div class="seg2"><button class="${b.tab==='q'?'on':''}" onclick="S.bd.tab='q';render()">질문지 ${d.items.length}</button><button class="${b.tab==='r'?'on':''}" onclick="S.bd.tab='r';render()">참고 표 ${d.refs.length}</button></div><span style="flex:1"></span><button class="btn ghost" onclick="S.bd=null;back()">취소</button><button class="btn" onclick="bSave()">저장</button></div>`+(S.bd.tab==='r'?toolbar(true):'')+'</div>';
+  if(b.tab==='q'){
+    h+=``;
+    const refOpts=r=>`<option value="">참고 표 없음</option>`+d.refs.map(x=>`<option ${r===x.id?'selected':''}>${x.id}</option>`).join('');
+    let last=null;
+    d.items.forEach((it,i)=>{
+      if(it.g1!==last){h+=`<div class="bg">${esc(it.g1)}</div>`;last=it.g1}
+      h+=`<div class="bi"><div class="bir"><span class="qn">${i}</span><input class="g1" value="${esc(it.g1)}" title="구분1" onchange="bItem(${i},'g1',this.value);render()"><input class="g2" placeholder="구분2 (예: 공급사 선정 기준)" value="${esc(it.g2)}" oninput="bItem(${i},'g2',this.value)">
+        <button class="ib2 ${it.star?'on':''}" title="중요" onclick="bItem(${i},'star',${!it.star});render()">★</button><select class="rs" onchange="bItem(${i},'ref',this.value)">${refOpts(it.ref)}</select>
+        <button class="ib2" title="위로" onclick="bMove(${i},-1)">↑</button><button class="ib2" title="아래로" onclick="bMove(${i},1)">↓</button><button class="ib2" title="삭제" onclick="bDel(${i})">✕</button></div>
+        <div class="qe" contenteditable="true" oninput="qeIn(${i},this)">${it.html||it.t.map(l=>esc(l).replace(/^\s+/,m=>'&nbsp;'.repeat(m.length))).join('<br>')}</div>
+        <button class="lnk" style="font-size:13px" onclick="bPolish(${i})">AI로 다듬기</button></div>`;
+    });
+    h+=`<div class="badd"><button class="btn ghost" onclick="bAdd()">+ 문항 추가</button><button class="btn ghost" style="width:160px" onclick="bSuggest()">AI 문항 추천</button></div>`;
+  }else{
+    h+=`<select class="addsel" onchange="if(this.value)bAddTbl(this.value)"><option value="">+ 표 추가 (양식 선택)</option>${Object.keys(TT).map(t=>`<option value="${t}">${t}</option>`).join('')}</select><div style="height:16px"></div>`;
+    if(!d.refs.length)h+='<div class="empty">참고 표가 없습니다. 위에서 양식을 골라 추가하세요.</div>';
+    d.refs.forEach((r,ti)=>{
+      const used=d.items.filter(x=>x.ref===r.id).map(x=>'#'+d.items.indexOf(x)).join(', ');
+      h+=`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="S.bd.draft.refs[${ti}].title=this.value"><button class="tbw" onclick="tbl('b',${ti},'del')">표 삭제</button></div>${edTable(r,ti,'b',true)}</div>`;
+    });
+  }
+  return h+'</div></div>';
+}
+
+/* ---------- 안 D ---------- */
+const live=p=>p.ivs.some(v=>v.st!=='done');
+const SYN={'주조':['단조','주물'],'주조품':['단조품','주물','케이싱','임펠러'],'단조':['주조'],'가격':['단가','원가','판가'],'단가':['가격','원가'],'원가':['단가','가격'],'구매':['조달','공급사','소싱','구매'],'조달':['구매','공급사'],'수요':['발주','전망'],'발주':['수요'],'전망':['수요','성장'],'경쟁':['점유율','경쟁사'],'수익성':['마진','이익률'],'마진':['수익성'],'납기':['지연','리드타임']};
+function searchBar(q,pid,scope){
+  const sc=scope||pid||'all';const p=pid?P.find(x=>x.id===pid):null;
+  const opts=`<option value="all">전체 프로젝트</option>`+(p?`<option value="${p.id}" ${sc===p.id?'selected':''}>이 프로젝트만</option>`:'');
+  return `<div class="srch"><select id="ss" style="width:180px;height:52px;border-radius:12px">${opts}</select><input id="sq" placeholder="인터뷰 · 자료 검색 (예: 주조품 가격)" value="${esc(q)}" onkeydown="if(event.key==='Enter')doSearch()"><button class="btn" onclick="doSearch()">검색</button></div>`}
+function doSearch(q){const sq=document.getElementById('sq'),ss=document.getElementById('ss');q=(q??sq.value).trim();if(!q)return;const sc=ss?ss.value:'all';
+  const pid=sc!=='all'?sc:null;const c=cur();S.st[S.opt]=pid?[S.st[S.opt][0],{s:'room',id:pid,sel:c.sel||P.find(x=>x.id===pid).ivs[0].id,k:c.k||'summary'},{s:'search',q,sc:pid}]:[S.st[S.opt][0],{s:'search',q,sc:'all'}];S.more={};S.showRel=false;(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'));render()}
+function openAt(pid,vid){S.dtab='q';go({s:'room',id:pid,sel:vid,k:'qs'})}
+function hl(t,ws){ws.slice().sort((a,b)=>b.length-a.length).forEach(k=>{t=t.split(k).join('\u0001'+k+'\u0002')});return t.replace(/\u0001/g,'<mark>').replace(/\u0002/g,'</mark>')}
+function runSearch(q,sc){
+  const toks=q.split(/\s+/).filter(Boolean),ex=toks.map(t=>[t,...(SYN[t]||[])]);const words=[...new Set(ex.flat())];
+  const out=[];
+  allIv().forEach((v,vi)=>{const p=v.p;if(v.st!=='done'||(sc!=='all'&&p.id!==sc))return;
+    const N=getN(v),Q=getQ(v);
+    const cand=[...N.exec,...Object.values(N.ans).flat(),...Q.items.map(i=>i.t[0].replace(/^\d\)\s*/,''))];
+    const hay=[v.name,p.name,...cand].join(' ');
+    const lit=toks.filter(t=>hay.includes(t)).length,syn=ex.filter(e=>e.some(w=>hay.includes(w))).length;
+    let tier=null;if(lit===toks.length)tier=1;else if(syn===toks.length||lit>0)tier=2;if(!tier)return;
+    const sc2=l=>ex.filter(e=>e.some(w=>l.includes(w))).length*10+toks.filter(t=>l.includes(t)).length;
+    const best=Math.max(...cand.map(sc2));const tops=cand.filter(l=>sc2(l)===best);const hit=tops[vi%tops.length];
+    out.push({v,tier,hit,score:syn*10+lit});});
+  out.sort((a,b)=>a.tier-b.tier||b.score-a.score||b.v.k.localeCompare(a.v.k));
+  return {toks,words,out};
+}
+function groupHTML(list,words,key){
+  const g={};list.forEach(r=>{(g[r.v.p.id]=g[r.v.p.id]||[]).push(r)});
+  return Object.values(g).map(arr=>{const p=arr[0].v.p,k=key+p.id,all=S.more[k],show=all?arr:arr.slice(0,3);
+    return `<div class="gh" style="border-radius:8px;margin-top:16px;border:0"><span>${p.name}</span><span style="font-weight:500;color:var(--sub)">${arr.length}건</span></div>`+
+     show.map(({v,hit})=>`<div class="res"><div style="min-width:0"><div class="p">${v.date}</div><div style="font-weight:500">${hl(v.name,words)} ${badge(v.st)}</div><div class="x">${hl(hit,words)}</div></div><button class="btn ghost" onclick="openAt('${v.p.id}','${v.id}')">열기</button></div>`).join('')+
+     (arr.length>3?`<button class="btn ghost" style="margin-top:12px;width:160px" onclick="S.more['${k}']=!S.more['${k}'];render()">${all?'접기':`${arr.length-3}건 더 보기`}</button>`:'')}).join('');
+}
+function D(){
+  const c=cur();
+  if(c.s==='build')return '<div class="main">'+builder()+'</div>';
+  if(c.s==='meet')return meeting(findIv(c.id));
+  if(c.s==='room')return '<div class="main">'+room(true)+'</div>';
+  let h='<div class="main">';
+  if(c.s==='home'){
+    const nx=allIv().filter(v=>v.st==='up').sort((x,y)=>x.k.localeCompare(y.k))[0];
+    h+=searchBar('')+'<div class="qk">예시 '+['주조품 가격','납기','변압기 단가','수익성'].map(k=>`<button style="width:auto;padding:0 14px" onclick="doSearch('${k}')">${k}</button>`).join('')+'</div>';
+    if(nx)h+=`<div class="next"><div><div class="k">다음 인터뷰 · ${nx.date}</div><div class="v">${nx.p.name} · ${nx.name}</div></div><button class="btn big" onclick="go({s:'meet',id:'${nx.id}'})">바로 입장</button></div>`;
+    const on=P.filter(live),off=P.filter(p=>!live(p));
+    h+=`<h2 style="margin-top:0">진행 중 ${on.length}</h2><div class="grid3">`+on.map(p=>{const nx=nextOf(p);return `<button class="card" onclick="openRoom('${p.id}')"><span class="t">${p.name}</span><span class="m">인터뷰 ${p.ivs.length}건 · 완료 ${p.ivs.filter(v=>v.st==='done').length}건<br><span class="pnext">${nx?'다음 '+nx.date:'정리 중'}</span></span></button>`}).join('')+'</div>';
+    h+=`<h2>종료 ${off.length}</h2>`;
+    if(!S.showOff)h+=`<button class="btn ghost" onclick="S.showOff=true;render()">펼쳐 보기</button>`;
+    else{const ys={};off.forEach(p=>{const y=p.end.slice(0,4);(ys[y]=ys[y]||[]).push(p)});
+      h+=Object.keys(ys).sort().reverse().map(y=>`<div class="lh">${y}년</div>`+ys[y].map(p=>`<div class="row" style="grid-template-columns:1fr 120px 120px 128px"><span style="font-weight:500">${p.name}</span><span class="s">인터뷰 ${p.ivs.length}건</span><span class="s">종료 ${p.ivs[p.ivs.length-1].ds}</span><button class="btn ghost" onclick="openRoom('${p.id}')">열기</button></div>`).join('')).join('')+`<button class="btn ghost" style="margin-top:16px" onclick="S.showOff=false;render()">접기</button>`;}
+  }else if(c.s==='search'){
+    const {words,out}=runSearch(c.q,c.sc);const t1=out.filter(r=>r.tier===1),t2=out.filter(r=>r.tier===2);
+    const sp=c.sc!=='all'?P.find(x=>x.id===c.sc):null;
+    h+=searchBar(c.q,sp?sp.id:null,c.sc)+nav(sp?['홈',sp.name,'검색']:['홈','검색'])+`<h1>"${esc(c.q)}" 검색 결과</h1>`;
+    if(!out.length)return h+'<div class="empty">결과가 없습니다. 다른 말로 찾아보세요.</div></div>';
+    const base=t1.length?t1:t2,lines=[];base.forEach(r=>{if(lines.length<3&&!lines.some(l=>l.hit===r.hit))lines.push(r)});
+    const np=new Set(base.map(r=>r.v.p.id)).size;
+    h+=`<div class="hm" style="font-weight:500;color:var(--ink)"><div style="font-weight:700;color:var(--navy);margin-bottom:10px">AI 요약 · ${sp?'이 프로젝트':`프로젝트 ${np}개`}, 인터뷰 ${base.length}건에서 찾았습니다</div>`+
+      lines.map(r=>`<div style="display:flex;justify-content:space-between;gap:16px;padding:6px 0;font-size:15px"><span>· ${hl(r.hit,words)}</span><button style="color:var(--navy);font-size:13px;white-space:nowrap" onclick="openAt('${r.v.p.id}','${r.v.id}')">${r.v.p.name} · ${r.v.name} ›</button></div>`).join('')+'</div>';
+    h+=`<h2>정확히 일치 ${t1.length}건</h2>`+(t1.length?groupHTML(t1,words,'a'):'<div class="empty" style="height:64px">정확히 일치하는 결과는 없습니다</div>');
+    if(t2.length){h+=`<h2>관련 결과 ${t2.length}건</h2>`+(S.showRel?groupHTML(t2,words,'b')+`<button class="btn ghost" style="margin-top:16px" onclick="S.showRel=false;render()">접기</button>`:`<div class="s" style="color:var(--sub);margin-bottom:12px">비슷한 말(${words.filter(w=>!c.q.split(/\s+/).includes(w)).slice(0,6).join(', ')})이나 일부 단어만 포함된 결과</div><button class="btn ghost" onclick="S.showRel=true;render()">펼쳐 보기</button>`)}
+  }
+  return h+'</div>';
+}
+
+/* ---------- render ---------- */
+function render(){
+  const keep={};document.querySelectorAll('[data-keep]').forEach(e=>keep[e.id]=e.scrollTop);
+
+  document.getElementById('plan').innerHTML=[['basic','기본'],['pro','프로']].map(o=>`<button class="${S.plan===o[0]?'on':''}" onclick="S.plan='${o[0]}';render()">${o[1]}</button>`).join('');
+
+  document.getElementById('app').innerHTML=D();
+  Object.entries(keep).forEach(([id,t])=>{const e=document.getElementById(id);if(e)e.scrollTop=t});
+  if(S.rs||S.fx){paintSel()}
+  if(S.scrollTo){const e=document.getElementById(S.scrollTo);S.scrollTo=null;if(e){const sc=document.getElementById('qscroll');if(sc&&sc.contains(e))sc.scrollTop=e.offsetTop-sc.offsetTop-8;else e.scrollIntoView({block:'start'})}}
+}
+[QS_EPC,QS_OEM,QS_OPS].forEach(q=>q.refs.forEach(r=>{r.rows=r.rows.map(x=>x.map(c=>c==='?'?'':c))}));Object.values(TT).forEach(r=>{r.rows=r.rows.map(x=>x.map(c=>c==='?'?'':c))});
+render();
+setTimeout(()=>{P.forEach(p=>p.ivs.forEach(v=>{if(v.st==='pr')v.st='done'}));render();toast('정리 중이던 인터뷰의 스크립트와 요약문이 준비되었습니다.')},30000);
+
+</script>
+
+<script>
+/* ---------- 프로젝트 데이터 시트 (프로젝트 전체 › 데이터 시트) ---------- */
+function psh(pid){S.psh=S.psh||{};if(!S.psh[pid]){const p=P.find(x=>x.id===pid);S.psh[pid]=p.id==='p1'?clone(QS_EPC.refs).map((r,i)=>({...r,id:'시트'+(i+1),title:r.title.replace(/^\[[^\]]*\]/,'[시트'+(i+1)+']')})):['연도별 전망','업체 비교'].map((n,i)=>{const t=clone(TT[n]);return {id:'시트'+(i+1),title:`[시트${i+1}] ${topicOf(p)} ${n}`,head:t.head,rows:t.rows}})}return S.psh[pid]}
+function pAdd(pid,name){const L=psh(pid),t=clone(TT[name]);L.push({id:'시트'+(L.length+1),title:name==='빈 표'?'제목을 입력하세요':`[시트${L.length+1}] ${name}`,head:t.head,rows:t.rows});render()}
+const _dxRefs=refsOf;refsOf=function(s){return s.startsWith('p:')?psh(s.slice(2)):_dxRefs(s)};
+function pSheet(p){const L=psh(p.id);S.pshm=S.pshm||{};const M=S.pshm[p.id]=S.pshm[p.id]||{};
+ return `<div class="qhd" style="margin:0 0 8px"><h2 style="margin:0">데이터 시트</h2><span style="display:flex;gap:8px"><button class="btn ghost" onclick="toast('데이터 시트 Excel 내려받기 (시연)')">Excel 받기</button><button class="btn" onclick="render();toast('데이터 시트를 저장했습니다.')">저장</button></span></div><div class="s" style="color:var(--sub);margin-bottom:12px;font-size:14px">이 프로젝트 인터뷰에서 모은 숫자를 표로 정리합니다. 칸을 드래그해 서식 · 합계 · 평균을 넣고, 칸 모서리를 끌어 채울 수 있습니다.</div>
+ <div class="stk2">${toolbar(true,`<select class="addsel sm" onchange="if(this.value)pAdd('${p.id}',this.value)"><option value="">+ 시트 추가</option>${Object.keys(TT).map(t=>`<option value="${t}">${t}</option>`).join('')}</select><span class="sep"></span>`)}</div>`+
+ (L.map((r,ti)=>`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="psh('${p.id}')[${ti}].title=this.value"><button class="tbw" onclick="tbl('p:${p.id}',${ti},'del')">시트 삭제</button></div>${edTable(r,ti,'p:'+p.id,true)}<textarea class="memo" placeholder="메모 (출처 · 가정 · 확인할 점)" oninput="S.pshm['${p.id}'][${ti}]=this.value">${esc(M[ti]||'')}</textarea></div>`).join('')||'<div class="empty">시트가 없습니다. 위에서 양식을 골라 추가하세요.</div>')}
+/* ================= V14 · 세 화면 연결(추가 요청) · 가설 검증표 · 숫자 교차 확인 ================= */
+const LK='xproto_v19_link';
+function lkGet(){let o=null;try{o=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}if(!o||!o.reqs){o={reqs:[
+  {id:'FU-1204',iv:'a',ivName:'EPC 사업개발 전 임원',pid:'p1',proj:'해수담수화 시장 조사',qs:['사우디 IWP 발주 중 2027년으로 미뤄질 가능성이 큰 사업은 어느 정도 규모인가요?','AVL 신규 등록에 걸리는 기간을 단계별로 나눠 주실 수 있나요?'],ns:0,due:'5일',note:'',at:'12/04 15:10',st:'done',ans:['대형 IWP 3~4건 중 1건(일 50만 m³ 안팎)은 재정 상황에 따라 2027년 하반기로 밀릴 가능성이 큽니다.','서류 심사 2~3개월 → 공장 실사 3~6개월 → 시범 납품 · 평가 6~12개월로, 합쳐서 1~2년이 걸립니다.'],ansAt:'12/06 11:20'},
+  {id:'FU-1207',iv:'b',ivName:'펌프 OEM 기술영업 팀장',pid:'p1',proj:'해수담수화 시장 조사',qs:['한국 주조사 2곳 이상을 쓰는 비율은 어느 정도인가요?','중국산 저압 부품의 불량률은 한국산과 비교해 어느 정도인가요?'],ns:1,due:'5일',note:'국가별 단가표도 부탁드립니다.',at:'12/07 17:40',st:'expert',ans:[]}
+]};localStorage.setItem(LK,JSON.stringify(o))}return o}
+function lkSet(o){localStorage.setItem(LK,JSON.stringify(o));try{parent.postMessage({dx:'link'},'*')}catch(e){}}
+const LK_ST={admin:'관리자 확인 중',expert:'전문가 회신 대기',done:'회신 완료'};
+addEventListener('storage',e=>{if(e.key===LK)render()});
+fuSend=function(id){const f=fuOf(id),qs=f.qs.filter(x=>x.trim()),nq=qs.length,ns=f.sheets.length;
+  if(!nq&&!ns){toast('추가 질문이나 데이터 시트를 하나 이상 넣어 주세요');return}
+  const v=findIv(id),o=lkGet(),rid='FU-'+String(1300+o.reqs.length);
+  o.reqs.unshift({id:rid,iv:id,ivName:v.name,pid:v.p.id,proj:v.p.name,qs,ns,due:f.due,note:f.note,at:'12/09 '+nowT(),st:'admin',ans:[],over:nq>FU_Q||ns>FU_S});lkSet(o);
+  f.qs=[''];f.sheets=[];f.note='';render();toast(nq>FU_Q||ns>FU_S?'기본 범위를 넘어 관리자가 비용을 안내한 뒤 전문가에게 보냅니다.':'관리자 확인 후 전문가에게 전달됩니다.')};
+const _v14fu=followUp;followUp=function(v){const f=fuOf(v.id),L=lkGet().reqs.filter(r=>r.iv===v.id);
+  f.sent=L.map(r=>({at:r.at+' ',nq:r.qs.length,ns:r.ns,due:r.due,st:LK_ST[r.st]}));let h=_v14fu(v);
+  const done=L.filter(r=>r.st==='done'&&r.ans.length);
+  if(done.length)h=h.replace('<div class="fsec">',`<div class="fsec" style="background:var(--okS);border-color:#cfe8d8"><div class="fh"><b>전문가 회신</b><span class="cnt" style="background:#fff;color:var(--ok)">${done.length}건</span></div>${done.map(r=>r.qs.map((q,i)=>`<div style="padding:8px 0;border-bottom:1px solid #d9eadf;font-size:14px"><div style="color:var(--sub)">Q. ${esc(q)}</div><div style="font-weight:500;margin-top:2px">A. ${esc(r.ans[i]||'')}</div></div>`).join('')+`<div class="s" style="font-size:12px;color:var(--sub);margin-top:6px">${r.ansAt} 회신 · 요약문에도 추가되었습니다</div>`).join('')}</div><div class="fsec">`);
+  return h};
+const _v14sum=summary;summary=function(v){let h=_v14sum(v);const done=lkGet().reqs.filter(r=>r.iv===v.id&&r.st==='done'&&r.ans.length);
+  if(!done.length)return h;return h.replace(/<\/div>$/,`<h2 style="margin-top:28px">추가 요청 회신</h2>${done.map(r=>r.qs.map((q,i)=>`<div class="nr"><span class="g">추가 요청</span><span>+${i+1}</span><span class="nq">${esc(q)}</span><span>- ${esc(r.ans[i]||'')}</span></div>`).join('')).join('')}</div>`)};
+
+/* ---------- 가설 검증표 ---------- */
+const NEG=['과도','과대','아니','않','어렵','제한','감소','지연','낮','부족','미만','위축','둔화'];
+const HYP_P1=[
+ {t:'해수담수화 발주는 향후 5년 연 6~8% 성장한다',ev:[['a',1,1,'o'],['a',1,2,'o'],['b',1,1,'s'],['c',2,1,'o'],['a',2,0,'s']]},
+ {t:'펌프 공급사 선정은 레퍼런스가 가장 중요하다',ev:[['a',6,0,'s'],['a',5,2,'s'],['a',6,1,'o'],['c',6,0,'o']]},
+ {t:'고압 주조품은 한국 주조사를 대체하기 어렵다',ev:[['b',3,0,'s'],['b',5,0,'s'],['b',4,2,'s'],['b',3,1,'o'],['b',9,1,'o']]},
+ {t:'중국 펌프 OEM이 대형 고압펌프 시장에 들어온다',ev:[['a',7,2,'o'],['a',7,1,'o'],['b',3,1,'s']]},
+ {t:'고압펌프 납기 리스크가 커지고 있다',ev:[['c',9,0,'s'],['a',9,1,'s'],['c',9,1,'s'],['a',6,1,'s']]}];
+const kws=t=>[...new Set(t.replace(/[^가-힣A-Za-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>=2).map(w=>w.replace(/(은|는|이|가|을|를|의|에|로|으로|와|과|도|다|한다|된다)$/,'')).filter(w=>w.length>=2))];
+function hypOf(pid){S.hyp=S.hyp||{};if(!S.hyp[pid]){const p=P.find(x=>x.id===pid);S.hyp[pid]=pid==='p1'?HYP_P1.map((h,i)=>({t:h.t,cur:i+1})):p.pts.map(x=>({t:x[1][0]}))}return S.hyp[pid]}
+function hypEv(p,h,hi){const out=[];const ivs=p.ivs.map(v=>findIv(v.id)).filter(v=>v.st!=='up');
+  if(p.id==='p1'&&h.cur){HYP_P1[h.cur-1].ev.forEach(([iv,no,li,st])=>{const v=ivs.find(x=>x.id===iv);if(!v)return;const N=getN(v);const line=(N.ans[no]||[])[li];if(line)out.push({v,no,line,st})})}
+  else{const K=kws(h.t);ivs.forEach((v,vi)=>{const N=getN(v);Object.entries(N.ans).forEach(([no,arr])=>{if(+no===0)return;arr.forEach((line,li)=>{const hit=K.filter(k=>line.includes(k)).length;if(hit>=1&&out.filter(x=>x.v.id===v.id).length<2){out.push({v,no:+no,line,st:NEG.some(n=>line.includes(n))?'o':((vi+li)%4===3?'n':'s')})}})})})}
+  const M=(S.hypm=S.hypm||{})[p.id]||{};out.forEach(e=>{const k=hi+'|'+e.v.id+'|'+e.no+'|'+e.line.length;e.k=k;if(M[k])e.st=M[k]});return out}
+function hypSet(pid,k,st){S.hypm=S.hypm||{};(S.hypm[pid]=S.hypm[pid]||{})[k]=st;render()}
+function hypAdd(pid){const i=document.getElementById('hypin');const t=(i&&i.value||'').trim();if(!t){toast('검증할 가설을 적어 주세요');return}hypOf(pid).push({t});render();toast('가설을 추가했습니다. 인터뷰 답변에서 근거를 찾았습니다.')}
+function hypDel(pid,i){hypOf(pid).splice(i,1);render()}
+const VER=(s,o)=>s+o===0?['근거 부족','var(--sub)','var(--bg)']:s>=2&&s>=o*2?['지지 우세','var(--ok)','var(--okS)']:o>=2&&o>=s*2?['반대 우세','var(--red)','#FDECEA']:['엇갈림','var(--warn)','var(--warnS)'];
+function hypView(p){const H=hypOf(p.id);const ST={s:['지지','var(--ok)'],o:['반대','var(--red)'],n:['중립','var(--sub)']};
+  let h=`<div class="qhd" style="margin:0 0 6px"><h2 style="margin:0">가설 검증표</h2><button class="btn ghost" onclick="toast('가설 검증표 Excel 내려받기 (시연)')">Excel 받기</button></div><div class="s" style="color:var(--sub);font-size:14px;margin-bottom:16px">실사 가설마다 인터뷰 답변에서 지지 · 반대 근거를 모았습니다. 분류가 다르면 버튼으로 바로 고칠 수 있고, 근거를 누르면 그 인터뷰 요약문으로 갑니다.</div>`;
+  h+=`<div class="dk" style="grid-template-columns:repeat(4,1fr)">${(()=>{const c={};H.forEach((x,i)=>{const e=hypEv(p,x,i);const v=VER(e.filter(y=>y.st==='s').length,e.filter(y=>y.st==='o').length)[0];c[v]=(c[v]||0)+1});return ['지지 우세','엇갈림','반대 우세','근거 부족'].map(k=>`<div class="k"><span class="l">${k}</span><span class="v">${c[k]||0}</span><span class="m">가설 ${H.length}개 중</span></div>`).join('')})()}</div>`;
+  H.forEach((x,i)=>{const e=hypEv(p,x,i),s=e.filter(y=>y.st==='s').length,o=e.filter(y=>y.st==='o').length,vd=VER(s,o),tot=Math.max(1,s+o);
+    h+=`<div class="fsec"><div class="fh" style="align-items:flex-start"><span class="qn">H${i+1}</span><b style="flex:1;line-height:1.5">${esc(x.t)}</b><span style="background:${vd[2]};color:${vd[1]};font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px;white-space:nowrap">${vd[0]}</span><button class="ib2" title="삭제" onclick="hypDel('${p.id}',${i})">✕</button></div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13px"><span style="color:var(--ok);font-weight:700">지지 ${s}</span><span class="pbar" style="flex:1;display:flex;background:#F3D6D2"><i style="width:${Math.round(s/tot*100)}%;background:var(--ok)"></i></span><span style="color:var(--red);font-weight:700">반대 ${o}</span></div>
+    ${e.length?e.map(y=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) 168px;gap:12px;align-items:center;padding:8px 0;border-top:1px solid var(--line);font-size:14px"><button style="text-align:left" onclick="selIv('${y.v.id}','summary')"><span style="color:${ST[y.st][1]};font-weight:700">${ST[y.st][0]}</span> · ${esc(y.line)}<div class="s" style="font-size:12px;color:var(--sub)">${y.v.name} · ${y.v.ds} · 질문 ${y.no} ›</div></button><span class="seg2" style="height:30px">${['s','n','o'].map(k=>`<button style="width:56px;height:30px;font-size:12px" class="${y.st===k?'on':''}" onclick="hypSet('${p.id}','${y.k}','${k}')">${ST[k][0]}</button>`).join('')}</span></div>`).join(''):`<div class="s" style="color:var(--sub);font-size:14px;padding:8px 0;border-top:1px solid var(--line)">아직 근거가 없습니다. 다음 인터뷰 질문지에 넣어 확인해 보세요.</div>`}
+    ${vd[0]==='엇갈림'||vd[0]==='근거 부족'?`<div style="margin-top:8px"><button class="lnk" onclick="hypAsk('${p.id}',${i})">+ 다음 인터뷰 질문지에 이 가설 넣기</button></div>`:''}</div>`});
+  h+=`<div class="fq" style="margin-top:8px"><input id="hypin" placeholder="새 가설 (예: 해수담수화 펌프 단가는 3년간 20% 올랐다)" onkeydown="if(event.key==='Enter')hypAdd('${p.id}')"><button class="btn" onclick="hypAdd('${p.id}')">가설 추가</button></div>`;
+  return h}
+function hypAsk(pid,i){const p=P.find(x=>x.id===pid),nx=nextOf(p),H=hypOf(pid)[i];if(!nx){toast('예정된 인터뷰가 없습니다. 추가 요청으로 물어보세요.');return}
+  const Q=clone(getQ(findIv(nx.id)));const it={g1:'[검증] 실사 가설',no:Q.items.length,g2:H.t.slice(0,24),star:true,ref:'',t:['1) "'+H.t+'"라는 가설이 있습니다. 현장에서 보시기에 맞는 얘기인가요?','   - 맞다면 근거, 아니라면 어느 부분이 다른지']};Q.items.push(it);S.custom[nx.id]=Q;render();toast(`${nx.name} 인터뷰(${nx.date}) 질문지에 넣었습니다.`)}
+
+/* ---------- 숫자 교차 확인 ---------- */
+const NUM_P1=[
+ ['해수담수화 연평균 성장률 (발주 · 수주)','%',[['a',3,5,'연평균 성장률은 3~5% 수준으로 봄'],['b',5,10,"'26년 수주 약 10% 증가, '27~'28년 연 5% 안팎"]],[6,8,'프로젝트 가설 · 리서치 기관']],
+ ["'25년 글로벌 신규 증설",'만 m³/일',[['a',500,500,"'25년 공개된 신규 증설은 약 500만 m³/일"]],[510,510,'공개 자료 (질문지 표1)']],
+ ['중동 발주 비중','%',[['a',60,70,'중동이 글로벌 발주의 60~70%']],null],
+ ['고압펌프 상위 2개 OEM 점유율 합','%',[['a',70,80,'유럽 A사 40~45%, 일본 B사 30~35%']],null],
+ ['중국산 가격 수준 (기존 공급사 = 100)','',[['a',70,75,'중국 OEM은 유럽 대비 25~30% 저렴'],['b',70,75,'가격 Index: 한국 100 기준 중국 70~75']],null],
+ ['신규 공급사 승인 기간','개월',[['a',12,24,'AVL 신규 등록에는 1~2년'],['b',12,18,'신규 승인은 총 12~18개월']],null],
+ ['고압펌프 납기','주',[['c',50,60,'고압펌프 납기는 현재 50~60주'],['b',12,16,'(주조품) 한국 납기 12~16주 — 펌프가 아닌 주조품 기준']],null],
+ ['고압펌프 판가 중 주조품 비중','%',[['b',20,25,'고압펌프 판가 중 주조품 비중은 20~25%']],null],
+ ['고압펌프 오버홀 주기','년',[['a',3,5,'고압펌프 오버홀은 3~5년']],null]];
+function numOfP(p){const ivs=p.ivs.map(v=>findIv(v.id)).filter(v=>v.st!=='up');
+  if(p.id==='p1')return NUM_P1.map(([m,u,src,ref])=>({m,u,ref,src:src.map(([iv,lo,hi,q])=>({v:ivs.find(x=>x.id===iv),lo,hi,q})).filter(x=>x.v)}));
+  const out=[];p.pts.forEach(([t,arr])=>arr.forEach(line=>{const r=line.match(/(\d+(?:\.\d+)?)\s*[~–-]\s*(\d+(?:\.\d+)?)\s*(%|년|개월|주|억 원|배)/)||line.match(/(\d+(?:\.\d+)?)()\s*(%|년|개월|주|억 원|배)/);if(!r)return;const lo=+r[1],hi=r[2]?+r[2]:lo,u=r[3];
+    const src=ivs.filter(v=>v.st==='done').slice(0,3).map((v,i)=>{const d=[0,0.12,-0.1][i];return {v,lo:Math.round(lo*(1+d)*10)/10,hi:Math.round(hi*(1+d)*10)/10,q:line+' (자동 추출)'}});if(src.length)out.push({m:t+' · '+line.replace(r[0],'').replace(/[,·]\s*$/,'').trim().slice(0,26),u,ref:null,src})}));return out}
+const mid=x=>(x.lo+x.hi)/2;
+function numJudge(s){if(s.length<2)return ['1명만 언급','var(--warn)','var(--warnS)'];const ov=Math.max(...s.map(x=>x.lo))<=Math.min(...s.map(x=>x.hi));return ov?['일치','var(--ok)','var(--okS)']:['엇갈림','var(--red)','#FDECEA']}
+const fmtR=(lo,hi,u)=>(lo===hi?lo.toLocaleString():lo.toLocaleString()+'–'+hi.toLocaleString())+(u?' '+u:'');
+function numView(p){const L=numOfP(p);
+  let h=`<div class="qhd" style="margin:0 0 6px"><h2 style="margin:0">숫자 교차 확인</h2><span style="display:flex;gap:8px"><button class="btn ghost" onclick="numToSheet('${p.id}')" style="width:160px">데이터 시트로 보내기</button></span></div><div class="s" style="color:var(--sub);font-size:14px;margin-bottom:16px">여러 전문가가 말한 숫자를 모아 범위 · 중앙값을 보여 줍니다. 서로 엇갈리거나 한 명만 말한 숫자는 추가 요청으로 다시 확인할 수 있습니다.</div>`;
+  if(!L.length)return h+'<div class="empty">아직 모인 숫자가 없습니다</div>';
+  const c={};L.forEach(x=>{const j=numJudge(x.src)[0];c[j]=(c[j]||0)+1});
+  h+=`<div class="dk" style="grid-template-columns:repeat(3,1fr)">${['일치','엇갈림','1명만 언급'].map(k=>`<div class="k"><span class="l">${k}</span><span class="v">${c[k]||0}</span><span class="m">지표 ${L.length}개 중</span></div>`).join('')}</div>`;
+  L.forEach((x,i)=>{const j=numJudge(x.src),lo=Math.min(...x.src.map(s=>s.lo)),hi=Math.max(...x.src.map(s=>s.hi)),ms=x.src.map(mid).sort((a,b)=>a-b),md=ms.length%2?ms[(ms.length-1)/2]:(ms[ms.length/2-1]+ms[ms.length/2])/2;
+    const all=[...x.src.map(s=>[s.lo,s.hi]),...(x.ref?[[x.ref[0],x.ref[1]]]:[])],A=Math.min(...all.map(a=>a[0])),B=Math.max(...all.map(a=>a[1])),W=Math.max(1e-9,B-A),pos=v=>((v-A)/W*86+7);
+    h+=`<div class="fsec"><div class="fh"><b style="flex:1">${esc(x.m)}</b><span style="background:${j[2]};color:${j[1]};font-size:13px;font-weight:700;border-radius:999px;padding:3px 12px">${j[0]}</span></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">${[['종합 범위',fmtR(lo,hi,x.u)],['중앙값',fmtR(Math.round(md*10)/10,Math.round(md*10)/10,x.u)],['출처',x.src.length+'명']].map(([l,v])=>`<div style="background:var(--bg);border-radius:8px;padding:8px 12px"><div class="s" style="font-size:12px;color:var(--sub)">${l}</div><b>${v}</b></div>`).join('')}</div>
+    <div style="position:relative;height:${(x.src.length+(x.ref?1:0))*22+8}px;background:linear-gradient(90deg,transparent 7%,#EEF0F3 7%,#EEF0F3 93%,transparent 93%) center/100% 2px no-repeat;margin:4px 0 10px">${x.src.map((s,k)=>`<div title="${esc(s.v.name)}" style="position:absolute;top:${k*22+4}px;left:${pos(s.lo)}%;width:${Math.max(1.5,pos(s.hi)-pos(s.lo))}%;height:14px;border-radius:7px;background:var(--navy);opacity:.85"></div>`).join('')}${x.ref?`<div title="${esc(x.ref[2])}" style="position:absolute;top:${x.src.length*22+4}px;left:${pos(x.ref[0])}%;width:${Math.max(1.5,pos(x.ref[1])-pos(x.ref[0]))}%;height:14px;border-radius:7px;background:repeating-linear-gradient(45deg,#C9A227,#C9A227 4px,#F3E3A6 4px,#F3E3A6 8px)"></div>`:''}</div>
+    ${x.src.map(s=>`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px"><b style="color:var(--navy)">${fmtR(s.lo,s.hi,x.u)}</b><button style="text-align:left" onclick="selIv('${s.v.id}','summary')">"${esc(s.q)}"<div class="s" style="font-size:12px;color:var(--sub)">${s.v.name} · ${s.v.ds} ›</div></button></div>`).join('')}
+    ${x.ref?`<div style="display:grid;grid-template-columns:120px minmax(0,1fr);gap:12px;padding:6px 0;border-top:1px solid var(--line);font-size:14px"><b style="color:#9A7B00">${fmtR(x.ref[0],x.ref[1],x.u)}</b><span>비교 기준 · ${esc(x.ref[2])}${x.ref[0]>hi||x.ref[1]<lo?' <b style="color:var(--red)">— 전문가 의견과 다름</b>':''}</span></div>`:''}
+    ${j[0]!=='일치'?`<div style="margin-top:8px"><button class="lnk" onclick="numAsk('${p.id}',${i})">+ 추가 요청으로 다시 확인하기</button></div>`:''}</div>`});
+  return h}
+function numAsk(pid,i){const p=P.find(x=>x.id===pid),x=numOfP(p)[i],v=x.src[0].v,f=fuOf(v.id);const q=`${x.m}에 대해 다른 전문가는 다른 숫자를 말했습니다. 보시는 범위와 근거를 다시 한번 말씀해 주실 수 있나요?`;f.qs=f.qs.filter(y=>y.trim());if(!f.qs.includes(q))f.qs.push(q);selIv(v.id,'fu');toast(`${v.name} 추가 요청에 질문을 넣었습니다. 확인 후 보내 주세요.`)}
+function numToSheet(pid){const p=P.find(x=>x.id===pid),L=numOfP(p),S2=psh(pid),n=S2.length+1;
+  S2.push({id:'시트'+n,title:`[시트${n}] 숫자 교차 확인 결과`,head:['지표','단위','최소','최대','중앙값','출처 수','판단'],rows:L.map(x=>{const lo=Math.min(...x.src.map(s=>s.lo)),hi=Math.max(...x.src.map(s=>s.hi));const ms=x.src.map(mid).sort((a,b)=>a-b);const md=ms.length%2?ms[(ms.length-1)/2]:(ms[ms.length/2-1]+ms[ms.length/2])/2;return [x.m,x.u,String(lo),String(hi),String(Math.round(md*10)/10),String(x.src.length),numJudge(x.src)[0]]})});
+  cur().sel='sheet';render();toast('데이터 시트에 새 시트로 보냈습니다.')}
+
+/* ---------- 홈 대시보드 (현재 현황) ---------- */
+const dxNav=to=>parent.postMessage({dx:'nav',to},'*');
+function dash(){
+  const all=allIv(),up=all.filter(v=>v.st==='up').sort((a,b)=>a.k.localeCompare(b.k)),pr=all.filter(v=>v.st==='pr'),dn=all.filter(v=>v.st==='done').sort((a,b)=>b.k.localeCompare(a.k));
+  const on=P.filter(live),off=P.length-on.length,wk=up.filter(v=>v.k<'2026121400'),mon=dn.filter(v=>v.k.startsWith('202612')).length;
+  const fuW=lkGet().reqs.filter(r=>r.st!=='done').length;
+  const qtag=v=>S.custom[v.id]?'<span class="tagq ok">질문지 저장됨</span>':'<span class="tagq">기본 질문지</span>';
+  const nx=up[0];
+  let h='<div class="main">'+searchBar('')+`<div class="bhd"><h1 style="margin:0">현재 현황</h1><div class="s" style="color:var(--sub)">2026년 12월 9일 (수) 기준</div></div>`;
+  h+='<div class="dk">'+[
+    ['진행 중 프로젝트',on.length+'개','종료 '+off+'개',"dxNav('/client/projects')"],
+    ['이번 주 인터뷰',wk.length+'건','12/07 ~ 12/13 예정',nx?`go({s:'meet',id:'${nx.id}'})`:''],
+    ['정리 중',pr.length+'건','스크립트 · 요약문 만드는 중',''],
+    ['이번 달 완료',mon+'건','요약문 · 스크립트 준비됨',"dxNav('/client/notes')"],
+    ['추가 요청',fuW+'건',fuW?'전문가 회신 대기':'회신 대기 없음',"dxNav('/client/followup')"]
+  ].map(([l,v,m,f])=>f?`<button onclick="${f}"><span class="l">${l}</span><span class="v">${v}</span><span class="m">${m}</span></button>`:`<div class="k"><span class="l">${l}</span><span class="v">${v}</span><span class="m">${m}</span></div>`).join('')+'</div>';
+  if(nx)h+=`<div class="next"><div><div class="k">다음 인터뷰 · ${nx.date}</div><div class="v">${nx.p.name} · ${nx.name}</div></div><div style="display:flex;gap:8px"><button class="btn ghost" style="width:150px;height:56px;background:transparent;color:#fff;border-color:#5B6170" onclick="S.bd=null;go({s:'build',id:'${nx.id}'})">질문지 준비</button><button class="btn big" style="width:180px" onclick="go({s:'meet',id:'${nx.id}'})">바로 입장</button></div></div>`;
+  h+='<div class="dg"><div class="dbox"><h3>다가오는 인터뷰 <span class="s" style="font-size:13px;color:var(--sub);font-weight:500">'+up.length+'건</span></h3>'+up.slice(0,6).map(v=>`<div class="dr"><span class="s" style="color:var(--sub)">${v.date.replace(/ \d\d:00$/,'')}<br>${v.date.slice(-5)}</span><span style="min-width:0"><div class="t">${v.name}</div><div class="m">${v.p.name} · ${qtag(v)}</div></span><span class="b"><button class="mini" onclick="openAt('${v.p.id}','${v.id}')">질문지</button><button class="mini" style="background:var(--navy);color:#fff;border-color:var(--navy)" onclick="go({s:'meet',id:'${v.id}'})">입장</button></span></div>`).join('')+'</div>';
+  h+='<div class="dbox"><h3>최근 완료 인터뷰 <span class="s" style="font-size:13px;color:var(--sub);font-weight:500">정리 중 '+pr.length+'건</span></h3>'+[...pr,...dn].slice(0,6).map(v=>`<div class="dr"><span class="s" style="color:var(--sub)">${v.ds}<br>${badge(v.st)}</span><span style="min-width:0"><div class="t">${v.name}</div><div class="m">${v.p.name} · ${v.dur||''}</div></span><span class="b">${v.st==='done'?`<button class="mini" onclick="go({s:'room',id:'${v.p.id}',sel:'${v.id}',k:'summary'})">요약문</button><button class="mini" onclick="go({s:'room',id:'${v.p.id}',sel:'${v.id}',k:'fu'})">추가 요청</button>`:`<button class="mini off">만드는 중</button>`}</span></div>`).join('')+'</div></div>';
+  h+=`<h2>프로젝트별 진행 현황</h2><div class="pt h"><span>프로젝트</span><span>인터뷰 진행</span><span>예정</span><span>다음 일정</span><span>리포트</span><span></span></div>`+on.map(p=>{const d=p.ivs.filter(v=>v.st==='done').length,n=p.ivs.length,x=nextOf(p),r=S.rep[p.id];
+    return `<div class="pt"><span style="font-weight:500">${p.name}</span><span style="display:flex;align-items:center;gap:8px"><span class="pbar" style="flex:1"><i style="width:${Math.round(d/n*100)}%"></i></span><span class="s" style="color:var(--sub);white-space:nowrap">${d}/${n}</span></span><span class="s">${p.ivs.filter(v=>v.st==='up').length}건</span><span class="s" style="color:var(--sub)">${x?x.date.replace(/^\d\d\./,''):'정리 중'}</span><span class="s">${S.plan!=='pro'?'<span class="tagq">프로 전용</span>':r==='done'?'<span class="tagq ok">준비됨</span>':d?'<span class="tagq">만들 수 있음</span>':'<span class="tagq">완료 후</span>'}</span><button class="mini" onclick="openRoom('${p.id}')">열기</button></div>`}).join('')+
+    `<button class="btn ghost" style="margin-top:16px;width:220px" onclick="dxNav('/client/projects')">종료 프로젝트 ${off}개 포함 전체 보기</button>`;
+  return h+'</div>';
+}
+const _dxD=D;D=function(){return cur().s==='dash'?dash():_dxD()};
+let dxPlan=S.plan;const dxH=()=>{try{parent.postMessage({dx:'h',h:Math.max(document.getElementById('app').getBoundingClientRect().bottom+8,700)},'*')}catch(e){}};
+const _dxR=render;render=function(){_dxR();try{localStorage.setItem('xproto_v19_dx',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
+addEventListener('message',e=>{const d=e.data||{};if(d.dx==='plan'&&d.plan!==S.plan){S.plan=d.plan;dxPlan=d.plan;render()}});
+(function(){const to=S.__to;delete S.__to;if(!to)return;const H={s:'home'};const ivs=allIv();const up=ivs.filter(v=>v.st==='up').sort((x,y)=>x.k.localeCompare(y.k));const dn=ivs.filter(v=>v.st==='done').sort((x,y)=>y.k.localeCompare(x.k));const lp=P.filter(live)[0]||P[0];
+S.showOff=false;S.bd=null;S.dtab='q';
+if(to==='dash')S.st.D=[{s:'dash'}];
+else if(to==='home')S.st.D=[H];
+else if(to==='projects'){S.st.D=[H];S.showOff=true;}
+else if(to==='search')S.st.D=[H,{s:'search',q:'납기',sc:'all'}];
+else if(to==='meet'&&up[0])S.st.D=[H,{s:'meet',id:up[0].id}];
+else if(to==='build'&&up[0])S.st.D=[H,{s:'room',id:up[0].p.id,sel:up[0].id,k:'qs'},{s:'build',id:up[0].id}];
+else if(to==='list'||to==='report')S.st.D=[H,{s:'room',id:lp.id,sel:to,k:'summary'}];
+else if(to==='done'&&dn[0])S.st.D=[H,{s:'room',id:dn[0].p.id,sel:dn[0].id,k:'summary'}];
+else if(to==='sheet')S.st.D=[H,{s:'room',id:lp.id,sel:'sheet',k:'summary'}];
+else if(to==='hyp'||to==='num')S.st.D=[H,{s:'room',id:'p1',sel:to,k:'summary'}];
+else if(to==='fu'&&dn[0])S.st.D=[H,{s:'room',id:dn[0].p.id,sel:dn[0].id,k:'fu'}];
+})();
+new ResizeObserver(dxH).observe(document.body);addEventListener('load',dxH);render();
+</script></body>
+</html>
