@@ -7830,6 +7830,225 @@ aReferrals = function () {
   return h.slice(0, k) + v15RefMap() + h.slice(k);
 };
 
+// ═════════════ V15 · 추천안 반영: 캘린더 C(일정 목록) · 전문가 관리 메뉴 1안 · 섭외 앵글 A(카드+배경) · 현실형 추천 네트워크 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+/* 캘린더 목록 */
+.v15ag{background:#fff;border:1px solid #eceef1;border-radius:16px;overflow:hidden}
+.v15ag .day{display:grid;grid-template-columns:118px minmax(0,1fr);gap:18px;padding:14px 20px;border-top:1px solid #f2f4f6}
+.v15ag .day:first-child{border-top:0}
+.v15ag .dl b{font-size:21px;font-weight:800;display:block;letter-spacing:-.5px;line-height:1.2}.v15ag .dl span{font-size:12.5px;color:#8b95a1}
+.v15ag .dl.td b{color:#1e46b8}
+.v15ag .it{display:grid;grid-template-columns:58px 10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:8px 0;color:inherit;text-decoration:none}
+.v15ag .it+.it{border-top:1px dashed #f2f4f6}
+.v15ag .it .t{font-weight:800;font-size:14px}.v15ag .it i{width:9px;height:9px;border-radius:50%;display:block}
+.v15ag .it .ti{font-weight:700;font-size:14px;line-height:1.4}.v15ag .it .su{font-size:12px;color:#8b95a1;margin-top:1px}
+.v15ag .it.dn{opacity:.5}
+.v15ag .bt{height:30px;padding:0 12px;border-radius:8px;border:1px solid #dfe3e8;background:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;display:inline-flex;align-items:center;color:#191f28}
+.v15ag .bt.p{background:#1e46b8;border-color:#1e46b8;color:#fff}
+.v15ag details{border-top:1px solid #f2f4f6}.v15ag summary{padding:12px 20px;font-size:13px;color:#6b7684;cursor:pointer}
+@media(max-width:700px){.v15ag .day{grid-template-columns:1fr;gap:4px;padding:12px 14px}.v15ag .dl b{font-size:16px;display:inline;margin-right:6px}.v15ag .it{grid-template-columns:48px 8px minmax(0,1fr);}.v15ag .it .bt{grid-column:3;justify-self:start}}
+/* 전문가 관리 탭 */
+.v15tb{display:flex;gap:2px;border-bottom:1px solid #e5e8ec;margin:0 0 16px;overflow-x:auto}
+.v15tb a{padding:9px 14px;font-size:14px;color:#6b7684;border-bottom:2px solid transparent;margin-bottom:-1px;white-space:nowrap;text-decoration:none}
+.v15tb a.on{color:#191f28;font-weight:700;border-color:#1e46b8}
+.v15tb a b{font-size:11px;color:#fff;background:#e5484d;border-radius:9px;padding:0 6px;margin-left:4px;font-weight:700}
+/* 섭외 앵글 카드 */
+.v15an{background:#fff;border:1px solid #eceef1;border-radius:16px;padding:14px 16px;margin-bottom:12px}
+.v15an .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.v15an .nm{font-size:15px;font-weight:800}
+.v15an .pr{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}
+.v15an .pr .bb{width:110px;height:8px;border-radius:4px;background:#eef1f6;overflow:hidden}.v15an .pr .bb i{display:block;height:100%;background:#1e46b8}
+.v15an .pr.ok{color:#1c7a43}.v15an .pr.ok .bb i{background:#1c7a43}
+.v15an .abg{background:#f7f8fa;border-radius:10px;padding:9px 12px;margin-top:10px;font-size:12.5px;display:grid;gap:5px;color:#333d4b;line-height:1.5}
+.v15an .abg>div{display:flex;gap:10px;align-items:flex-start}.v15an .abg>div>span{color:#8b95a1;width:58px;flex:none;font-size:12px}
+.v15an .abg p{display:flex;flex-wrap:wrap;gap:4px;margin:0}
+.v15an .abg em{font-style:normal;font-size:11.5px;background:#fff;border:1px solid #e5e8ec;border-radius:6px;padding:1px 7px;color:#4e5968;cursor:help}
+.v15an .abg em.no{border-color:#f3b8b8;color:#b42318;background:#fff7f7}
+.v15an .ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.v15pp{display:inline-flex;align-items:center;gap:6px;border:1px solid #e5e8ec;border-radius:22px;padding:4px 10px 4px 4px;font-size:12.5px;background:#fff;color:#191f28;text-decoration:none;max-width:100%}
+.v15pp .av{width:24px;height:24px;border-radius:50%;background:#eef3ff;color:#1e46b8;font-size:10.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.v15pp .st{font-size:11px;color:#8b95a1;white-space:nowrap}.v15pp.ok{border-color:#a9bdf0}.v15pp.ok .av{background:#1e46b8;color:#fff}
+.v15pp.cd{background:#fbfbfc}.v15pp.ai{border-style:dashed;background:#fbfbfc}.v15pp.ai .av{background:#fff;border:1px dashed #a9bdf0}
+.v15pp button{font-size:11.5px;font-weight:700;color:#fff;background:#1e46b8;border:0;border-radius:12px;padding:2px 9px;cursor:pointer}
+.v15pp.add{border-style:dashed;color:#1e46b8;padding:4px 12px;cursor:pointer;font-weight:600}
+.v15an details{margin-top:10px;border-top:1px solid #f2f4f6;padding-top:8px}.v15an summary{font-size:12.5px;color:#6b7684;cursor:pointer}
+.v15an details .v14mr{border-top:1px solid #f2f4f6}
+/* 추천 네트워크 (현실형) */
+.v15nw{display:grid;grid-template-columns:200px minmax(0,1fr) 290px;gap:12px;align-items:start;margin-bottom:14px}
+.v15nw .bx{background:#fff;border:1px solid #eceef1;border-radius:14px}
+.v15nw .flt{padding:12px 14px}.v15nw .flt h4{font-size:11.5px;color:#8b95a1;margin:12px 0 4px;font-weight:700}.v15nw .flt h4:first-child{margin-top:0}
+.v15nw .flt a{display:flex;align-items:center;gap:6px;font-size:12.5px;padding:3px 0;color:#191f28;cursor:pointer;text-decoration:none}
+.v15nw .flt a.off{color:#c5cad3}.v15nw .flt a i{width:10px;height:10px;border-radius:3px;flex:none}.v15nw .flt a.off i{opacity:.25}
+.v15nw .flt a span{margin-left:auto;color:#a0a8b3;font-size:11.5px}
+.v15nw .flt a.rd::before{content:"";width:12px;height:12px;border-radius:50%;border:1.5px solid #c5cad3;flex:none;box-sizing:border-box}.v15nw .flt a.rd.on::before{border:4px solid #1e46b8}
+.v15nw .gph{padding:6px}.v15nw svg{width:100%;height:auto;display:block}.v15nw svg .n{cursor:pointer}
+.v15nw .lg{display:flex;gap:12px;flex-wrap:wrap;font-size:11.5px;color:#6b7684;padding:2px 8px 8px}.v15nw .lg i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:4px;vertical-align:-1px}
+.v15nw .pane{padding:14px 16px}.v15nw .pane h3{font-size:16px;margin:0}.v15nw .pane .s{font-size:12px;color:#8b95a1;margin:2px 0 10px;line-height:1.5}
+.v15nw .kv{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:12px}.v15nw .kv div{background:#f7f8fa;border-radius:10px;padding:8px 10px}.v15nw .kv span{font-size:11px;color:#8b95a1}.v15nw .kv b{display:block;font-size:16px}
+.v15nw .pt{display:flex;flex-direction:column;margin:6px 0 12px}
+.v15nw .pt a{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:5px 0;position:relative;color:#191f28;cursor:pointer;text-decoration:none}
+.v15nw .pt a::before{content:"";width:9px;height:9px;border-radius:50%;background:#1e46b8;flex:none}
+.v15nw .pt a:not(:last-child)::after{content:"";position:absolute;left:4px;top:20px;height:12px;border-left:1px dashed #a9bdf0}
+.v15nw .pane .h{font-size:12.5px;font-weight:800;margin-top:4px}
+.v15nw .pane ul{margin:4px 0 12px;padding-left:16px;font-size:12.5px;color:#4e5968;line-height:1.65}
+.v15nw .gc{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 12px}.v15nw .gc span{font-size:11.5px;border:1px solid #f3b8b8;color:#b42318;border-radius:12px;padding:2px 9px;background:#fff7f7}
+.v15nw .go{width:100%;height:34px;border-radius:9px;background:#1e46b8;color:#fff;border:0;font-weight:700;font-size:13px;cursor:pointer}
+.v15cov{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.v15cov .hm{display:grid;gap:3px;grid-template-columns:120px repeat(7,minmax(0,1fr));margin-top:10px;overflow-x:auto}
+.v15cov .hm .c{border-radius:6px;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;height:30px;cursor:pointer;color:#191f28}
+.v15cov .hm .c.gap{outline:2px dashed #e5484d;outline-offset:-2px}.v15cov .hm .c.on{outline:2.5px solid #191f28;outline-offset:-2px}
+.v15cov .hm .lh{font-size:12px;color:#4e5968;display:flex;align-items:center}.v15cov .hm .th{font-size:11px;color:#8b95a1;text-align:center;align-self:end;padding-bottom:3px}
+.v15cov .rc{margin-top:12px;font-size:12.5px;color:#4e5968;background:#f7f9ff;border-radius:10px;padding:10px 12px;line-height:1.7}
+@media(max-width:1100px){.v15nw{grid-template-columns:1fr}.v15nw .gph{order:-1}}
+@media(max-width:700px){.v15nw .gph{display:none}.v15cov .hm{grid-template-columns:84px repeat(7,minmax(34px,1fr))}.v15cov .hm .th{font-size:9.5px}}
+`; document.head.appendChild(st); })();
+
+// ── ① 캘린더: 일정 목록(C)을 기본 보기로 ──
+cxList = function (c) {
+  const ev = cxEvents().filter((e) => e.d.getFullYear() === c.y && e.d.getMonth() === c.m);
+  const td = v6ymd(V6_TD); const t2 = new Date(V6_TD); t2.setDate(t2.getDate() + 1); const tm = v6ymd(t2);
+  const keys = v7uniq(ev.map((e) => v6ymd(e.d))).sort();
+  const cur = c.y === V6_TD.getFullYear() && c.m === V6_TD.getMonth();
+  const up = cur ? keys.filter((k) => k >= td) : keys, past = cur ? keys.filter((k) => k < td) : [];
+  const BT = { int: "질문지", adv: "준비 확인", res: "검수", sheet: "독촉", pay: "지급 승인" };
+  const day = (k) => { const d = new Date(k.replace(/-/g, "/")); const big = k === td ? "오늘" : k === tm ? "내일" : `${d.getDate()}일`;
+    const es = ev.filter((e) => v6ymd(e.d) === k).sort((a, b) => String(a.t || "00").localeCompare(String(b.t || "00")));
+    return `<div class="day"><div class="dl ${k === td ? "td" : ""}"><b>${big}</b><span>${d.getMonth() + 1}월 ${d.getDate()}일 ${V6_WD[d.getDay()]}요일 · ${es.length}건</span></div><div>${es.map((e) => {
+      const lb = e.st === "done" ? "보기" : k === td && e.ty === "int" ? "입장" : BT[e.ty] || "열기";
+      return `<a class="it ${e.st === "done" ? "dn" : ""}" href="#${e.go}"><span class="t">${e.t || "종일"}</span><i style="background:${cxCol(e.ty)}"></i><div style="min-width:0"><div class="ti">${esc(e.title)}</div><div class="su">${V6_ET[e.ty][0]}${e.who ? " · " + esc(e.who) : ""} · ${e.st === "done" ? "완료" : e.st === "sched" ? "확정" : "예정"}${e.pid ? ` · 담당 ${v6mgr(e.pid)}` : ""}</div></div><span class="bt ${lb === "입장" ? "p" : ""}">${lb}</span></a>`; }).join("")}</div></div>`; };
+  return `<div class="v15ag">${up.map(day).join("") || `<div style="padding:30px;text-align:center;color:#8b95a1">남은 일정이 없어요</div>`}${past.length ? `<details><summary>지난 일정 ${past.length}일 보기</summary>${past.reverse().map(day).join("")}</details>` : ""}</div>`;
+};
+const _v15Cal = v13Cal;
+v13Cal = function () {
+  const c = v6s().cal; if (!S.v15calv) { S.v15calv = 1; c.v = "list"; }
+  let h = _v15Cal.apply(this, arguments);
+  // 보기 순서: 목록 · 월 · 주
+  h = h.replace(/(<div class="v12views"[^>]*>)(<a[^>]*>월<\/a>)(<a[^>]*>주<\/a>)(<a[^>]*>목록<\/a>)/, "$1$4$2$3");
+  if (c.v === "list") h = h.replace(/인터뷰 · 현장 자문 · 납품[^<]*?보여요\./, "오늘부터 다가오는 일정을 날짜별로 봐요. 버튼을 누르면 해당 건으로 바로 가요. 달력이 필요하면 '월' · '주'를 눌러요.");
+  return h;
+};
+
+// ── ② 전문가 관리 메뉴: 3개 (전문가 찾기 · 영입 · 관계 관리), 나머지는 화면 위 탭 ──
+const V15_EXG = [
+  ["/admin/experts", "전문가 찾기", [["/admin/experts", "전문가 Pool"], ["/admin/pool", "풀 현황 (수요 대비)"]]],
+  ["/admin/sourcing", "영입", [["/admin/sourcing", "발굴 · 등록"], ["/admin/referrals", "추천 네트워크"], ["/admin/vetting", "검증 · 심사"]]],
+  ["/admin/tiers", "관계 관리", [["/admin/tiers", "평가 · 등급"], ["/admin/career", "커리어 · 기회"], ["/admin/insight-req", "Insight 요청"]]],
+];
+(() => { const g = V10_NAV.find((x) => x.k === "ex"); if (!g) return; g.subs = V15_EXG.map(([h, l]) => [h, l, []]);
+  V15_EXG.forEach(([h, , tabs]) => tabs.forEach(([t]) => { if (t !== h) V10_EXTRA[t] = ["ex", h]; })); })();
+const _v15shD = shellAdmin;
+shellAdmin = function (path, body) {
+  const grp = V15_EXG.find(([, , tabs]) => tabs.some(([t]) => t === path));
+  if (grp && typeof body === "string") {
+    if (typeof v6exTabs === "function") body = body.replace(v6exTabs(path), "");
+    body = `<div class="v15tb">${grp[2].map(([t, l]) => `<a href="#${t}" class="${t === path ? "on" : ""}">${l}</a>`).join("")}</div>` + body;
+  }
+  return _v15shD(path, body);
+};
+
+// ── ③ 섭외 앵글: 카드 + 앵글 배경(대상 회사 · 직책 · 검증 질문) + 사람 칩 ──
+const v15qs = (q) => { const t = String(q).replace(/^\s*\d+[.)]\s*/, "").replace(/[?？]\s*$/, "").trim(); return t.length > 16 ? t.slice(0, 15) + "…" : t; };
+v14Angles = function (p, pp) {
+  const has = pp && (ANGLES_INIT[pp.id] || (S.angAdd || {})[pp.id]);
+  const L = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined");
+  const angs = has ? angOf(pp.id) : Object.entries(L.reduce((m, g) => { const k = exOf(g.eid)?.fn || "기타"; (m[k] = m[k] || []).push(g); return m; }, {})).map(([fn, gs], i) => ({ id: "g" + i, no: String(i + 1), name: fn, pos: `${p.topic || p.name} · ${fn}`, cos: [], need: gs.length + 1, gs }));
+  const ST = Object.fromEntries(CST.map(([k, l, c]) => [k, [l, c === "c-ok" ? "g" : c === "c-brand" ? "b" : c === "c-warn" ? "o" : ""]]));
+  const scopeQ = String((v14e().scope[p.id] || v14scopeBase(p)).qs).split("\n").filter(Boolean);
+  const pk = pp ? pp.id : String(p.id); const OPEN = (S.v15ad = S.v15ad || {});
+  const box = angs.map((a) => {
+    const key = pk + ":" + a.id; const Q = has && a.vq?.length ? a.vq : scopeQ; const txt = encodeURIComponent(`${a.name} ${a.pos} ${p.topic || ""}`).replace(/'/g, "%27");
+    const fromEx = (e, extra) => ({ who: e.id, eid: e.id, n: e.name, m: esc(e.head).slice(0, 40), alias: "전문가 " + "ABCDEFGHJK"[e.id % 10], role: e.fn, years: levelOf(e) + " · " + empOf(e), ind: subOf(e), why: `${a.name} · ${esc(e.head).slice(0, 30)}`, ...extra });
+    let as = [], cands = [];
+    if (has) { const cs = candsOf(pp.id).filter((c) => c.ang === a.id); const mk = (c) => { const eid = c.src === "x" ? Number(c.code.slice(3)) : null; return { who: c.code, eid: eid && exOf(eid) ? eid : null, n: c.code, m: `${esc(c.pos)}${c.src !== "x" ? " · " + CSRC[c.src][0] : ""}`, st: ST[c.st], vqa: c.vqa, alias: "전문가 " + c.code.slice(-2), role: c.pos, years: c.yrs === 0 ? "현직" : `퇴직 ${c.yrs}년`, ind: a.name, why: String(c.bio || "").slice(0, 46) }; };
+      as = cs.filter((c) => ["pick", "sched", "done", "2nd"].includes(c.st)).map(mk); cands = cs.filter((c) => c.st === "cand").map(mk); }
+    else as = a.gs.map((g) => fromEx(exOf(g.eid) || { id: g.eid, name: g.alias, head: "", fn: "" }, { st: [ENG_STEPS[g.step], ""], href: `/admin/interviews/${g.id}` }));
+    (v14asg()[key] || []).forEach((eid) => { const e = exOf(Number(eid)); if (e) as.push(fromEx(e, { st: ["배정 · 섭외 시작", "o"] })); });
+    const taken = new Set([...(v14asg()[key] || []).map(String), ...(has ? [] : a.gs.map((g) => String(g.eid)))]);
+    const ai = v5match(decodeURIComponent(txt)).filter((m) => !taken.has(String(m.e.id))).slice(0, 8).sort((x, y) => (v14tr(y.e) ? 1 : 0) - (v14tr(x.e) ? 1 : 0)).slice(0, 3);
+    const rk = (x) => `${key}:${x.who}`; const sw = (x) => `v14mSwap('${rk(x)}','${pk}','${a.id}','${txt}')`;
+    const stOf = (x) => (v14e().ms[rk(x)] || {}).st || v14mDef(x.st[0]);
+    const qa = (x) => Q.map((_, i) => i).filter((i) => (x.vqa ? x.vqa[i] && x.vqa[i] !== "—" : (String(x.who).split("").reduce((s, c) => s + c.charCodeAt(0), 0) + i) % 3 !== 0));
+    const liveL = as.filter((x) => stOf(x) !== "제외"); const live = liveL.length;
+    const cov = new Set(liveL.flatMap(qa));
+    const role = String(a.pos || "").replace(/^대상 직책\s*[:：]\s*/, "");
+    const chip = (x, cls) => { const st = stOf(x); const e = x.eid ? exOf(x.eid) : null; const href = x.href || (x.eid ? `/admin/experts/${x.eid}` : "");
+      return `<a class="v15pp ${cls || (["일정 확정", "인터뷰 완료"].includes(st) ? "ok" : "")}" ${href ? `href="#${href}"` : ""} title="${esc(String(x.m).replace(/<[^>]*>/g, ""))}"><span class="av">${/^[A-Z]{2}-/.test(String(x.n)) ? String(x.n).slice(0, 2) : esc(String(x.n)).slice(0, 1)}</span><b>${esc(x.n)}</b>${e && typeof v14trB === "function" ? v14trB(e) : ""}<span class="st">${cls === "cd" ? "고객 선택 대기" : st} · ${qa(x).map((i) => "Q" + (i + 1)).join("·") || "—"}</span></a>`; };
+    const rows = as.map((x) => v14mRow(rk(x), { ...x, swap: sw(x) }, Q)).join("") + cands.map((x) => v14mRow(rk(x), { ...x, st: ["후보", ""], swap: sw(x) }, Q)).join("");
+    return `<div class="v15an"><div class="top"><div class="nm">#${a.no} ${esc(a.name)}</div><div class="pr ${live >= a.need ? "ok" : ""}"><div class="bb"><i style="width:${Math.min(100, (live / Math.max(1, a.need)) * 100)}%"></i></div>${live} / ${a.need}명</div></div>
+    <div class="abg"><div><span>대상 회사</span><b>${a.cos && a.cos.length ? esc(a.cos.slice(0, 3).join(" · ")) + (a.cos.length > 3 ? ` 외 ${a.cos.length - 3}곳` : "") : "—"}</b></div><div><span>대상 직책</span>${esc(role) || "—"}</div><div><span>검증 질문</span><p>${Q.map((q, i) => `<em class="${cov.has(i) ? "" : "no"}" title="${esc(q)}${cov.has(i) ? "" : " · 아직 답할 사람이 없어요"}">Q${i + 1} ${esc(v15qs(q))}</em>`).join("") || "—"}</p></div></div>
+    <div class="ppl">${liveL.map((x) => chip(x)).join("")}${cands.map((x) => chip(x, "cd")).join("")}${ai.map((m) => `<span class="v15pp ai" title="${esc(m.e.head)}${m.warn ? " · " + esc(m.warn) : ""}"><span class="av">AI</span><b>${esc(m.e.name)}</b>${v14trB(m.e)}<span class="st">부합 ${m.score}%</span><button onclick="v14Assign('${pk}','${a.id}','${m.e.id}')">배정</button></span>`).join("")}<a class="v15pp add" onclick="v14mAdd('${pk}','${a.id}')">+ 후보 추가</a></div>
+    ${rows ? `<details ${OPEN[key] ? "open" : ""} ontoggle="S.v15ad['${key}']=this.open"><summary>상태 변경 · 근거 · 고객 프로필 · 교체 (${as.length + cands.length}명)</summary>${rows}</details>` : ""}</div>`;
+  }).join("");
+  return `<div class="v9row v9sp" style="margin:18px 0 8px"><b style="font-size:15px">섭외 앵글 · ${angs.length}개</b><span class="xs muted">${has ? "칩: 진한 파랑 = 일정 확정 · 완료, 점선 = AI 추천" : "앵글이 아직 정해지지 않아 배정 전문가의 직무로 묶었어요"} · 빨간 질문 = 아직 답할 사람이 없어요</span></div>${box}`;
+};
+
+// ── ④ 추천 네트워크: 산업 × 직무 · 신뢰 경로 · 빈 곳 ──
+const V15_FC = { "구매·SCM": "#1e46b8", "생산·공정": "#0f8a8a", "R&D·기술": "#7a4cc2", "영업·마케팅": "#E0761F", "전략·기획": "#191f28", "재무·투자": "#1c7a43", "인사·조직": "#be185d" };
+const v15nf = () => (S.v15nf = S.v15nf || { mj: [], fn: [], mode: "all" });
+function v15nfT(k, v) { const f = v15nf(); if (k === "mode") f.mode = v; else { const a = f[k]; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); } save(); render(); }
+function v15nSel(id) { S.v15ns = id; S.v15cell = ""; const e = exOf(id); if (e && e.hub) S.refHub = id; save(); render(); }
+function v15cell(k) { S.v15cell = S.v15cell === k ? "" : k; save(); render(); }
+function v15nAsk(id) { const e = exOf(id); toast(`${e ? e.name : "전문가"}님께 추천 요청을 보냈어요 · 메시지 › 전문가 방에서 이어서 대화해요`); }
+function v15gaps() {
+  const ex = allEx(); const live = PRJ.filter((p) => p.status === "active");
+  const demand = new Set(ENGS().filter((g) => live.some((p) => p.id === g.pid)).map((g) => majorOf(exOf(g.eid) || { prim: [0] })));
+  const G = []; MAJORS.map((m) => IND[m].name).forEach((mj) => { if (!demand.has(mj)) return; FUNCS.forEach((f) => { const n = ex.filter((e) => majorOf(e) === mj && e.fn === f).length; if (n <= 1) G.push([mj, f, n]); }); });
+  return { G, demand };
+}
+v15RefMap = function () {
+  const ex = allEx(); const f = v15nf(); const majors = MAJORS.map((m) => IND[m].name);
+  const hubs = ex.filter((e) => e.hub); const selId = S.v15ns || S.refHub || hubs[0]?.id; const sel = exOf(selId) || hubs[0];
+  const kids = (id) => ex.filter((x) => x.refBy === id); const tr = (e) => typeof v14tr === "function" && v14tr(e);
+  // 그 사람과 연결된 사람(위로 추천 경로, 아래로 2단계)
+  const up = []; let cur = sel; const seen = new Set(); while (cur && cur.refBy && !seen.has(cur.id)) { seen.add(cur.id); const pr = exOf(cur.refBy); if (!pr) break; up.unshift(pr); cur = pr; }
+  const d1 = kids(sel.id), d2 = d1.flatMap((k) => kids(k.id)); const near = new Set([sel.id, ...up.map((x) => x.id), ...d1.map((x) => x.id), ...d2.map((x) => x.id)]);
+  // 트러스티드에서 2단계까지
+  const t0 = ex.filter(tr).map((x) => x.id); const t1 = ex.filter((x) => t0.includes(x.refBy)).map((x) => x.id); const t2 = ex.filter((x) => t1.includes(x.refBy)).map((x) => x.id); const tset = new Set([...t0, ...t1, ...t2]);
+  const vis = (e) => !f.mj.includes(majorOf(e)) && !f.fn.includes(e.fn) && (f.mode === "all" || (f.mode === "near" ? near.has(e.id) : tset.has(e.id)));
+  const [cm, cf] = String(S.v15cell || "").split("|"); const inCell = (e) => cm && majorOf(e) === cm && e.fn === cf;
+  // 칸을 채워 줄 추천인: 그 칸 사람을 추천한 사람 + 같은 산업에서 추천을 많이 한 사람
+  const cellRec = cm ? v7uniq([...ex.filter(inCell).map((e) => e.refBy).filter(Boolean), ...ex.filter((e) => majorOf(e) === cm && kids(e.id).length).sort((a, b) => kids(b.id).length - kids(a.id).length).map((e) => e.id)]).slice(0, 5).map(exOf).filter(Boolean) : [];
+  const recSet = new Set(cellRec.map((e) => e.id));
+  // 배치: 산업별 묶음(4 × 2), 묶음 안은 해바라기 배치
+  const W = 1000, H = 570; const pos = {};
+  majors.forEach((mj, i) => { const cx = 128 + (i % 4) * 248, cy = 150 + Math.floor(i / 4) * 280; const L = ex.filter((e) => majorOf(e) === mj).sort((a, b) => (b.hub ? 1 : 0) - (a.hub ? 1 : 0) || (a.refBy || a.id) - (b.refBy || b.id));
+    L.forEach((e, j) => { const r = 16.5 * Math.sqrt(j + 0.3), t = j * 2.39996; pos[e.id] = [cx + r * Math.cos(t), cy + r * Math.sin(t) * 0.92]; }); pos["m" + i] = [cx, cy, 16.5 * Math.sqrt(L.length) + 14]; });
+  const hi = (e) => (cm ? inCell(e) || recSet.has(e.id) : near.has(e.id));
+  let s = majors.map((mj, i) => { const [x, y, r] = pos["m" + i]; const off = f.mj.includes(mj); return `<circle cx="${x}" cy="${y}" r="${r}" fill="#f7f8fa" stroke="#e5e8ec" stroke-dasharray="4 4" opacity="${off ? 0.35 : 1}"/><text x="${x}" y="${y - r - 7}" text-anchor="middle" font-size="16" font-weight="800" fill="${off ? "#c5cad3" : "#333d4b"}">${mj} <tspan font-weight="500" fill="#8b95a1" font-size="13">${ex.filter((e) => majorOf(e) === mj).length}</tspan></text>`; }).join("");
+  ex.filter((e) => e.refBy && pos[e.refBy] && vis(e) && vis(exOf(e.refBy) || e)).forEach((e) => { const [x1, y1] = pos[e.refBy], [x2, y2] = pos[e.id]; const on = hi(e) && hi(exOf(e.refBy)); const cross = majorOf(e) !== majorOf(exOf(e.refBy));
+    s += cross ? `<path d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${((x1 + x2) / 2).toFixed(1)},${(Math.min(y1, y2) - 40).toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke="${on ? "#1e46b8" : "#b0b8c1"}" stroke-width="${on ? 1.8 : 0.8}" opacity="${on ? 0.95 : 0.45}"/>` : `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${on ? "#1e46b8" : "#b0b8c1"}" stroke-width="${on ? 1.8 : 0.8}" opacity="${on ? 0.95 : 0.5}"/>`; });
+  let labels = "";
+  ex.filter(vis).forEach((e) => { const [x, y] = pos[e.id]; const isSel = e.id === sel.id && !cm; const h = hi(e); const r = isSel ? 11 : e.hub ? 8.5 : 6;
+    const stroke = isSel ? 'stroke="#191f28" stroke-width="3"' : inCell(e) ? 'stroke="#e5484d" stroke-width="2.5"' : tr(e) ? 'stroke="#191f28" stroke-width="1.8"' : empOf(e) === "현직" ? 'stroke="#e5484d" stroke-width="1.4"' : 'stroke="#fff" stroke-width="1"';
+    s += `<g class="n" onclick="v15nSel(${e.id})"><title>${esc(e.name)}${tr(e) ? " ✔ Trusted" : ""} · ${majorOf(e)} · ${e.fn} · ${esc(e.head)} · ${stageKo(e)}</title><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r}" fill="${V15_FC[e.fn] || "#8b95a1"}" opacity="${h || (!cm && f.mode !== "all") ? 1 : 0.38}" ${stroke}/></g>`;
+    if (isSel || (e.hub && !cm && f.mode !== "near") || (cm && recSet.has(e.id)) || (f.mode === "near" && d1.some((k) => k.id === e.id))) labels += `<text x="${(x + r + 3).toFixed(1)}" y="${(y + 4).toFixed(1)}" font-size="${isSel ? 16 : 13.5}" font-weight="${isSel || e.hub ? 800 : 500}" fill="#191f28" paint-order="stroke" stroke="#fff" stroke-width="3.5" style="pointer-events:none">${e.hub ? "★ " : ""}${esc(e.name)}${tr(e) ? " ✔" : ""}</text>`; });
+  const flt = `<div class="bx flt"><h4>보기</h4>${[["all", "전체"], ["trusted", "Trusted에서 2단계까지"], ["near", "선택한 사람 주변만"]].map(([k, l]) => `<a class="rd ${f.mode === k ? "on" : ""}" onclick="v15nfT('mode','${k}')">${l}</a>`).join("")}
+    <h4>산업 · 누르면 끄고 켜요</h4>${majors.map((mj) => `<a class="${f.mj.includes(mj) ? "off" : ""}" onclick="v15nfT('mj','${mj}')"><i style="background:#c5cad3"></i>${mj}<span>${ex.filter((e) => majorOf(e) === mj).length}</span></a>`).join("")}
+    <h4>직무 (점 색)</h4>${FUNCS.map((fn) => `<a class="${f.fn.includes(fn) ? "off" : ""}" onclick="v15nfT('fn','${fn}')"><i style="background:${V15_FC[fn]};border-radius:50%"></i>${fn}<span>${ex.filter((e) => e.fn === fn).length}</span></a>`).join("")}</div>`;
+  // 오른쪽: 선택한 사람
+  const prevCo = (e) => (DB.C[e.id] || [])[0]?.[0]; const same = d1.filter((k) => prevCo(k) && prevCo(k) === prevCo(sel)).length; const curN = d1.filter((k) => empOf(k) === "현직").length;
+  const reg = d1.filter((k) => k.stage >= 4).length; const { G } = v15gaps(); const myG = G.filter(([mj]) => mj === majorOf(sel)).slice(0, 3);
+  const pane = cm ? `<div class="bx pane"><h3>${cm} × ${cf}</h3><div class="s">이 칸 전문가 ${ex.filter(inCell).length}명 · 빨간 테두리 점으로 표시했어요</div><div class="h">이 칸을 채워 줄 추천인</div><div class="pt">${cellRec.map((e) => `<a onclick="v15nSel(${e.id})">${e.hub ? "★ " : ""}${esc(e.name)}${tr(e) ? ` <span class="v14trb" title="Trusted">✔ Trusted</span>` : ""} <span class="xs muted">${e.fn} · 추천 ${kids(e.id).length}명</span></a>`).join("") || `<span class="xs muted">아직 이 산업에서 추천한 사람이 없어요</span>`}</div>${cellRec[0] ? `<button class="go" onclick="v15nAsk(${cellRec[0].id})">${esc(cellRec[0].name)}님께 추천 요청</button>` : ""}<a class="xs" style="display:block;margin-top:8px;color:#1e46b8;cursor:pointer" onclick="v15cell('${S.v15cell}')">선택 풀기</a></div>`
+    : `<div class="bx pane"><h3>${sel.hub ? "★ " : ""}${esc(sel.name)}${v14trB(sel)}</h3><div class="s">${majorOf(sel)} · ${sel.fn}<br>${esc(sel.head)}</div>
+    <div class="kv"><div><span>직접 추천</span><b>${d1.length}명</b></div><div><span>2단계 추천</span><b>${d2.length}명</b></div><div><span>등록 전환</span><b>${d1.length ? pct(reg, d1.length) + "%" : "—"}</b></div><div><span>상태</span><b style="font-size:13px">${stageKo(sel)}</b></div></div>
+    <div class="h">신뢰 경로</div><div class="pt"><a>Expert X</a>${up.map((u) => `<a onclick="v15nSel(${u.id})">${esc(u.name)}${tr(u) ? ` <span class="xs" style="color:#1e46b8">✔ Trusted</span>` : ""}</a>`).join("")}<a><b>${esc(sel.name)}</b></a>${d1.slice(0, 3).map((k) => `<a onclick="v15nSel(${k.id})" style="color:#6b7684">${esc(k.name)} <span class="xs">· ${k.fn}</span></a>`).join("")}${d1.length > 3 ? `<a style="color:#8b95a1">외 ${d1.length - 3}명</a>` : ""}</div>
+    ${same || curN ? `<div class="h">확인할 점</div><ul>${same ? `<li>추천 ${d1.length}명 중 <b>${same}명이 같은 前 회사</b> 출신 · 같은 딜 동시 배정 주의</li>` : ""}${curN ? `<li>현직 ${curN}명 · 인터뷰 주제 제한 검토</li>` : ""}</ul>` : ""}
+    <div class="h">이 사람에게 부탁하면 좋은 빈 곳</div><div class="gc">${myG.map(([mj, fn, n]) => `<span>${mj} × ${fn} (${n}명)</span>`).join("") || `<span style="border-color:#e5e8ec;color:#8b95a1;background:#fff">이 산업엔 빈 곳이 없어요</span>`}</div>
+    <button class="go" onclick="v15nAsk(${sel.id})">추천 요청 보내기</button><a class="xs" style="display:block;margin-top:8px;color:#1e46b8" href="#/admin/experts/${sel.id}">전문가 상세 →</a></div>`;
+  const svg = `<div class="bx gph"><div class="v9row v9sp" style="padding:8px 10px 0"><b style="font-size:15px">추천 네트워크 · ${ex.length}명</b><span class="xs muted">점 = 전문가 · 선 = 추천 관계 · 묶음 = 산업 · 점을 누르면 오른쪽에 경로가 나와요</span></div><svg viewBox="0 0 ${W} ${H}">${s}${labels}</svg>
+    <div class="lg">${FUNCS.map((fn) => `<span><i style="background:${V15_FC[fn]}"></i>${fn}</span>`).join("")}<span><i style="background:#fff;border:2px solid #191f28;width:6px;height:6px"></i>Trusted</span><span><i style="background:#fff;border:2px solid #e5484d;width:6px;height:6px"></i>현직</span><span>휜 선 = 다른 산업으로 추천</span></div></div>`;
+  // 아래: 산업 × 직무 커버리지
+  const gk = new Set(G.map(([a, b]) => a + "|" + b)); const mx = Math.max(...majors.flatMap((mj) => FUNCS.map((fn) => ex.filter((e) => majorOf(e) === mj && e.fn === fn).length)));
+  const hm = `<div></div>${FUNCS.map((fn) => `<div class="th">${fn}</div>`).join("")}` + majors.map((mj) => `<div class="lh">${mj}</div>` + FUNCS.map((fn) => { const n = ex.filter((e) => majorOf(e) === mj && e.fn === fn).length; const k = mj + "|" + fn; const a = Math.round((n / mx) * 78);
+    return `<div class="c ${gk.has(k) ? "gap" : ""} ${S.v15cell === k ? "on" : ""}" style="background:color-mix(in srgb,#1e46b8 ${a}%,#fff);color:${a > 45 ? "#fff" : "#191f28"}" onclick="v15cell('${k}')" title="${mj} × ${fn} · ${n}명">${n}</div>`; }).join("")).join("");
+  const cov = `<div class="v15cov"><div class="v9row v9sp"><b style="font-size:15px">산업 × 직무 커버리지</b><span class="xs muted">숫자 = 전문가 수 · 진할수록 많음 · <span style="color:#b42318">빨간 점선 = 진행 중 프로젝트 산업인데 1명 이하</span> · 칸을 누르면 그 칸을 채워 줄 추천인이 표시돼요</span></div><div class="hm">${hm}</div>
+    ${G.length ? `<div class="rc"><b>지금 비어 있는 곳 ${G.length}칸</b> · ${G.slice(0, 6).map(([mj, fn, n]) => `<a style="color:#b42318;cursor:pointer" onclick="v15cell('${mj}|${fn}')">${mj} × ${fn} (${n})</a>`).join(" · ")}</div>` : ""}</div>`;
+  return `<div class="v15nw">${flt}${svg}${pane}</div>${cov}`;
+};
+// 제목 설명 문구
+const _v15RefD = aReferrals;
+aReferrals = function () { return _v15RefD().replace("거점 전문가가 누구를 추천했고, 그 추천이 어디까지 진행됐는지 봅니다. 관리자 전용 · 실명 표시.", "어느 산업 · 직무가 비어 있고, 누구에게 추천을 부탁하면 되는지 봐요. 신뢰 경로(Trusted → 추천 → 추천)와 같은 회사 출신 충돌도 함께 확인해요. 관리자 전용 · 실명 표시."); };
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
