@@ -9673,6 +9673,24 @@ shellAdmin = function (path, body) {
   return _v20shK(path, body);
 };
 
+// ═════════════ V20-c · 전체 프로젝트: 색 표시 · n/5 삭제 · 예상 마감일 · 고객사 담당자 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v17p .ra.rk,.v17p .ra.wn{border-left:1px solid #eceef1}
+.v17p .ra .why{display:none}
+.v17p .sum .sg{color:#6b7684!important;font-weight:500}.v17p .sum .sg i{display:none}
+.v17p .sum b{color:#191f28!important}
+.v17p .dd.r{color:#191f28}`; document.head.appendChild(st); })();
+const V20_CC = { "가상 PE": ["김서연", "전략투자팀"], "가상 PE A": ["이준호", "투자1본부"], "가상 PE B": ["박지현", "밸류업팀"], "가상 PE C": ["최민재", "포트폴리오팀"] };
+const v20cc = (p) => { const c = V20_CC[p.org] || ["담당자 미지정", ""]; return `고객 담당 ${c[0]}${c[1] ? ` (${c[1]})` : ""}`; };
+const _v20Prj = v9Projects;
+v9Projects = function (q) {
+  let h = _v20Prj.apply(this, arguments);
+  h = h.replace(/(<div class="phl">)<b>\d\/5<\/b>\s*/g, "$1").replace(/<span class="lb">마감일<\/span>/g, '<span class="lb">예상 마감일</span>')
+    .replace(/<span class="sg (rk|wn)"><i><\/i>(조치 필요|주의)<\/span>/g, "$2");
+  h = h.replace(/(<div class="ra[^"]*" onclick="go\('\/admin\/projects\/(\d+)'\)">[\s\S]*?<div class="sub">)담당 [^·<]+ · /g, (m, a, id) => { const p = PRJ.find((x) => x.id === Number(id)); return p ? a + v20cc(p) + " · " : m; });
+  return h.replace("프로젝트 · 고객사 · 담당자 검색", "프로젝트 · 고객사 검색");
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
