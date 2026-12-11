@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · V15 관리자 (캘린더 · 메뉴 · 섭외 앵글 · 추천 네트워크)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:#f5f6f8;color:#191f28;font-size:14px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.bar{position:sticky;top:0;z-index:20;background:#191f28;color:#fff;padding:10px 18px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar b{font-size:13px;margin-right:8px}.bar .g{font-size:11.5px;color:#8b95a1;margin:0 2px 0 10px}
+.bar button{font-size:12.5px;color:#c5cad3;padding:6px 10px;border-radius:8px}.bar button.on{background:#fff;color:#191f28;font-weight:700}
+.pg{display:none;padding:22px 26px 60px;max-width:1360px;margin:0 auto}.pg.on{display:block}
+.ttl{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ttl h1{font-size:22px;font-weight:800;letter-spacing:-.4px}.ttl p{font-size:13px;color:#6b7684;margin-top:3px;max-width:760px;line-height:1.55}
+.tag{display:inline-block;font-size:11px;font-weight:800;color:#1e46b8;background:#eef3ff;border-radius:6px;padding:2px 8px;margin-right:6px}
+.box{background:#fff;border:1px solid #eceef1;border-radius:16px}
+.why{background:#fff;border:1px solid #eceef1;border-radius:12px;padding:12px 14px;font-size:12.5px;color:#4e5968;line-height:1.6;margin-top:12px}
+.why b{color:#191f28}
+.c-int{--k:#1e46b8}.c-adv{--k:#0e7490}.c-res{--k:#7a4cc2}.c-sh{--k:#5b6b85}.c-pay{--k:#1c7a43}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--k);flex:none}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;border:1px solid #e5e8ec;border-radius:14px;padding:4px 10px;background:#fff;color:#4e5968}
+.chip.on{background:#191f28;color:#fff;border-color:#191f28}
+.seg{display:inline-flex;background:#f2f4f6;border-radius:10px;padding:3px;gap:2px}.seg button{font-size:12.5px;padding:6px 12px;border-radius:8px;color:#6b7684}.seg button.on{background:#fff;color:#191f28;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.phone{width:390px;flex:none;border:10px solid #191f28;border-radius:34px;background:#f5f6f8;overflow:hidden;height:760px;overflow-y:auto}
+.phone .in{padding:14px 14px 30px}
+.pair{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}
+.pair>.web{flex:1;min-width:560px}
+.lab{font-size:12px;font-weight:700;color:#8b95a1;margin:0 0 8px}
+/* 캘린더 A */
+.ca{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px}
+.mg{display:grid;grid-template-columns:repeat(7,1fr)}
+.mg .h{font-size:12px;color:#8b95a1;text-align:center;padding:10px 0;border-bottom:1px solid #f2f4f6}
+.mg .d{min-height:92px;border-right:1px solid #f2f4f6;border-bottom:1px solid #f2f4f6;padding:8px;cursor:pointer}
+.mg .d:nth-child(7n){border-right:0}.mg .d .n{font-size:13px;font-weight:700;color:#4e5968}.mg .d.o .n{color:#c5cad3}
+.mg .d.t .n{background:#1e46b8;color:#fff;border-radius:50%;width:24px;height:24px;display:inline-flex;align-items:center;justify-content:center}
+.mg .d.s{background:#f7f9ff}
+.mg .dots{display:flex;gap:3px;flex-wrap:wrap;margin-top:8px}.mg .cnt{font-size:11px;color:#8b95a1;margin-top:4px}
+.side{padding:16px 18px}.side h3{font-size:15px;margin-bottom:2px}.side .s{font-size:12px;color:#8b95a1;margin-bottom:10px}
+.ev{display:grid;grid-template-columns:48px 4px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #f2f4f6;align-items:start}
+.ev .t{font-size:13px;font-weight:800;color:#191f28}.ev .b{width:4px;border-radius:2px;background:var(--k);align-self:stretch}
+.ev .ti{font-size:13.5px;font-weight:700;line-height:1.4}.ev .su{font-size:12px;color:#8b95a1;margin-top:2px}
+/* 캘린더 B 주간 */
+.wk{display:grid;grid-template-columns:54px repeat(5,minmax(0,1fr));position:relative}
+.wk .hh{font-size:12px;color:#8b95a1;text-align:center;padding:10px 0;border-bottom:1px solid #eceef1}.wk .hh b{display:block;font-size:18px;color:#191f28}.wk .hh.t b{color:#1e46b8}
+.wk .tm{font-size:11px;color:#a0a8b3;text-align:right;padding-right:8px;height:52px;transform:translateY(-7px)}
+.wk .cl{border-left:1px solid #f2f4f6;position:relative}
+.wk .cell{height:52px;border-bottom:1px solid #f7f8fa}
+.wk .bk{position:absolute;left:4px;right:4px;border-radius:8px;background:color-mix(in srgb,var(--k) 12%,#fff);border-left:3px solid var(--k);padding:5px 7px;font-size:12px;line-height:1.35;overflow:hidden}
+.wk .bk b{display:block;font-size:12.5px}.wk .bk span{color:#6b7684}
+.now{position:absolute;left:54px;right:0;border-top:2px solid #e5484d}
+/* 캘린더 C 리스트 */
+.ag .day{display:grid;grid-template-columns:120px minmax(0,1fr);gap:18px;padding:16px 20px;border-top:1px solid #f2f4f6}
+.ag .day:first-child{border-top:0}.ag .dl b{font-size:22px;font-weight:800;display:block;letter-spacing:-.5px}.ag .dl span{font-size:12.5px;color:#8b95a1}
+.ag .dl .td{color:#1e46b8}
+.ag .it{display:grid;grid-template-columns:62px 10px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 0}
+.ag .it .t{font-weight:800;font-size:14px}.ag .it .ti{font-weight:700}.ag .it .su{font-size:12px;color:#8b95a1}
+.btn{height:30px;padding:0 12px;border-radius:8px;border:1px solid #dfe3e8;background:#fff;font-size:12.5px;font-weight:600}.btn.p{background:#1e46b8;border-color:#1e46b8;color:#fff}
+/* 캘린더 D 프로젝트 타임라인 */
+.gt{display:grid;grid-template-columns:210px repeat(14,minmax(0,1fr))}
+.gt .hd{font-size:11px;color:#8b95a1;text-align:center;padding:8px 0;border-bottom:1px solid #eceef1}.gt .hd.t{color:#1e46b8;font-weight:800}.gt .hd.we{color:#d1d6dd}
+.gt .pn{padding:12px 14px;border-bottom:1px solid #f2f4f6;font-size:13px;font-weight:700}.gt .pn span{display:block;font-size:11.5px;color:#8b95a1;font-weight:500}
+.gt .c{border-bottom:1px solid #f2f4f6;border-left:1px solid #f7f8fa;display:flex;align-items:center;justify-content:center;position:relative}
+.gt .c.t{background:#f7f9ff}.gt .c.we{background:#fbfbfc}
+.gt .mk{width:22px;height:22px;border-radius:7px;background:var(--k);color:#fff;font-size:10.5px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.gt .due{position:absolute;inset:6px 2px;border:2px dashed #e5484d;border-radius:8px}
+/* 캘린더 E 오늘 중심 */
+.ce{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px}
+.today{padding:20px 22px}.today .big{font-size:13px;color:#8b95a1}.today h2{font-size:26px;font-weight:800;letter-spacing:-.6px;margin:2px 0 14px}
+.nx{background:#191f28;color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:14px}.nx .k{font-size:12px;color:#9db4f0;font-weight:700}.nx .ti{font-size:17px;font-weight:800;margin-top:4px}.nx .su{font-size:12.5px;color:#b0b8c1;margin-top:3px}
+.mini{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-size:12px}
+.mini span{padding:6px 0;border-radius:8px;position:relative}.mini .h{color:#a0a8b3;font-size:11px}.mini .o{color:#d1d6dd}.mini .t{background:#1e46b8;color:#fff;font-weight:800}
+.mini .e::after{content:"";position:absolute;left:50%;bottom:2px;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:#1e46b8}
+.mini .t.e::after{background:#fff}
+/* 메뉴 */
+.mn{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.mn .box{padding:16px 18px}.mn h3{font-size:15px;margin-bottom:4px}.mn .s{font-size:12px;color:#8b95a1;margin-bottom:12px}
+.tree a{display:block;font-size:13.5px;padding:6px 10px;border-radius:8px;color:#4e5968}.tree a.g{font-weight:800;color:#191f28;font-size:14px}
+.tree .sb{margin-left:14px;border-left:1px solid #eceef1;padding-left:6px}.tree .sb a{font-size:13px}.tree .x{color:#c5cad3;text-decoration:line-through}
+.tree .tb{display:flex;gap:4px;flex-wrap:wrap;margin:2px 0 6px 24px}.tree .tb span{font-size:11px;border-radius:6px;background:#f2f4f6;color:#6b7684;padding:2px 7px}
+/* 섭외 앵글 */
+.an{display:flex;flex-direction:column;gap:12px}
+.ac{background:#fff;border:1px solid #eceef1;border-radius:16px;padding:14px 16px}
+.ac .top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.ac .nm{font-size:15px;font-weight:800}.ac .ds{font-size:12px;color:#8b95a1;margin-top:2px}
+.pr{display:flex;align-items:center;gap:8px;font-size:12.5px;font-weight:700}.pr .bb{width:120px;height:8px;border-radius:4px;background:#eef1f6;overflow:hidden;display:flex}.pr .bb i{display:block;height:100%}
+.ppl{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.pp{display:flex;align-items:center;gap:7px;border:1px solid #e5e8ec;border-radius:22px;padding:4px 10px 4px 4px;font-size:12.5px;background:#fff}
+.pp .av{width:24px;height:24px;border-radius:50%;background:#eef3ff;color:#1e46b8;font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.pp .st{font-size:11px;color:#8b95a1}.pp.ok{border-color:#c9d6f5}.pp.ai{border-style:dashed;background:#fbfbfc}
+.ck{display:inline-flex;width:14px;height:14px;border-radius:50%;background:#1e46b8;color:#fff;font-size:8.5px;align-items:center;justify-content:center;margin-left:2px}
+.kb{display:grid;grid-template-columns:200px repeat(5,minmax(0,1fr));gap:0;overflow:hidden}
+.kb .h{font-size:12px;font-weight:700;color:#6b7684;padding:10px;border-bottom:1px solid #eceef1;background:#fbfbfc}
+.kb .r{padding:12px;border-bottom:1px solid #f2f4f6;font-size:13px}.kb .r.n{font-weight:800}.kb .r.n span{display:block;font-size:11.5px;color:#8b95a1;font-weight:500;margin-top:2px}
+.kb .r.c{border-left:1px solid #f7f8fa;display:flex;flex-direction:column;gap:4px}
+.kb .p{font-size:11.5px;border-radius:7px;background:#eef3ff;color:#1e46b8;padding:3px 7px;font-weight:600}.kb .p.g{background:#e8f5ee;color:#1c7a43}.kb .p.a{background:#fff;border:1px dashed #c9d6f5}
+.tl table{width:100%;border-collapse:collapse}.tl th{font-size:11.5px;color:#8b95a1;font-weight:600;text-align:left;padding:9px 12px;background:#fbfbfc;border-bottom:1px solid #eceef1}
+.tl td{padding:10px 12px;border-bottom:1px solid #f2f4f6;font-size:13px}.tl tr.gp td{background:#f7f8fa;font-weight:800;font-size:13px}
+.st2{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px}.s1{background:#f2f4f6;color:#6b7684}.s2{background:#eef3ff;color:#1e46b8}.s3{background:#1e46b8;color:#fff}.s4{background:#e8f5ee;color:#1c7a43}
+/* 네트워크 */
+.nw{display:grid;grid-template-columns:240px minmax(0,1fr) 300px;gap:14px;align-items:start}
+.flt{padding:14px 16px}.flt h4{font-size:12px;color:#8b95a1;margin:12px 0 6px}.flt h4:first-child{margin-top:0}
+.flt label{display:flex;align-items:center;gap:6px;font-size:13px;padding:3px 0}.flt label i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.flt label span{margin-left:auto;color:#a0a8b3;font-size:12px}
+.gph{padding:8px}.gph svg{width:100%;height:auto;display:block}
+.pane{padding:16px 18px}.pane h3{font-size:16px}.pane .s{font-size:12px;color:#8b95a1;margin:2px 0 12px}
+.path{display:flex;flex-direction:column;gap:0;margin:8px 0 14px}
+.path div{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;position:relative}
+.path div::before{content:"";width:10px;height:10px;border-radius:50%;background:#1e46b8;flex:none}
+.path div:not(:last-child)::after{content:"";position:absolute;left:4.5px;top:22px;height:14px;border-left:1px dashed #a9bdf0}
+.kv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.kv div{background:#f7f8fa;border-radius:10px;padding:9px 11px}.kv span{font-size:11.5px;color:#8b95a1}.kv b{display:block;font-size:16px}
+.hm{display:grid;gap:3px}.hm .c{border-radius:6px;font-size:11.5px;font-weight:700;display:flex;align-items:center;justify-content:center;height:34px;cursor:pointer}
+.hm .lh{font-size:11.5px;color:#6b7684;display:flex;align-items:center;padding-right:6px}.hm .th{font-size:11px;color:#8b95a1;text-align:center;align-self:end;padding-bottom:4px}
+.gap{outline:2px dashed #e5484d;outline-offset:-2px}
+@media(max-width:1100px){.ca,.ce,.nw,.mn{grid-template-columns:1fr}.pair>.web{min-width:0}}
+</style></head><body>
+<div class="bar"><b>시안 · V15 관리자</b>
+<span class="g">① 캘린더</span><button class="on" data-p="ca">A 월간+상세</button><button data-p="cb">B 주간 시간표</button><button data-p="cc">C 일정 목록</button><button data-p="cd">D 프로젝트 타임라인</button><button data-p="ce">E 오늘 중심</button>
+<span class="g">② 전문가 관리 메뉴</span><button data-p="mn">메뉴 2안</button>
+<span class="g">③ 섭외 앵글</span><button data-p="aa">A 카드</button><button data-p="ab">B 단계 보드</button><button data-p="ac">C 한 줄 목록</button>
+<span class="g">④ 추천 네트워크</span><button data-p="nw">현실형 네트워크</button></div>
+
+<!-- ① A -->
+<section class="pg on" id="ca"><div class="ttl"><div><h1><span class="tag">캘린더 A</span>월간 + 선택한 날 상세</h1><p>지금 화면과 가장 비슷하지만 칸 안 글자를 없애고 <b>색 점</b>만 남겨 한눈에 바쁜 날이 보여요. 날짜를 누르면 오른쪽에 그날 일정이 커다랗게 나와요.</p></div><div style="display:flex;gap:8px"><div class="seg"><button class="on">월</button><button>주</button><button>목록</button></div><button class="btn p">+ 일정</button></div></div>
+<div style="display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap"><span class="chip on">전체 23</span><span class="chip"><i class="dot c-int"></i>인터뷰 12</span><span class="chip"><i class="dot c-adv"></i>현장 자문 3</span><span class="chip"><i class="dot c-res"></i>리서치 납품 4</span><span class="chip"><i class="dot c-sh"></i>시트 마감 3</span><span class="chip"><i class="dot c-pay"></i>지급일 1</span></div>
+<div class="ca"><div class="box"><div style="display:flex;justify-content:space-between;align-items:center;padding:14px 18px"><b style="font-size:17px">2026년 12월</b><span style="color:#8b95a1">‹ 오늘 ›</span></div><div class="mg" id="mgA"></div></div>
+<div class="box side"><h3>12월 10일 목요일</h3><div class="s">일정 4건 · 인터뷰 3 · 현장 자문 1</div><div id="dayA"></div></div></div>
+<div class="why"><b>좋은 점</b> 한 달 흐름 + 하루 상세를 한 화면에서 · <b>모바일</b> 달력은 작은 점만, 아래에 선택한 날 목록 · <b>이런 분께</b> 지금 방식을 크게 바꾸고 싶지 않을 때</div></section>
+
+<!-- ① B -->
+<section class="pg" id="cb"><div class="ttl"><div><h1><span class="tag">캘린더 B</span>주간 시간표</h1><p>구글 캘린더처럼 <b>시간 칸</b>에 일정이 블록으로 들어가요. 하루에 인터뷰가 몰려 있거나 시간이 겹치는지 바로 보여요. 빨간 선은 지금 시각이에요.</p></div><div class="seg"><button>월</button><button class="on">주</button><button>목록</button></div></div>
+<div class="box" style="padding:0 12px 12px;overflow:hidden"><div class="wk" id="wkB"></div></div>
+<div class="why"><b>좋은 점</b> 시간이 겹치는 일정 · 빈 시간이 바로 보여서 일정 잡기에 좋아요 · <b>모바일</b> 하루 시간표로 바뀌고 좌우로 넘겨 다음 날 · <b>이런 분께</b> 인터뷰 일정 조율이 많은 운영자</div></section>
+
+<!-- ① C -->
+<section class="pg" id="cc"><div class="ttl"><div><h1><span class="tag">캘린더 C</span>일정 목록 (가장 심플)</h1><p>달력 없이 <b>날짜별 목록</b>만 보여요. 시간 · 일정 · 누구 · 바로 할 일 버튼만 남겨서 가장 빨리 읽혀요.</p></div><div class="seg"><button>월</button><button>주</button><button class="on">목록</button></div></div>
+<div class="box ag" id="agC"></div>
+<div class="why"><b>좋은 점</b> 가장 적은 정보로 가장 빨리 읽힘 · 버튼으로 바로 처리 · <b>모바일</b> 그대로 써도 될 만큼 휴대폰에 맞는 형태 · <b>이런 분께</b> 혼자 운영하며 휴대폰으로 자주 볼 때 (⭐ 추천)</div></section>
+
+<!-- ① D -->
+<section class="pg" id="cd"><div class="ttl"><div><h1><span class="tag">캘린더 D</span>프로젝트별 타임라인</h1><p>세로는 <b>프로젝트</b>, 가로는 <b>날짜</b>예요. 프로젝트마다 다음 일정과 마감(빨간 점선)이 한 줄에 보여서 어느 프로젝트가 비어 있는지 알 수 있어요.</p></div><div class="seg"><button>월</button><button>주</button><button class="on">프로젝트</button></div></div>
+<div class="box" style="overflow:auto"><div class="gt" id="gtD"></div></div>
+<div class="why"><b>좋은 점</b> 프로젝트별 진행 속도 · 마감 위험을 한눈에 · <b>모바일</b> 프로젝트 카드 + 다음 일정 3개로 바뀜 · <b>이런 분께</b> 동시에 여러 프로젝트를 돌릴 때</div></section>
+
+<!-- ① E -->
+<section class="pg" id="ce"><div class="ttl"><div><h1><span class="tag">캘린더 E</span>오늘 중심</h1><p>들어오면 <b>오늘 일정</b>과 <b>바로 다음 일정</b>이 가장 크게 보여요. 오른쪽 작은 달력에서 다른 날을 골라요.</p></div></div>
+<div class="ce"><div class="box today"><div class="big">12월 10일 목요일 · 오늘</div><h2>일정 4건</h2><div class="nx"><div class="k">다음 일정 · 35분 뒤</div><div class="ti">14:00 · 반도체 소재 수요 전망 · 팹 구매 팀장 인터뷰</div><div class="su">EX-0211 · Zoom · 고객 2명 참석</div><div style="margin-top:10px;display:flex;gap:6px"><button class="btn p" style="background:#fff;color:#191f28;border:0">미팅 입장</button><button class="btn" style="background:transparent;color:#fff;border-color:#4e5968">질문지</button></div></div><div id="dayE"></div></div>
+<div><div class="box" style="padding:16px 18px;margin-bottom:14px"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><b>12월</b><span style="color:#8b95a1">‹ ›</span></div><div class="mini" id="miniE"></div></div>
+<div class="box" style="padding:14px 18px"><b>이번 주 남은 일정</b><div style="font-size:13px;color:#4e5968;line-height:2;margin-top:6px">금 12/11 · 인터뷰 2 · 시트 마감 1<br>월 12/14 · 인터뷰 3<br>화 12/15 · 전문가 지급일</div></div></div></div>
+<div class="why"><b>좋은 점</b> "지금 뭐 해야 하지?"에 바로 답 · 미팅 입장까지 한 번에 · <b>모바일</b> 위쪽 카드가 그대로 앱 첫 화면처럼 · <b>이런 분께</b> 하루 대부분을 인터뷰 진행에 쓰는 담당자</div></section>
+
+<!-- ② 메뉴 -->
+<section class="pg" id="mn"><div class="ttl"><div><h1><span class="tag">전문가 관리</span>하부 메뉴 줄이기 · 2안</h1><p>지금은 하부 메뉴 4개 + 그 아래 4개 = <b>8개</b>예요. 내용은 그대로 두고 <b>메뉴 단계만</b> 줄여요. 사라진 메뉴는 화면 안 <b>탭</b>으로 들어가요.</p></div></div>
+<div class="mn">
+<div class="box"><h3>지금</h3><div class="s">8개 · 3단계</div><div class="tree"><a class="g">👤 전문가 관리</a><div class="sb"><a>전문가 Pool</a><div class="sb"><a>풀 현황 (수요 대비)</a></div><a>전문가 발굴·등록</a><div class="sb"><a>추천 네트워크</a></div><a>검증 및 심사</a><a>평가 및 유지 관리</a><div class="sb"><a>커리어 · 기회</a><a>Insight 요청</a></div></div></div></div>
+<div class="box" style="border-color:#1e46b8"><h3>⭐ 1안 · 3개 (일의 순서대로)</h3><div class="s">찾기 → 들이기 → 관계 이어가기</div><div class="tree"><a class="g">👤 전문가 관리</a><div class="sb"><a><b>전문가 찾기</b></a><div class="tb"><span>전문가 Pool</span><span>풀 현황</span></div><a><b>영입</b></a><div class="tb"><span>발굴 · 등록</span><span>추천 네트워크</span><span>검증 · 심사</span></div><a><b>관계 관리</b></a><div class="tb"><span>평가 · 등급</span><span>커리어 · 기회</span><span>Insight 요청</span></div></div></div></div>
+<div class="box"><h3>2안 · 2개 (가장 단순)</h3><div class="s">사람 목록과 해야 할 일만</div><div class="tree"><a class="g">👤 전문가 관리</a><div class="sb"><a><b>전문가 Pool</b></a><div class="tb"><span>목록</span><span>풀 현황</span><span>추천 네트워크</span><span>평가 · 등급</span></div><a><b>전문가 업무</b></a><div class="tb"><span>검증 대기</span><span>등록 · 초대</span><span>기회 · Insight 요청</span></div></div></div></div>
+</div>
+<div class="why"><b>공통</b> 하부 메뉴 아래 3단계 메뉴(들여 쓴 작은 글씨)를 없애고, 화면 위 <b>탭</b>으로 옮겨요 · 숫자 배지(검증 대기 3 등)는 하부 메뉴 옆에 붙여 할 일이 보이게 · <b>메뉴 1개 + 탭 8개</b>도 가능하지만 탭이 너무 많아져 추천하지 않아요</div></section>
+
+<!-- ③ A -->
+<section class="pg" id="aa"><div class="ttl"><div><h1><span class="tag">섭외 앵글 A</span>앵글 카드 + 사람 칩</h1><p>앵글마다 카드 한 장. 위에 <b>목표 대비 진행 막대</b>, 아래에 사람을 <b>칩</b>으로. 확정된 사람(진한 테두리) → 진행 중 → AI 추천(점선) 순서예요. 칩을 누르면 오른쪽에 상세가 열려요.</p></div></div>
+<div class="pair"><div class="web"><div class="lab">웹</div><div class="an" id="anA"></div></div><div><div class="lab">모바일</div><div class="phone"><div class="in an" id="anAm"></div></div></div></div>
+<div class="why"><b>좋은 점</b> 앵글이 몇 명 찼는지 · 누가 있는지가 가장 빨리 보임 · 모바일에서도 그대로 · <b>아쉬운 점</b> 사람이 많으면 칩이 길어져서 "+n명"으로 접어요 (⭐ 추천)</div></section>
+
+<!-- ③ B -->
+<section class="pg" id="ab"><div class="ttl"><div><h1><span class="tag">섭외 앵글 B</span>앵글 × 단계 보드</h1><p>세로는 앵글, 가로는 섭외 단계(후보 → 섭외 중 → 일정 확정 → 완료). 각 칸에 사람 이름. 어느 앵글이 어느 단계에서 막혔는지 보여요.</p></div></div>
+<div class="pair"><div class="web"><div class="lab">웹</div><div class="box kb" id="kbB"></div></div><div><div class="lab">모바일 · 앵글을 펼치면 단계별로</div><div class="phone"><div class="in" id="kbBm"></div></div></div></div>
+<div class="why"><b>좋은 점</b> 병목이 한눈에 · 많은 사람도 정리됨 · <b>아쉬운 점</b> 웹은 폭이 필요하고, 모바일은 앵글별로 펼쳐 봐야 해요</div></section>
+
+<!-- ③ C -->
+<section class="pg" id="ac"><div class="ttl"><div><h1><span class="tag">섭외 앵글 C</span>한 줄 목록 (앵글로 묶음)</h1><p>사람 한 명 = 한 줄. 앵글로 묶어서 접고 펼쳐요. 상태 · 답할 수 있는 질문 · 다음 할 일을 한 줄에서 처리해요.</p></div></div>
+<div class="pair"><div class="web"><div class="lab">웹</div><div class="box tl"><table><thead><tr><th>전문가</th><th>상태</th><th>답할 질문</th><th>다음 할 일</th><th></th></tr></thead><tbody id="tlC"></tbody></table></div></div><div><div class="lab">모바일</div><div class="phone"><div class="in" id="tlCm"></div></div></div></div>
+<div class="why"><b>좋은 점</b> 할 일 처리가 빠름(버튼이 줄마다) · 사람이 많아도 깔끔 · <b>아쉬운 점</b> 앵글 진행 정도는 묶음 제목의 숫자로만 보여요</div></section>
+
+<!-- ④ 네트워크 -->
+<section class="pg" id="nw"><div class="ttl"><div><h1><span class="tag">추천 네트워크</span>현실형 · "어디가 비었고, 누구에게 부탁하면 되나"</h1><p>실제로는 수백 명이 여러 단계로 서로 추천하고, 한 사람이 여러 산업에 걸쳐 있어요. 그래서 예쁜 방사형보다 <b>우리 목적 3가지</b>에 맞췄어요. ① 산업 × 직무별로 <b>빈 곳</b> 찾기 ② 그 빈 곳을 채워 줄 <b>추천인</b> 찾기 ③ 추천 <b>신뢰 경로</b>(Trusted → 추천 → 추천)와 같은 회사 출신 <b>충돌</b> 확인.</p></div><div class="seg"><button class="on">네트워크</button><button>커버리지 표</button><button>목록</button></div></div>
+<div class="nw"><div class="box flt" id="fltN"></div><div class="box gph"><svg id="svgN" viewBox="0 0 900 640"></svg><div style="display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#6b7684;padding:4px 10px 8px" id="lgN"></div></div>
+<div class="box pane"><h3>박○○ <span class="ck">✔</span></h3><div class="s">배터리 · 구매/SCM · 前 셀사 구매본부 상무</div>
+<div class="kv"><div><span>직접 추천</span><b>14명</b></div><div><span>2단계 추천</span><b>23명</b></div><div><span>등록 전환</span><b>71%</b></div><div><span>자문 평점 (추천인)</span><b>4.7</b></div></div>
+<b style="font-size:13px">신뢰 경로</b><div class="path"><div>Expert X · 고유진 매니저</div><div>박○○ <span class="ck">✔</span> Trusted · 전 직장 동료</div><div>김○○ · 양극재 구매 팀장</div><div>이○○ · 전구체 영업 (2단계)</div></div>
+<b style="font-size:13px">확인할 점</b><div style="font-size:12.5px;color:#4e5968;line-height:1.7;margin:6px 0 12px">· 추천 14명 중 <b>5명이 같은 前 회사</b> 출신 → 같은 딜 동시 배정 주의<br>· 현직 2명 · 인터뷰 주제 제한 검토</div>
+<b style="font-size:13px">이 사람에게 부탁하면 좋은 빈 곳</b><div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 12px"><span class="chip" style="border-color:#e5484d;color:#b42318">배터리 × 생산·품질 (0명)</span><span class="chip" style="border-color:#e5484d;color:#b42318">소재 × R&D (1명)</span></div>
+<button class="btn p" style="width:100%">추천 요청 보내기</button></div></div>
+<div class="box" style="margin-top:14px;padding:16px 18px"><div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:8px;margin-bottom:10px"><div><b style="font-size:15px">산업 × 직무 커버리지</b><div style="font-size:12px;color:#8b95a1;margin-top:2px">칸 숫자 = 등록된 전문가 수 · 진할수록 많음 · <span style="color:#b42318">빨간 점선 = 고객 수요가 있는데 2명 이하</span> · 칸을 누르면 그 칸을 채워 줄 수 있는 추천인이 네트워크에 표시돼요</div></div></div><div class="hm" id="hmN"></div></div>
+<div class="why"><b>왜 이렇게?</b> 거점 10명을 원으로 그린 지금 맵은 "누가 누구를 추천했나"만 보여 줘요. 운영자에게 필요한 건 <b>"다음 프로젝트에 필요한 사람을 어디서 구하나"</b>예요. 그래서 노드 색 = 직무, 묶음 = 산업, 테두리 = Trusted, 선 = 추천 관계로 그리고, 아래 커버리지 표에서 빈 곳을 누르면 추천인이 강조되게 했어요. <b>모바일</b>에서는 그래프 대신 커버리지 표 + 추천인 목록으로 보여요.</div></section>
+
+<script>
+const $=(s)=>document.querySelector(s);
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));scrollTo(0,0)});
+if(location.hash){const b=document.querySelector(`.bar [data-p="${location.hash.slice(1)}"]`);b&&b.click()}
+const EV=[["09:30","int","펫푸드 시장 조사 · 편의점 MD 인터뷰","EX-0078 · 60분"],["11:00","adv","의료기기 해외 진출 · 공장 방문","청주 · 박현장 팀장"],["14:00","int","반도체 소재 수요 전망 · 팹 구매 팀장","EX-0211 · Zoom"],["16:30","int","2차전지 장비 경쟁 분석 · 장비 영업 상무","EX-0302 · 대면"]];
+const evH=(e)=>`<div class="ev c-${e[1]}"><span class="t">${e[0]}</span><span class="b"></span><div><div class="ti">${e[2]}</div><div class="su">${e[3]}</div></div></div>`;
+// A
+(()=>{let h=["월","화","수","목","금","토","일"].map(d=>`<div class="h">${d}</div>`).join("");const busy={1:["int"],2:["int","sh"],3:["int","int","res"],4:["adv"],7:["int"],8:["int","int"],9:["int","res","sh"],10:["int","adv","int","int"],11:["int","int","sh"],14:["int","int","int"],15:["pay"],16:["int","res"],17:["adv","int"],18:["int"],21:["int","int"],22:["res"],23:["int"],28:["int"],29:["res"]};
+for(let i=0;i<35;i++){const d=i-1;const o=d<1||d>31;const n=o?(d<1?30+d:d-31):d;const ev=o?[]:(busy[d]||[]);h+=`<div class="d ${o?"o":""} ${d===10?"t s":""}"><span class="n">${n}</span><div class="dots">${ev.slice(0,4).map(k=>`<i class="dot c-${k}"></i>`).join("")}</div>${ev.length?`<div class="cnt">${ev.length}건</div>`:""}</div>`}$("#mgA").innerHTML=h;$("#dayA").innerHTML=EV.map(evH).join("")})();
+// B
+(()=>{const days=[["월",7],["화",8],["수",9],["목",10],["금",11]];let h=`<div></div>`+days.map(([d,n])=>`<div class="hh ${n===10?"t":""}">${d}<b>${n}</b></div>`).join("");const hrs=[9,10,11,12,13,14,15,16,17,18];
+h+=`<div>${hrs.map(x=>`<div class="tm">${x}:00</div>`).join("")}</div>`;const B={7:[[10,1,"int","펫푸드 · 유통 MD","EX-0031"]],8:[[9.5,1,"int","반도체 소재 · 구매","EX-0412"],[14,1.5,"int","배터리 장비 · 영업","EX-0164"]],9:[[11,1,"res","리서치 납품","담수화"],[15,1,"sh","시트 마감","2차전지"]],10:[[9.5,1,"int","펫푸드 · 편의점 MD","EX-0078"],[11,4,"adv","의료기기 · 공장 방문","청주"],[14,1,"int","반도체 · 팹 구매","EX-0211"],[16.5,1,"int","2차전지 · 장비 영업","EX-0302"]],11:[[10,1,"int","물류 자동화 · PM","EX-0090"],[13,1,"int","담수화 · EPC","EX-0220"]]};
+days.forEach(([,n])=>{h+=`<div class="cl">${hrs.map(()=>`<div class="cell"></div>`).join("")}${(B[n]||[]).map(([s,l,k,t,w])=>{const ov=n===10&&s===14;return `<div class="bk c-${k}" style="top:${(s-9)*52+2}px;height:${l*52-4}px;${ov?"left:52%":""}${n===10&&k==="adv"?";right:50%":""}"><b>${String(Math.floor(s)).padStart(2,"0")}:${s%1?"30":"00"} ${t}</b><span>${w}</span></div>`}).join("")}</div>`});
+$("#wkB").innerHTML=h+`<div class="now" style="top:${66+(13.4-9)*52}px"></div>`})();
+// C
+(()=>{const D=[["오늘","12월 10일 목",EV.map(e=>[e[0],e[1],e[2],e[3],e[1]==="adv"?"출입 확인":"입장"])],["내일","12월 11일 금",[["10:00","int","물류센터 자동화 · PM 인터뷰","EX-0090 · Zoom","질문지"],["13:00","int","해수담수화 · EPC 조달 부장","EX-0220 · Zoom","질문지"],["18:00","sh","2차전지 장비 · 데이터 시트 마감","전문가 3명 중 2명 제출","독촉"]]],["다음 주","12월 14일 월",[["10:00","int","반도체 소재 · 공정 엔지니어","EX-0045","일정 확인"]]],["","12월 15일 화",[["종일","pay","12/15 전문가 지급일","7명 · 4,820,000원","지급 승인"]]]];
+$("#agC").innerHTML=D.map(([a,b,L])=>`<div class="day"><div class="dl"><b class="${a==="오늘"?"td":""}">${a||b.split(" ")[1]}</b><span>${b}</span></div><div>${L.map(e=>`<div class="it c-${e[1]}"><span class="t">${e[0]}</span><i class="dot"></i><div><div class="ti">${e[2]}</div><div class="su">${e[3]}</div></div><button class="btn ${e[4]==="입장"?"p":""}">${e[4]}</button></div>`).join("")}</div></div>`).join("")})();
+// D
+(()=>{const ds=[];for(let i=0;i<14;i++){const d=7+i;const dw=["월","화","수","목","금","토","일"][i%7];ds.push([d>31?d-31:d,dw,i%7>4,d===10])}
+const P=[["2차전지 장비 경쟁 분석","가상 PE A · D-10",{3:"int",9:"int"},11],["반도체 소재 수요 전망","가상 PE C · D-26",{1:"int",3:"int",7:"int"},null],["의료기기 해외 진출","가상 PE B · D-33",{3:"adv"},null],["펫푸드 시장 조사","가상 PE B · D-10",{0:"int",3:"int"},10],["해수담수화 시장 조사","가상 PE A · D-19",{2:"res",4:"int"},null],["물류센터 자동화 시장","가상 PE D · D-55",{4:"int"},null]];
+let h=`<div class="hd" style="text-align:left;padding-left:14px">프로젝트</div>`+ds.map(([n,w,we,t])=>`<div class="hd ${t?"t":""} ${we?"we":""}">${w}<br><b style="font-size:13px">${n}</b></div>`).join("");
+P.forEach(([nm,s,E,due])=>{h+=`<div class="pn">${nm}<span>${s}</span></div>`+ds.map(([n,w,we,t],i)=>`<div class="c ${t?"t":""} ${we?"we":""}">${E[i]?`<span class="mk c-${E[i]}">${{int:"인",adv:"현",res:"납",sh:"시"}[E[i]]}</span>`:""}${due===i?`<span class="due" title="마감"></span>`:""}</div>`).join("")});$("#gtD").innerHTML=h})();
+// E
+(()=>{$("#dayE").innerHTML=EV.map(evH).join("");let h=["월","화","수","목","금","토","일"].map(d=>`<span class="h">${d}</span>`).join("");const ev=[1,2,3,4,7,8,9,10,11,14,15,16,17,18,21,22,23,28,29];for(let i=0;i<35;i++){const d=i-1;const o=d<1||d>31;h+=`<span class="${o?"o":""} ${d===10?"t":""} ${!o&&ev.includes(d)?"e":""}">${o?"":d}</span>`}$("#miniE").innerHTML=h})();
+// 섭외 앵글 데이터
+const ANG=[["#1 셀사 구매 (최종 고객)","양극재 구매 · SCM 팀장급 이상",3,[["EX-0003","구매본부 상무",4,"Q1 Q2 Q3",1],["EX-0164","SCM 기획 차장",2,"Q1 Q3",0]],[["김○○","셀사 원료 구매 팀장",91,1],["박○○","셀사 품질 · 인증",84,0]]],["#2 양극재 경쟁사","생산기술 · 기술영업 · 사업기획",3,[["EX-0211","구매팀장",3,"Q1 Q2",0],["EX-0045","기술영업 부장",4,"Q2 Q3",1],["EX-0019","사업기획 차장",4,"Q1",0]],[]],["#3 전구체 공급사","영업 · 사업기획",2,[["EX-0302","장비 영업 상무",1,"Q2",0]],[["정○○","전구체 영업 부장",88,1]]],["#4 원료 트레이더 · 수입사","구매 · 소싱",2,[],[["최○○","리튬 트레이딩 이사",79,0],["한○○","니켈 MHP 수입 팀장",72,0]]]];
+const STN=["후보","섭외 중","일정 확정","완료"];const SC=["s1","s2","s3","s4"];
+const prog=(a)=>{const d=a[3].filter(x=>x[2]>=3).length,p=a[3].length;return `<div class="pr"><div class="bb"><i style="width:${d/a[2]*100}%;background:#1e46b8"></i><i style="width:${Math.max(0,(p-d))/a[2]*100}%;background:#a9bdf0"></i></div>${p} / ${a[2]}명</div>`};
+const chipA=(x,ai)=>ai?`<span class="pp ai"><span class="av" style="background:#fff;border:1px dashed #a9bdf0">AI</span>${x[0]}${x[3]?'<span class="ck">✔</span>':""}<span class="st">부합 ${x[2]}%</span></span>`:`<span class="pp ${x[2]>=3?"ok":""}"><span class="av">${x[0].slice(-2)}</span>${x[0]}${x[4]?'<span class="ck">✔</span>':""}<span class="st">${STN[x[2]-1]||"후보"}</span></span>`;
+const cardA=(a,m)=>`<div class="ac"><div class="top"><div><div class="nm">${a[0]}</div><div class="ds">${a[1]}</div></div>${prog(a)}</div><div class="ppl">${a[3].map(x=>chipA(x)).join("")}${(m?a[4].slice(0,1):a[4]).map(x=>chipA(x,1)).join("")}${m&&a[4].length>1?`<span class="pp ai">+${a[4].length-1}</span>`:""}${a[3].length+a[4].length===0?"":""}<button class="pp" style="border-style:dashed;color:#1e46b8">+ 추가</button></div></div>`;
+$("#anA").innerHTML=ANG.map(a=>cardA(a)).join("");$("#anAm").innerHTML=`<div style="font-weight:800;font-size:16px;margin-bottom:4px">섭외 앵글 4개</div><div style="font-size:12px;color:#8b95a1;margin-bottom:12px">확정 7 / 목표 10명</div>`+ANG.map(a=>cardA(a,1)).join("");
+// B
+(()=>{let h=`<div class="h">앵글</div>`+["AI 추천","후보","섭외 중","일정 확정","완료"].map(x=>`<div class="h">${x}</div>`).join("");ANG.forEach(a=>{h+=`<div class="r n">${a[0]}<span>${a[3].length} / ${a[2]}명</span></div><div class="r c">${a[4].map(x=>`<span class="p a">${x[0]} ${x[2]}%</span>`).join("")}</div>`;for(let s=1;s<=4;s++)h+=`<div class="r c">${a[3].filter(x=>x[2]===s).map(x=>`<span class="p ${s===4?"g":""}">${x[0]}</span>`).join("")}</div>`});$("#kbB").innerHTML=h;
+$("#kbBm").innerHTML=ANG.map((a,i)=>`<div class="ac" style="margin-bottom:10px"><div class="top"><div class="nm" style="font-size:14px">${a[0]}</div><span style="font-size:12px;font-weight:700">${a[3].length}/${a[2]} ${i===0?"▴":"▾"}</span></div>${i===0?`<div style="margin-top:10px;display:flex;flex-direction:column;gap:8px">${["AI 추천","섭외 중","일정 확정","완료"].map((s,j)=>`<div><div style="font-size:11.5px;color:#8b95a1;font-weight:700;margin-bottom:4px">${s}</div><div style="display:flex;gap:4px;flex-wrap:wrap">${(j===0?a[4].map(x=>`<span class="kb"><span class="p a">${x[0]}</span></span>`):a[3].filter(x=>x[2]===[0,2,3,4][j]).map(x=>`<span class="kb"><span class="p">${x[0]}</span></span>`)).join("")||'<span style="font-size:12px;color:#c5cad3">없음</span>'}</div></div>`).join("")}</div>`:""}</div>`).join("")})();
+// C
+(()=>{const nx=["후보 보내기","섭외 요청","질문지 보내기","노트 검수"];let h="",m="";ANG.forEach(a=>{h+=`<tr class="gp"><td colspan="5">${a[0]} <span style="font-weight:500;color:#8b95a1;font-size:12px">· ${a[3].length}/${a[2]}명</span></td></tr>`+a[3].map(x=>`<tr><td><b>${x[0]}</b>${x[4]?'<span class="ck">✔</span>':""} <span style="color:#8b95a1;font-size:12px">${x[1]}</span></td><td><span class="st2 ${SC[x[2]-1]}">${STN[x[2]-1]}</span></td><td style="color:#1e46b8;font-weight:700;font-size:12px">${x[3]}</td><td style="font-size:12.5px">${nx[x[2]-1]}</td><td><button class="btn p">${nx[x[2]-1].split(" ")[0]}</button></td></tr>`).join("")+a[4].map(x=>`<tr><td><b>${x[0]}</b>${x[3]?'<span class="ck">✔</span>':""} <span style="color:#8b95a1;font-size:12px">AI 추천 · ${x[1]}</span></td><td><span class="st2" style="border:1px dashed #a9bdf0;color:#1e46b8">부합 ${x[2]}%</span></td><td>—</td><td style="font-size:12.5px">배정 검토</td><td><button class="btn">배정</button></td></tr>`).join("");
+m+=`<div style="font-weight:800;margin:14px 0 6px;font-size:14px">${a[0]} <span style="color:#8b95a1;font-weight:500;font-size:12px">${a[3].length}/${a[2]}</span></div>`+[...a[3].map(x=>`<div class="ac" style="padding:11px 13px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px"><div><b style="font-size:13.5px">${x[0]}</b>${x[4]?'<span class="ck">✔</span>':""}<div style="font-size:11.5px;color:#8b95a1">${x[1]} · ${x[3]}</div></div><span class="st2 ${SC[x[2]-1]}">${STN[x[2]-1]}</span></div>`),...a[4].map(x=>`<div class="ac" style="padding:11px 13px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;border-style:dashed"><div><b style="font-size:13.5px">${x[0]}</b><div style="font-size:11.5px;color:#8b95a1">AI 추천 · 부합 ${x[2]}%</div></div><button class="btn">배정</button></div>`)].join("")});$("#tlC").innerHTML=h;$("#tlCm").innerHTML=m})();
+// ④ 네트워크 (현실형 예시 데이터)
+(()=>{const IND=[["배터리 · 2차전지","#1e46b8"],["반도체","#0e7490"],["화학 · 소재","#7a4cc2"],["유통 · 소비재","#b25a0b"],["헬스케어","#be185d"],["물류 · 모빌리티","#4d7c0f"],["에너지 · 플랜트","#5b6b85"]];
+const FN=[["구매 · SCM","●"],["영업 · 사업개발","■"],["생산 · 품질","▲"],["R&D · 기술","◆"],["전략 · 경영","○"]];
+let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+const W=900,H=640,C=[[230,180],[470,150],[700,200],[190,440],[440,410],[690,450],[470,580]];
+const N=[];IND.forEach((ind,i)=>{const n=[34,26,22,24,14,12,10][i];for(let j=0;j<n;j++){const a=rnd()*Math.PI*2,r=18+rnd()*(55+n*1.2);N.push({i,f:Math.floor(rnd()*5),x:C[i][0]+Math.cos(a)*r,y:C[i][1]+Math.sin(a)*r*0.8,t:rnd()<0.08,cur:rnd()<0.12})}});
+const E=[];N.forEach((n,k)=>{if(k%3===0)return;let best=null,bd=1e9;N.forEach((m,j)=>{if(j>=k)return;const d=Math.hypot(m.x-n.x,m.y-n.y)*(m.i===n.i?1:2.6)*(m.t?0.55:1);if(d<bd&&rnd()<0.7){bd=d;best=j}});if(best!==null)E.push([best,k])});
+const hub=N.findIndex(n=>n.i===0&&n.t);const hubs=new Set(E.filter(e=>e[0]===hub).map(e=>e[1]));
+let s=IND.map((d,i)=>`<circle cx="${C[i][0]}" cy="${C[i][1]}" r="${[110,95,88,90,70,64,58][i]}" fill="${d[1]}" fill-opacity=".05" stroke="${d[1]}" stroke-opacity=".25" stroke-dasharray="4 4"/><text x="${C[i][0]}" y="${C[i][1]-[110,95,88,90,70,64,58][i]-6}" text-anchor="middle" font-size="13" font-weight="800" fill="${d[1]}">${d[0]}</text>`).join("");
+s+=E.map(([a,b])=>{const on=a===hub;return `<line x1="${N[a].x.toFixed(1)}" y1="${N[a].y.toFixed(1)}" x2="${N[b].x.toFixed(1)}" y2="${N[b].y.toFixed(1)}" stroke="${on?"#1e46b8":"#c5cad3"}" stroke-opacity="${on?.9:.45}" stroke-width="${on?1.8:.8}"/>`}).join("");
+const shp=(n,k)=>{const x=n.x.toFixed(1),y=n.y.toFixed(1),c=IND[n.i][1],r=k===hub?9:n.t?6.5:4.5;const op=hub>=0&&k!==hub&&!hubs.has(k)?.55:1;const st=n.cur?'stroke="#e5484d" stroke-width="1.6"':n.t?'stroke="#191f28" stroke-width="1.6"':'stroke="#fff" stroke-width="1"';
+ if(n.f===1)return `<rect x="${x-r}" y="${y-r}" width="${2*r}" height="${2*r}" rx="1.5" fill="${c}" opacity="${op}" ${st}/>`;if(n.f===2)return `<polygon points="${x},${y-r-1} ${+x+r+1},${+y+r} ${x-r-1},${+y+r}" fill="${c}" opacity="${op}" ${st}/>`;if(n.f===3)return `<polygon points="${x},${y-r-1} ${+x+r+1},${y} ${x},${+y+r+1} ${x-r-1},${y}" fill="${c}" opacity="${op}" ${st}/>`;if(n.f===4)return `<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" stroke="${c}" stroke-width="2" opacity="${op}"/>`;return `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" opacity="${op}" ${st}/>`};
+s+=N.map(shp).join("");if(hub>=0)s+=`<text x="${N[hub].x+12}" y="${N[hub].y+4}" font-size="12.5" font-weight="800" fill="#191f28" paint-order="stroke" stroke="#fff" stroke-width="4">박○○ ✔ · 추천 14</text>`;
+$("#svgN").innerHTML=s;
+$("#lgN").innerHTML=`<span>모양 = 직무: ${FN.map(f=>f[1]+" "+f[0]).join(" · ")}</span><span>색 = 산업</span><span>검은 테두리 = Trusted</span><span style="color:#b42318">빨간 테두리 = 현직</span><span>선 = 추천 관계</span>`;
+$("#fltN").innerHTML=`<h4>보기</h4><label><input type="radio" checked> 전체 ${N.length}명</label><label><input type="radio"> Trusted에서 2단계까지</label><label><input type="radio"> 선택한 사람 주변만</label><h4>산업</h4>${IND.map((d,i)=>`<label><input type="checkbox" checked><i style="background:${d[1]}"></i>${d[0]}<span>${N.filter(n=>n.i===i).length}</span></label>`).join("")}<h4>직무</h4>${FN.map((f,j)=>`<label><input type="checkbox" checked>${f[1]} ${f[0]}<span>${N.filter(n=>n.f===j).length}</span></label>`).join("")}<h4>상태</h4><label><input type="checkbox" checked>등록 · 검증 완료</label><label><input type="checkbox" checked>소싱 중</label><label><input type="checkbox">현직만</label>`;
+let hm=`<div></div>`+FN.map(f=>`<div class="th">${f[0]}</div>`).join("");IND.forEach((d,i)=>{hm+=`<div class="lh">${d[0]}</div>`+FN.map((f,j)=>{const v=N.filter(n=>n.i===i&&n.f===j).length;const need=(i===0&&j===2)||(i===2&&j===3)||(i===4&&j===0);return `<div class="c ${need&&v<=2?"gap":""}" style="background:color-mix(in srgb,${d[1]} ${Math.min(80,v*9)}%,#fff);color:${v>5?"#fff":"#191f28"}">${v}</div>`}).join("")});
+const hmE=$("#hmN");hmE.style.gridTemplateColumns=`150px repeat(${FN.length},minmax(0,1fr))`;hmE.innerHTML=hm})();
+</script>
+</body></html>
