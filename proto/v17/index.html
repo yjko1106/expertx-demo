@@ -8765,6 +8765,13 @@ v9Projects = function (q) {
   ${list || `<div class="emp">조건에 맞는 프로젝트가 없어요</div>`}</div>`;
 };
 
+// ═════════════ V17-g · 전체 프로젝트 상단 '목록' 버튼 삭제 ═════════════
+const _v17shG = shellAdmin;
+shellAdmin = function (path, body) {
+  const h = _v17shG(path, body);
+  return path === "/admin/projects" ? h.replace(/<div class="v12views"><a class="on" href="#\/admin\/projects">▤ 목록<\/a><\/div>/, "") : h;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
