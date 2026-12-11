@@ -8792,6 +8792,31 @@ v9Settle = function () {
 const _v17SetW = v9Settle;
 v9Settle = function () { return _v17SetW.apply(this, arguments).replace('<div class="v9s">전문가에게 줄 돈</div>', '<div class="v9s">전문가 지급 예정액</div>').replace('<div class="v9s">고객에게 받을 돈</div>', '<div class="v9s">고객 청구 · 미수금</div>'); };
 
+// ═════════════ V17-i · 관리자 화면 문구 정리 (구어체 돈 표현 → 업무 용어) ═════════════
+const V17_WORDS = [
+  ["11월에 남은 돈 (매출 − 전문가 비용)", "11월 매출총이익 (매출 − 전문가 비용)"],
+  ["남는 돈 (매출총이익)", "매출총이익"],
+  ["전문가에게 나간 돈", "전문가 비용"],
+  ["아직 안 들어온 돈", "미수금"],
+  ["돈이 제대로 오가지 못한 건만 모았어요.", "청구 · 지급 과정에서 오류가 난 건만 모았어요."],
+  ["남는 돈", "매출총이익"],
+  ["새로 들어온 요청", "신규 요청"],
+  ["챙길 일", "확인 필요"],
+  ["밀린 일이 없어요", "대기 업무가 없어요"],
+  ["밀린 일 없음", "대기 업무 없음"],
+  ["전문가는 돈보다", "전문가는 보상보다"],
+  ["매출이 어디로 가고 얼마가 남는지 봐요", "매출 · 전문가 비용 · 매출총이익 추이를 봐요"],
+  ["12월은 아직 진행 중이라 흐리게 표시했어요 · 가장 많이 남긴 달:", "12월은 진행 중이라 연하게 표시했어요 · 매출총이익 최고 월:"],
+  ["결정할 일 ", "승인 · 결정 "],
+  [">결정할 일<", ">승인 · 결정<"],
+  ["막힌 일 ", "긴급 "], [">막힌 일<", ">긴급<"],
+  ["남은 항목 3개", "미완료 3개"],
+  [">남은 것<", ">미완료 항목<"],
+  [">남은 확인<", ">미완료 확인<"],
+];
+const _v17shW = shellAdmin;
+shellAdmin = function (path, body) { let h = _v17shW(path, body); if (typeof h === "string") V17_WORDS.forEach(([a, b]) => { h = h.split(a).join(b); }); return h; };
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
