@@ -9336,8 +9336,9 @@ shellAdmin = function (path, body) { if (path === "/admin/industries" && typeof 
 `; document.head.appendChild(st); })();
 
 const V19_PAL = ["#1e46b8", "#0f8a8a", "#7a4cc2", "#E0761F", "#1c7a43", "#c2417a", "#2f7fd8", "#b8860b", "#5b6b85", "#8a5a2b"];
-window.V19MM = window.V19MM || { open: { ref: {}, ind: {} }, sel: null, k: 1, x: 0, y: 0, q: "", prev: {}, fit: false, mode: null };
-const v19mmMode = () => (S.v19mmMode || "ref");
+window.V19MM = window.V19MM || { open: { ref: {}, ind: {}, net: {} }, sel: null, k: 1, x: 0, y: 0, q: "", prev: {}, fit: false, mode: null };
+const v19mmMode = () => (S.v19mmMode === "ref" ? "ref" : "net");
+const v19hs = (x) => String(x).split("").reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 9973, 7);
 function v19mmTree() {
   const mode = v19mmMode(); const ex = allEx(); const kids = (id) => ex.filter((x) => x.refBy === id);
   const N = (id, label, type, o) => ({ id, label, type, children: [], ...o });
@@ -9348,6 +9349,12 @@ function v19mmTree() {
     root.children = roots.map((e, i) => mk(e, i, 1));
     const dir = ex.filter((e) => !e.refBy && !kids(e.id).length);
     root.children.push(N("direct", `직접 영입 ${dir.length}명`, "grp", { br: -1, n: dir.length }));
+  } else if (mode === "net") {
+    const majors = MAJORS.map((m) => IND[m].name);
+    const gh = (e, br) => Array.from({ length: (v19hs(e.id) % 3) + (e.stage >= 5 ? 1 : 0) }, (_, j) => N(`g${e.id}_${j}`, "", "gh", { br, e }));
+    const mk = (e, br, mj) => { const n = N("e" + e.id, e.name, "ex", { e, br }); const K = kids(e.id).filter((k) => majorOf(k) === mj); n.children = K.length ? K.map((k) => mk(k, br, mj)) : gh(e, br); return n; };
+    root.children = majors.map((mj, i) => { const L = ex.filter((e) => majorOf(e) === mj); const top = L.filter((e) => !e.refBy || majorOf(exOf(e.refBy) || e) !== mj).sort((a, b) => kids(b.id).length - kids(a.id).length);
+      const g = N("m" + i, mj, "ind", { br: i, n: L.length, mj }); g.children = top.map((e) => mk(e, i, mj)); return g; });
   } else {
     const majors = MAJORS.map((m) => IND[m].name);
     root.children = majors.map((mj, i) => { const L = ex.filter((e) => majorOf(e) === mj); const g = N("m" + i, mj, "ind", { br: i, n: L.length, mj });
@@ -9356,7 +9363,7 @@ function v19mmTree() {
   }
   return root;
 }
-function v19mmDefOpen(mode) { const o = window.V19MM.open[mode]; if (o.__init) return; o.__init = 1; o.root = 1; v19mmTree().children.forEach((c) => { o[c.id] = 1; }); }
+function v19mmDefOpen(mode) { const o = window.V19MM.open[mode]; if (o.__init) return; o.__init = 1; o.root = 1; const t = v19mmTree(); if (mode === "net") { const w = (n) => { if (n.children.length) o[n.id] = 1; n.children.forEach(w); }; w(t); } else t.children.forEach((c) => { o[c.id] = 1; }); }
 function v19mmLayout() {
   const M = window.V19MM; const mode = v19mmMode(); v19mmDefOpen(mode); const op = M.open[mode];
   const root = v19mmTree(); const R = [0, 200, 360, 490, 600]; const P = {}; const L = [];
@@ -9364,7 +9371,9 @@ function v19mmLayout() {
   const w0 = (n) => { const c = vis(n); return c.length ? c.reduce((a, x) => a + w0(x), 0) : 1; };
   const w = (n) => (P0[n.id] === 1 ? Math.max(5, w0(n)) : w0(n)); const P0 = {}; root.children.forEach((c) => { P0[c.id] = 1; });
   const place = (n, d, a0, a1, par) => {
-    const a = (a0 + a1) / 2; const r = R[Math.min(d, 4)]; P[n.id] = { x: d ? r * Math.cos(a) : 0, y: d ? r * Math.sin(a) : 0, a, d, n, par: par ? par.id : null };
+    const a = (a0 + a1) / 2; const pr = par ? P[par.id].r : 0;
+    const stp = n.type === "ind" ? 285 : n.type === "gh" ? 46 + (v19hs(n.id) % 4) * 9 : n.type === "fn" ? 150 : n.type === "grp" ? 200 : par && par.type === "ind" ? 190 + (v19hs(n.id) % 5) * 14 : d === 1 ? 200 : 105;
+    const r = d ? (mode === "net" ? pr + stp : R[Math.min(d, 4)]) : 0; P[n.id] = { x: d ? r * Math.cos(a) : 0, y: d ? r * Math.sin(a) : 0, a, d, n, r, par: par ? par.id : null };
     if (par) L.push([par.id, n.id]);
     const c = vis(n); if (!c.length) return; const tw = c.reduce((s, x) => s + w(x), 0); let cur = a0;
     const span = a1 - a0; c.forEach((x) => { const s = (span * w(x)) / tw; place(x, d + 1, cur, cur + s, n); cur += s; });
@@ -9380,11 +9389,13 @@ function v19mmDraw(pos) {
   let s = `<g transform="translate(${M.x.toFixed(1)},${M.y.toFixed(1)}) scale(${M.k.toFixed(3)})">`;
   L.forEach(([a, b]) => { const A = pos[a], B = pos[b]; if (!A || !B) return; const n = P[b].n; const d = P[b].d; const ra = Math.hypot(A.x, A.y), rb = Math.hypot(B.x, B.y); const rm = (ra + rb) / 2; const aa = P[a].d ? Math.atan2(A.y, A.x) : Math.atan2(B.y, B.x), ab = Math.atan2(B.y, B.x);
     const c1 = [rm * Math.cos(aa), rm * Math.sin(aa)], c2 = [rm * Math.cos(ab), rm * Math.sin(ab)];
-    s += `<path class="lk" data-a="${a}" data-b="${b}" d="M${A.x.toFixed(1)},${A.y.toFixed(1)} C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)}" stroke="${v19mmColor(n)}" stroke-width="${d === 1 ? 4 : d === 2 ? 2.2 : 1.4}" stroke-linecap="round" opacity="${d === 1 ? 0.5 : 0.42}"/>`; });
+    s += `<path class="lk" data-a="${a}" data-b="${b}" d="M${A.x.toFixed(1)},${A.y.toFixed(1)} C${c1[0].toFixed(1)},${c1[1].toFixed(1)} ${c2[0].toFixed(1)},${c2[1].toFixed(1)} ${B.x.toFixed(1)},${B.y.toFixed(1)}" stroke="${v19mmColor(n)}" stroke-width="${n.type === "gh" ? 1 : d === 1 ? 4 : d === 2 ? 2.2 : 1.4}" stroke-linecap="round" opacity="${n.type === "gh" ? 0.35 : d === 1 ? 0.5 : 0.42}" ${n.type === "gh" ? 'stroke-dasharray="3 3"' : ""}/>`; });
   Object.values(P).forEach(({ n, d }) => { const p = pos[n.id]; if (!p) return; const col = v19mmColor(n); const sel = M.sel === n.id; const hc = n.children.length; const closed = hc && !op[n.id];
     const deg = (Math.atan2(p.y, p.x) * 180) / Math.PI; const left = deg > 90 || deg < -90;
     s += `<g class="nd ${hit(n) ? "hit" : ""}" data-id="${n.id}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">`;
     if (n.type === "root") s += `<circle class="c" r="40" fill="#1e46b8"/><circle r="48" fill="none" stroke="#1e46b8" stroke-opacity=".18" stroke-width="8"/><text y="-2" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" style="stroke:none">Expert X</text><text y="15" text-anchor="middle" font-size="10.5" fill="#c9d6f5" style="stroke:none">${v19mmMode() === "ref" ? "추천 경로" : "산업 · 직무"}</text>`;
+    else if (n.type === "ind") { const R0 = 16 + n.n * 1.05; s += `<circle r="${R0 + 7}" fill="${col}" opacity=".1"/><circle class="c" r="${R0}" fill="${col}" stroke="${sel ? "#191f28" : "#fff"}" stroke-width="${sel ? 3 : 2}"/><text y="5" text-anchor="middle" font-size="${Math.min(R0 * 0.62, 13 / Math.min(1, M.k))}" font-weight="800" fill="#fff" style="stroke:none">${n.n}</text><text y="${(R0 + 6 + 12 / Math.min(1, M.k)).toFixed(1)}" text-anchor="middle" font-size="${12 / Math.min(1, M.k)}" font-weight="800" fill="${col}"><title>${esc(n.label)}</title>${esc(n.label.length > 6 ? n.label.split("·")[0] : n.label)}</text>${closed ? `<circle cy="${R0 + 2}" r="9" fill="#191f28"/><text y="${R0 + 5.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" style="stroke:none">+</text>` : ""}`; }
+    else if (n.type === "gh") { const ux = p.x / (Math.hypot(p.x, p.y) || 1), uy = p.y / (Math.hypot(p.x, p.y) || 1); s += `<line x1="0" y1="0" x2="${(ux * 34).toFixed(1)}" y2="${(uy * 34).toFixed(1)}" stroke="${col}" stroke-opacity=".28" stroke-dasharray="2 4" stroke-width="1.4"/><circle class="c" r="3.2" fill="#fff" stroke="${col}" stroke-opacity=".6" stroke-width="1.3"/>`; }
     else if (d === 1) { const lab = n.type === "ex" ? `★ ${n.label}` : n.label; const sub = n.type === "ex" ? `${majorOf(n.e)} · 추천 ${n.children.length}` : n.type === "ind" ? `${n.n}명` : ""; const tw = Math.max(lab.length * 13 + 22, sub.length * 7 + 22);
       s += `<rect class="c" x="${-tw / 2}" y="-21" width="${tw}" height="${sub ? 42 : 30}" rx="${sub ? 14 : 15}" fill="#fff" stroke="${col}" stroke-width="${sel ? 3 : 2}"/><text y="${sub ? -3 : 5}" text-anchor="middle" font-size="13.5" font-weight="800" fill="${col}" style="stroke:none">${esc(lab)}</text>${sub ? `<text y="13" text-anchor="middle" font-size="10.5" fill="#8b95a1" style="stroke:none">${esc(sub)}</text>` : ""}${n.e && tr(n.e) ? `<circle cx="${tw / 2 - 2}" cy="-19" r="7" fill="#1e46b8"/><text x="${tw / 2 - 2}" y="-15.5" text-anchor="middle" font-size="9" fill="#fff" style="stroke:none">✓</text>` : ""}${closed ? `<circle cx="0" cy="${sub ? 24 : 18}" r="9" fill="${col}"/><text y="${sub ? 27.5 : 21.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" style="stroke:none">+${hc}</text>` : ""}`; }
     else { const r = n.type === "fn" ? 8 : hc ? 7.5 : 5.5; const fill = n.type === "ex" ? (V15_FC[n.e.fn] || "#8b95a1") : col;
@@ -9392,7 +9403,8 @@ function v19mmDraw(pos) {
       if (n.e && tr(n.e)) s += `<circle r="${r + 3.5}" fill="none" stroke="#1e46b8" stroke-width="1.6"/>`;
       if (closed) s += `<text y="3.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="${n.type === "fn" ? col : "#fff"}" style="stroke:none">+</text>`;
       const lab = n.type === "fn" ? `${n.label} ${n.n}` : n.label + (closed ? ` +${hc}` : "");
-      s += `<text x="${left ? -(r + 6) : r + 6}" y="4" text-anchor="${left ? "end" : "start"}" transform="rotate(${left ? deg + 180 : deg})" font-size="${n.type === "fn" ? 12 : 11.5}" font-weight="${n.type === "fn" || sel || hit(n) ? 700 : 500}" fill="${hit(n) ? "#e5484d" : "#333d4b"}">${esc(lab)}</text>`; }
+      const showL = n.type !== "ex" || M.k >= 0.7 || sel || hit(n) || (hc && n.children.some((c) => c.type === "ex")) || v19mmMode() !== "net";
+      if (showL) s += `<text x="${left ? -(r + 6) : r + 6}" y="4" text-anchor="${left ? "end" : "start"}" transform="rotate(${left ? deg + 180 : deg})" font-size="${n.type === "fn" ? 12 : M.k >= 0.7 ? 11.5 : 12 / M.k}" font-weight="${n.type === "fn" || sel || hit(n) ? 700 : 500}" fill="${hit(n) ? "#e5484d" : "#333d4b"}">${esc(lab)}</text>`; }
     s += `</g>`; });
   svg.innerHTML = s + "</g>";
 }
@@ -9400,6 +9412,7 @@ function v19mmAnim() {
   const M = window.V19MM; const prev = M.prev || {}; M.lay = v19mmLayout(); const { P } = M.lay;
   const to = {}; Object.values(P).forEach((p) => { to[p.n.id] = { x: p.x, y: p.y }; });
   const from = {}; Object.values(P).forEach((p) => { let q = prev[p.n.id]; if (!q) { let a = p.par; while (a && !prev[a]) a = P[a] ? P[a].par : null; q = (a && prev[a]) || { x: 0, y: 0 }; } from[p.n.id] = q; });
+  if (!Object.keys(prev).length) { cancelAnimationFrame(M.raf); M.prev = to; v19mmDraw(to); return; }
   const t0 = performance.now(), D = 380; cancelAnimationFrame(M.raf);
   const step = (t) => { const k = Math.min(1, (t - t0) / D); const e = 1 - Math.pow(1 - k, 3); const pos = {}; for (const id in to) pos[id] = { x: from[id].x + (to[id].x - from[id].x) * e, y: from[id].y + (to[id].y - from[id].y) * e }; v19mmDraw(pos); if (k < 1) M.raf = requestAnimationFrame(step); else M.prev = to; };
   M.raf = requestAnimationFrame(step);
@@ -9416,7 +9429,7 @@ function v19mmPanel() {
   const item = (e, r) => `<a onclick="v19mmPick(${e.id})"><i style="background:${V15_FC[e.fn] || "#8b95a1"}"></i>${esc(e.name)}${tr(e) ? ' <span class="v14trb" style="margin-left:2px"></span>' : ""}<span>${r || `${majorOf(e)} · ${e.fn}`}</span></a>`;
   if (!n || n.type === "root" || n.type === "grp") {
     const hubs = ex.filter((e) => !e.refBy && kids(e.id).length); const refd = ex.filter((e) => e.refBy).length;
-    el.innerHTML = `<h3>추천 네트워크</h3><div class="s">${v19mmMode() === "ref" ? "가운데 Expert X → 거점 전문가 → 그 사람이 추천한 전문가 순서로 퍼져요." : "가운데 Expert X → 산업 → 직무 → 전문가 순서로 퍼져요."}</div>
+    el.innerHTML = `<h3>추천 네트워크</h3><div class="s">${v19mmMode() === "ref" ? "가운데 Expert X → 거점 전문가 → 그 사람이 추천한 전문가 순서로 퍼져요." : "가운데 Expert X → 산업(크기 = 전문가 수) → 전문가 → 그 사람이 추천한 전문가 → 아직 등록 전 인맥(점선)으로 계속 이어져요."}</div>
     <div class="kv"><div><span>전체 전문가</span><b>${ex.length}명</b></div><div><span>거점 (추천인)</span><b>${hubs.length}명</b></div><div><span>추천으로 합류</span><b>${refd}명</b></div><div><span>직접 영입</span><b>${ex.filter((e) => !e.refBy && !kids(e.id).length).length}명</b></div></div>
     <div class="h">추천을 많이 한 사람</div><div class="ls">${hubs.sort((a, b) => kids(b.id).length - kids(a.id).length).slice(0, 6).map((e) => item(e, `추천 ${kids(e.id).length}명`)).join("")}</div>
     <div class="h">이렇게 써요</div><div class="tip2">· 점을 누르면 펼치고 접혀요<br>· 마우스를 올리면 Expert X까지 이어진 경로가 진해져요<br>· 휠로 확대 · 축소, 빈 곳을 끌면 이동해요<br>· 검색하면 맞는 사람이 빨간 테두리로 표시되고 그 가지가 펼쳐져요</div>`; return; }
@@ -9453,7 +9466,7 @@ function v19mmInit() {
   const anc = (id) => { const s = new Set([id]); let p = M.lay.P[id]; while (p && p.par) { s.add(p.par); p = M.lay.P[p.par]; } (M.lay.P[id]?.n.children || []).forEach((c) => { if (M.lay.P[c.id]) s.add(c.id); }); return s; };
   svg.addEventListener("pointerover", (ev) => { const g = ev.target.closest(".nd"); if (!g) return; const id = g.dataset.id; const A = anc(id); svg.classList.add("hov");
     svg.querySelectorAll(".nd").forEach((x) => x.classList.toggle("on", A.has(x.dataset.id))); svg.querySelectorAll(".lk").forEach((x) => x.classList.toggle("on", A.has(x.dataset.a) && A.has(x.dataset.b)));
-    const n = M.lay.P[id]?.n; if (n && tip) { tip.innerHTML = n.type === "ex" ? `<b>${esc(n.e.name)}</b> · ${esc(majorOf(n.e))} › ${esc(subOf(n.e))} · ${esc(n.e.fn)}${n.children.length ? ` · 추천 ${n.children.length}명` : ""}` : n.type === "root" ? "Expert X" : `<b>${esc(n.label)}</b>${n.n ? ` · ${n.n}명` : ""}${n.children.length ? " · 누르면 펼치고 접혀요" : ""}`; tip.style.opacity = 1; } });
+    const n = M.lay.P[id]?.n; if (n && tip) { tip.innerHTML = n.type === "gh" ? `${esc(n.e.name)}님의 인맥 · 아직 등록 전 · 추천을 부탁하면 이어져요` : n.type === "ex" ? `<b>${esc(n.e.name)}</b> · ${esc(majorOf(n.e))} › ${esc(subOf(n.e))} · ${esc(n.e.fn)}${n.children.length ? ` · 추천 ${n.children.length}명` : ""}` : n.type === "root" ? "Expert X" : `<b>${esc(n.label)}</b>${n.n ? ` · ${n.n}명` : ""}${n.children.length ? " · 누르면 펼치고 접혀요" : ""}`; tip.style.opacity = 1; } });
   svg.addEventListener("pointerout", (ev) => { if (ev.target.closest(".nd") && !ev.relatedTarget?.closest?.(".nd")) { svg.classList.remove("hov"); if (tip) tip.style.opacity = 0; } });
   cv.addEventListener("pointermove", (ev) => { const r = cv.getBoundingClientRect(); if (tip) { tip.style.left = Math.min(ev.clientX - r.left + 14, r.width - 220) + "px"; tip.style.top = ev.clientY - r.top + 14 + "px"; }
     if (drag) { const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; M.x = drag.mx + dx; M.y = drag.my + dy; v19mmRedraw(); } });
@@ -9461,22 +9474,55 @@ function v19mmInit() {
   const up = () => { drag = null; cv.classList.remove("drag"); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
   cv.addEventListener("wheel", (ev) => { ev.preventDefault(); const r = cv.getBoundingClientRect(); const cx = ev.clientX - r.left, cy = ev.clientY - r.top; const nk = Math.max(0.25, Math.min(3, M.k * (ev.deltaY < 0 ? 1.12 : 1 / 1.12))); M.x = cx - ((cx - M.x) * nk) / M.k; M.y = cy - ((cy - M.y) * nk) / M.k; M.k = nk; v19mmRedraw(); }, { passive: false });
   svg.addEventListener("click", (ev) => { const g = ev.target.closest(".nd"); if (!g || moved) return; const id = g.dataset.id; const n = M.lay.P[id]?.n; if (!n) return;
-    if (n.type === "grp") { v19mmSet("mode", "ind"); return; }
+    if (n.type === "grp") return; if (n.type === "gh") { M.sel = "e" + n.e.id; v19mmPanel(); toast(`${n.e.name}님 인맥 · 추천 요청을 보내면 네트워크가 이어져요`); return; }
     const op = M.open[v19mmMode()]; if (n.children.length && n.type !== "root") op[id] = op[id] ? 0 : 1; M.sel = id; v19mmAnim(); v19mmPanel(); });
 }
 function v19mmHTML() {
   const m = v19mmMode(); setTimeout(v19mmInit, 0);
-  return `<div class="v19mm"><div class="tb"><span class="ttl">추천 네트워크 맵</span><div class="seg"><a data-m="ref" class="${m === "ref" ? "on" : ""}" onclick="v19mmSet('mode','ref')">추천 경로</a><a data-m="ind" class="${m === "ind" ? "on" : ""}" onclick="v19mmSet('mode','ind')">산업 · 직무</a></div>
+  return `<div class="v19mm"><div class="tb"><span class="ttl">추천 네트워크 맵</span><div class="seg"><a data-m="net" class="${m === "net" ? "on" : ""}" onclick="v19mmSet('mode','net')">전체 네트워크</a><a data-m="ref" class="${m === "ref" ? "on" : ""}" onclick="v19mmSet('mode','ref')">추천 경로</a></div>
   <input class="sr" placeholder="🔍 이름 · 산업 · 직무 · 회사 검색" value="${esc(window.V19MM.q)}" oninput="v19mmSet('q',this.value)">
   <div class="bt"><button onclick="v19mmSet('all',1)">모두 펼치기</button><button onclick="v19mmSet('all',0)">접기</button><button onclick="v19mmSet('zoom',1.2)" title="확대">＋</button><button onclick="v19mmSet('zoom',1/1.2)" title="축소">－</button><button onclick="v19mmSet('fit')" title="화면에 맞추기">⤢ 맞춤</button></div></div>
   <div class="bd"><div class="cv" id="v19mmC"><svg id="v19mmS"></svg><div class="tip" id="v19mmT"></div><div class="hint">휠 = 확대 · 끌기 = 이동 · 점 클릭 = 펼치기</div>
-  <div class="lg">${FUNCS.map((fn) => `<span><i style="background:${V15_FC[fn]}"></i>${fn}</span>`).join("")}<span><i style="background:#fff;border:2px solid #1e46b8;width:7px;height:7px"></i>Trusted</span><span>★ 거점 · ＋n = 접힌 추천</span></div></div><div class="pn" id="v19mmP"></div></div></div>`;
+  <div class="lg">${FUNCS.map((fn) => `<span><i style="background:${V15_FC[fn]}"></i>${fn}</span>`).join("")}<span><i style="background:#fff;border:2px solid #1e46b8;width:7px;height:7px"></i>Trusted</span><span>● 산업 크기 = 전문가 수</span><span><i style="background:#fff;border:1.5px dashed #8b95a1;width:6px;height:6px"></i>아직 등록 전 인맥 (계속 이어짐)</span></div></div><div class="pn" id="v19mmP"></div></div></div>`;
 }
 const _v19RM = v15RefMap;
 v15RefMap = function () { const h = _v19RM(); const k = h.indexOf('<div class="v15cov">'); return v19mmHTML() + (k >= 0 ? h.slice(k) : ""); };
 
-if (/[?&]mm=ind/.test(location.search)) { S.v19mmMode = "ind"; window.V19MM.q = ""; }
+if (/[?&]mm=ref/.test(location.search)) { S.v19mmMode = "ref"; }
 if (/[?&]mmq=/.test(location.search)) { window.V19MM.q = decodeURIComponent(location.search.match(/mmq=([^&]*)/)[1]); setTimeout(() => v19mmSet("q", window.V19MM.q), 600); }
+
+// ═════════════ V19-c · 전문가 '내 업무' 단순화 (진행 중 · 완료 · 메시지) + 일정 → 홈 ═════════════
+const V19_EW = [
+  ["/expert/projects", "진행 중 업무", [["/expert/projects", "진행 중 업무"], ["/expert/followups", "추가 요청"], ["/expert/room", "인터뷰 룸"], ["/expert/briefs", "준비 자료 · 시트"], ["/expert/training", "인터뷰 트레이닝"]]],
+  ["/expert/done", "완료된 업무", [["/expert/done", "업무 기록 · 사례비"], ["/expert/notes", "인터뷰 노트"], ["/expert/transcribe", "녹음 전사"]]],
+  ["/expert/messages", "메시지", [["/expert/messages", "메시지"]]],
+];
+(() => { const g = V11_NAV.expert.find((x) => x.k === "work"); if (!g) return; g.subs = V19_EW.map(([h, l]) => [h, l, []]); g.more = []; })();
+const v19ewFind = (path) => { for (const grp of V19_EW) for (const [t] of grp[2]) if (path === t || path.startsWith(t + "/")) return grp; if (/^\/expert\/(interviews|advisory|research|survey)\//.test(path)) return V19_EW[0]; return null; };
+const _v19loc = v11loc;
+v11loc = function (role, path) {
+  if (role === "expert") { if (path === "/expert/schedule") return { g: V11_NAV.expert[0], sub: "/expert", cur: "홈" }; const grp = v19ewFind(path); if (grp) return { g: V11_NAV.expert.find((x) => x.k === "work"), sub: grp[0], cur: grp[1] }; }
+  return _v19loc(role, path);
+};
+// 내 업무 화면 나누기: 진행 중(요청 · 진행) / 완료(업무 기록 · 사례비)
+const v19cut = (h, mark) => { const i = h.indexOf(mark); if (i < 0) return [h, ""]; const a = h.lastIndexOf('<div class="card col"', i); let d = 0, j = a; const re = /<\/?div\b/g; re.lastIndex = a; let m; while ((m = re.exec(h))) { d += m[0] === "<div" ? 1 : -1; if (d === 0) { j = h.indexOf(">", m.index) + 1; break; } } return [h.slice(0, a) + h.slice(j), h.slice(a, j)]; };
+const V19_DONE_MK = '<span class="h2">업무 기록 · 사례비</span>';
+const v19rows = () => { const [, rec] = v19cut(eWork(new URLSearchParams()), V19_DONE_MK); const R = rec.match(/<tr[\s\S]*?<\/tr>/g) || []; return { rec, head: R[0] || "", done: R.slice(1).filter((r) => />완료</.test(r)), now: R.slice(1).filter((r) => !/>완료</.test(r)) }; };
+function v19Done() {
+  const X = v19rows(); const rec = X.rec ? X.rec.replace(/<tbody>[\s\S]*<\/tbody>/, `<tbody>${X.done.join("")}</tbody>`) : "";
+  return `<div class="h1">완료된 업무</div><p class="muted small" style="margin:4px 0 14px">끝난 인터뷰 · 현장 자문 · 리서치 · 서베이와 받은 사례비예요. 노트와 녹음 전사는 위 탭에서 봐요.</p>${rec || `<div class="card empty">아직 완료된 업무가 없어요</div>`}`;
+}
+const _v19Rt = v11Route;
+v11Route = function (role, path, seg, q) { if (role === "expert" && path === "/expert/done") return v19Done(); if (role === "expert" && path === "/expert/schedule") { setTimeout(() => location.replace("#/expert"), 0); } return _v19Rt.apply(this, arguments); };
+const _v19ET = shellTop;
+shellTop = function (role, path, body) {
+  if (role === "expert" && typeof body === "string") {
+    if (path === "/expert/projects") body = v19cut(body, V19_DONE_MK)[0].replace(/<div class="h1">내 업무<\/div>/, '<div class="h1">진행 중 업무</div>').replace(/(<span class="h2">)진행 중(<\/span>)/, "$1지금 하고 있는 업무$2").replace(/<span class="xs muted"[^>]*>진행 중인 업무가 없습니다[^<]*<\/span>/, () => { const X = v19rows(); return X.now.length ? `<div class="card" style="padding:0;overflow:auto;margin-top:6px"><table class="t"><thead>${X.head}</thead><tbody>${X.now.join("")}</tbody></table></div>` : '<span class="xs muted">지금 하고 있는 업무가 없어요. 위 요청을 수락하면 여기에 보여요.</span>'; });
+    const grp = v19ewFind(path); if (grp && grp[2].length > 1) body = `<div class="v15tb">${grp[2].map(([t, l]) => `<a href="#${t}" class="${path === t || path.startsWith(t + "/") ? "on" : ""}">${l}</a>`).join("")}</div>` + body;
+    if (path === "/expert") { let cal = ""; try { cal = calendar("expert"); } catch (e) {} body = body.replace(/href="#\/expert\/schedule"/g, 'href="#/expert" onclick="event.preventDefault();document.getElementById(\'v19sch\')?.scrollIntoView({behavior:\'smooth\'})"') + `<div id="v19sch" style="margin-top:18px;scroll-margin-top:12px">${cal}</div>`; }
+  }
+  return _v19ET(role, path, body);
+};
 
 function render() {
   const raw = location.hash.slice(1) || "/start";
