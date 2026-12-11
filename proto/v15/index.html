@@ -7787,6 +7787,49 @@ aSettleCfg = function (q) {
   return h.slice(0, te) + `<div class="v15cfg">${b}</div>`;
 };
 
+// ═════════════ V15 · 추천 네트워크: 맵 + 기존 화면은 아래 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v15map{background:#fff;border:1px solid #eceef1;border-radius:16px;padding:14px 16px 10px;margin-bottom:16px}
+.v15map .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.v15map .hd b{font-size:16px}.v15map .lg{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#6b7684}
+.v15map .lg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.v15map svg{width:100%;height:auto;display:block}
+.v15map .hub{cursor:pointer}.v15map .hub:hover circle.c{stroke:#191f28}
+.v15map text{font-family:inherit}
+.v15map .nd{cursor:pointer}
+`; document.head.appendChild(st); })();
+function v15RefMap() {
+  const ex = allEx(); const hubs = ex.filter((e) => e.hub); if (!hubs.length) return "";
+  const sel = exOf(S.refHub || hubs[0].id) || hubs[0];
+  const W = 1000, H = 700, cx = W / 2, cy = H / 2, RX = 340, RY = 230;
+  const col = (x) => (x.stage >= 4 ? "#1e46b8" : "#a9bdf0");
+  let lines = "", nodes = "", hubsSvg = "";
+  hubs.forEach((h, i) => {
+    const a = -Math.PI / 2 + (i / hubs.length) * Math.PI * 2; const hx = cx + RX * Math.cos(a), hy = cy + RY * Math.sin(a);
+    const on = h.id === sel.id; const kids = ex.filter((x) => x.refBy === h.id); const reg = kids.filter((x) => x.stage >= 4).length;
+    lines += `<line x1="${cx}" y1="${cy}" x2="${hx.toFixed(1)}" y2="${hy.toFixed(1)}" stroke="${on ? "#1e46b8" : "#dfe3e8"}" stroke-width="${on ? 2.5 : 1.5}"/>`;
+    const R = on ? 92 : 50; const span = Math.min(Math.PI * 1.25, (on ? 0.36 : 0.34) * Math.max(kids.length, 1));
+    kids.forEach((k, j) => {
+      const b = a + (kids.length > 1 ? -span / 2 + (j / (kids.length - 1)) * span : 0);
+      const kx = hx + R * Math.cos(b), ky = hy + R * Math.sin(b); const warn = empOf(k) === "현직";
+      lines += `<line x1="${hx.toFixed(1)}" y1="${hy.toFixed(1)}" x2="${kx.toFixed(1)}" y2="${ky.toFixed(1)}" stroke="${on ? "#c9d6f5" : "#eef0f3"}" stroke-width="1"/>`;
+      nodes += `<g class="nd" onclick="go('/admin/x/${k.id}')"><title>${esc(k.name)} · ${esc(k.head)} · ${stageKo(k)}</title><circle cx="${kx.toFixed(1)}" cy="${ky.toFixed(1)}" r="${on ? 7 : 5}" fill="${col(k)}" stroke="${warn ? "#e5484d" : "#fff"}" stroke-width="${warn ? 2 : 1.5}"/>${on ? `<text x="${kx.toFixed(1)}" y="${(ky + (Math.sin(b) >= 0 ? 19 : -11)).toFixed(1)}" text-anchor="middle" font-size="11" fill="#333d4b" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(k.name)}</text>` : ""}</g>`;
+    });
+    const L = on ? 40 : 34, lx = hx - Math.cos(a) * L, ly = hy - Math.sin(a) * L * 0.9, anc = Math.abs(Math.cos(a)) < 0.3 ? "middle" : Math.cos(a) > 0 ? "end" : "start";
+    hubsSvg += `<g class="hub" onclick="S.refHub=${h.id};save();render()"><title>${esc(h.name)} · ${esc(subOf(h))} × ${esc(h.fn)} · 추천 ${kids.length}명 · 등록 ${reg}명</title><circle class="c" cx="${hx.toFixed(1)}" cy="${hy.toFixed(1)}" r="${on ? 22 : 17}" fill="${on ? "#1e46b8" : "#fff"}" stroke="#1e46b8" stroke-width="2"/><text x="${hx.toFixed(1)}" y="${(hy + 4).toFixed(1)}" text-anchor="middle" font-size="${on ? 12 : 11}" font-weight="800" fill="${on ? "#fff" : "#1e46b8"}">${kids.length}</text><text x="${lx.toFixed(1)}" y="${(ly - 2).toFixed(1)}" text-anchor="${anc}" font-size="${on ? 14 : 12.5}" font-weight="800" fill="#191f28" paint-order="stroke" stroke="#fff" stroke-width="4">★ ${esc(h.name)}</text><text x="${lx.toFixed(1)}" y="${(ly + 12).toFixed(1)}" text-anchor="${anc}" font-size="10.5" fill="#8b95a1" paint-order="stroke" stroke="#fff" stroke-width="3">${esc(subOf(h))}</text></g>`;
+  });
+  const center = `<g><circle cx="${cx}" cy="${cy}" r="40" fill="#191f28"/><text x="${cx}" y="${cy - 3}" text-anchor="middle" font-size="13" font-weight="900" fill="#fff">EXPERT <tspan fill="#6f93ff">X</tspan></text><text x="${cx}" y="${cy + 14}" text-anchor="middle" font-size="10.5" fill="#b0b8c1">${ex.filter((x) => x.refBy).length}명 추천</text></g>`;
+  return `<div class="v15map"><div class="hd"><div><b>추천 네트워크 맵</b><div class="xs muted" style="margin-top:2px">가운데 Expert X → 거점 전문가 ${hubs.length}명 → 각자 추천한 전문가 · 거점을 누르면 그 네트워크가 펼쳐지고, 점을 누르면 전문가 상세로 가요</div></div>
+  <div class="lg"><span><i style="background:#1e46b8"></i>등록 · 검증 완료</span><span><i style="background:#a9bdf0"></i>소싱 중</span><span><i style="background:#fff;border:2px solid #e5484d;width:7px;height:7px"></i>현직 · 제한 검토</span><span>원 안 숫자 = 추천 인원</span></div></div>
+  <svg viewBox="0 0 ${W} ${H}" role="img" aria-label="추천 네트워크 맵">${lines}${center}${nodes}${hubsSvg}</svg></div>`;
+}
+const _v15Ref = aReferrals;
+aReferrals = function () {
+  const h = _v15Ref(); const k = h.indexOf('<div class="grid g4"'); if (k < 0) return h + v15RefMap();
+  // 제목 → 맵 → 기존 화면(숫자 · 거점 목록 · 상세)
+  return h.slice(0, k) + v15RefMap() + h.slice(k);
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
