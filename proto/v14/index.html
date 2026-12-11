@@ -7656,6 +7656,77 @@ aProjectTabs = function (id, q) {
   const k = h.indexOf('<div class="v14sec"><b>결과물 버전</b>'); const s = v14PrjSales(p); return k > 0 ? h.slice(0, k) + s + h.slice(k) : h + s;
 };
 
+// ═════════════ V14 · 모바일: 가로 스크롤 없이 보기 (폭 760px 이하) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+@media(max-width:760px){
+ html,body{max-width:100%;overflow-x:hidden}
+ main,.main,.wrap,.adm,.v9,.v12{max-width:100vw;min-width:0}
+ main *{max-width:100%;min-width:0}
+ main img,main svg,main video,main iframe{max-width:100%;height:auto}
+ main pre,main code{white-space:pre-wrap;word-break:break-word}
+ main [style*="nowrap"]:not(.v14sv),main .v14nx,main .h-su{white-space:normal!important}
+ main [style*="min-width"]{min-width:0!important}
+ /* 표 → 카드 */
+ main table{display:block;width:100%!important;min-width:0!important}
+ main table thead{display:none}
+ main table tbody,main table tfoot{display:block;width:100%}
+ main table tr{display:grid;grid-template-columns:1fr 1fr;gap:10px 14px;border:1px solid #eceef1;border-radius:14px;padding:12px 14px;margin:0 0 10px;background:#fff}
+ main table tr.v12grp,main table tr.adj{display:block;border:0;padding:4px 2px;background:transparent}
+ main table td,main table th{display:block;border:0!important;padding:0!important;text-align:left!important;white-space:normal!important;width:auto!important;max-width:100%!important;word-break:keep-all;overflow-wrap:anywhere;font-size:13.5px;line-height:1.45}
+ main table td *{text-align:left!important}
+ main table td[data-l]::before{content:attr(data-l);display:block;font-size:11px;color:#8b95a1;font-weight:600;margin-bottom:2px;letter-spacing:-.1px}
+ main table td:first-child{grid-column:1/-1;font-size:14.5px;padding-bottom:8px!important;border-bottom:1px solid #f2f4f6!important}
+ main table td:first-child::before{display:none}
+ main table td[colspan],main table td:has(.v14sv),main table td:has(.v14st),main table td:has(textarea),main table td:has(.v14nx),main table td:has(.v14cr){grid-column:1/-1}
+ main table td:last-child:has(button,a.v9btn,.btn):not(:first-child){grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+ main table td:last-child:has(button,a.v9btn,.btn)::before{display:none}
+ main table td:empty{display:none}
+ main table td select,main table td input{max-width:100%;width:100%}
+ main .v14sv{white-space:nowrap!important}
+ main .v9c[style*="overflow"],main .card[style*="overflow"],main .v14pl,main .v9c{overflow:visible!important}
+ /* 여러 칸 배치 → 한 칸 */
+ main .grid,main .g2,main .g3,main .g4,main .v9g,main .v9g2,main .v14g,main .v14two,main .v14kp,main .v12rec,main .two,main .v14site .sum,main .v12chat,main .v14chat,main .h-gr{grid-template-columns:1fr!important}
+ main .v14kp,main .h-st,main .v14bz .kp,main .v14num{grid-template-columns:1fr 1fr!important}
+ main .v14f{grid-template-columns:1fr!important;gap:4px 0!important}
+ main .v14f label{padding-top:6px!important}
+ main .v14bd,main .v14pb,main .board{grid-template-columns:1fr!important;overflow:visible!important}
+ main .v14flow{flex-wrap:wrap;overflow:visible}
+ main .v14flow .s{min-width:30%}
+ main .v14flow .ar{display:none}
+ main .v14bz .bars,main .v14bz .xl{gap:4px!important}
+ /* 줄 · 버튼 줄바꿈 */
+ main .row,main .v9row,main .between,main .v14pl-tools,main .tools,main .v12tool,main .v12views,main .v9tabs,main .tabs,main .sub,main .v14site .sub,main .v14pl-tabs{flex-wrap:wrap!important;overflow:visible!important;width:auto!important}
+ main .v9tabs button,main .tabs button,main .tabs a{flex:none}
+ main .v14mr .l1,main .v14ang .er,main .v14row,main .v14site .it,main .q,main .att,main .v14it{grid-template-columns:1fr!important}
+ main .v14mr .l1>span:last-child,main .v14ang .ah{flex-wrap:wrap;justify-content:flex-start!important}
+ main .v14ang .ah{display:flex;gap:6px}
+ main input.input,main .v14pl-tools input,main .search{width:100%!important;margin-left:0!important}
+ .modal{width:calc(100vw - 16px)!important;max-width:calc(100vw - 16px)!important;max-height:calc(100vh - 16px);overflow:auto}
+ .modal .v14f,.modal .v14two{grid-template-columns:1fr!important}
+ #v14nt{left:8px;right:8px;max-width:none}
+ main .cx-types,main .cx-types *{flex-wrap:wrap!important;white-space:normal!important}
+ main .cx-wrap{grid-template-columns:1fr!important}
+ main .cx-day{min-height:64px}
+ main .cx-ev{font-size:10.5px;padding:2px 3px}
+ main .m{max-width:calc(100vw - 32px)}
+ main details .m{left:auto!important;right:0!important;max-width:calc(100vw - 32px)!important}
+}
+`; document.head.appendChild(st); })();
+// 표 칸에 머리글 이름 붙이기 (모바일 카드에서 '항목: 값'으로 보이도록)
+function v14label(root) {
+  (root || document).querySelectorAll("main table").forEach((t) => {
+    const hs = [...t.querySelectorAll("thead th")].map((th) => th.textContent.replace(/[↕▲▼]/g, "").trim());
+    if (!hs.length) return;
+    t.querySelectorAll("tbody tr, tfoot tr").forEach((tr) => { let i = 0; [...tr.children].forEach((td) => { const span = Number(td.getAttribute("colspan") || 1); if (!td.hasAttribute("data-l") && hs[i] && span === 1) td.setAttribute("data-l", hs[i]); i += span; }); });
+  });
+}
+const _v14render = render;
+render = function () { const r = _v14render.apply(this, arguments); try { v14label(); } catch (e) {} return r; };
+new MutationObserver(() => { try { v14label(); } catch (e) {} }).observe(document.documentElement, { childList: true, subtree: true });
+// 점검용: ?mw=1 이면 가로로 넘치는 요소를 기록
+if (/[?&]mw=1/.test(location.search)) { const st = document.createElement("style"); st.textContent = "html{width:390px!important;overflow:hidden}body{width:390px!important}"; document.head.appendChild(st);
+  setTimeout(() => { const W = 390; const bad = []; document.querySelectorAll("main *, aside *").forEach((e) => { const r = e.getBoundingClientRect(); if (r.width && r.right > W + 1 && getComputedStyle(e).position !== "fixed" && !e.closest(".side")) bad.push(`${e.parentElement?.className?.toString().slice(0,20)}>${e.parentElement?.parentElement?.className?.toString().slice(0,20)}>${e.tagName.toLowerCase()}.${String(e.className).slice(0, 30)} r=${Math.round(r.right)} "${(e.textContent || "").trim().slice(0, 24)}"`); }); const p = document.createElement("pre"); p.id = "mwout"; p.textContent = `N=${bad.length} ` + bad.slice(0, 10).join(" || "); document.body.appendChild(p); }, 1200); }
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
