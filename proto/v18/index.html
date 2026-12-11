@@ -9108,6 +9108,20 @@ v16Reports = function () { if (S.v16rp === undefined) S.v16rp = 1; return _v18Rp
 // ═════════════ V18-c · 프로젝트 상세: 위쪽 '한눈에' 상자 삭제 ═════════════
 v9ProjTop = function () { return ""; };
 
+// ═════════════ V18-d · 지식·데이터 관리: 메뉴 5개 → 한 페이지(위 탭) · 분류 체계 → 전문가 관리 ═════════════
+const V18_KBT = [["/admin/transcribe", "인터뷰 Transcript"], ["/admin/meetings", "노트 검수 · 공개"], ["/admin/deliverables", "리서치 자료"], ["/admin/insight", "인사이트 라이브러리"], ["/admin/kb-sales", "판매 · 열람 현황"]];
+(() => {
+  const kb = V10_NAV.find((x) => x.k === "kb"); if (kb) kb.subs = [["/admin/transcribe", "지식 · 데이터", []]];
+  V18_KBT.forEach(([t]) => { if (t !== "/admin/transcribe") V10_EXTRA[t] = ["kb", "/admin/transcribe"]; });
+  const ex = V10_NAV.find((x) => x.k === "ex"); if (ex && !ex.subs.some((s) => s[0] === "/admin/industries")) ex.subs.push(["/admin/industries", "분류 체계", []]);
+  V10_EXTRA["/admin/industries"] = ["ex", "/admin/industries"];
+})();
+const _v18shK = shellAdmin;
+shellAdmin = function (path, body) {
+  if (typeof body === "string" && V18_KBT.some(([t]) => t === path)) body = `<div class="v15tb">${V18_KBT.map(([t, l]) => `<a href="#${t}" class="${t === path ? "on" : ""}">${l}</a>`).join("")}</div>` + body;
+  return _v18shK(path, body);
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
