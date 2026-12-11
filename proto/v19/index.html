@@ -9393,7 +9393,7 @@ function v19mmDraw(pos) {
   Object.values(P).forEach(({ n, d }) => { const p = pos[n.id]; if (!p) return; const col = v19mmColor(n); const sel = M.sel === n.id; const hc = n.children.length; const closed = hc && !op[n.id];
     const deg = (Math.atan2(p.y, p.x) * 180) / Math.PI; const left = deg > 90 || deg < -90;
     s += `<g class="nd ${hit(n) ? "hit" : ""}" data-id="${n.id}" transform="translate(${p.x.toFixed(1)},${p.y.toFixed(1)})">`;
-    if (n.type === "root") s += `<circle class="c" r="40" fill="#1e46b8"/><circle r="48" fill="none" stroke="#1e46b8" stroke-opacity=".18" stroke-width="8"/><text y="-2" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" style="stroke:none">Expert X</text><text y="15" text-anchor="middle" font-size="10.5" fill="#c9d6f5" style="stroke:none">${v19mmMode() === "ref" ? "추천 경로" : "산업 · 직무"}</text>`;
+    if (n.type === "root") s += `<circle class="c" r="40" fill="#1e46b8"/><circle r="48" fill="none" stroke="#1e46b8" stroke-opacity=".18" stroke-width="8"/><text y="-2" text-anchor="middle" font-size="15" font-weight="800" fill="#fff" style="stroke:none">Expert X</text><text y="15" text-anchor="middle" font-size="10.5" fill="#c9d6f5" style="stroke:none">${v19mmMode() === "ref" ? "추천 경로" : "전체 네트워크"}</text>`;
     else if (n.type === "ind") { const R0 = 16 + n.n * 1.05; s += `<circle r="${R0 + 7}" fill="${col}" opacity=".1"/><circle class="c" r="${R0}" fill="${col}" stroke="${sel ? "#191f28" : "#fff"}" stroke-width="${sel ? 3 : 2}"/><text y="5" text-anchor="middle" font-size="${Math.min(R0 * 0.62, 13 / Math.min(1, M.k))}" font-weight="800" fill="#fff" style="stroke:none">${n.n}</text><text y="${(R0 + 6 + 12 / Math.min(1, M.k)).toFixed(1)}" text-anchor="middle" font-size="${12 / Math.min(1, M.k)}" font-weight="800" fill="${col}"><title>${esc(n.label)}</title>${esc(n.label.length > 6 ? n.label.split("·")[0] : n.label)}</text>${closed ? `<circle cy="${R0 + 2}" r="9" fill="#191f28"/><text y="${R0 + 5.5}" text-anchor="middle" font-size="9.5" font-weight="700" fill="#fff" style="stroke:none">+</text>` : ""}`; }
     else if (n.type === "gh") { const ux = p.x / (Math.hypot(p.x, p.y) || 1), uy = p.y / (Math.hypot(p.x, p.y) || 1); s += `<line x1="0" y1="0" x2="${(ux * 34).toFixed(1)}" y2="${(uy * 34).toFixed(1)}" stroke="${col}" stroke-opacity=".28" stroke-dasharray="2 4" stroke-width="1.4"/><circle class="c" r="3.2" fill="#fff" stroke="${col}" stroke-opacity=".6" stroke-width="1.3"/>`; }
     else if (d === 1) { const lab = n.type === "ex" ? `★ ${n.label}` : n.label; const sub = n.type === "ex" ? `${majorOf(n.e)} · 추천 ${n.children.length}` : n.type === "ind" ? `${n.n}명` : ""; const tw = Math.max(lab.length * 13 + 22, sub.length * 7 + 22);
@@ -9420,7 +9420,7 @@ function v19mmAnim() {
 function v19mmFit() {
   const M = window.V19MM; const cv = document.getElementById("v19mmC"); if (!cv || !M.lay) return; const pts = Object.values(M.lay.P);
   const xs = pts.map((p) => p.x), ys = pts.map((p) => p.y); const w = Math.max(...xs) - Math.min(...xs) + 260, h = Math.max(...ys) - Math.min(...ys) + 230;
-  M.k = Math.max(0.35, Math.min(1.25, Math.min(cv.clientWidth / w, cv.clientHeight / h))); M.x = cv.clientWidth / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * M.k; M.y = cv.clientHeight / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * M.k - 8;
+  M.k = Math.max(0.15, Math.min(1.25, Math.min(cv.clientWidth / w, cv.clientHeight / h))); M.x = cv.clientWidth / 2 - ((Math.max(...xs) + Math.min(...xs)) / 2) * M.k; M.y = cv.clientHeight / 2 - ((Math.max(...ys) + Math.min(...ys)) / 2) * M.k - 8;
 }
 function v19mmRedraw() { const M = window.V19MM; if (M.lay) v19mmDraw(M.prev); }
 function v19mmPanel() {
@@ -9456,7 +9456,7 @@ function v19mmSet(k, v) {
   if (k === "mode") { S.v19mmMode = v; save(); M.sel = null; M.prev = {}; M.lay = v19mmLayout(); v19mmFit(); v19mmAnim(); v19mmPanel(); document.querySelectorAll(".v19mm .seg a").forEach((a) => a.classList.toggle("on", a.dataset.m === v)); return; }
   if (k === "q") { M.q = v; const q = v.trim(); if (q) { const op = M.open[v19mmMode()]; const t = v19mmTree(); const walk = (n, acc) => { if (n.type === "ex" && (n.label.includes(q) || (n.e.head || "").includes(q) || n.e.fn.includes(q) || majorOf(n.e).includes(q))) acc.forEach((a) => { op[a] = 1; }); n.children.forEach((c) => walk(c, [...acc, n.id])); }; walk(t, []); } v19mmAnim(); return; }
   if (k === "all") { const op = M.open[v19mmMode()]; const t = v19mmTree(); const walk = (n) => { if (n.children.length) op[n.id] = v; n.children.forEach(walk); }; walk(t); op.root = 1; v19mmAnim(); setTimeout(() => { v19mmFit(); v19mmRedraw(); }, 400); return; }
-  if (k === "zoom") { const cv = document.getElementById("v19mmC"); const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2; const nk = Math.max(0.25, Math.min(3, M.k * v)); M.x = cx - ((cx - M.x) * nk) / M.k; M.y = cy - ((cy - M.y) * nk) / M.k; M.k = nk; v19mmRedraw(); return; }
+  if (k === "zoom") { const cv = document.getElementById("v19mmC"); const cx = cv.clientWidth / 2, cy = cv.clientHeight / 2; const nk = Math.max(0.15, Math.min(3, M.k * v)); M.x = cx - ((cx - M.x) * nk) / M.k; M.y = cy - ((cy - M.y) * nk) / M.k; M.k = nk; v19mmRedraw(); return; }
   if (k === "fit") { v19mmFit(); v19mmRedraw(); }
 }
 function v19mmInit() {
@@ -9472,7 +9472,7 @@ function v19mmInit() {
     if (drag) { const dx = ev.clientX - drag.x, dy = ev.clientY - drag.y; if (Math.abs(dx) + Math.abs(dy) > 3) moved = true; M.x = drag.mx + dx; M.y = drag.my + dy; v19mmRedraw(); } });
   cv.addEventListener("pointerdown", (ev) => { if (ev.target.closest(".nd") || ev.target.closest(".lg")) return; drag = { x: ev.clientX, y: ev.clientY, mx: M.x, my: M.y }; moved = false; cv.classList.add("drag"); cv.setPointerCapture?.(ev.pointerId); });
   const up = () => { drag = null; cv.classList.remove("drag"); }; cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
-  cv.addEventListener("wheel", (ev) => { ev.preventDefault(); const r = cv.getBoundingClientRect(); const cx = ev.clientX - r.left, cy = ev.clientY - r.top; const nk = Math.max(0.25, Math.min(3, M.k * (ev.deltaY < 0 ? 1.12 : 1 / 1.12))); M.x = cx - ((cx - M.x) * nk) / M.k; M.y = cy - ((cy - M.y) * nk) / M.k; M.k = nk; v19mmRedraw(); }, { passive: false });
+  cv.addEventListener("wheel", (ev) => { ev.preventDefault(); const r = cv.getBoundingClientRect(); const cx = ev.clientX - r.left, cy = ev.clientY - r.top; const nk = Math.max(0.15, Math.min(3, M.k * (ev.deltaY < 0 ? 1.12 : 1 / 1.12))); M.x = cx - ((cx - M.x) * nk) / M.k; M.y = cy - ((cy - M.y) * nk) / M.k; M.k = nk; v19mmRedraw(); }, { passive: false });
   svg.addEventListener("click", (ev) => { const g = ev.target.closest(".nd"); if (!g || moved) return; const id = g.dataset.id; const n = M.lay.P[id]?.n; if (!n) return;
     if (n.type === "grp") return; if (n.type === "gh") { M.sel = "e" + n.e.id; v19mmPanel(); toast(`${n.e.name}님 인맥 · 추천 요청을 보내면 네트워크가 이어져요`); return; }
     const op = M.open[v19mmMode()]; if (n.children.length && n.type !== "root") op[id] = op[id] ? 0 : 1; M.sel = id; v19mmAnim(); v19mmPanel(); });
