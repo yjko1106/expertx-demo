@@ -9691,6 +9691,25 @@ v9Projects = function (q) {
   return h.replace("프로젝트 · 고객사 · 담당자 검색", "프로젝트 · 고객사 검색");
 };
 
+// ═════════════ V20-d · 전문가 성과: 서비스별 참여 건수 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `.v20sv{display:flex;flex-wrap:wrap;gap:4px}.v20sv span{font-size:11.5px;background:#f2f4f6;color:#333d4b;border-radius:6px;padding:2px 7px;white-space:nowrap}.v20sv span b{color:#1e46b8;margin-left:3px}.v20pj{font-size:11.5px;color:#8b95a1;margin-top:3px}`; document.head.appendChild(st); })();
+const V20_SVN = { interview: "1:1 전문가 자문", research: "X DeepResearch", advisory: "현장 자문" };
+function v20exSvc(id) {
+  const L = ENGS().filter((g) => g.eid === id && isDone(g)); const c = {};
+  L.forEach((g) => { const k = V20_SVN[g.svc] || "기타"; c[k] = (c[k] || 0) + 1; });
+  const qa = (typeof QA !== "undefined" ? QA : []).reduce((a, q) => a + (q.answers || []).filter((x) => Number(String(x.code || "").replace(/\D/g, "")) === id).length, 0); if (qa) c["서면 자문"] = qa;
+  const pj = v7uniq(L.map((g) => g.pid)).map((pid) => PRJ.find((p) => p.id === pid)?.name).filter(Boolean);
+  return { c, pj };
+}
+const _v20AnEx = v10AnExpert;
+v10AnExpert = function () {
+  let h = _v20AnEx.apply(this, arguments);
+  h = h.replace(/(<th[^>]*>전문가<\/th>)/, '$1<th>참여 서비스 · 건수</th>');
+  h = h.replace(/(<tr class="click" onclick="go\('\/admin\/experts\/(\d+)'\)">)(<td>[\s\S]*?<\/td>)/g, (m, a, id, td) => { const { c, pj } = v20exSvc(Number(id));
+    return a + td + `<td><div class="v20sv">${Object.entries(c).map(([k, n]) => `<span>${k}<b>${n}</b></span>`).join("") || '<span>—</span>'}</div>${pj.length ? `<div class="v20pj">프로젝트 ${pj.length}개 · ${esc(pj.slice(0, 2).join(", "))}${pj.length > 2 ? " 외" : ""}</div>` : ""}</td>`; });
+  return h.replace("자문 건수 순", "자문 건수 순 · 서비스별로 몇 건 참여했는지 함께 보여요");
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
