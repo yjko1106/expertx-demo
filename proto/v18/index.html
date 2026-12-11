@@ -9104,6 +9104,10 @@ v16Block = function (p) {
 const _v18Rps = v16Reports;
 v16Reports = function () { if (S.v16rp === undefined) S.v16rp = 1; return _v18Rps(); };
 
+
+// ═════════════ V18-c · 프로젝트 상세: 위쪽 '한눈에' 상자 삭제 ═════════════
+v9ProjTop = function () { return ""; };
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
