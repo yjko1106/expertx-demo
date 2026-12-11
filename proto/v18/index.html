@@ -9122,6 +9122,77 @@ shellAdmin = function (path, body) {
   return _v18shK(path, body);
 };
 
+// ═════════════ V18-e · 프로젝트 개요: 서비스별 현황 카드 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v18sv{margin-bottom:16px}
+.v18sv .hd{display:flex;align-items:baseline;gap:8px;margin-bottom:8px}.v18sv .hd b{font-size:15px;font-weight:800}.v18sv .hd span{font-size:12px;color:#8b95a1}
+.v18sv .hd a{margin-left:auto;font-size:12.5px;color:#1e46b8;text-decoration:none;font-weight:600}
+.v18sv .gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.v18sv .cd{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:13px 15px;display:flex;flex-direction:column;gap:9px;min-width:0}
+.v18sv .cd.rk{border-left:3px solid #b42318}.v18sv .cd.wn{border-left:3px solid #E0761F}
+.v18sv .t{display:flex;align-items:center;gap:7px}.v18sv .t b{font-size:14.5px;font-weight:800}
+.v18sv .tg{font-size:10.5px;font-weight:700;color:#1e46b8;background:#eef3ff;border-radius:5px;padding:1px 6px}
+.v18sv .sg{margin-left:auto;display:inline-flex;align-items:center;gap:5px;font-size:11.5px;font-weight:700;white-space:nowrap}
+.v18sv .sg i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.v18sv .nb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.v18sv .nb div{background:#f7f8fa;border-radius:9px;padding:7px 9px;min-width:0}.v18sv .nb span{display:block;font-size:11px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v18sv .nb b{font-size:16px;font-weight:800;letter-spacing:-.3px}
+.v18sv .ln{font-size:12.5px;color:#4e5968;line-height:1.5}.v18sv .ln b{color:#191f28}
+.v18sv .pg{height:6px;border-radius:3px;background:#eceef1;overflow:hidden}.v18sv .pg i{display:block;height:100%;background:#1e46b8;border-radius:3px}
+.v18sv .stp{display:flex;gap:3px}.v18sv .stp span{flex:1;text-align:center;font-size:10.5px;padding:4px 0;border-radius:5px;background:#f2f4f6;color:#a0a8b3;white-space:nowrap}
+.v18sv .stp span.d{background:#a9bdf0;color:#1e46b8;font-weight:700}.v18sv .stp span.c{background:#1e46b8;color:#fff;font-weight:700}
+.v18sv .ft{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:2px}
+.v18sv .ft .mu{font-size:11.5px;color:#8b95a1}
+.v18sv .ft a{font-size:12.5px;font-weight:700;color:#1e46b8;text-decoration:none;cursor:pointer;white-space:nowrap}
+.v18sv .off{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.v18sv .off span{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#a0a8b3;background:#f7f8fa;border:1px dashed #dfe3e8;border-radius:8px;padding:4px 6px 4px 10px}
+.v18sv .off button{font-size:11.5px;border:1px solid #dfe3e8;background:#fff;border-radius:6px;padding:1px 8px;cursor:pointer;color:#4e5968}
+.v18sv .off button:disabled{cursor:not-allowed;color:#c5cad3}
+`; document.head.appendChild(st); })();
+
+// 신규 서비스(서베이 · 자문위원)도 고객사 계약 · 프로젝트에서 고를 수 있게
+(() => { [["sv", "전문가 서베이"], ["ad", "프로젝트 자문위원"]].forEach((r) => { if (!V14_SV.some((x) => x[0] === r[0])) V14_SV.push(r); }); try { v18sync(); } catch (e) {} })();
+function v18seedSv() {
+  S.v18 = S.v18 || {}; if (S.v18.seedSv) return; S.v18.seedSv = 1;
+  [[3, "sv"], [2, "ad"]].forEach(([pid, k]) => { const p = PRJ.find((x) => x.id === pid); if (!p) return; const o = v14orgSv(p.org); o[k] = 1; const q = v14prjSv(p); q[k] = 1; });
+}
+const v18hs = (s) => String(s).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+
+function v18SvcCards(p) {
+  try { v18seedSv(); } catch (e) {}
+  const on = v14prjSv(p); const org = v14orgSv(p.org); const L = v18svc();
+  const E = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined"); const h = v18hs(p.name);
+  const sgn = { ok: ["#1e46b8", "순항"], wn: ["#E0761F", "주의"], rk: ["#b42318", "조치 필요"] };
+  const nb = (a) => `<div class="nb">${a.map(([l, v]) => `<div><span>${l}</span><b>${v}</b></div>`).join("")}</div>`;
+  const card = (s, sig, body, foot, link, lab) => `<div class="cd ${sig === "ok" ? "" : sig}"><div class="t"><b>${esc(s.ko)}</b><span class="tg">${esc(s.tag)}</span><span class="sg" style="color:${sgn[sig][0]}"><i style="background:${sgn[sig][0]}"></i>${sgn[sig][1]}</span></div>${body}<div class="ft"><span class="mu">${foot}</span><a href="#${link}">${lab} ›</a></div></div>`;
+  const nxt = (arr) => { const x = arr.filter((g) => g.at && !isDone(g)).map((g) => ({ at: g.at, d: v6date(g.at)?.d })).filter((o) => o.d && o.d >= V6_TD).sort((a, b) => a.d - b.d)[0]; return x && x.at; };
+  const dday = (s) => { const d = new Date(String(s).slice(0, 10) + "T00:00:00"); return isNaN(d) ? null : Math.round((d - V6_TD) / 864e5); };
+  const B = {
+    iv: (s) => { const I = E.filter((g) => g.svc === "interview"); const dn = I.filter(isDone).length, sc = I.filter((g) => g.step === 4).length, rc = I.filter((g) => g.step < 4 && isLive(g)).length; const used = I.filter(isDone).reduce((a, g) => a + costCr(g), 0); const n = nxt(I);
+      return card(s, rc && !sc && !dn ? "wn" : "ok", nb([["완료", `${dn}건`], ["일정 확정", `${sc}건`], ["섭외 중", `${rc}건`]]) + `<div class="ln">다음 인터뷰 <b>${n || (sc ? "일정 날짜 재확인 필요" : "잡힌 일정 없음")}</b></div>`, `사용 ${cr(used)}`, `/admin/projects/${p.id}?tab=iv`, "인터뷰"); },
+    qa: (s) => { const pp = v6pp(p.id); const Q = QA.filter((q) => pp && q.proj === pp.id); const op = Q.filter((q) => q.status === "open" || q.status === "review").length, ad = Q.filter((q) => q.status === "adopted").length, cl = Q.filter((q) => q.status === "closed").length; const inc = org.qaN || 10; const left = Math.max(0, inc - Q.length);
+      return card(s, op ? "wn" : "ok", nb([["답변 대기", `${op}건`], ["채택", `${ad}건`], ["마감", `${cl}건`]]) + `<div class="ln">포함 질문 <b>${inc}건 중 ${left}건 남음</b></div><div class="pg"><i style="width:${Math.min(100, (Q.length / inc) * 100)}%"></i></div>`, `질문 ${Q.length}건`, "/admin/quickask", "서면 자문"); },
+    rs: (s) => { const T = typeof v17Stat === "function" ? v17Stat(p) : {}; const R = E.filter((g) => g.svc === "research"); const k = T.b ? (T.rs === "ok" ? 4 : 3) : T.ok ? 2 : (E.some(isDone) ? 1 : 0); const dd = p.due ? dday(p.due) : null;
+      return card(s, dd !== null && dd <= 21 && k < 4 ? "rk" : "ok", `<div class="stp">${["설계", "인터뷰", "초안", "검수", "납품"].map((t, i) => `<span class="${i < k ? "d" : i === k ? "c" : ""}">${t}</span>`).join("")}</div><div class="ln">리서치 참여 전문가 <b>${R.length}명</b> · 노트 승인 <b>${T.ok || 0}건</b>${T.b ? ` · 초안 <b>${T.rs === "ok" ? "공개됨" : "검토 중"}</b>` : ""}</div>`, p.due ? `납품 ${String(p.due).slice(5).replace("-", "/")}${dd !== null ? ` · D-${dd}` : ""}` : "납품일 미정", `/admin/projects/${p.id}?tab=note`, "노트 · 산출물"); },
+    os: (s) => { const V = (typeof v17SiteList === "function" ? v17SiteList() : []).filter((x) => x.pid === p.id); const w = V.filter((x) => x.st === "wait").length; const v = V[0];
+      return card(s, w ? "wn" : "ok", nb([["방문", `${V.length}건`], ["승인 대기", `${w}건`], ["경비 한도", "1일 40만"]]) + `<div class="ln">${v ? `다음 방문 <b>${esc(v.at)}</b>${v.place ? ` · ${esc(v.place)}` : ""}<br>고객 ${v.cli ? "✓" : "…"} · 전문가 ${v.exp ? "✓" : "…"} · 관리자 ${v.st === "ok" ? "✓" : "…"}` : "잡힌 방문 없음"}</div>`, "승인 3단계", "/admin/site-meet", "현장 미팅 승인"); },
+    sv: (s) => { const tg = 30, got = 12 + (h % 12); return card(s, got / tg < 0.5 ? "wn" : "ok", nb([["목표 응답", `${tg}명`], ["수집", `${got}명`], ["응답률", `${Math.round((got / tg) * 100)}%`]]) + `<div class="pg"><i style="width:${(got / tg) * 100}%"></i></div><div class="ln">문항 <b>12개</b> · 마감 <b>12/18</b></div>`, "1인 10분 기준", `/admin/projects/${p.id}?tab=note`, "결과 보기"); },
+    ad: (s) => { const g = E[0]; const e = g && exOf(g.eid); const used = 4 + (h % 6), inc = 10; return card(s, used >= inc ? "rk" : used / inc >= 0.8 ? "wn" : "ok", `<div class="ln">자문위원 <b>${e ? esc(e.name) : "배정 전"}</b>${e ? ` · ${esc(e.head || "")}` : ""}</div><div class="ln">계약 <b>2026.11 – 2027.01</b> (3개월)</div><div class="ln">이번 달 <b>${used}시간 / ${inc}시간</b></div><div class="pg"><i style="width:${(used / inc) * 100}%"></i></div>`, "월 고정 자문료", `/admin/projects/${p.id}?tab=iv`, "활동 기록"); },
+    xi: (s) => card(s, "ok", nb([["이번 호", "12월호"], ["발송", "12/01"], ["열람", `${4 + (h % 9)}회`]]) + `<div class="ln">글에서 이어진 자문 요청 <b>${h % 3}건</b></div>`, "구독 고객사 발송 완료", "/admin/insight", "인사이트"),
+  };
+  const act = L.filter((s) => on[s.k] && B[s.k]); const off = L.filter((s) => !on[s.k] && B[s.k]);
+  return `<div class="v18sv"><div class="hd"><b>서비스별 현황</b><span>이 프로젝트에서 쓰는 서비스 ${act.length}개</span><a href="#/admin/projects/${p.id}?tab=req">이용 서비스 바꾸기 ›</a></div>
+  <div class="gd">${act.map((s) => B[s.k](s)).join("") || `<div class="cd"><div class="ln">선택된 서비스가 없어요 · 요청 · 범위 탭에서 골라 주세요</div></div>`}</div>
+  ${off.length ? `<div class="off">${off.map((s) => `<span>${esc(s.ko)} · 미사용 <button ${org[s.k] ? "" : "disabled title=\"고객사 계약에 없는 서비스예요\""} onclick="v14prjTog(${p.id},'${s.k}')">켜기</button></span>`).join("")}</div>` : ""}</div>`;
+}
+const _v18PT = aProjectTabs;
+aProjectTabs = function (id, q) {
+  const h = _v18PT(id, q); if ((q.get("tab") || "ov") !== "ov") return h; const p = v6prj(id); if (!p) return h;
+  const a = h.indexOf('<div class="tabs"'); if (a < 0) return v18SvcCards(p) + h;
+  let i = a, d = 0; const re = /<\/?div\b/g; re.lastIndex = a;
+  let m; while ((m = re.exec(h))) { d += m[0] === "<div" ? 1 : -1; if (d === 0) { i = h.indexOf(">", m.index) + 1; break; } }
+  return h.slice(0, i) + v18SvcCards(p) + h.slice(i);
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
