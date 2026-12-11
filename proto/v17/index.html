@@ -8296,6 +8296,104 @@ v12ExRec = function (id) {
   return h.slice(0, k + mk.length) + add + h.slice(k + mk.length);
 };
 
+// ═════════════ V17-b · 현장 미팅 승인 · 프로젝트 보기 전환(목록만) · 캘린더 디자인 + 프로젝트 · 전문가 필터 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+/* 1) 현장 미팅 승인 */
+.v17no{width:36px;text-align:center!important;color:#8b95a1;font-weight:700}
+.v17ap{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:6px;padding:2px 8px;white-space:nowrap}
+.v17ap.ok{background:#e8f5ee;color:#1c7a43}.v17ap.no{background:#fff4e5;color:#b25a0b}
+@media(max-width:760px){.v17smp td.v17no{display:none!important}.v17smp .v16tabs{overflow-x:auto}.v17smp .v16tabs a{white-space:nowrap}.v17smp .v16tbl{overflow:visible}.v17smp .v16tbl td{white-space:normal!important}.v17smp .v16tbl td:last-child{grid-column:1/-1}}
+/* 3) 캘린더 */
+.v17cal .cx-nav b{font-size:18px;min-width:120px;letter-spacing:-.3px}
+.v17cal .cx-nav button{width:32px;height:32px;border-radius:9px;border-color:#eceef1;color:#4e5968}
+.v17cal .cx-nav .td{width:auto;font-weight:600}
+.v17cal .v17f{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.v17cal .v17f select{height:34px;border:1px solid #e5e8ec;border-radius:10px;padding:0 10px;font-size:13px;background:#fff;color:#191f28;max-width:220px;cursor:pointer}
+.v17cal .v17f select.on{border-color:#1e46b8;color:#1e46b8;background:#f7f9ff;font-weight:600}
+.v17cal .v17f a{font-size:12.5px;color:#8b95a1;cursor:pointer}
+.v17cal .cx-types{gap:4px;margin-bottom:14px}
+.v17cal .cx-types button{border:0;background:#f5f6f8;padding:5px 10px;font-size:12px;color:#4e5968}
+.v17cal .cx-types button b{font-weight:600;color:#8b95a1;margin-left:2px}
+.v17cal .cx-types button.off{opacity:.35}
+.v17cal .cx-grid{border:1px solid #eceef1;border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.03)}
+.v17cal .cx-grid .wd{background:#fff;font-size:11.5px;font-weight:600;color:#8b95a1;padding:12px 12px 8px;border-bottom:1px solid #f2f4f6}
+.v17cal .cx-grid .wd.sun{color:#e5484d}.v17cal .cx-grid .wd.sat{color:#8b95a1}
+.v17cal .cx-day{min-height:108px;padding:8px 6px;border-color:#f4f5f7;gap:1px}
+.v17cal .cx-day:hover{background:#fafbfc}
+.v17cal .cx-day.out{background:#fff}.v17cal .cx-day.out .n{color:#d1d6db}
+.v17cal .cx-day .n{font-size:12.5px;font-weight:600;color:#4e5968;width:26px;height:26px}
+.v17cal .cx-day.sat .n{color:#4e5968}.v17cal .cx-day.sun .n{color:#e5484d}
+.v17cal .cx-day.today .n{background:#1e46b8;color:#fff;font-weight:700}
+.v17cal .cx-day.sel{background:#f7f9ff;box-shadow:inset 0 0 0 1.5px #a9bdf0}
+.v17cal .cx-ev{background:transparent!important;padding:2px 5px;font-size:11.5px;border-radius:5px;align-items:flex-start}
+.v17cal .cx-ev:hover{background:#f2f4f6!important}
+.v17cal .cx-ev i{margin-top:5px}
+.v17cal .cx-ev span{-webkit-line-clamp:2;color:#333d4b;line-height:1.35}.v17cal .cx-ev span b{color:#191f28;font-weight:700}
+.v17cal .cx-ev.done{text-decoration:none;opacity:.4}
+.v17cal .cx-more{font-size:11px;color:#8b95a1;padding-left:5px}
+.v17cal .cx-side{border-color:#eceef1;border-radius:16px;padding:16px 18px}
+.v17cal .cx-week .col{border-color:#eceef1;border-radius:14px}
+.v17cal .cx-week .col.today{box-shadow:none;border-color:#a9bdf0;background:#fbfcff}
+`; document.head.appendChild(st); })();
+
+// ── 1) 현장 미팅 승인 (고객사 · 전문가 양측 승인 후 관리자 확정) ──
+(() => { const g = V10_NAV.find((x) => x.k === "prj"); if (!g) return; if (!g.subs.some((s) => s[0] === "/admin/site-meet")) { const i = g.subs.findIndex((s) => s[0] === "/admin/rooms"); g.subs.splice(i >= 0 ? i + 1 : g.subs.length, 0, ["/admin/site-meet", "현장 미팅 승인", []]); } })();
+const v17sm = () => (S.v17sm = S.v17sm || {});
+function v17SiteList() {
+  const act = new Set(PRJ.filter((p) => p.status === "active").map((p) => p.id));
+  const hs = (x) => String(x).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const L = ENGS().filter((g) => g.svc === "advisory" && g.resp !== "declined" && act.has(g.pid)).map((g) => ({ id: "g" + g.id, pid: g.pid, at: g.at || "일정 협의 중", eid: g.eid, alias: g.alias, done: g.step >= 5, go: `/admin/projects/${g.pid}?tab=site` }));
+  [["s1", 6, "12/09 16:00", "전문가 B", "경기 평택 · 물류센터 B동"], ["s2", 1, "12/10 09:00", "전문가 G", "충북 청주 · 셀 공장 2라인"], ["s3", 2, "12/16 10:00", "전문가 H", "강원 원주 · 의료기기 공장"], ["s4", 3, "12/18 14:00", "전문가 K", "경기 화성 · 소재 공장"]].forEach(([id, pid, at, alias, place]) => { if (act.has(pid)) L.push({ id, pid, at, alias, place, go: `/admin/projects/${pid}?tab=site` }); });
+  return L.map((x) => { const h = hs(x.id); const o = v17sm()[x.id] || {};
+    const cli = o.cli ?? h % 4 !== 1, exp = o.exp ?? h % 5 !== 2;
+    const prep = [["출입 신청", h % 3 !== 0], ["NDA", true], ["안전교육 · 보호구", h % 4 !== 3], ["촬영 · 자료 반출 범위", h % 2 === 0]];
+    const st = x.done ? "done" : o.ok ? "ok" : o.hold ? "hold" : cli && exp ? "wait" : "both";
+    return { ...x, place: x.place || "사업장 주소 확인 중", cli, exp, prep, st, ok: o.ok }; });
+}
+function v17SiteOk(id) { v17sm()[id] = { ...(v17sm()[id] || {}), ok: "12/04 " + new Date().toTimeString().slice(0, 5) }; save(); render(); toast("현장 미팅을 확정했어요 · 고객 · 전문가 · 현장 담당자에게 방문 안내가 나가요"); }
+function v17SiteHold(id) { v17sm()[id] = { ...(v17sm()[id] || {}), hold: 1 }; save(); render(); toast("보류했어요 · 담당자에게 확인 요청을 보냈어요"); }
+function v17SiteNudge(t) { toast(`${t}에게 승인 요청을 다시 보냈어요`); }
+function v17Site() {
+  const A = v17SiteList(); const T = [["wait", "관리자 승인 대기"], ["both", "양측 승인 전"], ["ok", "확정"], ["hold", "보류"]]; const tab = S.v17st || "wait";
+  const inTab = (x, k) => (k === "ok" ? ["ok", "done"].includes(x.st) : x.st === k); const rows = A.filter((x) => inTab(x, tab));
+  return `<div class="v17smp">` + v10h("현장 미팅 승인", "고객사와 전문가가 모두 방문 일정을 승인하면, 관리자가 현장 준비 상태를 확인하고 현장 미팅을 확정해요. 확정하면 고객 · 전문가 · 현장 담당자에게 방문 안내가 나가요.") +
+  `<div class="v16tabs">${T.map(([k, l]) => { const n = A.filter((x) => inTab(x, k)).length; return `<a class="${tab === k ? "on" : ""}" onclick="S.v17st='${k}';save();render()">${l} ${k === "wait" && n ? `<b>${n}</b>` : `<span class="xs muted">${n}</span>`}</a>`; }).join("")}</div>
+  <div class="v16tbl"><table><thead><tr><th class="v17no">#</th><th>방문 일시 · 장소</th><th>프로젝트 · 고객사</th><th>전문가</th><th>고객사 승인</th><th>전문가 승인</th><th>현장 준비</th><th></th></tr></thead><tbody>${rows.map((x, i) => { const p = PRJ.find((q) => q.id === x.pid) || {}; const e = x.eid && exOf(x.eid);
+    const miss = x.prep.filter((c) => !c[1]).map((c) => c[0]);
+    const act = x.st === "wait" ? `<button class="v9btn sm p" onclick="v17SiteOk('${x.id}')">승인 · 확정</button> <button class="v9btn sm" onclick="v17SiteHold('${x.id}')">보류</button>${miss.length ? `<div class="mu" style="color:#b25a0b">준비 미완료 ${miss.length}개 · 확정 후에도 챙겨요</div>` : ""}`
+      : x.st === "both" ? `<button class="v9btn sm" onclick="v17SiteNudge('${!x.cli && !x.exp ? "고객사 · 전문가" : !x.cli ? "고객사" : "전문가"}')">승인 요청</button><div class="mu">양측이 승인하면 확정할 수 있어요</div>`
+      : x.st === "ok" ? `<span class="v16st ok">확정</span><div class="mu">${x.ok} 승인</div>` : x.st === "done" ? `<span class="v16st ok">방문 완료</span>` : `<button class="v9btn sm" onclick="delete v17sm()['${x.id}'].hold;save();render()">다시 검토</button>`;
+    return `<tr><td class="v17no">${i + 1}</td><td style="white-space:nowrap"><b>${esc(x.at)}</b><div class="mu">${esc(x.place)}</div></td><td><a href="#${x.go}" style="color:inherit"><b>${esc(p.name || "")}</b></a><div class="mu">${esc(p.org || "")} · 담당 ${v6mgr(x.pid)}</div></td><td><b>${esc(e ? e.name : x.alias)}</b>${e ? v14trB(e) : ""}<div class="mu">고객에게는 ${esc(x.alias)}</div></td>
+    <td><span class="v17ap ${x.cli ? "ok" : "no"}">${x.cli ? "✓ 승인" : "… 대기"}</span></td><td><span class="v17ap ${x.exp ? "ok" : "no"}">${x.exp ? "✓ 승인" : "… 대기"}</span></td>
+    <td><div class="v16ck">${x.prep.map(([l, ok]) => `<span class="${ok ? "" : "no"}">${ok ? "✓" : "✕"} ${l}</span>`).join("")}</div></td><td style="white-space:nowrap">${act}</td></tr>`; }).join("") || `<tr><td colspan="8" style="text-align:center;color:#8b95a1;padding:26px">해당하는 현장 미팅이 없어요</td></tr>`}</tbody></table></div></div>`;
+}
+const _v17R10 = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/site-meet") return v17Site(); return _v17R10(path, seg, q); };
+
+// ── 2) 전체 프로젝트: 보기 전환에서 표 · 캘린더 빼고 목록만 ──
+const _v17sh = shellAdmin;
+shellAdmin = function (path, body) {
+  let h = _v17sh(path, body);
+  if (path === "/admin/projects") h = h.replace(/<a class="[^"]*" href="#\/admin\/projects\?view=(table|cal)"[^>]*>[\s\S]*?<\/a>/g, "");
+  return h;
+};
+
+// ── 3) 캘린더: 디자인 정리 + 프로젝트 · 전문가 필터 ──
+const _v17Ev = v6Events;
+v6Events = function () { const w = S.v17who; const L = _v17Ev.apply(this, arguments); return w ? L.filter((e) => e.who === w) : L; };
+function v17calF(k, v) { if (k === "who") S.v17who = v; else v6s().cal.f.pid = v; save(); render(); }
+const _v17Cal = v13Cal;
+v13Cal = function () {
+  let h = _v17Cal.apply(this, arguments); const c = v6s().cal; const w = S.v17who || "";
+  const who = v7uniq([...ENGS().filter((g) => g.at).map((g) => exOf(g.eid)?.name).filter(Boolean), "오현정", "민시윤"]).sort((a, b) => a.localeCompare(b, "ko"));
+  const prj = PRJ.filter((p) => p.status === "active");
+  const f = `<div class="v17f"><select class="${c.f.pid ? "on" : ""}" onchange="v17calF('pid',this.value)"><option value="">프로젝트 전체</option>${prj.map((p) => `<option value="${p.id}" ${String(c.f.pid) === String(p.id) ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select><select class="${w ? "on" : ""}" onchange="v17calF('who',this.value)"><option value="">전문가 전체</option>${who.map((n) => `<option ${n === w ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>${c.f.pid || w ? `<a onclick="S.v17who='';v6s().cal.f.pid='';save();render()">지우기</a>` : ""}</div>`;
+  h = h.replace('<details class="cx-filt"', f + '<details class="cx-filt"');
+  // 기존 필터 안의 프로젝트 칸은 위로 옮겼으므로 뺌
+  h = h.replace(/<label class="xs muted" style="display:flex;flex-direction:column;gap:3px">프로젝트<select[\s\S]*?<\/select><\/label>/, "");
+  return `<div class="v17cal">${h}</div>`;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
