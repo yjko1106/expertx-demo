@@ -8669,6 +8669,102 @@ v9ProjTop = function (id) {
   return _v17Top(id).replace(/<div class="v9prog"><span style="width:[^"]*"><\/span><\/div>/, "").replace(/(<div class="v9s">)인터뷰 \d+\/\d+ 완료 · /, "$1");
 };
 
+// ═════════════ V17-f · 전체 프로젝트: A안 (할 일 중심 목록) ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v17p .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.v17p .hd h1{font-size:24px;font-weight:800;letter-spacing:-.5px;margin:0}.v17p .hd p{font-size:13px;color:#6b7684;margin:3px 0 0}
+.v17p .sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.v17p .sum a{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:12px 14px;cursor:pointer;text-decoration:none;color:inherit;display:block}
+.v17p .sum a.on{border-color:#191f28;box-shadow:0 0 0 1px #191f28}
+.v17p .sum span{font-size:12px;color:#6b7684;display:flex;align-items:center;gap:6px}.v17p .sum b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.v17p .sum small{font-size:11.5px;color:#8b95a1}
+.v17p .tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.v17p .seg{display:inline-flex;background:#eceef1;border-radius:10px;padding:3px}.v17p .seg a{font-size:12.5px;padding:6px 12px;border-radius:8px;color:#6b7684;cursor:pointer;text-decoration:none}.v17p .seg a.on{background:#fff;color:#191f28;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.v17p .srch{margin-left:auto;height:36px;border:1px solid #e5e8ec;border-radius:10px;padding:0 12px;min-width:260px;background:#fff;font-size:13px}
+.v17p .sg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap}
+.v17p .sg i{display:inline-block;width:9px;height:9px;flex:none}
+.v17p .sg.ok{color:#1e46b8}.v17p .sg.ok i{border-radius:50%;background:#1e46b8}
+.v17p .sg.wn{color:#b25a0b}.v17p .sg.wn i{width:0;height:0;border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-bottom:9px solid #E0761F}
+.v17p .sg.rk{color:#b42318}.v17p .sg.rk i{background:#b42318;border-radius:1px}
+.v17p .sg.dn{color:#8b95a1}.v17p .sg.dn i{border-radius:50%;background:#c5cad3}
+.v17p .ph{display:flex}.v17p .ph span{width:18px;height:4px;background:#e5e8ec;margin-right:3px;border-radius:2px}.v17p .ph span.d{background:#1e46b8}.v17p .ph span.c{background:#a9bdf0}
+.v17p .phl{font-size:12px;color:#4e5968;margin-top:5px;white-space:nowrap}.v17p .phl b{color:#191f28}
+.v17p .dd{font-size:12.5px;font-weight:700;white-space:nowrap}.v17p .dd.r{color:#b42318}.v17p .dd.m{color:#8b95a1;font-weight:500}
+.v17p .mu{font-size:12px;color:#8b95a1}
+.v17p .grp{font-size:12.5px;font-weight:800;color:#4e5968;margin:16px 4px 8px;display:flex;gap:8px;align-items:center}.v17p .grp>span{color:#8b95a1;font-weight:600}
+.v17p .ra{background:#fff;border:1px solid #eceef1;border-radius:14px;display:grid;grid-template-columns:28px minmax(0,1.7fr) minmax(0,1fr) minmax(0,1.6fr) 84px 20px;gap:16px;align-items:center;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:box-shadow .12s,border-color .12s}
+.v17p .ra:hover{border-color:#c9d6f5;box-shadow:0 4px 14px rgba(16,24,40,.06)}
+.v17p .ra.rk{border-left:3px solid #b42318}.v17p .ra.wn{border-left:3px solid #E0761F}
+.v17p .ra .no{font-size:13px;font-weight:700;color:#a0a8b3;text-align:center}
+.v17p .ra .nm{font-size:15px;font-weight:800;letter-spacing:-.2px}.v17p .ra .sub{font-size:12.5px;color:#6b7684;margin-top:2px}
+.v17p .ra .why{font-size:12px;margin-top:4px;font-weight:600}
+.v17p .ra .nx{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#f7f8fa;border-radius:10px;padding:8px 10px;min-width:0}
+.v17p .ra .nx>div{min-width:0}.v17p .ra .nx b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v17p .ra .nx .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v17p .ra .nx button{height:30px;padding:0 12px;border-radius:8px;border:1px solid #dfe3e8;background:#fff;font-size:12.5px;font-weight:600;white-space:nowrap;cursor:pointer;flex:none}
+.v17p .ra .nx button.p{background:#1e46b8;border-color:#1e46b8;color:#fff}
+.v17p .ra .ar{color:#c5cad3;font-size:18px}
+.v17p .emp{background:#fff;border:1px dashed #dfe3e8;border-radius:14px;padding:26px;text-align:center;color:#8b95a1}
+.v17p{min-width:0;max-width:100%}.v17p .ra>*{min-width:0}
+@media(max-width:900px){.v17p .sum{grid-template-columns:repeat(2,minmax(0,1fr))}.v17p .sum small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v17p .tool .seg{flex:none}.v17p .srch{min-width:0;flex:1;margin-left:0}
+.v17p .ra{grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:13px 14px}.v17p .ra .no,.v17p .ra .ar{display:none}
+.v17p .ra .c1{grid-column:1}.v17p .ra .c4{grid-column:2;grid-row:1;text-align:right}.v17p .ra .c2{grid-column:1/-1}.v17p .ra .c3{grid-column:1/-1}}
+`; document.head.appendChild(st); })();
+
+function v17prjInfo(p) {
+  const R = v14prjRow(p); const s = R.s; const T = typeof v17Stat === "function" ? v17Stat(p) : { done: s.done };
+  const L = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined"); const done = L.filter(isDone).length; const nEx = v7uniq(L.map((g) => g.eid)).length;
+  const room = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined" && g.step === 4 && !(v16rm()[g.id] || {}).code && !(v16rm()[g.id] || {}).hold).length;
+  const site = (typeof v17SiteList === "function" ? v17SiteList() : []).filter((x) => x.pid === p.id && x.st === "wait");
+  const D = T.D; const pub = T.b && T.rs === "ok";
+  const ph = p.status !== "active" ? 5 : !L.length ? 1 : !done ? 2 : !D ? 3 : pub ? 5 : 4;
+  const phl = p.status !== "active" ? "완료" : D ? T.lab : ph === 1 ? "요청 정리" : ph === 2 ? "섭외 중" : "인터뷰 진행 중";
+  const todo = s.todo.filter((x) => !/제외 기업|충돌/.test(x.title)).sort((a, b) => a.pri - b.pri);
+  let nx;
+  if (site.length) nx = { t: `${site[0].at.split(" ")[0]} 현장 방문 승인`, s: "고객 · 전문가 모두 승인함", b: "승인", go: "/admin/site-meet", p: 1 };
+  else if (room) nx = { t: `미팅 룸 승인 ${room}건`, s: "일정이 확정된 인터뷰", b: "승인", go: "/admin/rooms", p: 1 };
+  else if (D && T.k >= 2 && !pub) nx = { t: T.nx, s: T.lab, b: "검토", go: `/admin/projects/${p.id}?tab=note`, p: 1 };
+  else if (todo[0]) nx = { t: todo[0].title, s: todo[0].due || (todo.length > 1 ? `외 ${todo.length - 1}건` : ""), b: "열기", go: todo[0].go, p: todo[0].pri === 0 };
+  else nx = { t: p.status === "active" ? "밀린 일 없음" : "프로젝트 종료", s: "", b: "열기", go: `/admin/projects/${p.id}`, p: 0 };
+  const dd = R.dd; let sig = "ok", why = "";
+  if (p.status !== "active") sig = "dn";
+  else if ((dd !== null && dd <= 21 && !pub) || (todo[0] && todo[0].pri === 0)) { sig = "rk"; why = dd !== null && dd <= 21 ? `마감 D-${dd} · 리포트 공개 전` : "지금 처리할 일 있음"; }
+  else if (site.length || room) { sig = "wn"; why = site.length ? "현장 방문 승인 대기" : `미팅 룸 승인 대기 ${room}건`; }
+  else if (p.status === "active" && nEx < 2) { sig = "wn"; why = `섭외 부족 · 전문가 ${nEx}명`; }
+  else if (R.r >= 0.8) { sig = "wn"; why = `크레딧 ${Math.round(R.r * 100)}% 사용`; }
+  return { p, R, ph, phl, nx, sig, why, dd, nEx, done };
+}
+const V17_SG = { ok: "순항", wn: "주의", rk: "손봐야 함", dn: "종료" };
+v9Projects = function (q) {
+  const tab = q.get("t") === "done" ? "done" : "act"; const f = q.get("f") || ""; const o = q.get("o") || "pri"; const sq = (q.get("s") || "").trim();
+  const act = PRJ.filter((p) => p.status === "active"), rest = PRJ.filter((p) => p.status !== "active");
+  const A = act.map(v17prjInfo); const I = (tab === "act" ? A : rest.map(v17prjInfo));
+  const num = new Map(PRJ.map((p, i) => [p.id, i + 1]));
+  let rows = I.filter((x) => !f || x.sig === f).filter((x) => !sq || (x.p.name + x.p.org + v6mgr(x.p.id) + (x.p.topic || "")).includes(sq));
+  const week = v6Events().filter((e) => v6days(e.d) >= 0 && v6days(e.d) <= 7 && (e.ty === "int" || e.ty === "adv"));
+  const lnk = (k, v) => { const u = new URLSearchParams(q); if (v) u.set(k, v); else u.delete(k); const s = u.toString(); return "#/admin/projects" + (s ? "?" + s : ""); };
+  const sg = (k, t) => `<span class="sg ${k}"><i></i>${t || V17_SG[k]}</span>`;
+  const row = (x) => { const p = x.p; const k = x.sig;
+    return `<div class="ra ${k === "rk" || k === "wn" ? k : ""}" onclick="go('/admin/projects/${p.id}')"><span class="no">${num.get(p.id)}</span>
+    <div class="c1"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.org)} · 담당 ${v6mgr(p.id)} · 전문가 ${x.nEx}명${x.done ? ` · 인터뷰 ${x.done}건 완료` : ""}</div>${x.why ? `<div class="why" style="color:${k === "rk" ? "#b42318" : "#b25a0b"}">${x.why}</div>` : ""}</div>
+    <div class="c2"><div class="ph">${[1, 2, 3, 4, 5].map((i) => `<span class="${i < x.ph ? "d" : i === x.ph ? (p.status === "active" ? "c" : "d") : ""}"></span>`).join("")}</div><div class="phl"><b>${x.ph}/5</b> ${esc(x.phl)}</div></div>
+    <div class="c3 nx" onclick="event.stopPropagation()"><div><b>${esc(x.nx.t)}</b>${x.nx.s ? `<div class="mu">${esc(x.nx.s)}</div>` : ""}</div><button class="${x.nx.p ? "p" : ""}" onclick="go('${x.nx.go}')">${x.nx.b}</button></div>
+    <div class="c4">${x.dd === null || x.dd === undefined ? `<span class="dd m">마감 미정</span>` : `<span class="dd ${x.dd <= 21 && p.status === "active" ? "r" : ""}">${String(p.due).slice(5).replace("-", "/")}</span>${p.status === "active" ? `<div class="mu">D-${x.dd}</div>` : ""}`}</div><span class="ar">›</span></div>`; };
+  const ordR = { rk: 0, wn: 1, ok: 2, dn: 3 };
+  let list;
+  if (o === "due") list = rows.slice().sort((a, b) => (a.dd ?? 999) - (b.dd ?? 999)).map(row).join("");
+  else if (o === "org") list = v7uniq(rows.map((x) => x.p.org)).sort().map((org) => `<div class="grp">${esc(org)} <span>${rows.filter((x) => x.p.org === org).length}</span></div>` + rows.filter((x) => x.p.org === org).map(row).join("")).join("");
+  else list = (tab === "act" ? ["rk", "wn", "ok"] : ["dn"]).map((k) => { const L = rows.filter((x) => x.sig === k).sort((a, b) => (a.dd ?? 999) - (b.dd ?? 999)); return L.length ? `<div class="grp">${sg(k)}<span>${L.length}</span></div>` + L.map(row).join("") : ""; }).join("");
+  const nR = A.filter((x) => x.sig === "rk").length, nW = A.filter((x) => x.sig === "wn").length;
+  return `<div class="v17p"><div class="hd"><div><h1>${tab === "act" ? "전체 프로젝트" : "끝난 프로젝트"}</h1><p>${tab === "act" ? "손봐야 할 프로젝트가 위에 와요 · 줄을 누르면 프로젝트 안으로 들어가요" : `<a href="#/admin/projects" style="color:#1e46b8">‹ 진행 중 프로젝트로</a>`}</p></div><button class="v9btn p" onclick="v14newPrj()">+ 새 프로젝트</button></div>
+  ${tab === "act" ? `<div class="sum"><a class="${!f ? "on" : ""}" href="${lnk("f", "")}"><span>진행 중</span><b>${act.length}</b><small onclick="event.preventDefault();event.stopPropagation();go('/admin/projects?t=done')" style="cursor:pointer">끝난 프로젝트 ${rest.length} ›</small></a>
+  <a class="${f === "rk" ? "on" : ""}" href="${lnk("f", f === "rk" ? "" : "rk")}"><span>${sg("rk", "지금 손봐야 함")}</span><b style="color:#b42318">${nR}</b><small>마감 3주 이내 · 지금 처리할 일</small></a>
+  <a class="${f === "wn" ? "on" : ""}" href="${lnk("f", f === "wn" ? "" : "wn")}"><span>${sg("wn", "주의")}</span><b style="color:#b25a0b">${nW}</b><small>승인 대기 · 섭외 부족 · 크레딧</small></a>
+  <a href="#/admin/calendar"><span>이번 주 미팅</span><b>${week.length}건</b><small>인터뷰 ${week.filter((e) => e.ty === "int").length} · 현장 ${week.filter((e) => e.ty === "adv").length}</small></a></div>` : ""}
+  <div class="tool"><div class="seg">${[["pri", "손볼 순서"], ["due", "마감 순서"], ["org", "고객사별"]].map(([k, l]) => `<a class="${o === k ? "on" : ""}" href="${lnk("o", k === "pri" ? "" : k)}">${l}</a>`).join("")}</div>
+  <input class="srch" placeholder="🔍 프로젝트 · 고객사 · 담당자 검색" value="${esc(sq)}" onchange="go('${lnk("s", "").slice(1)}'+(this.value?('${lnk("s", "").includes("?") ? "&" : "?"}s='+encodeURIComponent(this.value)):''))"></div>
+  ${list || `<div class="emp">조건에 맞는 프로젝트가 없어요</div>`}</div>`;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
