@@ -7733,6 +7733,60 @@ if (/[?&]mw=1/.test(location.search)) { const st = document.createElement("style
 .v14trb::before{font-size:9.5px!important;line-height:1;color:#fff}
 `; document.head.appendChild(st); })();
 
+// ═════════════ V15 · 관리자 상단 하부 메뉴 줄 삭제 (왼쪽 메뉴로 이동) + 서비스 · 과금 정책 가독성 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.adm .v9sub{display:none!important}
+.side .v15more{margin:0 0 4px 14px;border-left:1px solid #eceef1;padding-left:6px}
+.side .v15more a{display:block;font-size:12.5px!important;color:#8b95a1!important;padding:4px 10px!important;background:transparent!important;font-weight:500!important}
+.side .v15more a.on{color:#1e46b8!important;font-weight:700!important}
+.v15cfg .v15h{display:flex;align-items:baseline;gap:10px;margin:22px 0 10px;font-size:16px;font-weight:800;color:#191f28}
+.v15cfg .v15h:first-child{margin-top:4px}
+.v15cfg .v15h i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;background:#1e46b8;color:#fff;font-size:12px;flex:none;align-self:center}
+.v15cfg .v15h small{font-size:12.5px;font-weight:500;color:#8b95a1}
+.v15cfg .v15pol{padding:0!important;overflow:auto;border-radius:14px}
+.v15cfg .v15pol table{width:100%;border-collapse:collapse;table-layout:fixed;min-width:900px}
+.v15cfg .v15pol th{background:#f7f8fa;font-size:13px;font-weight:800;color:#191f28;padding:12px 14px;text-align:left;border-bottom:1px solid #e5e8ec}
+.v15cfg .v15pol th:first-child{width:118px;color:#8b95a1;font-weight:600}
+.v15cfg .v15pol td{font-size:13.5px!important;font-weight:400!important;line-height:1.6;color:#333d4b;padding:12px 14px;vertical-align:top;border-bottom:1px solid #f2f4f6;min-width:0!important}
+.v15cfg .v15pol td:first-child{font-weight:700!important;color:#191f28;background:#fbfbfc;white-space:nowrap}
+.v15cfg .v15pol tr:last-child td{border-bottom:0}
+.v15cfg .v15pol tr:hover td{background:#f7f9ff}
+.v15cfg .v15pol .new{display:inline-block;font-size:10.5px;font-weight:700;color:#1e46b8;background:#eef3ff;border-radius:5px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.v15cfg .card{border-radius:14px}
+.v15cfg .card .h2{font-size:15px}
+.v15cfg label.f,.v15cfg .card.tight.f{font-size:12.5px;color:#6b7684}
+.v15cfg .v15note{font-size:12.5px;color:#8b95a1;margin:-2px 0 4px}
+`; document.head.appendChild(st); })();
+
+// 왼쪽 메뉴: 하부 메뉴 아래 '더 보기' 항목을 바로 보여 줌
+const _v15shA = shellAdmin;
+shellAdmin = function (path, body) {
+  let h = _v15shA(path, body); const full = location.hash.slice(1);
+  if (path === "/admin/settle-config") h = h.replace(/(<div class="h1"[^>]*>)정산[\s\u00a0]*설정(<\/div>)/, "$1서비스 · 과금 정책$2");
+  V10_NAV.forEach((g) => g.subs.forEach(([sh, sl, more]) => { if (!more || !more.length) return;
+    const re = new RegExp(`(<a href="#${sh.replace(/[?.]/g, "\\$&")}" class="[^"]*">${sl.replace(/[()]/g, "\\$&")}</a>)`);
+    h = h.replace(re, `$1<div class="v15more">${more.map(([mh, ml]) => `<a href="#${mh}" class="${full === mh || full.split("?")[0] === mh ? "on" : ""}">${ml}</a>`).join("")}</div>`); }));
+  return h;
+};
+
+// 서비스 · 과금 정책 (과금 기준 · 단가 탭) 정리
+const _v15Cfg = aSettleCfg;
+aSettleCfg = function (q) {
+  let h = _v15Cfg(q); const tab = q.get("tab") || "rate";
+  h = h.replace(/<div class="h1">정산[\s\u00a0\u200b]*설정<\/div>/, '<div class="h1">서비스 · 과금 정책</div>').replace(/>정산 설정</, ">서비스 · 과금 정책<").replace("과금 기준 · 정산 주기 · 세금 · 승인 권한을 한 곳에서 정합니다. 바꾼 내용은 감사 기록에 남습니다.", "서비스별 과금 기준 · 단가 · 규칙을 정해요. 바꾼 내용은 새 거래부터 적용되고 감사 기록에 남아요.");
+  const te = h.indexOf("</div>", h.indexOf('<div class="tabs"')) + 6; if (te < 6) return h;
+  let b = h.slice(te);
+  if (tab === "rate") {
+    const H = (n, t, s) => `<div class="v15h"><i>${n}</i>${t}<small>${s}</small></div>`;
+    b = b.replace('<div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><div class="h2" style="padding:12px 14px 4px">서비스별 과금 기준</div>', H(1, "서비스별 과금 기준", "서비스마다 고객에게 받는 방식과 전문가에게 주는 방식") + '<div class="card v15pol" style="margin-bottom:12px">')
+      .replace("<th>Monthly X-Insight</th>", '<th>Monthly X-Insight<span class="new">신규</span></th>')
+      .replace('<div class="grid g4" style="margin-bottom:12px">', H(2, "기본 과금 규칙", "모든 서비스에 공통으로 적용") + '<div class="grid g4" style="margin-bottom:8px">')
+      .replace("단가 변경은 새 거래부터 적용하고, 과거 정산은 당시 적용 단가 · 환율을 보존합니다. 아래는 기존 고객 과금 정책입니다.", "단가를 바꾸면 새 거래부터 적용되고, 지난 정산은 당시 단가 · 환율을 그대로 보존해요.")
+      .replace('<div style="margin-top:12px">', H(3, "단가 · 서비스 설정", "크레딧 환산 · Quick Ask · 전문가 단가 · 계산 규칙") + '<div style="margin-top:4px">');
+  }
+  return h.slice(0, te) + `<div class="v15cfg">${b}</div>`;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
