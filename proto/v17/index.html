@@ -8394,6 +8394,275 @@ v13Cal = function () {
   return `<div class="v17cal">${h}</div>`;
 };
 
+// ═════════════ V17-c · 전문가 경력 연수 · 정산 관리 메뉴 단순화 · 캘린더 새 디자인 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+/* 1) 경력 연수 */
+.v17yr{display:inline-block;font-size:11.5px;font-weight:700;color:#1e46b8;background:#eef3ff;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.v17yl{font-size:11.5px;color:#8b95a1;margin-top:2px}
+.v17car{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:9px 0;border-top:1px solid #f2f4f6}
+.v17car:first-of-type{border-top:0}
+.v17car .y{font-size:12px;font-weight:700;color:#191f28;text-align:right;white-space:nowrap}
+.v17car .p{font-size:11.5px;color:#8b95a1;grid-column:1/-1}
+.v17bar{position:relative;height:6px;background:#f2f4f6;border-radius:3px;grid-column:1/-1;margin-top:4px}.v17bar i{position:absolute;top:0;bottom:0;border-radius:3px;background:#a9bdf0}
+/* 3) 캘린더 (월) */
+.v17cal .cx-top{flex-direction:row!important;align-items:flex-end!important}
+.v17cal .cx-bar{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:8px 10px;margin-bottom:10px}
+.v17mw{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+.v17mg{background:#fff;border:1px solid #eceef1;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.v17mg .wd{font-size:12px;font-weight:700;color:#4e5968;padding:12px 10px;border-bottom:1px solid #eceef1;text-align:left}
+.v17mg .wd.sun{color:#e5484d}
+.v17d{min-height:122px;padding:8px 6px 6px;border-right:1px solid #f2f4f6;border-bottom:1px solid #f2f4f6;cursor:pointer;display:flex;flex-direction:column;gap:3px;min-width:0;transition:background .12s}
+.v17d:nth-child(7n){border-right:0}
+.v17d.we{background:#fbfbfc}.v17d:hover{background:#f7f9ff}
+.v17d .n{font-size:13px;font-weight:600;color:#333d4b;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;margin:0 0 2px 2px}
+.v17d.sun .n{color:#e5484d}
+.v17d.out .n{color:#d1d6db}.v17d.out .e{opacity:.45}
+.v17d.today .n{background:#1e46b8;color:#fff;font-weight:800}
+.v17d.sel{background:#f3f6ff;box-shadow:inset 0 0 0 2px #1e46b8}
+.v17d .e{display:block;font-size:11.5px;line-height:1.3;padding:3px 6px;border-radius:6px;background:color-mix(in srgb,var(--c) 12%,#fff);border-left:3px solid var(--c);color:#191f28;overflow:hidden;text-decoration:none;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:keep-all}
+.v17d .e b{font-weight:700;margin-right:3px}
+.v17d .e.dn{background:#f5f6f8;border-left-color:#c5cad3;color:#8b95a1}
+.v17d .m{font-size:11px;color:#6b7684;font-weight:600;padding-left:6px}
+.v17sd{background:#fff;border:1px solid #eceef1;border-radius:18px;padding:18px;position:sticky;top:10px}
+.v17sd .dt{display:flex;align-items:baseline;gap:8px}.v17sd .dt b{font-size:34px;font-weight:800;letter-spacing:-1px;line-height:1}.v17sd .dt span{font-size:14px;color:#4e5968;font-weight:600}
+.v17sd .sm{font-size:12px;color:#8b95a1;margin:4px 0 12px}
+.v17sd a.i{display:grid;grid-template-columns:44px 4px minmax(0,1fr);gap:10px;padding:10px 0;border-top:1px solid #f2f4f6;color:inherit;text-decoration:none}
+.v17sd a.i:hover .t{color:#1e46b8}
+.v17sd .tm{font-size:13px;font-weight:800}.v17sd .br{border-radius:2px;background:var(--c)}
+.v17sd .t{font-size:13.5px;font-weight:700;line-height:1.4}.v17sd .s{font-size:12px;color:#8b95a1;margin-top:2px}
+.v17sd .no{padding:26px 0;text-align:center;color:#8b95a1;font-size:13px;border-top:1px solid #f2f4f6}
+@media(max-width:1000px){.v17mw{grid-template-columns:1fr}.v17sd{position:static}}
+@media(max-width:700px){.v17d{min-height:54px;padding:4px 2px}.v17d .e,.v17d .m{display:none}.v17d .dots{display:flex!important}.v17d .n{font-size:12px;width:24px;height:24px;margin:0 auto}.v17mg .wd{text-align:center;padding:8px 0;font-size:11px}}
+.v17d .dots{display:none;gap:3px;justify-content:center}.v17d .dots i{width:5px;height:5px;border-radius:50%}
+`; document.head.appendChild(st); })();
+
+// ── 1) 전문가 경력 연수 ──
+function v17yrs(e) {
+  const C = (DB.C[e.id] || []).map((r) => { const m = String(r[4]).match(/(\d{4})\.(\d{2})\s*–\s*(?:(\d{4})\.(\d{2})|현재)/); if (!m) return null; const a = +m[1] + (+m[2] - 1) / 12, b = m[3] ? +m[3] + (+m[4] - 1) / 12 : 2026 + 11 / 12; return { r, a, b, y: Math.max(1, Math.round(b - a)), sy: +m[1], ey: m[3] ? +m[3] : null }; }).filter(Boolean);
+  if (!C.length) return null; const a = Math.min(...C.map((x) => x.a)), b = Math.max(...C.map((x) => x.b));
+  return { C, tot: Math.max(1, Math.round(b - a)), sy: Math.min(...C.map((x) => x.sy)), ey: C.some((x) => !x.ey) ? "현재" : Math.max(...C.map((x) => x.ey)), a, b };
+}
+const _v17Pool = v12Pool;
+v12Pool = function () {
+  let h = _v17Pool.apply(this, arguments); let pos = 0;
+  allEx().forEach((e) => { const Y = v17yrs(e); if (!Y) return; const k = h.indexOf(`<b class="small">${esc(e.name)}</b>`, 0); if (k < 0) return;
+    const td = `<td class="small">${esc(e.head.slice(0, 30))}</td>`; const j = h.indexOf(td, k); if (j < 0 || j - k > 1500) return;
+    h = h.slice(0, j) + `<td class="small">${esc(e.head.slice(0, 30))}<div class="v17yl"><b style="color:#1e46b8">경력 ${Y.tot}년</b> · ${Y.sy}–${Y.ey}</div></td>` + h.slice(j + td.length); });
+  return h;
+};
+const _v17Rec = v12ExRec;
+v12ExRec = function (id) {
+  let h = _v17Rec(id); const e = exOf(Number(id)); const Y = e && v17yrs(e); if (!Y) return h;
+  h = h.replace(`<div class="v9s">${esc(e.head)}</div>`, `<div class="v9s">${esc(e.head)}<span class="v17yr">경력 ${Y.tot}년 · ${Y.sy}–${Y.ey}</span></div>`);
+  const span = Y.b - Y.a || 1;
+  const car = Y.C.slice().sort((x, y) => y.a - x.a).map((x) => { const [co, dep, pos, job, per] = x.r; return `<div class="v17car"><div><b class="small">${co}</b> <span class="small">· ${dep} ${pos}</span></div><span class="y">${x.y}년</span><div class="p">${job} · ${per}</div><div class="v17bar"><i style="left:${((x.a - Y.a) / span) * 100}%;width:${Math.max(4, ((x.b - x.a) / span) * 100)}%"></i></div></div>`; }).join("");
+  const orig = '<div class="v9c"><b class="small">경력</b>' + (DB.C[e.id] || []).map(([co, dep, pos, job, per]) => `<div class="small" style="margin-top:6px"><b>${co}</b> · ${dep} ${pos}<div class="xs muted">${job} · ${per}</div></div>`).join("") + "</div>";
+  return h.includes(orig) ? h.replace(orig, `<div class="v9c"><div class="v9row v9sp"><b class="small">경력</b><span class="xs muted">총 <b style="color:#1e46b8">${Y.tot}년</b> · ${Y.sy}–${Y.ey}</span></div>${car}</div>`) : h;
+};
+
+// ── 2) 정산 관리 메뉴: 3개 + 화면 위 탭 ──
+const V17_STG = [
+  ["/admin/settle", "이번 달 정산", [["/admin/settle", "이번 달"], ["/admin/close", "월 마감"], ["/admin/settle-issues", "실패 · 예외"]]],
+  ["/admin/ar", "고객사 청구 · 수납", [["/admin/ar", "청구 · 수납"], ["/admin/adjust", "조정 · 환불"]]],
+  ["/admin/ap", "전문가 지급", []],
+];
+(() => { const g = V10_NAV.find((x) => x.k === "st"); if (!g) return; g.subs = V17_STG.map(([h, l]) => [h, l, []]);
+  V17_STG.forEach(([h, , T]) => T.forEach(([t]) => { if (t !== h) V10_EXTRA[t] = ["st", h]; })); })();
+const _v17shS = shellAdmin;
+shellAdmin = function (path, body) {
+  const g = V17_STG.find(([, , T]) => T.some(([t]) => t === path));
+  if (g && g[2].length && typeof body === "string" && !/[?&]tab=/.test(location.hash)) body = `<div class="v15tb">${g[2].map(([t, l]) => `<a href="#${t}" class="${t === path ? "on" : ""}">${l}</a>`).join("")}</div>` + body;
+  return _v17shS(path, body);
+};
+
+// ── 3) 캘린더: 월 달력을 기본으로, 새 디자인 ──
+function v17Side(key) {
+  const d = new Date(key.replace(/-/g, "/")); const es = cxEvents().filter((e) => v6ymd(e.d) === key).sort((a, b) => String(a.t || "00").localeCompare(String(b.t || "00")));
+  return `<div class="v17sd"><div class="dt"><b>${d.getDate()}</b><span>${d.getMonth() + 1}월 · ${V6_WD[d.getDay()]}요일${key === v6ymd(V6_TD) ? ` <span class="v9pill b" style="font-size:11px">오늘</span>` : ""}</span></div><div class="sm">일정 ${es.length}건 · 누르면 해당 건으로 가요</div>
+  ${es.map((e) => `<a class="i" href="#${e.go}" style="--c:${cxCol(e.ty)}"><span class="tm">${e.t || "종일"}</span><span class="br"></span><div style="min-width:0"><div class="t">${esc(e.title)}</div><div class="s">${V6_ET[e.ty][0]}${e.who ? " · " + esc(e.who) : ""} · ${e.st === "done" ? "완료" : e.st === "sched" ? "확정" : "예정"}</div></div></a>`).join("") || `<div class="no">일정이 없어요</div>`}</div>`;
+}
+cxMonth = function (c) {
+  const first = new Date(c.y, c.m, 1); const st = new Date(first); st.setDate(1 - first.getDay()); const weeks = Math.ceil((first.getDay() + new Date(c.y, c.m + 1, 0).getDate()) / 7);
+  const ev = cxEvents(); const sel = cxS().sel || v6ymd(V6_TD); const td = v6ymd(V6_TD);
+  let h = `<div class="v17mg">${V6_WD.map((w, i) => `<div class="wd ${i === 0 ? "sun" : ""}">${w}</div>`).join("")}`;
+  for (let k = 0; k < weeks * 7; k++) { const d = new Date(st); d.setDate(st.getDate() + k); const key = v6ymd(d); const es = ev.filter((e) => v6ymd(e.d) === key).sort((a, b) => String(a.t || "00").localeCompare(String(b.t || "00")));
+    h += `<div class="v17d ${d.getMonth() !== c.m ? "out" : ""} ${d.getDay() % 6 === 0 ? "we" : ""} ${d.getDay() === 0 ? "sun" : ""} ${key === td ? "today" : ""} ${key === sel ? "sel" : ""}" onclick="cxS().sel='${key}';save();render()"><span class="n">${d.getDate()}</span>
+    ${es.slice(0, 3).map((e) => `<a class="e ${e.st === "done" ? "dn" : ""}" style="--c:${cxCol(e.ty)}" href="#${e.go}" onclick="event.stopPropagation()" title="${esc(e.title)}${e.who ? " · " + esc(e.who) : ""}">${e.t ? `<b>${e.t}</b>` : ""}${esc(e.title.replace(/^IC · /, "IC "))}</a>`).join("")}${es.length > 3 ? `<span class="m">+${es.length - 3}건</span>` : ""}<div class="dots">${v7uniq(es.map((e) => e.ty)).slice(0, 4).map((t) => `<i style="background:${cxCol(t)}"></i>`).join("")}</div></div>`; }
+  return `<div class="v17mw">${h}</div>${v17Side(sel)}</div>`;
+};
+const _v17CalC = v13Cal;
+v13Cal = function () { const c = v6s().cal; if (!S.v17calm) { S.v17calm = 1; S.v15calv = 1; c.v = "month"; } return _v17CalC.apply(this, arguments); };
+
+// ═════════════ V17-d · 전문가 Pool 이름 · 활동 등급 → 서비스·과금 정책 · 프로젝트마다 다른 진행 상황 · 노트 묶어 리포트 만들기 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v17mt{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:-2px 0 12px;font-size:12.5px}
+.v17mt>b{font-size:12.5px;margin-right:2px}
+.v17mt a{display:inline-flex;gap:6px;align-items:center;background:#fff;border:1px solid #eceef1;border-radius:9px;padding:5px 10px;color:#191f28;text-decoration:none}
+.v17mt a i{width:7px;height:7px;border-radius:50%;flex:none}.v17mt a span{color:#8b95a1}
+.v17bd .stp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:12px 0}
+.v17bd .stp div{background:#f7f8fa;border-radius:10px;padding:8px 10px;font-size:12px;color:#8b95a1}.v17bd .stp div b{display:block;font-size:13px;color:#191f28}
+.v17bd .stp div.on{background:#eef3ff;color:#1e46b8}.v17bd .stp div.on b{color:#1e46b8}
+.v17bd label{display:grid;grid-template-columns:20px 40px minmax(0,1fr) auto;gap:10px;align-items:center;padding:10px 4px;border-top:1px solid #f2f4f6;cursor:pointer}
+.v17bd label.x{cursor:default;opacity:.55}
+.v17bd label input{width:16px;height:16px;accent-color:#1e46b8}
+.v17bd label .av{width:36px;height:36px;border-radius:50%;background:#eef3ff;color:#1e46b8;font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center}
+.v17bd label b{font-size:13.5px}.v17bd label .s{font-size:12px;color:#8b95a1}
+.v17bd .go{margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.v17bd .go button{height:38px;padding:0 18px;border-radius:10px;border:0;background:#1e46b8;color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.v17bd .go button:disabled{background:#c5cad3;cursor:default}
+.v17ai{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap;background:#f3eefb;color:#5b3a99;border-radius:10px;padding:9px 12px;font-size:12.5px;margin-bottom:12px}
+.v17ai a{color:#5b3a99;font-weight:700;cursor:pointer;text-decoration:underline}
+.v17proc{background:#fff;border:1px dashed #c9d6f5;border-radius:14px;padding:22px;text-align:center;color:#4e5968;font-size:13.5px}
+.v17proc .bar{height:6px;border-radius:3px;background:#eef1f6;max-width:260px;margin:10px auto 0;overflow:hidden}.v17proc .bar i{display:block;height:100%;background:#1e46b8;border-radius:3px}
+.v17how{display:flex;gap:4px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid #eceef1;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:12.5px;color:#4e5968}
+.v17how span{background:#f5f6f8;border-radius:8px;padding:3px 9px}.v17how span.k{background:#eef3ff;color:#1e46b8;font-weight:700}.v17how i{font-style:normal;color:#c5cad3}
+.v17stg{display:inline-block;font-size:11.5px;font-weight:700;border-radius:6px;padding:3px 8px;white-space:nowrap}
+.v17stg.s1{background:#f2f4f6;color:#4e5968}.v17stg.s2{background:#f3eefb;color:#7a4cc2}.v17stg.s3{background:#fff4e5;color:#b25a0b}.v17stg.s4{background:#eef3ff;color:#1e46b8}.v17stg.s5{background:#e8f5ee;color:#1c7a43}
+`; document.head.appendChild(st); })();
+
+// ── 1) 전문가 찾기 → 전문가 Pool ──
+// ── 2) 평가 · 등급(활동 등급) → 시스템 설정 › 서비스 · 과금 정책 탭 ──
+(() => { const a = V15_EXG.find((x) => x[0] === "/admin/experts"); if (a) a[1] = "전문가 Pool";
+  const r = V15_EXG.findIndex((x) => x[0] === "/admin/tiers"); if (r >= 0) { V15_EXG[r][0] = "/admin/career"; V15_EXG[r][2] = V15_EXG[r][2].filter(([t]) => t !== "/admin/tiers"); }
+  delete V10_EXTRA["/admin/career"]; delete V10_EXTRA["/admin/tiers"]; V10_EXTRA["/admin/insight-req"] = ["ex", "/admin/career"]; V10_EXTRA["/admin/tiers"] = ["set", "/admin/settle-config"];
+  const g = V10_NAV.find((x) => x.k === "ex"); if (g) g.subs = V15_EXG.map(([h, l]) => [h, l, []]); })();
+function v17tierBody() { const q = new URLSearchParams(); const seg = ["", "admin", "tiers"];
+  let b = ""; try { b = v10Route("/admin/tiers", seg, q) || v9Route("/admin/tiers", seg, q) || v8Route("/admin/tiers", seg, q) || v7Route("/admin/tiers", seg, q) || v6Route("/admin/tiers", seg, q) || v5Route("/admin/tiers", seg, q) || aTiers(); } catch (e) { b = aTiers(); }
+  return `<div style="margin-top:6px">${b}</div>`; }
+const _v17Cfg = aSettleCfg;
+aSettleCfg = function (q) {
+  const tab = q.get("tab") || "rate"; let h = _v17Cfg(q);
+  h = h.replace(/(<button class="[^"]*" onclick="go\('\/admin\/settle-config\?tab=site'\)">현장 자문<\/button>)/, `$1<button class="${tab === "tier" ? "on" : ""}" onclick="go('/admin/settle-config?tab=tier')">전문가 등급</button>`);
+  return tab === "tier" ? h + v17tierBody() : h;
+};
+const _v17shT = shellAdmin;
+shellAdmin = function (path, body) { if (path === "/admin/tiers" && typeof body === "string") body = `<div class="v15tb"><a href="#/admin/settle-config">서비스 · 과금 정책</a><a class="on">전문가 등급</a></div>` + body; return _v17shT(path, body); };
+
+// ── 3 · 4) 프로젝트마다 다른 진행 상황 + 노트 골라 AI가 리포트로 묶기 ──
+Object.assign(V16_NR[1], { meet: [["12/09 14:00", "인터뷰", "전문가 E", "룸 승인 대기", "/admin/rooms"], ["12/11 10:00", "인터뷰", "전문가 F", "질문지 공유 전", "/admin/rooms"], ["12/14 15:00", "인터뷰", "전문가 H", "일정 확정", "/admin/rooms"]] });
+V16_NR[1].notes.forEach((n) => (n.def = "ok")); V16_NR[1].rep.made = ["N1", "N2"];
+V16_NR[2] = {
+  meet: [["12/09 16:00", "현장 방문", "전문가 B", "현장 미팅 승인 대기", "/admin/site-meet"], ["12/16 10:00", "현장 방문", "전문가 H", "고객 승인 대기", "/admin/site-meet"]],
+  notes: [
+    { id: "N1", alias: "전문가 A", pv: "현지 유통 관점", who: "동남아 의료기기 유통사 지사장 (전)", at: "11/20 · 55분", yrs: "경력 21년", def: "ok",
+      nums: [["우선 진출국", "베트남 · 태국", "인허가 기간 기준"], ["인허가 소요", "8~14개월", "클래스 II 기준"], ["유통 마진", "25~35%", "총판 기준"]],
+      qa: [["어느 나라부터 들어가야 하나?", "베트남 · 태국이 먼저다. 인허가가 **8~14개월**로 상대적으로 짧고 민간 병원 수요가 빠르게 는다.", 1], ["현지 유통 구조는?", "총판 1곳 + 지역 딜러 구조가 일반적이고 총판 마진이 **25~35%**다.", 2], ["가장 큰 장애물은?", "공공 입찰 비중이 높아 현지 레퍼런스 없이는 들어가기 어렵다.", 3]],
+      imp: ["진출 1순위를 베트남 · 태국으로 두고 인허가 일정을 사업 계획에 반영한다.", "총판 마진(**25~35%**)을 수익성 모델에 넣는다."] },
+    { id: "N2", alias: "전문가 C", pv: "병원 구매 관점", who: "태국 사립병원 구매 책임자 (현)", at: "11/26 · 48분", yrs: "경력 15년", def: "ok",
+      nums: [["한국산 선호도", "중상", "일본 · 독일 다음"], ["가격 허용 폭", "일본 대비 -15%", "동급 사양"], ["구매 결정", "3~6개월", "시연 포함"]],
+      qa: [["한국산 의료기기 인식은?", "품질은 일본 · 독일 다음으로 본다. 가격이 일본 대비 **15%** 낮으면 충분히 검토한다.", 2], ["구매 결정은 어떻게 하나?", "시연과 의사 평가를 거쳐 **3~6개월** 걸린다. 사후 서비스 체계를 가장 많이 본다.", 3], ["어떤 제품군이 유망한가?", "영상 진단 보조 · 소모품이 반복 구매가 많아 유망하다.", 1]],
+      imp: ["현지 A/S 체계 구축 비용을 진출 계획에 포함한다.", "가격 포지셔닝을 일본 대비 -15%로 잡는다."] },
+    { id: "N3", alias: "전문가 D", pv: "인허가 관점", who: "인허가 컨설팅사 이사 (현)", at: "12/01 · 52분", yrs: "경력 17년", def: "ok",
+      nums: [["태국 인허가", "9~12개월", "클래스 II"], ["베트남 인허가", "8~10개월", "클래스 B"], ["비용", "건당 3~5천만 원", "대행 포함"]],
+      qa: [["나라별 인허가 기간은?", "태국 **9~12개월**, 베트남 **8~10개월**이다. 한국 인증 자료를 그대로 쓸 수 있어 빠른 편이다.", 1], ["비용은?", "대행 포함 건당 **3~5천만 원**이다.", 1], ["주의할 점은?", "제품 등록 명의를 현지 총판에 두면 나중에 바꾸기 어렵다.", 3]],
+      imp: ["제품 등록 명의는 자사 현지 법인으로 두도록 실사 질문에 넣는다."] },
+    { id: "N4", alias: "전문가 F", pv: "경쟁사 관점", who: "국내 의료기기사 해외영업 부장 (전)", at: "12/03 · 50분", yrs: "경력 19년", def: "ok",
+      nums: [["국내 경쟁사 진출", "4곳", "베트남 기준"], ["초기 매출", "연 20~40억", "진출 3년 차"], ["손익분기", "3~4년", "법인 설립 시"]],
+      qa: [["국내 경쟁사는 얼마나 들어가 있나?", "베트남에 **4곳**이 이미 진출했다. 대부분 총판 방식이다.", 2], ["진출 후 매출은?", "3년 차에 연 **20~40억** 수준이고, 법인을 세우면 손익분기에 **3~4년**이 걸린다.", 3], ["성공 요인은?", "현지 KOL 의사와의 관계가 가장 중요하다.", 2]],
+      imp: ["손익분기 **3~4년** 가정을 투자 회수 계획과 비교한다."] },
+  ],
+  rep: { title: "의료기기 동남아 진출 우선 국가와 유통 파트너", sum: "진출 1순위는 **베트남 · 태국**이에요. 인허가가 **8~12개월**로 짧고 민간 병원 수요가 늘고 있어요. 유통은 총판 + 지역 딜러 구조로, 총판 마진 **25~35%**와 현지 A/S 체계 비용을 수익성에 반영해야 해요.",
+    finds: [["베트남 · 태국이 1순위다", "인허가 **8~12개월**, 한국 인증 자료를 그대로 쓸 수 있어 진입이 빨라요.", [["N1", "Q1"], ["N3", "Q1 · Q2"]]], ["가격은 일본 대비 -15%가 기준이다", "품질 인식은 일본 · 독일 다음이고, 구매 결정에 **3~6개월**이 걸려요.", [["N2", "Q1 · Q2"]]], ["총판 · KOL 관계가 성패를 가른다", "총판 마진 **25~35%**, 경쟁사 **4곳** 진출. 현지 KOL 관계와 A/S 체계가 핵심이에요.", [["N1", "Q2 · Q3"], ["N4", "Q1 · Q3"]]]],
+    next: ["12/09 현장 방문 (생산 라인 · 품질 체계 확인)", "베트남 총판 후보 3곳 비교표 작성"] } };
+V16_NR[3] = {
+  meet: [["12/11 10:00", "인터뷰", "전문가 F", "일정 확정", "/admin/rooms"], ["12/15 14:00", "인터뷰", "전문가 J", "룸 승인 대기", "/admin/rooms"]],
+  notes: [
+    { id: "N1", alias: "전문가 A", pv: "팹 구매 관점", who: "메모리 팹 소재 구매 팀장 (전)", at: "11/18 · 60분", yrs: "경력 18년", def: "ok", nums: [["팹 가동률", "85%→92%", "2026 하반기"], ["국산 소재 비중", "45%", "식각 · 세정"], ["공급사 교체", "12~18개월", "인증 기간"]], qa: [["가동률 전망은?", "하반기 **92%**까지 회복한다.", 1], ["국산화 수준은?", "식각 · 세정 소재 국산 비중이 **45%**다.", 2], ["교체 조건은?", "인증에 **12~18개월**, 가격보다 품질 안정성이 우선이다.", 2]], imp: ["가동률 회복 가정을 수요 모델에 반영한다."] },
+    { id: "N2", alias: "전문가 B", pv: "소재사 영업 관점", who: "반도체 소재사 영업 상무 (전)", at: "11/22 · 55분", yrs: "경력 24년", def: "ok", nums: [["소재 수요 증가", "연 8~10%", "2027까지"], ["상위 3사 점유", "60%", "국내 시장"]], qa: [["수요 전망은?", "2027년까지 연 **8~10%** 성장한다.", 1], ["경쟁 구도는?", "상위 3사가 **60%**를 가져간다.", 3]], imp: ["성장률 **8~10%** 가정을 확인한다."] },
+    { id: "N3", alias: "전문가 C", pv: "기술 관점", who: "소재 연구소 수석 (현)", at: "11/29 · 50분", yrs: "경력 16년", def: "ok", nums: [["차세대 소재", "2028 양산", "하이-k"]], qa: [["차세대 소재 일정은?", "하이-k 소재는 **2028년** 양산이 목표다.", 3]], imp: ["2028년 이후 매출 비중을 따로 본다."] },
+  ],
+  rep: { made: ["N1", "N2", "N3"], def: "ok", title: "반도체 소재 수요 전망과 공급사 교체 조건 (1차)", sum: "팹 가동률은 하반기 **92%**까지 회복되고, 소재 수요는 2027년까지 연 **8~10%** 늘어날 전망이에요. 공급사 교체에는 **12~18개월**이 걸려 기존 공급사가 유리해요.",
+    finds: [["수요는 연 8~10% 성장한다", "가동률 회복과 함께 소재 수요가 늘어요.", [["N1", "Q1"], ["N2", "Q1"]]], ["공급사 교체 장벽이 높다", "인증 **12~18개월**, 품질 안정성이 우선이에요.", [["N1", "Q2 · Q3"]]], ["상위 3사 과점이 이어진다", "상위 3사 **60%**, 차세대 소재는 **2028년** 양산 목표예요.", [["N2", "Q2"], ["N3", "Q1"]]]],
+    next: ["2차 인터뷰 2건 후 업데이트 리포트 (12/18 예정)"] } };
+V16_NR[4] = {
+  meet: [["12/07 14:00", "인터뷰", "전문가 F", "일정 확정", "/admin/rooms"], ["12/10 11:00", "인터뷰", "전문가 G", "룸 승인 대기", "/admin/rooms"], ["12/12 16:00", "인터뷰", "전문가 K", "전문가 NDA 대기", "/admin/rooms"]],
+  notes: [
+    { id: "N1", alias: "전문가 A", pv: "편의점 MD 관점", who: "편의점 PB 상품기획 본부장 (전)", at: "12/01 · 57분", yrs: "경력 20년", nums: [["프리미엄 비중", "18%→27%", "2024→2026"], ["PB 성장률", "연 15%", "펫푸드"]], qa: [["프리미엄 펫푸드 수요는?", "매출 비중이 **18%**에서 **27%**로 늘었다.", 1], ["PB 전략은?", "펫푸드 PB가 연 **15%** 성장한다. 협력 제조사 2~3곳에 집중한다.", 2]], imp: ["PB 확대가 브랜드 업체 마진에 주는 영향을 본다."] },
+    { id: "N2", alias: "전문가 C", pv: "제조 관점", proc: 65, who: "펫푸드 OEM 공장장 (전)", at: "12/03 · 49분" },
+  ] };
+V16_NR[6] = { meet: [], notes: [{ id: "N1", alias: "전문가 A", pv: "물류 운영 관점", proc: 30, who: "3PL 물류센터장 (전)", at: "12/04 · 45분" }] };
+
+const v17bund = (pid) => { const s = v16s(); s.bund = s.bund || {}; const D = V16_NR[pid]; return s.bund[pid] !== undefined ? s.bund[pid] : (D && D.rep && D.rep.made) || null; };
+const v17nst = (pid, n) => (n.proc ? "proc" : v16s().st[`${pid}:${n.id}`] ?? n.def ?? "dr");
+const v17rst = (pid) => { const D = V16_NR[pid]; return v16s().st[`${pid}:rep`] ?? (D && D.rep && D.rep.def) ?? "dr"; };
+function v17Stat(p) {
+  const D = V16_NR[p.id]; const L = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined"); const done = L.filter(isDone).length;
+  if (!D) return { D, done, all: L.length, k: 1, lab: "인터뷰 진행 중", nx: "인터뷰 완료 후 AI 노트" };
+  const N = D.notes, proc = N.filter((n) => n.proc).length, ok = N.filter((n) => v17nst(p.id, n) === "ok").length, dr = N.length - ok - proc; const b = v17bund(p.id); const rs = v17rst(p.id);
+  const k = b && rs === "ok" ? 5 : b ? 4 : dr === 0 && proc === 0 && ok ? 3 : dr ? 3 : 2;
+  const lab = k === 5 ? "리포트 공개 완료" : k === 4 ? "리포트 초안 검토" : dr ? "노트 검토 중" : proc && !ok ? "AI 노트 정리 중" : ok && !proc ? "리포트 묶기 대기" : "노트 검토 중";
+  const nx = k === 5 ? "다음 인터뷰 후 업데이트" : k === 4 ? "리포트 확인 · 고객 공개" : dr ? `노트 ${dr}건 검토 · 승인` : proc && !ok ? "AI 정리 끝나면 검토" : "노트 골라 AI로 묶기";
+  return { D, done, all: L.length, N, proc, ok, dr, b, rs, k: lab === "리포트 묶기 대기" ? 3 : lab === "AI 노트 정리 중" ? 2 : k, lab, nx };
+}
+function v17Pick(pid, id) { const s = v16s(); s.bsel = s.bsel || {}; const cur = s.bsel[pid] || V16_NR[pid].notes.filter((n) => v17nst(pid, n) === "ok").map((n) => n.id); s.bsel[pid] = cur.includes(id) ? cur.filter((x) => x !== id) : [...cur, id]; save(); render(); }
+function v17Bundle(pid) { const s = v16s(); s.bund = s.bund || {}; s.bsel = s.bsel || {}; const D = V16_NR[pid]; const sel = (s.bsel[pid] || D.notes.filter((n) => v17nst(pid, n) === "ok").map((n) => n.id)).filter((id) => D.notes.some((n) => n.id === id && v17nst(pid, n) === "ok"));
+  if (!sel.length) return toast("묶을 노트를 1건 이상 골라 주세요"); if (!D.rep) return toast("이 프로젝트는 노트가 더 모이면 리포트를 만들 수 있어요");
+  s.bund[pid] = sel; delete s.st[`${pid}:rep`]; delete s.txt[`${pid}:rep`]; s.v[pid] = "rep"; save(); render(); toast(`AI가 노트 ${sel.length}건을 묶어 리포트 초안을 만들었어요 · 확인한 뒤 고객에게 공개해요`); }
+function v17Unbundle(pid) { const s = v16s(); s.bund = s.bund || {}; s.bund[pid] = null; delete s.st[`${pid}:rep`]; s.v[pid] = "rep"; save(); render(); }
+
+v16Block = function (p) {
+  const s = v16s(); const pid = p.id; const T = v17Stat(p); const D = T.D;
+  const meet = D && D.meet && D.meet.length ? `<div class="v17mt"><b>잡혀 있는 미팅 ${D.meet.length}</b>${D.meet.map(([at, ty, who, st, go]) => `<a href="#${go}"><i style="background:${ty === "현장 방문" ? "#E0761F" : "#1e46b8"}"></i>${at} · ${ty} · ${who} <span>${st}</span></a>`).join("")}</div>` : "";
+  if (!D) return `<div class="v16"><div class="v16emp">완료된 인터뷰가 ${T.done}건이에요. 인터뷰가 끝나면 AI가 녹취를 질문별 답 · 핵심 숫자로 정리하고, 여기서 검토 · 승인해요.</div></div>`;
+  const N = D.notes; const nk = (n) => `${pid}:${n.id}`; const rk = `${pid}:rep`; const b = T.b; const rOk = b && T.rs === "ok";
+  const name = (n) => { const g = ENGS().find((x) => x.pid === pid && x.alias === n.alias); const e = g && exOf(g.eid); return e ? e.name : n.alias; };
+  const flow = [["인터뷰", `완료 ${T.done}건${D.meet && D.meet.length ? ` · 예정 ${D.meet.length}건` : ""}`, T.done ? "ok" : "now"],
+    ["AI 노트 정리", T.proc ? `${N.length - T.proc}건 완료 · ${T.proc}건 정리 중` : `${N.length}건 정리됨`, T.proc ? "now" : "ok"],
+    ["노트 검토 · 리포트 묶기", T.dr ? `노트 승인 ${T.ok}/${N.length}` : b ? `노트 ${b.length}건 묶음 · 리포트 검토 중` : T.ok ? `노트 ${T.ok}건 승인 · 묶기 대기` : "—", T.dr || (!b && T.ok) || (b && !rOk) ? "now" : rOk ? "ok" : ""],
+    ["고객 공개", rOk ? "리포트 공개 완료" : b ? "승인하면 공개돼요" : "리포트 묶기 전", rOk ? "ok" : ""]];
+  const views = [["note", `인터뷰 노트 ${N.length}`], ["rep", b ? "리포트 초안" : "리포트 만들기"], ["client", "고객에게 보이는 모습"]];
+  const view = s.v[pid] || (T.lab === "리포트 묶기 대기" || T.lab === "리포트 초안 검토" ? "rep" : "note");
+  const sel = N.find((n) => n.id === s.sel[pid]) || N.find((n) => !n.proc) || N[0];
+  let body = "";
+  if (view === "note") {
+    const k = nk(sel); const st = v17nst(pid, sel);
+    const list = `<div class="v16ls">${N.map((n) => { const ns = v17nst(pid, n); return `<a class="${n.id === sel.id ? "on" : ""}" onclick="v16Set(${pid},'sel','${n.id}')"><span class="av">${n.id}</span><span class="pv">${n.pv}</span><b>${esc(name(n))} <span style="font-weight:400">· ${n.alias}</span></b><span>${n.who} · ${n.at}</span><span style="grid-column:2">${ns === "proc" ? `<span class="v16st dr">AI 정리 중 ${n.proc}%</span>` : v16stB(ns)}</span></a>`; }).join("")}</div>`;
+    const card = st === "proc" ? `<div class="v17proc"><b>${sel.id} · ${sel.pv} — ${esc(name(sel))}</b><div style="margin-top:6px">AI가 ${sel.at.split(" · ")[1] || ""} 녹취를 질문별 답 · 핵심 숫자로 정리하고 있어요 · 끝나면 알림이 와요</div><div class="bar"><i style="width:${sel.proc}%"></i></div><div class="xs muted" style="margin-top:6px">${sel.proc}% · 약 ${Math.max(2, Math.round((100 - sel.proc) / 7))}분 남음</div></div>`
+      : `<div class="v16card"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap"><div><h3>${sel.id} · ${sel.pv} — ${esc(name(sel))}</h3><div class="mt">${sel.who} · ${sel.at} · ${sel.yrs} · 질문 ${sel.qa.length}개 · 고객에게는 "${sel.alias}"로 보여요</div></div>${v16stB(st)}</div>
+      <div class="v16sec">핵심 숫자 <span class="v16ai">AI 정리</span></div><div class="v16num">${sel.nums.map(([a, b2, c]) => `<div><span>${a}</span><b>${b2}</b><small>${c}</small></div>`).join("")}</div>
+      <div class="v16sec">질문별 답 <span class="v16ai">AI 정리</span><span style="font-weight:400;font-size:12px;color:#8b95a1">녹취 기준 · 숫자는 노란색</span></div>
+      <div data-v16ed="${k}" ${v16ed(k)}>${s.txt[k] ?? sel.qa.map(([q, a, f], i) => `<div class="v16qa"><span class="q">Q${i + 1}</span><div class="qt">${esc(q)}${f && b && b.includes(sel.id) ? `<span class="v16ev" onclick="v16Set(${pid},'v','rep')">리포트 발견 ${f} 근거</span>` : ""}</div><div class="an">${v16md(a)}</div></div>`).join("")}</div>
+      <div class="v16imp"><b style="font-size:13.5px">시사점 ${sel.imp.length}건 — 실사 · 모델에 반영할 것</b> <span class="v16ai">AI 초안</span><ol>${sel.imp.map((t) => `<li>${v16md(t)}</li>`).join("")}</ol></div>
+      ${v16acts(k, "승인한 노트만 리포트로 묶을 수 있어요")}</div>`;
+    body = `<div class="v16nt">${list}${card}</div>`;
+  } else if (!b) {
+    const cur = (s.bsel || {})[pid] || N.filter((n) => v17nst(pid, n) === "ok").map((n) => n.id); const can = N.filter((n) => v17nst(pid, n) === "ok" && cur.includes(n.id)).length;
+    body = `<div class="v16card v17bd"><h3>리포트 초안 만들기</h3><div class="mt">승인한 노트를 고르면 AI가 하나의 리포트로 묶어요 · 요약 → 핵심 발견 → 근거(어느 노트 · 어느 질문) 순서로 만들어요</div>
+    <div class="stp"><div class="on"><b>① 노트 고르기</b>지금 단계</div><div><b>② AI가 묶기</b>약 1분</div><div><b>③ 관리자 확인</b>수정 · 보류 가능</div><div><b>④ 고객 공개</b>승인하면 공개</div></div>
+    ${N.map((n) => { const ns = v17nst(pid, n); const ok = ns === "ok"; return `<label class="${ok ? "" : "x"}" ${ok ? `onclick="event.preventDefault();v17Pick(${pid},'${n.id}')"` : ""}><input type="checkbox" ${ok && cur.includes(n.id) ? "checked" : ""} ${ok ? "" : "disabled"}><span class="av">${n.id}</span><div style="min-width:0"><b>${n.pv} · ${esc(name(n))}</b><div class="s">${n.who} · ${n.at}</div></div><span>${ok ? `<span class="v16st ok">승인</span>` : ns === "proc" ? `<span class="v16st dr">AI 정리 중</span>` : `<a class="xs" style="color:#b25a0b;cursor:pointer" onclick="event.stopPropagation();v16Set(${pid},'sel','${n.id}');v16Set(${pid},'v','note')">검토 먼저 ›</a>`}</span></label>`; }).join("")}
+    <div class="go"><button ${can && D.rep ? "" : "disabled"} onclick="v17Bundle(${pid})">AI로 리포트 초안 만들기 · 노트 ${can}건</button><span class="xs muted">${D.rep ? "승인 전 노트는 고를 수 없어요 · 만든 뒤에도 다시 고를 수 있어요" : "노트가 더 모이면 리포트를 만들 수 있어요"}</span></div></div>`;
+  } else {
+    const R = D.rep; const cv = view === "client"; const NS = N.filter((n) => b.includes(n.id));
+    const finds = R.finds.map(([t, d, ev]) => [t, d, ev.filter(([n]) => b.includes(n))]).filter((f) => f[2].length);
+    const rep = `<div class="v16card v16rp">${cv ? "" : `<div class="v17ai"><span>🤖 AI가 노트 ${NS.map((n) => n.id).join(" · ")}을 묶어 만든 초안이에요 · 숫자와 근거를 확인한 뒤 공개해 주세요</span>${rOk ? "" : `<a onclick="v17Unbundle(${pid})">노트 다시 고르기</a>`}</div>`}
+    <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:flex-start"><div><h3>${esc(R.title)}</h3><div class="mt">리서치 리포트${cv ? "" : " 초안"} · 인터뷰 ${NS.length}건 묶음 · ${esc(p.name)}</div></div>${cv ? "" : rOk ? `<span class="v16st ok">고객 공개됨</span>` : v16stB(T.rs)}</div>
+    <div class="v16src">${NS.map((n) => `<span><b>${n.id}</b>${n.pv} · ${cv ? n.alias : esc(name(n))} · ${n.at.split(" · ")[0]}</span>`).join("")}</div>
+    <div class="v16sec">요약</div><div class="sum" data-v16ed="${rk}" ${cv ? "" : v16ed(rk)}>${s.txt[rk] ?? v16md(R.sum)}</div>
+    <div class="v16sec">핵심 발견 ${finds.length}</div>${finds.map(([t, d, ev], i) => `<div class="v16f"><span class="n">${i + 1}</span><b>${esc(t)}</b><p>${v16md(d)}</p><div class="v16e">근거 ${ev.map(([n, q]) => `<span class="v16ev" ${cv ? "" : `onclick="v16Go(${pid},'${n}')"`}>${n} ${N.find((x) => x.id === n)?.pv || ""} ${q}</span>`).join("")}</div></div>`).join("")}
+    <div class="v16sec">다음 단계</div><ul style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.8;color:#333d4b">${R.next.map((t) => `<li>${esc(t)}</li>`).join("")}</ul>
+    ${cv ? "" : rOk ? `<div class="v16act"><span>고객에게 공개됐어요 · 고객 › 리포트에서 볼 수 있어요</span><button onclick="v16St('${rk}','dr')" style="border:0;color:#8b95a1">공개 취소</button></div>` : `<div class="v16act"><button onclick="v16Edit('${rk}')">${s.ed === rk ? "저장" : "수정"}</button><button class="p" onclick="v16St('${rk}','ok')">승인 · 고객에게 공개</button><button onclick="v16St('${rk}','hd')">보류</button><span>공개 전에는 고객에게 보이지 않아요</span></div>`}</div>`;
+    body = cv ? `<div class="v16cv"><div class="v16bar">고객 화면 미리보기 · ${esc(p.org)} — 전문가 실명 · 회사 · 내부 메모는 보이지 않아요 ${rOk ? "· 공개됨" : "· 아직 공개 전 (승인하면 이렇게 보여요)"}</div>${rep}</div>` : rep;
+  }
+  if (view === "client" && !b) body = `<div class="v16emp">아직 리포트가 없어요. '리포트 만들기'에서 노트를 골라 AI로 묶어 주세요.</div>`;
+  return `<div class="v16"><div class="v16flow">${flow.map(([t, v, c], i) => `<div class="${c}"><i>${c === "ok" ? "✓" : i + 1}</i><div><b>${t}</b><span>${v}</span></div></div>`).join("")}</div>${meet}
+  <div class="v16sw">${views.map(([k, l]) => `<a class="${view === k ? "on" : ""}" onclick="v16Set(${pid},'v','${k}')">${l}</a>`).join("")}</div>${body}</div>`;
+};
+
+v16Reports = function () {
+  const P = PRJ.filter((p) => p.status === "active" || V16_NR[p.id]); if (S.v16rp === undefined) S.v16rp = 2;
+  const row = (p) => { const T = v17Stat(p); const D = T.D; const m = D && D.meet && D.meet[0];
+    return `<tr class="${S.v16rp === p.id ? "on" : ""}"><td><b>${esc(p.name)}</b><div class="mu">${esc(p.org)} · 담당 ${v6mgr(p.id)}</div></td><td><span class="v17stg s${T.k}">${T.lab}</span></td>
+    <td>${m ? `<b style="font-size:13px">${m[0]}</b> <span class="mu">${m[1]} · ${m[2]}</span><div class="mu">${m[3]}${D.meet.length > 1 ? ` · 외 ${D.meet.length - 1}건` : ""}</div>` : `<span class="mu">잡힌 미팅 없음</span>`}</td>
+    <td>${D ? `${T.ok} / ${D.notes.length}${T.proc ? `<div class="mu">${T.proc}건 AI 정리 중</div>` : ""}` : `<span class="mu">—</span>`}</td>
+    <td>${T.b ? (T.rs === "ok" ? `<span class="v16st ok">공개됨</span>` : `<span class="v16st dr">초안 · 노트 ${T.b.length}건</span>`) : `<span class="mu">묶기 전</span>`}</td>
+    <td style="font-size:13px">${T.nx}</td><td><button class="v9btn sm ${S.v16rp === p.id ? "" : "p"}" onclick="S.v16rp=${S.v16rp === p.id ? 0 : p.id};save();render()">${S.v16rp === p.id ? "닫기" : "열기"}</button></td></tr>`; };
+  const sel = S.v16rp && PRJ.find((p) => p.id === S.v16rp);
+  return v10h("인터뷰 노트 · 리포트", "완료한 인터뷰를 AI가 노트로 정리하고, 인터뷰 여러 건을 묶어 리포트 초안을 만들어요 — 담당자가 검토한 뒤 고객에게 공개해요.") +
+  `<div class="v17how"><span>① 인터뷰 완료</span><i>→</i><span>② AI 노트 정리</span><i>→</i><span>③ 노트 검토 · 승인</span><i>→</i><span class="k">④ 노트 골라 AI가 리포트로 묶기</span><i>→</i><span class="k">⑤ 관리자 확인</span><i>→</i><span class="k">⑥ 고객 공개</span></div>
+  <div class="v16tbl" style="margin-bottom:16px"><table><thead><tr><th>프로젝트</th><th>지금 단계</th><th>다음 미팅</th><th>노트 승인</th><th>리포트</th><th>다음 할 일</th><th></th></tr></thead><tbody>${P.map(row).join("")}</tbody></table></div>` +
+  (sel ? `<div class="v9row v9sp" style="margin:0 0 10px"><b style="font-size:16px">${esc(sel.name)}</b><a class="xs" style="color:#1e46b8" href="#/admin/projects/${sel.id}?tab=note">프로젝트 화면에서 보기 →</a></div>${v16Block(sel)}` : `<div class="v16emp">프로젝트의 [열기]를 누르면 여기서 노트와 리포트를 검토 · 공개해요</div>`);
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
