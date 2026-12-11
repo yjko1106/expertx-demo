@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>시안 · 전체 프로젝트 개선 (V17)</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Pretendard","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;background:#f5f6f8;color:#191f28;font-size:14px}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.bar{position:sticky;top:0;z-index:20;background:#191f28;color:#fff;padding:10px 18px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar b{font-size:13px;margin-right:8px}.bar button{font-size:12.5px;color:#c5cad3;padding:6px 12px;border-radius:8px}.bar button.on{background:#fff;color:#191f28;font-weight:700}
+.pg{display:none;padding:22px 26px 60px;max-width:1380px;margin:0 auto}.pg.on{display:block}
+.intro{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:14px 18px;margin-bottom:18px;font-size:13px;color:#4e5968;line-height:1.7}
+.intro b{color:#191f28}.tag{display:inline-block;font-size:11px;font-weight:800;color:#1e46b8;background:#eef3ff;border-radius:6px;padding:2px 8px;margin-right:6px}
+.why{background:#fff;border:1px solid #eceef1;border-radius:12px;padding:12px 14px;font-size:12.5px;color:#4e5968;line-height:1.7;margin-top:14px}.why b{color:#191f28}
+.pair{display:flex;gap:22px;align-items:flex-start;flex-wrap:wrap}.pair>.web{flex:1;min-width:640px}
+.lab{font-size:12px;font-weight:700;color:#8b95a1;margin:0 0 8px}
+.phone{width:390px;flex:none;border:10px solid #191f28;border-radius:34px;background:#f5f6f8;height:780px;overflow-y:auto}.phone .in{padding:14px 12px 30px}
+/* 공통 */
+.hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.hd h1{font-size:24px;font-weight:800;letter-spacing:-.5px}.hd p{font-size:13px;color:#6b7684;margin-top:3px}
+.btn{height:36px;padding:0 14px;border-radius:10px;border:1px solid #dfe3e8;background:#fff;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.btn.p{background:#1e46b8;border-color:#1e46b8;color:#fff}.btn.sm{height:30px;padding:0 11px;font-size:12.5px;border-radius:8px}
+.sum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+.sum a{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:12px 14px;cursor:pointer;text-decoration:none;color:inherit;display:block}
+.sum a.on{border-color:#191f28;box-shadow:0 0 0 1px #191f28}
+.sum span{font-size:12px;color:#6b7684;display:flex;align-items:center;gap:6px}.sum b{display:block;font-size:24px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+.sum small{font-size:11.5px;color:#8b95a1}
+.tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:inline-flex;background:#eceef1;border-radius:10px;padding:3px}.seg button{font-size:12.5px;padding:6px 12px;border-radius:8px;color:#6b7684}.seg button.on{background:#fff;color:#191f28;font-weight:700;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.srch{margin-left:auto;height:36px;border:1px solid #e5e8ec;border-radius:10px;padding:0 12px;min-width:240px;background:#fff;font-size:13px;color:#8b95a1;display:flex;align-items:center}
+.sg{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:700;white-space:nowrap}
+.sg i{display:inline-block;width:9px;height:9px;flex:none}
+.sg.ok{color:#1e46b8}.sg.ok i{border-radius:50%;background:#1e46b8}
+.sg.wn{color:#b25a0b}.sg.wn i{width:0;height:0;border-left:5.5px solid transparent;border-right:5.5px solid transparent;border-bottom:9px solid #E0761F}
+.sg.rk{color:#b42318}.sg.rk i{background:#b42318;border-radius:1px}
+.ph{display:flex;align-items:center;gap:0}.ph span{width:18px;height:4px;background:#e5e8ec;margin-right:3px;border-radius:2px}.ph span.d{background:#1e46b8}.ph span.c{background:#a9bdf0}
+.phl{font-size:12px;color:#4e5968;margin-top:5px;white-space:nowrap}.phl b{color:#191f28}
+.dd{font-size:12.5px;font-weight:700;white-space:nowrap}.dd.r{color:#b42318}.dd.m{color:#8b95a1;font-weight:500}
+.mu{font-size:12px;color:#8b95a1}
+/* A */
+.grp{font-size:12.5px;font-weight:800;color:#4e5968;margin:16px 4px 8px;display:flex;gap:8px;align-items:center}.grp span{color:#8b95a1;font-weight:600}
+.ra{background:#fff;border:1px solid #eceef1;border-radius:14px;display:grid;grid-template-columns:28px minmax(0,1.7fr) minmax(0,1.1fr) minmax(0,1.6fr) 92px 34px;gap:16px;align-items:center;padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:box-shadow .12s,border-color .12s}
+.ra:hover{border-color:#c9d6f5;box-shadow:0 4px 14px rgba(16,24,40,.06)}
+.ra .no{font-size:13px;font-weight:700;color:#a0a8b3;text-align:center}
+.ra .nm{font-size:15px;font-weight:800;letter-spacing:-.2px}.ra .sub{font-size:12.5px;color:#6b7684;margin-top:2px}
+.ra .nx{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#f7f8fa;border-radius:10px;padding:8px 10px;min-width:0}
+.ra .nx div{min-width:0}.ra .nx b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ra .nx .mu{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ra .more{width:30px;height:30px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#8b95a1}
+.ra.rkb{border-left:3px solid #b42318}.ra.wnb{border-left:3px solid #E0761F}
+.cr{font-size:12px;color:#6b7684;margin-top:4px}
+/* 모바일 A */
+.mc{background:#fff;border:1px solid #eceef1;border-radius:14px;padding:13px 14px;margin-bottom:8px}
+.mc .t{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.mc .nm{font-size:15px;font-weight:800}
+.mc .nx{background:#f7f8fa;border-radius:10px;padding:9px 10px;margin-top:10px;display:flex;justify-content:space-between;gap:8px;align-items:center}
+.mc .nx b{font-size:13px;display:block}
+.msum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}.msum a{background:#fff;border:1px solid #eceef1;border-radius:12px;padding:10px 12px}.msum span{font-size:11.5px;color:#6b7684}.msum b{display:block;font-size:20px}
+/* B 보드 */
+.kb{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:start}
+.kc{background:#eef0f3;border-radius:14px;padding:10px}.kc h4{font-size:13px;display:flex;justify-content:space-between;margin:2px 4px 10px}.kc h4 span{color:#8b95a1}
+.kd{background:#fff;border-radius:12px;padding:11px 12px;margin-bottom:8px;box-shadow:0 1px 2px rgba(16,24,40,.05)}
+.kd .nm{font-size:13.5px;font-weight:800}.kd .nx{font-size:12px;color:#333d4b;margin-top:8px;border-top:1px solid #f2f4f6;padding-top:8px}
+/* C 분할 */
+.sp{display:grid;grid-template-columns:minmax(0,1fr) 420px;gap:14px;align-items:start}
+.li{background:#fff;border:1px solid #eceef1;border-radius:14px;overflow:hidden}
+.li a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:13px 16px;border-top:1px solid #f2f4f6;color:inherit;text-decoration:none;cursor:pointer}
+.li a:first-child{border-top:0}.li a.on{background:#f3f6ff;box-shadow:inset 3px 0 0 #1e46b8}
+.li .nm{font-size:14.5px;font-weight:800}
+.pv{background:#fff;border:1px solid #eceef1;border-radius:16px;padding:18px;position:sticky;top:60px}
+.pv h2{font-size:19px;letter-spacing:-.3px}.pv .sec{font-size:12px;font-weight:800;color:#8b95a1;margin:16px 0 6px}
+.pv .it{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-top:1px solid #f2f4f6;font-size:13px;align-items:center}
+.pv .kv{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}.pv .kv div{background:#f7f8fa;border-radius:10px;padding:8px 10px}.pv .kv b{display:block;font-size:16px}.pv .kv span{font-size:11px;color:#8b95a1}
+.chips{display:flex;gap:4px;flex-wrap:wrap}.chips span{font-size:11.5px;background:#f2f4f6;color:#4e5968;border-radius:6px;padding:2px 7px}
+@media(max-width:1100px){.sp{grid-template-columns:1fr}.kb{grid-template-columns:1fr 1fr}.pair>.web{min-width:0}.ra{grid-template-columns:24px 1fr;}.ra>*:nth-child(n+3){grid-column:2}}
+</style></head><body>
+<div class="bar"><b>시안 · 전체 프로젝트</b><button class="on" data-p="a">⭐ A 할 일 중심 목록</button><button data-p="b">B 단계 보드</button><button data-p="c">C 목록 + 미리보기</button></div>
+
+<section class="pg on" id="a">
+<div class="intro"><span class="tag">진단</span>지금 화면은 칸이 8개라 <b>"어느 프로젝트를 지금 봐야 하지?"</b>에 답하기까지 눈이 오래 걸려요. 서비스 칩 · 단계별 인원 칩 · 크레딧 막대가 모두 같은 무게로 보이고, 정작 중요한 <b>다음 할 일</b>은 오른쪽 끝에서 잘려 있어요.<br>
+<span class="tag">원칙</span>① 한 줄 = 한 가지 판단: <b>상태 신호 → 단계 → 다음 할 일</b> ② 숫자는 위 요약에만, 줄에는 꼭 필요한 것만 ③ 상태는 색 + 모양 + 글자로 (● 순항 ▲ 주의 ■ 위험) ④ 다음 할 일은 줄에서 바로 처리</div>
+<div class="pair"><div class="web"><div class="lab">웹</div>
+<div class="hd"><div><h1>전체 프로젝트</h1><p>손봐야 할 프로젝트가 위에 와요 · 줄을 누르면 프로젝트 안으로 들어가요</p></div><button class="btn p">+ 새 프로젝트</button></div>
+<div class="sum"><a class="on"><span>진행 중</span><b>5</b><small>끝난 프로젝트 6 ›</small></a><a><span><i class="sg rk"><i></i></i>지금 손봐야 함</span><b style="color:#b42318">1</b><small>마감 2주 · 확인 필요</small></a><a><span><i class="sg wn"><i></i></i>주의</span><b style="color:#b25a0b">2</b><small>승인 대기 · 섭외 부족</small></a><a><span>이번 주 미팅</span><b>7건</b><small>인터뷰 5 · 현장 2</small></a></div>
+<div class="tool"><div class="seg"><button class="on">손볼 순서</button><button>마감 순서</button><button>고객사별</button></div><div class="srch">🔍 프로젝트 · 고객사 · 담당자 검색</div></div>
+<div id="aw"></div></div>
+<div><div class="lab">모바일</div><div class="phone"><div class="in" id="am"></div></div></div></div>
+<div class="why"><b>무엇이 달라지나요</b> · 칸 8개 → 4덩어리(프로젝트 · 단계 · 다음 할 일 · 마감) · 서비스 칩과 단계별 인원은 프로젝트 안으로(이름 아래 한 줄 요약만) · 크레딧은 80% 넘을 때만 빨간 경고로 · 위 요약 숫자를 누르면 그 상태만 걸러져요 · 끝난 프로젝트는 요약 칸 안 링크로<br><b>왜 추천하나요</b> · 운영자가 하루에 가장 많이 묻는 질문("뭐부터?")에 1초 안에 답하고, 지금 V17 스타일을 그대로 유지해서 익숙해요. 모바일도 같은 카드로 이어져요.</div>
+</section>
+
+<section class="pg" id="b">
+<div class="intro"><span class="tag">B</span>프로젝트를 <b>단계(요청 → 섭외 → 인터뷰 → 노트 → 리포트 공개)</b>별 칸으로 보여 줘요. 어느 단계에 일이 몰렸는지 보이지만, 프로젝트가 많아지면 카드가 길어져요.</div>
+<div class="hd"><div><h1>전체 프로젝트</h1><p>단계별로 보기</p></div><button class="btn p">+ 새 프로젝트</button></div>
+<div class="kb" id="bw"></div>
+<div class="why"><b>좋은 점</b> 단계 병목이 한눈에 · <b>아쉬운 점</b> 마감 · 상태 신호가 작게 보이고, 모바일에서는 옆으로 넘겨야 해요</div>
+</section>
+
+<section class="pg" id="c">
+<div class="intro"><span class="tag">C</span>왼쪽 목록에서 고르면 <b>오른쪽에 프로젝트 요약</b>(다음 할 일 · 잡힌 미팅 · 크레딧 · 서비스)이 바로 열려요. 프로젝트 안으로 들어가지 않고도 판단할 수 있어요.</div>
+<div class="hd"><div><h1>전체 프로젝트</h1><p>고르면 오른쪽에 요약이 열려요</p></div><button class="btn p">+ 새 프로젝트</button></div>
+<div class="sp"><div class="li" id="cw"></div><div class="pv" id="cp"></div></div>
+<div class="why"><b>좋은 점</b> 여러 프로젝트를 빠르게 훑기 좋아요 · <b>아쉬운 점</b> 화면이 넓어야 하고, 모바일에서는 A와 같은 카드로 바뀌어요</div>
+</section>
+
+<script>
+const PH=["요청","섭외","인터뷰","노트","리포트 공개"];
+const P=[
+{no:1,nm:"2차전지 장비 경쟁 분석",org:"가상 PE",mgr:"김민수",ph:4,phl:"리포트 초안 검토",sig:"rk",why:"마감 D-16 · 리포트 공개 전",nx:"리포트 초안 확인 · 고객 공개",nxs:"AI가 노트 2건을 묶었어요",bt:"검토",dd:"12/20",d:16,cr:17,meet:"12/09 14:00 인터뷰 · 룸 승인 대기",ex:"전문가 5명 · 인터뷰 2건 완료",svc:["사전 리서치","인터뷰","현장 자문","Quick Ask"]},
+{no:2,nm:"의료기기 해외 진출",org:"가상 PE B",mgr:"박서연",ph:4,phl:"리포트 묶기 대기",sig:"wn",why:"현장 방문 승인 대기",nx:"12/09 현장 방문 승인",nxs:"고객 · 전문가 모두 승인함",bt:"승인",dd:"",d:null,cr:41,meet:"12/09 16:00 현장 방문 · 승인 대기",ex:"전문가 7명 · 노트 4건 승인",svc:["인터뷰","현장 자문"]},
+{no:3,nm:"물류센터 자동화 시장",org:"가상 PE A",mgr:"고유진",ph:2,phl:"섭외 중",sig:"wn",why:"섭외 부족 · 전문가 1명",nx:"전문가 추가 섭외",nxs:"목표 4명 중 1명 확보",bt:"섭외",dd:"01/31",d:58,cr:8,meet:"잡힌 미팅 없음",ex:"전문가 1명 · AI 노트 정리 중",svc:["인터뷰"]},
+{no:4,nm:"펫푸드 시장 조사",org:"가상 PE A",mgr:"김민수",ph:3,phl:"인터뷰 · 노트 검토",sig:"ok",why:"순항",nx:"노트 1건 검토 · 승인",nxs:"전문가 A · 편의점 MD 관점",bt:"검토",dd:"",d:null,cr:39,meet:"12/07 14:00 인터뷰 외 2건",ex:"전문가 5명 · 인터뷰 2건 완료",svc:["사전 리서치","인터뷰","Quick Ask"]},
+{no:5,nm:"반도체 소재 수요 전망",org:"가상 PE C",mgr:"고유진",ph:5,phl:"1차 리포트 공개",sig:"ok",why:"순항",nx:"설계서 검수 · b4",nxs:"오늘까지",bt:"열기",dd:"",d:null,cr:46,meet:"12/11 10:00 인터뷰 외 1건",ex:"전문가 6명 · 노트 3건 공개",svc:["사전 리서치","인터뷰","현장 자문","Quick Ask"]}];
+const SG={ok:"순항",wn:"주의",rk:"손봐야 함"};
+const sg=(p,t)=>`<span class="sg ${p.sig}"><i></i>${t||SG[p.sig]}</span>`;
+const ph=(p)=>`<div class="ph">${PH.map((_,i)=>`<span class="${i<p.ph-1?"d":i===p.ph-1?"c":""}"></span>`).join("")}</div><div class="phl"><b>${p.ph}/5</b> ${p.phl}</div>`;
+const dd=(p)=>p.d==null?`<span class="dd m">마감 미정</span>`:`<span class="dd ${p.d<=21?"r":""}">${p.dd}</span><div class="mu">D-${p.d}</div>`;
+// A
+const grp=[["rk","지금 손봐야 함"],["wn","주의"],["ok","순항"]];
+document.getElementById("aw").innerHTML=grp.map(([k,l])=>{const L=P.filter(p=>p.sig===k);return L.length?`<div class="grp">${sg({sig:k},l)}<span>${L.length}</span></div>`+L.map(p=>`<div class="ra ${k==="rk"?"rkb":k==="wn"?"wnb":""}"><span class="no">${p.no}</span><div><div class="nm">${p.nm}</div><div class="sub">${p.org} · 담당 ${p.mgr} · ${p.ex}</div>${k!=="ok"?`<div class="cr" style="color:${k==="rk"?"#b42318":"#b25a0b"}">${p.why}</div>`:""}</div><div>${ph(p)}</div><div class="nx"><div><b>${p.nx}</b><div class="mu">${p.nxs}</div></div><button class="btn sm ${k==="ok"?"":"p"}">${p.bt}</button></div><div>${dd(p)}</div><span class="more">›</span></div>`).join(""):""}).join("");
+document.getElementById("am").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px"><b style="font-size:20px">전체 프로젝트</b><button class="btn sm p">+ 새로</button></div><div class="msum"><a><span>■ 손봐야 함</span><b style="color:#b42318">1</b></a><a><span>▲ 주의</span><b style="color:#b25a0b">2</b></a></div>`+P.slice().sort((a,b)=>"rkwnok".indexOf(a.sig)-"rkwnok".indexOf(b.sig)).map(p=>`<div class="mc" style="${p.sig==="rk"?"border-left:3px solid #b42318":p.sig==="wn"?"border-left:3px solid #E0761F":""}"><div class="t"><div><div class="nm">${p.nm}</div><div class="mu">${p.org} · ${p.mgr}</div></div>${sg(p)}</div><div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:10px"><div>${ph(p)}</div><div style="text-align:right">${dd(p)}</div></div><div class="nx"><div><b>${p.nx}</b><span class="mu">${p.nxs}</span></div><button class="btn sm ${p.sig==="ok"?"":"p"}">${p.bt}</button></div></div>`).join("");
+// B
+document.getElementById("bw").innerHTML=PH.map((h,i)=>{const L=P.filter(p=>p.ph===i+1);return `<div class="kc"><h4>${h}<span>${L.length}</span></h4>${L.map(p=>`<div class="kd">${sg(p)}<div class="nm" style="margin-top:6px">${p.nm}</div><div class="mu">${p.org} · ${p.mgr} · ${p.d==null?"마감 미정":"D-"+p.d}</div><div class="nx">→ ${p.nx}</div></div>`).join("")||`<div class="mu" style="padding:8px 4px">없음</div>`}</div>`}).join("");
+// C
+let sel=0;function drawC(){document.getElementById("cw").innerHTML=P.map((p,i)=>`<a class="${i===sel?"on":""}" onclick="sel=${i};drawC()"><div><div class="nm">${p.nm}</div><div class="mu">${p.org} · ${p.mgr} · ${p.phl}</div></div><div style="text-align:right">${sg(p)}<div class="mu" style="margin-top:4px">${p.d==null?"마감 미정":"D-"+p.d}</div></div></a>`).join("");
+const p=P[sel];document.getElementById("cp").innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px"><div><div class="mu">${p.org} · 담당 ${p.mgr}</div><h2>${p.nm}</h2></div>${sg(p)}</div><div style="margin-top:12px">${ph(p)}</div>
+<div class="sec">다음 할 일</div><div class="it"><div><b>${p.nx}</b><div class="mu">${p.nxs}</div></div><button class="btn sm p">${p.bt}</button></div>
+<div class="sec">잡혀 있는 미팅</div><div class="it"><span>${p.meet}</span></div>
+<div class="sec">숫자</div><div class="kv"><div><span>전문가</span><b>${p.ex.split(" · ")[0].replace("전문가 ","")}</b></div><div><span>크레딧 사용</span><b>${p.cr}%</b></div><div><span>마감</span><b>${p.d==null?"미정":"D-"+p.d}</b></div></div>
+<div class="sec">이용 서비스</div><div class="chips">${p.svc.map(s=>`<span>${s}</span>`).join("")}</div>
+<div style="margin-top:16px;display:flex;gap:6px"><button class="btn p" style="flex:1;justify-content:center">프로젝트 열기</button><button class="btn">💬 메시지</button></div>`;}drawC();
+document.querySelectorAll('.bar button').forEach(b=>b.onclick=()=>{document.querySelectorAll('.bar button').forEach(x=>x.classList.toggle('on',x===b));document.querySelectorAll('.pg').forEach(p=>p.classList.toggle('on',p.id===b.dataset.p));scrollTo(0,0)});
+if(location.hash){const b=document.querySelector(`.bar [data-p="${location.hash.slice(1)}"]`);b&&b.click()}
+</script></body></html>
