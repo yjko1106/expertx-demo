@@ -5052,7 +5052,7 @@ function v12ch(role) {
   const mine = v7uniq(ENGS().filter((g) => g.eid === V11_EID).map((g) => g.pid)); return out.filter((c) => c.aud === "expert" && mine.includes(c.pid)).map((c, i) => ({ ...c, name: `# 인터뷰-준비-${i + 1}` }));
 }
 const V12_SEED = (c) => c.aud === "client" ? [{ by: "김서연", r: "고객", t: "다음 인터뷰 전에 질문지를 한 번 더 볼 수 있을까요? 원가 구조 질문을 앞쪽으로 옮기고 싶어요.", at: "12/03 16:20" }, { by: "고유진", r: "매니저", t: "네, 오늘 안에 수정본 올려 둘게요. 📎 질문지_v2.pdf", at: "12/03 17:05" }, { by: "고유진", r: "매니저", t: "후보 3명 프로필도 같이 올렸어요. 편하실 때 선택해 주세요.", at: "12/04 09:10" }] : [{ by: "고유진", r: "매니저", t: "안녕하세요, 이번 인터뷰 사전 질문지 부탁드려요. 답하기 어려운 부분은 비워 두셔도 돼요.", at: "12/03 11:00" }, { by: "전문가", r: "전문가", t: "작성했습니다. 현 소속사 관련 수치는 범위로만 적었어요.", at: "12/03 20:41" }];
-const v12msgs = (id) => { const c = v12ch("admin").find((x) => x.id === id); return [...(c ? V12_SEED(c) : []), ...(v12s().msg[id] || [])]; };
+const v12msgs = (id) => { const c = v12ch("admin").find((x) => x.id === id); return [...(c ? V12_SEED(c).map((m) => (c.eid && m.r === "전문가" ? { ...m, by: exOf(c.eid)?.name || m.by } : m)) : []), ...(v12s().msg[id] || [])]; };
 const v12chUn = (c) => (v12s().seen[c.id] ?? (c.aud === "client" ? 2 : 1)) < v12msgs(c.id).length;
 const v12unread = (role) => v12ch(role).filter(v12chUn).length;
 function v12Messages(role, q) {
@@ -10674,9 +10674,17 @@ v9Home = function () {
 
 // ═════════════ V23-j · 메시지 모바일: 카카오톡식 2단계 (채널 목록 → 대화창 전체 화면) ═════════════
 function v23chWho(x) { const pr = PRJ.find((p) => p.id === x.pid);
-  if (x.aud === "client") { const cc = (typeof V20_CC !== "undefined" && V20_CC[pr?.org]) || ["", ""]; return { n: pr?.org || "고객사", s: cc[0] ? `담당 ${cc[0]}${cc[1] ? " · " + cc[1] : ""}` : "고객사" }; }
-  const ex = v7uniq(ENGS().filter((g) => g.pid === x.pid && g.resp !== "declined").map((g) => exOf(g.eid)?.name).filter(Boolean));
-  return { n: `${pr?.org || "고객사"} · ${ex.length ? `${ex[0]}${ex.length > 1 ? ` 외 ${ex.length - 1}명` : ""}` : "배정 전문가"}`, s: `전문가 ${ex.length}명` }; }
+  if (x.aud === "client") { const cc = (typeof V20_CC !== "undefined" && V20_CC[pr?.org]) || ["", ""]; return { n: `${pr?.org || "고객사"}${cc[0] ? " · " + cc[0] : ""}`, s: cc[1] || "고객사" }; }
+  const e = x.eid ? exOf(x.eid) : null; return { n: e?.name || "전문가", s: e ? `${e.title || ""}` : "" }; }
+// 전문가 채널: 프로젝트 × 전문가 1명씩
+const _v23ch1 = v12ch;
+v12ch = function (role) {
+  const L = _v23ch1.apply(this, arguments); const out = [];
+  L.forEach((c) => { if (c.aud !== "expert") return out.push(c);
+    const ids = v7uniq(ENGS().filter((g) => g.pid === c.pid && g.resp !== "declined").map((g) => g.eid)).filter((id) => role !== "expert" || id === V11_EID);
+    ids.forEach((eid) => out.push({ ...c, id: `e${c.pid}x${eid}`, eid })); });
+  return out;
+};
 function v23chAv(x) { const pr = PRJ.find((p) => p.id === x.pid); let ph = 1; try { ph = v17prjInfo(pr).ph || 1; } catch (e) {}
   const end = pr && pr.status !== "active";
   return `<span class="av v23sa ${end ? "dn" : ""}" title="STEP ${ph} · ${V23_STN[ph - 1]}">${end ? `<b>완료</b>` : `<b>${ph}<small>/6</small></b><em>${V23_STS[ph - 1]}</em>`}</span>`; }
