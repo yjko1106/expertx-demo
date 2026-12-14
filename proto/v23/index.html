@@ -11010,6 +11010,30 @@ function v23exclSec(p) {
 }
 const _v23Req = v14ReqTab;
 v14ReqTab = function (p) { return _v23Req.apply(this, arguments) + v23exclSec(p); };
+// ── 프로젝트 상세 탭 8개 → 진행 순서 5개 (① 프로젝트 개요 ② 질문 설계 ③ 인터뷰 ④ 결과물 ⑤ 정산) ──
+const V23_PT = [["ov", "① 프로젝트 개요", [["req", "고객 요청 · 범위"], ["ov", "크레딧 · 서비스 현황"]]], ["design", "② 질문 설계", [["sheet", "설계서 · 데이터 시트"], ["hyp", "가설 메모"]]], ["iv", "③ 인터뷰", [["sched", "일정"], ["iv", "인터뷰 목록"], ["site", "현장 자문"]]], ["note", "④ 결과물", [["note", ""]]], ["bill", "⑤ 정산", [["bill", ""]]]];
+V6_PTABS.splice(0, V6_PTABS.length, ...V23_PT.map(([k, l]) => [k, l]));
+const _v23PTabs = aProjectTabs;
+aProjectTabs = function (id, q) {
+  const t = q.get("tab") || "ov"; const G = V23_PT.find((g) => g[0] === t) || V23_PT.find((g) => g[2].some((s) => s[0] === t));
+  const one = (tab) => { const qq = new URLSearchParams(q.toString()); qq.set("tab", tab); return _v23PTabs.call(this, id, qq); };
+  const mk = '<div class="tabs" style="margin-bottom:14px;flex-wrap:wrap">';
+  const split = (h) => { const i = h.indexOf(mk); if (i < 0) return [h, ""]; const j = h.indexOf("</div>", i) + 6; return [h.slice(0, j), h.slice(j)]; };
+  let out;
+  if (!G) out = one(t);
+  else { const p = PRJ.find((x) => String(x.id) === String(id));
+    const subs = G[2].filter(([k]) => k !== "site" || (p && typeof v14siteEngs === "function" && v14siteEngs(p).length));
+    if (subs.length === 1) out = one(subs[0][0]);
+    else { let head = ""; const parts = subs.map(([k, l], n) => { const [h, b] = split(one(k)); if (!n) head = h; return `<div class="v23pts" id="v23s-${k}"><span>${n + 1}</span>${l}</div>${b}`; });
+      out = head + `<div class="v23ptn">${subs.map(([k, l], n) => `<a onclick="document.getElementById('v23s-${k}').scrollIntoView({behavior:'smooth',block:'start'})">${n + 1}. ${l}</a>`).join("")}</div>` + parts.join(""); } }
+  const on = G ? G[0] : t;
+  return typeof out === "string" ? out.replace(/<button class="[^"]*"( onclick="go\('\/admin\/projects\/\d+\?tab=(\w+)'\)")/g, (m, a, k) => `<button class="${k === on ? "on" : ""}"${a}`) : out;
+};
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23pts{display:flex;align-items:center;gap:8px;margin:26px 0 12px;padding-bottom:8px;border-bottom:2px solid #111418;font-size:16px;font-weight:700;scroll-margin-top:16px}
+.v23pts span{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;background:#1a7fcb;color:#fff;font-family:Montserrat,sans-serif;font-size:12px;font-weight:700}
+.v23ptn{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 4px}.v23ptn a{font-size:12.5px;color:#4e5968;border:1px solid #e5e7eb;padding:4px 10px;cursor:pointer;background:#fff}.v23ptn a:hover{color:#1a7fcb;border-color:#1a7fcb}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
