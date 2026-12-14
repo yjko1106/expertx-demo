@@ -9799,6 +9799,44 @@ shellTop = function (role, path, body) {
   return h.replace(/(<h1 class="v9h"[^>]*>|<div class="h1"[^>]*>)/, `<p class="v21k">For Experts</p>$1`);
 };
 
+// ═════════════ V21-b · 고객사 기록: 활동 이력 날짜 필터 + 날짜별 묶음 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v21af{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:10px 0 12px}
+.v21af a{font-size:12.5px;padding:5px 11px;border:1px solid #e5e7eb;background:#fff;color:#5f6670;cursor:pointer;border-radius:2px}
+.v21af a.on{background:#111418;border-color:#111418;color:#fff;font-weight:600}
+.v21af input{height:30px;border:1px solid #e5e7eb;border-radius:2px;padding:0 8px;font-size:12.5px;font-family:inherit}
+.v21af span{font-size:12px;color:#8b95a1}
+.v21dg{font-size:12px;font-weight:700;color:#111418;margin:14px 0 6px;padding-bottom:4px;border-bottom:1px solid #f0f1f3;display:flex;justify-content:space-between}
+.v21dg:first-child{margin-top:4px}.v21dg span{color:#8b95a1;font-weight:500}
+`; document.head.appendChild(st); })();
+const v21af = () => (S.v21af = S.v21af || { p: "all", from: "", to: "" });
+function v21afSet(k, v) { const f = v21af(); f[k] = v; if (k !== "p") f.p = "custom"; save(); render(); }
+const v21ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+function v21afRange() {
+  const f = v21af(); const T = new Date(V6_TD); const day = 864e5;
+  if (f.p === "week") { const a = new Date(T); a.setDate(T.getDate() - T.getDay()); const b = new Date(a); b.setDate(a.getDate() + 6); return [a, b]; }
+  if (f.p === "month") return [new Date(T.getFullYear(), T.getMonth(), 1), new Date(T.getFullYear(), T.getMonth() + 1, 0)];
+  if (f.p === "30") return [new Date(T - 30 * day), new Date(T.getTime() + 30 * day)];
+  if (f.p === "prev") return [new Date(T.getFullYear(), T.getMonth() - 1, 1), new Date(T.getFullYear(), T.getMonth(), 0)];
+  if (f.p === "custom") return [f.from ? new Date(f.from + "T00:00:00") : null, f.to ? new Date(f.to + "T23:59:59") : null];
+  return [null, null];
+}
+const _v21CRec = v12ClientRec;
+v12ClientRec = function (i) {
+  const h = _v21CRec.apply(this, arguments); const o = v10orgs()[Number(i)]; if (!o) return h;
+  const k = h.lastIndexOf('<div class="v9c"><b>활동 이력</b>'); if (k < 0) return h;
+  const f = v21af(); const [a, b] = v21afRange(); const W = "일월화수목금토";
+  const ev = v12orgEv(o).filter((x) => (!a || x.d >= a) && (!b || x.d <= b));
+  const groups = []; ev.forEach((x) => { const key = v21ymd(x.d); let g = groups.find((y) => y.k === key); if (!g) groups.push((g = { k: key, d: x.d, L: [] })); g.L.push(x); });
+  const P = [["all", "전체"], ["week", "이번 주"], ["month", "이번 달"], ["prev", "지난달"], ["30", "앞뒤 30일"]];
+  const tl = groups.map((g) => `<div class="v21dg">${g.d.getFullYear()}.${String(g.d.getMonth() + 1).padStart(2, "0")}.${String(g.d.getDate()).padStart(2, "0")} (${W[g.d.getDay()]})<span>${g.L.length}건</span></div><div class="v12tl">${g.L.map((x) => `<div style="--c:${x.c}"><div class="small"><b>${esc(x.t)}</b></div></div>`).join("")}</div>`).join("");
+  const box = `<div class="v9c"><div class="v9row v9sp"><b>활동 이력</b><span class="xs muted">${ev.length}건${f.p !== "all" ? ` · 전체 ${v12orgEv(o).length}건 중` : ""}</span></div>
+  <div class="v21af">${P.map(([kk, l]) => `<a class="${f.p === kk ? "on" : ""}" onclick="v21afSet('p','${kk}')">${l}</a>`).join("")}
+  <input type="date" value="${f.p === "custom" ? f.from : a ? v21ymd(a) : ""}" onchange="v21afSet('from',this.value)"><span>~</span><input type="date" value="${f.p === "custom" ? f.to : b ? v21ymd(b) : ""}" onchange="v21afSet('to',this.value)"></div>
+  ${tl || `<div class="xs muted" style="padding:14px 0">이 기간에는 활동이 없어요</div>`}</div>`;
+  const end = h.lastIndexOf("</div></div></div>"); return h.slice(0, k) + box + "</div>";
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
