@@ -10703,6 +10703,7 @@ v12Messages = function (role, q) {
 function v23mSend(id, role) { const i = document.getElementById("v23mi"), o = document.getElementById("v12mi"); if (!i || !i.value.trim()) return; if (o) o.value = i.value; v12Send(id, role); setTimeout(() => { const t = document.querySelector(".v23mm.th"); if (t) t.scrollTop = t.scrollHeight; }, 50); }
 (() => { const st = document.createElement("style"); st.textContent = `
 .v23mm{display:none}
+.v14unbar{display:none!important}
 @media(max-width:760px){
 body:has(.v23mm) .v14chat,body:has(.v23mm) .v14unbar,body:has(.v23mm) #v14nt{display:none!important}
 body:has(.v23mm) .v9row.v9sp:has(>div>h1.v9h){display:none!important}
