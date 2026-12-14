@@ -11034,6 +11034,39 @@ aProjectTabs = function (id, q) {
 .v23pts span{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;background:#1a7fcb;color:#fff;font-family:Montserrat,sans-serif;font-size:12px;font-weight:700}
 .v23ptn{display:flex;gap:6px;flex-wrap:wrap;margin:-4px 0 4px}.v23ptn a{font-size:12.5px;color:#4e5968;border:1px solid #e5e7eb;padding:4px 10px;cursor:pointer;background:#fff}.v23ptn a:hover{color:#1a7fcb;border-color:#1a7fcb}
 `; document.head.appendChild(st); })();
+// ── 미팅 승인: 온라인 인터뷰 + 현장 미팅 하나의 목록 · 상단 구분 탭 삭제 · 고객사/전문가 상태 칸 ──
+V23_MT.splice(0, V23_MT.length);
+function v23MeetRows() {
+  const act = new Set(PRJ.filter((p) => p.status === "active").map((p) => p.id)); const R = v16rm(); const hs = (x) => String(x).split("").reduce((a, c) => a + c.charCodeAt(0), 0);
+  const out = ENGS().filter((g) => act.has(g.pid) && g.resp !== "declined" && g.step >= 3 && g.step <= 5).map((g) => {
+    const st = g.step >= 5 ? "done" : R[g.id]?.code ? "made" : R[g.id]?.hold ? "hold" : g.step === 4 ? "wait" : "pre"; const h = hs(g.id); const site = g.svc === "advisory";
+    let cs, es;
+    if (st === "done") { cs = [1, "참석 완료"]; es = [1, "참석 완료"]; }
+    else if (st === "pre") { const c = h % 2 === 0; cs = c ? [1, "일정 선택 완료"] : [0, "일정 후보 선택 대기"]; es = c ? [0, "가능 시간 제출 대기"] : [1, "가능 시간 제출"]; }
+    else if (st === "made") { cs = [1, "입장 링크 받음"]; es = [1, "입장 링크 받음"]; }
+    else { cs = [1, "일정 확정"]; es = [1, "일정 확정"]; }
+    return { k: "g", id: g.id, g, pid: g.pid, at: g.at || "일정 미정", place: site ? "현장 · 주소 확인 중" : "온라인", how: site ? "현장 자문" : (SVC[g.svc] ? SVC[g.svc].ko : "인터뷰"), eid: g.eid, alias: g.alias, st, cs, es, chk: v16chk(g) }; });
+  v17SiteList().filter((x) => String(x.id).startsWith("s")).forEach((x) => {
+    const st = x.st === "both" ? "pre" : x.st === "ok" ? "made" : x.st;
+    out.push({ k: "s", id: x.id, pid: x.pid, at: x.at, place: x.place, how: "현장 방문", eid: x.eid, alias: x.alias, st, cs: x.st === "done" ? [1, "방문 완료"] : x.cli ? [1, "방문 일정 승인"] : [0, "방문 일정 승인 대기"], es: x.st === "done" ? [1, "방문 완료"] : x.exp ? [1, "방문 일정 승인"] : [0, "방문 일정 승인 대기"], chk: x.prep, ok: x.ok }); });
+  return out;
+}
+function v23Meet() {
+  const A = v23MeetRows(); const T = [["wait", "승인 대기"], ["pre", "일정 확정 전"], ["made", "확정 · 룸 생성"], ["hold", "보류"]]; const tab = S.v16rt || "wait";
+  const inT = (x, k) => (k === "made" ? ["made", "done"].includes(x.st) : x.st === k); const rows = A.filter((x) => inT(x, tab));
+  const pill = ([ok, t]) => `<span class="v17ap ${ok ? "ok" : "no"}">${ok ? "✓" : "…"} ${t}</span>`;
+  const act = (x) => { const ready = x.chk.every((c) => c[1]); const miss = x.chk.filter((c) => !c[1]).map((c) => c[0]).join(" · ");
+    if (x.k === "s") return x.st === "wait" ? `<button class="v9btn sm p" onclick="v17SiteOk('${x.id}')">승인 · 확정</button> <button class="v9btn sm" onclick="v17SiteHold('${x.id}')">보류</button>` : x.st === "pre" ? `<button class="v9btn sm" onclick="v17SiteNudge('${!x.cs[0] && !x.es[0] ? "고객사 · 전문가" : !x.cs[0] ? "고객사" : "전문가"}')">승인 요청</button>` : x.st === "made" ? `<span class="v16st ok">확정</span>` : x.st === "done" ? `<span class="v16st ok">방문 완료</span>` : `<button class="v9btn sm" onclick="delete v17sm()['${x.id}'].hold;save();render()">다시 검토</button>`;
+    return x.st === "wait" ? (ready ? `<button class="v9btn sm p" onclick="v16RoomOk('${x.id}')">승인 · 룸 생성</button> <button class="v9btn sm" onclick="v16RoomHold('${x.id}')">보류</button>` : `<button class="v9btn sm" onclick="v16RoomNudge('${miss}')">확인 요청</button>`)
+      : x.st === "pre" ? `<button class="v9btn sm" onclick="v16RoomNudge('${!x.cs[0] ? "고객사 일정 선택" : "전문가 가능 시간"}')">일정 요청</button>`
+      : x.st === "made" ? `<a class="v9btn sm p" href="#/admin/room?g=${x.id}">관리자로 입장 ›</a>` : x.st === "done" ? `<span class="v16st ok">완료</span> <a class="v9btn sm" href="#/admin/room?g=${x.id}">룸 입장 ›</a>` : `<button class="v9btn sm" onclick="delete v16rm()['${x.id}'];save();render()">다시 검토</button>`; };
+  return v10h("미팅 승인", "") + `<div class="v16tabs">${T.map(([k, l]) => { const n = A.filter((x) => inT(x, k)).length; return `<a class="${tab === k ? "on" : ""}" onclick="S.v16rt='${k}';save();render()">${l} ${k === "wait" && n ? `<b>${n}</b>` : `<span class="xs muted">${n}</span>`}</a>`; }).join("")}</div>
+  <div class="v16tbl"><table><thead><tr><th>일시 · 장소</th><th>프로젝트 · 고객사</th><th>전문가</th><th>방식</th><th>고객사 상태</th><th>전문가 상태</th><th>사전 확인</th><th></th></tr></thead><tbody>${rows.map((x) => { const p = PRJ.find((q) => q.id === x.pid) || {}; const e = x.eid && exOf(x.eid);
+    return `<tr><td style="white-space:nowrap"><b>${esc(x.at)}</b><div class="mu">${esc(x.place)}</div></td><td><a href="#/admin/projects/${x.pid}" style="color:inherit"><b>${esc(p.name || "")}</b></a><div class="mu">${esc(p.org || "")} · 담당 ${v6mgr(x.pid)}</div></td><td><b>${esc(e ? e.name : x.alias)}</b>${e ? v14trB(e) : ""}<div class="mu">고객에게는 ${esc(x.alias)}</div></td><td><span class="v23hw ${x.place === "온라인" ? "on" : "st"}">${esc(x.how)}</span></td><td>${pill(x.cs)}</td><td>${pill(x.es)}</td><td><div class="v16ck">${x.chk.map(([l, ok]) => `<span class="${ok ? "" : "no"}">${ok ? "✓" : "✕"} ${l}</span>`).join("")}</div></td><td style="white-space:nowrap">${act(x)}</td></tr>`; }).join("") || `<tr><td colspan="8" style="text-align:center;color:#8b95a1;padding:26px">해당하는 미팅이 없어요</td></tr>`}</tbody></table></div>`;
+}
+const _v23RMeet = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/rooms") return v23Meet(); if (path === "/admin/site-meet") { setTimeout(() => go("/admin/rooms"), 0); return "<div></div>"; } return _v23RMeet.apply(this, arguments); };
+(() => { const st = document.createElement("style"); st.textContent = `.v23hw{font-size:11.5px;font-weight:700;padding:2px 7px;white-space:nowrap}.v23hw.on{background:#eaf4fc;color:#14659f}.v23hw.st{background:#fff4e5;color:#b25a0b}.v16tbl .v17ap{white-space:nowrap}`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
