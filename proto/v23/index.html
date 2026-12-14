@@ -10795,6 +10795,14 @@ shellAdmin = function (path, body) {
 main .v21k{margin:0 0 6px!important;font-family:Montserrat,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#4da6e8!important;line-height:1.4!important}
 main h1.v9h,main .h1,main .v17p .hd h1,main .v23ix h1,main .v23s h1,main .v23d h1{font-size:21px!important;font-weight:600!important;letter-spacing:-.01em!important;color:#111418!important;line-height:1.35!important;margin-top:0!important}
 `; document.head.appendChild(st); })();
+// ── 성과 분석: 다른 페이지와 같은 각진 카드 · 그림자 없음 ──
+const _v23shAn = shellAdmin;
+shellAdmin = function (path, body) { const h = _v23shAn.apply(this, arguments); return typeof h === "string" && path.startsWith("/admin/an-") ? h.replace('<div class="wrap">', '<div class="wrap v23an">') : h; };
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23an div,.v23an span:not(.v9av),.v23an a,.v23an button,.v23an table,.v23an section{border-radius:2px!important}
+.v23an div{box-shadow:none!important}
+.v23an .v9prog,.v23an .v9prog>span,.v23an .stk,.v23an .b{border-radius:0!important}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
