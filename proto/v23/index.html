@@ -10626,7 +10626,7 @@ v9Home = function () {
   // 일정 (인터뷰 · 현장 방문만)
   const dn = ["일", "월", "화", "수", "목", "금", "토"]; const dl = (d) => { const k = v6days(d); return k === 0 ? "오늘" : k === 1 ? "내일" : `${d.getMonth() + 1}/${d.getDate()} (${dn[d.getDay()]})`; };
   const ev = v6Events().filter((e) => v6days(e.d) >= 0 && v6days(e.d) <= 7 && (e.ty === "int" || e.ty === "adv") && isMine(e.pid)).sort((a, b) => a.d - b.d || String(a.t).localeCompare(String(b.t)));
-  let last = ""; const sch = ev.slice(0, 7).map((e) => { const h = dl(e.d); const g = h !== last ? `<div class="hdy">${h}</div>` : ""; last = h; return g + `<div class="hev" onclick="go('${e.go}')"><span class="htm">${e.t || "종일"}</span><i style="background:${e.ty === "adv" ? "#e0761f" : "#1a7fcb"}"></i><div style="min-width:0"><div class="ti">${esc(e.title)}</div>${e.who ? `<div class="su">${esc(e.who)}</div>` : ""}</div></div>`; }).join("");
+  let last = ""; const sch = ev.slice(0, 7).map((e) => { const h = dl(e.d); const g = h !== last ? `<div class="hdy">${h}</div>` : ""; last = h; return g + `<div class="hev" onclick="go('${e.go}')"><span class="htm">${e.t || "종일"}</span><span class="hk ${e.ty === "adv" ? "o" : "b"}">${e.ty === "adv" ? "현장 방문" : "인터뷰"}</span><div style="min-width:0"><div class="ti">${esc(e.title)}</div>${e.who ? `<div class="su">${esc(e.who)}</div>` : ""}</div></div>`; }).join("");
   const today = ev.filter((e) => v6days(e.d) === 0).length;
   // 마감 다가오는 프로젝트
   const live = PRJ.filter((p) => p.status === "active" && isMine(p.id)); const due = live.filter((p) => p.due).map((p) => ({ p, d: v6days(new Date(p.due)), s: v9prjStat(p) })).sort((a, b) => a.d - b.d);
@@ -10640,7 +10640,7 @@ v9Home = function () {
     <div class="fl"><a class="${f === "all" ? "on" : ""}" onclick="v23hf('all')">전체 ${T.length}</a>${Object.entries(G).map(([k, [l, c]]) => `<a class="${f === k ? "on" : ""}" onclick="v23hf('${k}')"><i style="background:${c}"></i>${l} ${n(k)}</a>`).join("")}</div>
     ${L.length ? L.slice(0, 12).map((x) => `<div class="it"><span class="tg" style="color:${G[x.k][1]};border-color:${G[x.k][1]}">${G[x.k][0]}</span><div class="tx"><div class="ti">${esc(x.ti)}</div><div class="su">${x.when} · ${esc(x.su)}</div></div><div class="ac">${x.ac}</div></div>`).join("") : `<div class="em">✓ 처리할 일이 없어요</div>`}
     ${L.length > 12 ? `<a class="more" href="#/admin/todo">${L.length - 12}개 더 보기 ›</a>` : `<a class="more" href="#/admin/todo">할 일 전체 ›</a>`}</section>
-  <aside><section class="bx"><div class="t"><span>오늘 · 이번 주 일정</span><a href="#/admin/calendar">캘린더 ›</a></div>${sch || `<div class="em">이번 주 인터뷰 · 현장 방문이 없어요</div>`}<div class="lg"><i style="background:#1a7fcb"></i>인터뷰 <i style="background:#e0761f"></i>현장 방문</div></section>
+  <aside><section class="bx"><div class="t"><span>오늘 · 이번 주 일정</span><a href="#/admin/calendar">캘린더 ›</a></div>${sch || `<div class="em">이번 주 인터뷰 · 현장 방문이 없어요</div>`}</section>
   <section class="bx"><div class="t"><span>마감 다가오는 프로젝트</span><a href="#/admin/projects">전체 ›</a></div>${due.slice(0, 3).map(({ p, d, s }) => `<div class="pj" onclick="go('/admin/projects/${p.id}')"><div class="r"><span>${esc(p.name)}</span><b style="color:${d <= 14 ? "#e5484d" : "#5f6670"}">D-${d}</b></div><div class="b"><span style="width:${s.pct}%"></span></div><div class="m">인터뷰 ${s.done}/${s.gs.length} 완료</div></div>`).join("") || `<div class="em">마감이 정해진 프로젝트가 없어요</div>`}</section></aside></div>
 </div>`;
 };
@@ -10658,8 +10658,9 @@ v9Home = function () {
 .v23hm .more{display:block;text-align:center;font-size:12.5px;color:#5f6670;padding-top:10px;border-top:1px solid #f0f1f3}
 .v23hm .em{font-size:13px;color:#8b95a1;padding:14px 0;text-align:center}
 .v23hm .hdy{font-size:12px;font-weight:700;color:#5f6670;margin:10px 0 4px}.v23hm .hdy:first-of-type{margin-top:0}
-.v23hm .hev{display:grid;grid-template-columns:44px 8px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;cursor:pointer}.v23hm .hev:hover .ti{color:#1a7fcb}
-.v23hm .hev .htm{font-size:12.5px;font-weight:400;color:#5f6670}.v23hm .hev i{width:8px;height:8px;border-radius:50%;margin-top:6px}.v23hm .hev .ti{font-size:13px}
+.v23hm .hev{display:grid;grid-template-columns:44px 58px minmax(0,1fr);gap:8px;align-items:start;padding:6px 0;cursor:pointer}.v23hm .hev:hover .ti{color:#1a7fcb}
+.v23hm .hev .htm{font-size:12.5px;font-weight:400;color:#5f6670}.v23hm .hk{font-size:11px;font-weight:700;padding:2px 0;text-align:center;white-space:nowrap;margin-top:1px}.v23hm .hk.b{background:#eaf4fc;color:#14659f}.v23hm .hk.o{background:#fff4e5;color:#b25a0b}
+.v23hm .hev i{width:8px;height:8px;border-radius:50%;margin-top:6px}.v23hm .hev .ti{font-size:13px}
 .v23hm .lg{font-size:11.5px;color:#5f6670;margin-top:8px;display:flex;gap:6px;align-items:center}.v23hm .lg i{width:7px;height:7px;border-radius:50%;display:inline-block}
 .v23hm .pj{padding:9px 0;border-top:1px solid #f0f1f3;cursor:pointer}.v23hm .pj:first-of-type{border-top:0}.v23hm .pj .r{display:flex;justify-content:space-between;font-size:13.5px;font-weight:700}
 .v23hm .pj .b{height:4px;background:#eef0f3;margin:6px 0 4px}.v23hm .pj .b span{display:block;height:100%;background:#1a7fcb}.v23hm .pj .m{font-size:12px;color:#5f6670}
