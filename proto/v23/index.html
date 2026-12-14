@@ -10990,6 +10990,13 @@ v12ExRec = function (id) {
 .row.small.v23ir>label{grid-column:3;grid-row:1;white-space:nowrap}
 .between.v23ir{flex-wrap:wrap;gap:2px 8px}.between.v23ir>.xs{width:100%}
 }`; document.head.appendChild(st); })();
+// ── 전문가 관리: '전문가 등록'을 첫 번째 하부 메뉴로 · 상단 '발굴 · 등록' 탭 삭제 ──
+(() => { const g = V10_NAV.find((x) => x.k === "ex"); if (!g) return; const i = g.subs.findIndex((s) => s[0] === "/admin/sourcing"); if (i < 0) return;
+  const s = g.subs.splice(i, 1)[0]; s[1] = "전문가 등록"; g.subs.unshift(s);
+  const t = V15_EXG.find((x) => x[0] === "/admin/sourcing"); if (t) { t[1] = "전문가 등록"; t[2] = t[2].filter((x) => x[0] !== "/admin/sourcing"); } })();
+const _v23shSrc = shellAdmin;
+shellAdmin = function (path, body) { const h = _v23shSrc.apply(this, arguments); if (typeof h !== "string" || path !== "/admin/sourcing") return h;
+  return h.replace(/<div class="[^"]*">\s*<a[^>]*href="#\/admin\/sourcing"[^>]*>발굴 · 등록<\/a>\s*<\/div>/, "").replace(/<a[^>]*>← 전문가 DB<\/a>/, ""); };
 
 window.addEventListener("hashchange", render);
 render();
