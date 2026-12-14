@@ -8747,7 +8747,7 @@ v9Projects = function (q) {
   const row = (x) => { const p = x.p; const k = x.sig;
     return `<div class="ra ${k === "rk" || k === "wn" ? k : ""}" onclick="go('/admin/projects/${p.id}')"><span class="no">${num.get(p.id)}</span>
     <div class="c1"><div class="nm">${esc(p.name)}</div><div class="sub">${esc(p.org)} · 담당 ${v6mgr(p.id)} · 전문가 ${x.nEx}명${x.done ? ` · 인터뷰 ${x.done}건 완료` : ""}</div>${x.why ? `<div class="why" style="color:${k === "rk" ? "#b42318" : "#b25a0b"}">${x.why}</div>` : ""}</div>
-    <div class="c2"><div class="ph">${[1, 2, 3, 4, 5, 6].map((i) => `<span title="STEP ${i} · ${V22_STEPS[i - 1][0]}" class="${i < x.ph ? "d" : i === x.ph ? (p.status === "active" ? "c" : "d") : ""}"></span>`).join("")}</div><div class="phl"><b>${x.ph}/6</b> ${esc(x.phl)}</div></div>
+    ${v23stp(x, p)}
     <div class="c3 nx" onclick="event.stopPropagation()"><div><b>${esc(x.nx.t)}</b>${x.nx.s ? `<div class="mu">${esc(x.nx.s)}</div>` : ""}</div><button class="${x.nx.p ? "p" : ""}" onclick="go('${x.nx.go}')">${x.nx.b}</button></div>
     <div class="c4">${x.dd === null || x.dd === undefined ? `<span class="dd m">마감 미정</span>` : `<span class="dd ${x.dd <= 21 && p.status === "active" ? "r" : ""}">${String(p.due).slice(5).replace("-", "/")}</span>${p.status === "active" ? `<div class="mu">D-${x.dd}</div>` : ""}`}</div><span class="ar">›</span></div>`; };
   const ordR = { rk: 0, wn: 1, ok: 2, dn: 3 };
@@ -9255,7 +9255,7 @@ v9Projects = function (q) {
   const row = (x) => { const p = x.p; const k = x.sig; const d = p.due ? new Date(p.due + "T00:00:00") : null;
     return `<div class="ra ${k === "rk" || k === "wn" ? k : ""}" onclick="go('/admin/projects/${p.id}')"><span class="no">${num.get(p.id)}</span>
     <div class="c1"><div class="nm">${esc(p.name)}</div><div class="sub">담당 ${v6mgr(p.id)} · 전문가 ${x.nEx}명${x.done ? ` · 인터뷰 ${x.done}건 완료` : ""}</div>${v23nr(p)}${x.why ? `<div class="why" style="color:${k === "rk" ? "#b42318" : "#b25a0b"}">${sg(k, "")} ${x.why}</div>` : ""}</div>
-    <div class="c2"><div class="ph">${[1, 2, 3, 4, 5, 6].map((i) => `<span title="STEP ${i} · ${V22_STEPS[i - 1][0]}" class="${i < x.ph ? "d" : i === x.ph ? (p.status === "active" ? "c" : "d") : ""}"></span>`).join("")}</div><div class="phl"><b>${x.ph}/6</b> ${esc(x.phl)}</div></div>
+    ${v23stp(x, p)}
     <div class="c3 nx" onclick="event.stopPropagation()"><div><b>${esc(x.nx.t)}</b>${x.nx.s ? `<div class="mu">${esc(x.nx.s)}</div>` : ""}</div><button class="${x.nx.p ? "p" : ""}" onclick="go('${x.nx.go}')">${x.nx.b}</button></div>
     <div class="c4"><span class="lb">마감일</span>${d ? `<span class="dd ${x.dd <= 21 && p.status === "active" ? "r" : ""}">${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} (${W[d.getDay()]})</span>${p.status === "active" ? `<div class="mu">D-${x.dd}</div>` : `<div class="mu">종료</div>`}` : `<span class="dd m">미정</span>`}</div><span class="ar">›</span></div>`; };
   const orgs = v7uniq(rows.map((x) => x.p.org)).sort((a, b) => Math.min(...rows.filter((x) => x.p.org === a).map((x) => x.dd ?? 999)) - Math.min(...rows.filter((x) => x.p.org === b).map((x) => x.dd ?? 999)));
@@ -10572,6 +10572,33 @@ v11Career = (() => { const base = _v23car; return function () {
     .replace(/toast\('검수를 요청했어요 · 관리자 확인 후 게시돼요'\)">검수 요청/g, "toast('발행했어요 · 사전 승인 없이 X Insight에 바로 나와요')\">발행하기");
 }; })();
 function ME_EXPERT_ID() { const e = allEx().find((x) => x.name === ME_EXPERT.name); return e ? e.id : 3; }
+
+// ═════════════ V23-h · 전체 프로젝트: STEP 안내 상자 삭제 · 줄마다 6단계 미니 스텝퍼(라벨 포함) ═════════════
+v22Legend = function () { return ""; };
+const V23_STN = ["니즈 정의", "전문가 매칭", "질문 설계", "전문가 자문", "인사이트 정리", "후속 자문"];
+const V23_STS = ["니즈", "매칭", "질문", "자문", "정리", "후속"];
+function v23stp(x, p) {
+  const end = p.status !== "active"; const ph = x.ph || 1;
+  const sub = String(x.phl || "").split(" · ").slice(1).join(" · ");
+  return `<div class="c2 v23st"><ol>${V23_STN.map((n, i) => { const k = i + 1; const c = end || k < ph ? "d" : k === ph ? "c" : ""; return `<li class="${c}" title="STEP ${k} · ${n}${V22_STEPS[i][1] ? " · 컨설팅 파트너 협업" : ""}"><i></i><span>${V23_STS[i]}</span></li>`; }).join("")}</ol>
+  <div class="now">${end ? `<b class="dn">✓ 프로젝트 완료</b>` : `<em>STEP ${ph}</em><b>${V23_STN[ph - 1]}</b>${sub ? `<span>${esc(sub)}</span>` : ""}`}</div></div>`;
+}
+v23nr = (() => { const f = v23nr; return function (p) { return f(p).replace(/📝 (?:노트 )?([^·]*?) · [^›]*›/, "📝 노트 · 리포트 <b>$1</b> ›"); }; })();
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23st ol{list-style:none;margin:0;padding:0;display:flex;max-width:250px}
+.v23st li{flex:1;position:relative;text-align:center;min-width:0}
+.v23st li::before{content:"";position:absolute;top:5px;left:-50%;right:50%;height:2px;background:#e5e7eb}
+.v23st li:first-child::before{display:none}
+.v23st li.d::before,.v23st li.c::before{background:#1a7fcb}
+.v23st li i{position:relative;z-index:1;display:block;width:12px;height:12px;margin:0 auto;border-radius:50%;background:#fff;border:2px solid #d5d9de;box-sizing:border-box}
+.v23st li.d i{background:#1a7fcb;border-color:#1a7fcb}
+.v23st li.c i{border-color:#1a7fcb;background:#fff;box-shadow:0 0 0 3px #d6ebfa}
+.v23st li span{display:block;font-size:10.5px;color:#a0a8b3;margin-top:4px;white-space:nowrap}
+.v23st li.d span{color:#5f6670}.v23st li.c span{color:#1a7fcb;font-weight:800}
+.v23st .now{margin-top:7px;font-size:12.5px;display:flex;align-items:baseline;gap:6px;flex-wrap:wrap}
+.v23st .now em{font-style:normal;font-family:Montserrat,sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;color:#4da6e8}
+.v23st .now b{color:#111418}.v23st .now b.dn{color:#1c7a43}.v23st .now span{color:#5f6670;font-size:12px}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
