@@ -11067,6 +11067,14 @@ function v23Meet() {
 const _v23RMeet = v10Route;
 v10Route = function (path, seg, q) { if (path === "/admin/rooms") return v23Meet(); if (path === "/admin/site-meet") { setTimeout(() => go("/admin/rooms"), 0); return "<div></div>"; } return _v23RMeet.apply(this, arguments); };
 (() => { const st = document.createElement("style"); st.textContent = `.v23hw{font-size:11.5px;font-weight:700;padding:2px 7px;white-space:nowrap}.v23hw.on{background:#eaf4fc;color:#14659f}.v23hw.st{background:#fff4e5;color:#b25a0b}.v16tbl .v17ap{white-space:nowrap}.v16tbl td:nth-child(3){min-width:170px}.v16tbl td:nth-child(4){min-width:110px}.v16tbl td:nth-child(4)>b{white-space:nowrap}.v16tbl td:nth-child(2){min-width:110px}.v16tbl td:last-child{white-space:normal!important;min-width:112px}.v16tbl td:last-child .v9btn{display:block;width:100%;margin:0 0 4px;text-align:center;box-sizing:border-box}`; document.head.appendChild(st); })();
+// ── 섭외 앵글: ① 프로젝트 개요의 '1. 고객 요청 · 범위' 끝으로 이동 (2번 구역에서는 빼기) ──
+let v23noAng = 0;
+const _v23Ang = v14Angles;
+v14Angles = function () { return v23noAng ? "" : _v23Ang.apply(this, arguments); };
+const _v23ReqA = v14ReqTab;
+v14ReqTab = function (p) { const h = _v23ReqA.apply(this, arguments); let a = ""; try { a = _v23Ang(p, v6pp(p.id)); } catch (e) {} return h + `<div class="v23ang">${a}</div>`; };
+const _v23PTa = aProjectTabs;
+aProjectTabs = function (id, q) { const t = q.get("tab") || "ov"; if (t === "ov" || t === "req") v23noAng = 1; try { return _v23PTa.apply(this, arguments); } finally { v23noAng = 0; } };
 
 window.addEventListener("hashchange", render);
 render();
