@@ -10889,6 +10889,24 @@ shellAdmin = function (path, body) {
     (m, a, id, b, nm, c) => `${a}${++n}${b}${nm}<span class="v23pc">PRJ-${String(id).padStart(3, "0")}</span>${c}`);
 };
 (() => { const st = document.createElement("style"); st.textContent = `.v23pc{margin-left:8px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:600;color:#8b95a1;letter-spacing:.02em;vertical-align:1px}`; document.head.appendChild(st); })();
+// ── 고객사 · 정산 · 메시지 화면에도 프로젝트 고유 코드(PRJ-00N) 표시 ──
+const v23pcode = (id) => `PRJ-${String(id).padStart(3, "0")}`;
+function v23pcDom() {
+  const h = location.hash; if (!/^#\/admin\/(clients|ar|ap|settle|adjust|close|messages|client-activity|contracts)/.test(h)) return;
+  const m = document.querySelector("main"); if (!m) return;
+  const N = new Map(PRJ.map((p) => [p.name, p.id]));
+  const w = document.createTreeWalker(m, NodeFilter.SHOW_TEXT); const hits = [];
+  while (w.nextNode()) { const t = w.currentNode; const el = t.parentElement; if (!el || el.closest(".v23pc,script,style,input,textarea,select,option")) continue;
+    const s = t.nodeValue.trim(); if (!s) continue;
+    let id = N.get(s), rest = "";
+    if (!id) { const k = s.indexOf(" · "); if (k > 0 && N.has(s.slice(0, k))) { id = N.get(s.slice(0, k)); rest = s.slice(k); } }
+    if (id && !(el.nextElementSibling && el.nextElementSibling.classList.contains("v23pc")) && !(t.nextSibling && t.nextSibling.classList && t.nextSibling.classList.contains("v23pc"))) hits.push([t, id, rest]); }
+  hits.forEach(([t, id, rest]) => { const sp = document.createElement("span"); sp.className = "v23pc"; sp.textContent = v23pcode(id);
+    if (rest) { const name = t.nodeValue.slice(0, t.nodeValue.indexOf(" · ")); const after = t.nodeValue.slice(t.nodeValue.indexOf(" · ")); t.nodeValue = name; t.after(sp, document.createTextNode(after)); } else t.after(sp); });
+}
+(() => { let q = 0; const run = () => { q = 0; try { v23pcDom(); } catch (e) {} };
+  new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
+  window.addEventListener("hashchange", () => setTimeout(run, 50)); setTimeout(run, 300); })();
 
 window.addEventListener("hashchange", render);
 render();
