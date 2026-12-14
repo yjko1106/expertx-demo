@@ -9682,7 +9682,7 @@ shellAdmin = function (path, body) {
 .v17p .sum b{color:#111418!important}
 .v17p .dd.r{color:#111418}`; document.head.appendChild(st); })();
 const V20_CC = { "가상 PE": ["김서연", "전략투자팀"], "가상 PE A": ["이준호", "투자1본부"], "가상 PE B": ["박지현", "밸류업팀"], "가상 PE C": ["최민재", "포트폴리오팀"] };
-const v20cc = (p) => { const c = V20_CC[p.org] || ["담당자 미지정", ""]; return `고객 담당 ${c[0]}${c[1] ? ` (${c[1]})` : ""}`; };
+let v20cc = (p) => { const c = V20_CC[p.org] || ["담당자 미지정", ""]; return `고객 담당 ${c[0]}${c[1] ? ` (${c[1]})` : ""}`; };
 const _v20Prj = v9Projects;
 v9Projects = function (q) {
   let h = _v20Prj.apply(this, arguments);
@@ -11081,6 +11081,36 @@ const _v23ReqA = v14ReqTab;
 v14ReqTab = function (p) { const h = _v23ReqA.apply(this, arguments); let a = ""; try { a = _v23Ang(p, v6pp(p.id)); } catch (e) {} return h + `<div class="v23ang">${a}</div>`; };
 const _v23PTa = aProjectTabs;
 aProjectTabs = function (id, q) { const t = q.get("tab") || "ov"; if (t === "ov" || t === "req") v23noAng = 1; try { return _v23PTa.apply(this, arguments); } finally { v23noAng = 0; } };
+// ── 새 프로젝트 만들기: 고객사 담당자 지정 · 추가 ──
+const v23pcc = () => (S.v23pcc = S.v23pcc || {});
+const v23ccList = (org) => { const base = (typeof V20_CC !== "undefined" && V20_CC[org]) ? [{ n: V20_CC[org][0], t: V20_CC[org][1], m: "" }] : []; return [...base, ...((S.v23occ || {})[org] || [])]; };
+function v23npCC(org) {
+  const L = v23ccList(org);
+  return `<div class="v23cc">${L.map((c, i) => `<label><input type="checkbox" class="v23ccx" value="${i}" ${i === 0 ? "checked" : ""}><b>${esc(c.n)}</b><span>${esc(c.t || "")}${c.m ? ` · ${esc(c.m)}` : ""}</span></label>`).join("") || `<div class="xs muted">등록된 담당자가 없어요 · 아래에서 추가해 주세요</div>`}
+  <div class="v23cca"><input id="v23cc-n" placeholder="이름"><input id="v23cc-t" placeholder="부서 · 직책"><input id="v23cc-m" placeholder="업무 이메일"><button type="button" class="v9btn sm" onclick="v23ccAdd()">+ 담당자 추가</button></div>
+  <div class="xs muted">체크한 담당자에게 프로젝트 초대 · 알림이 가요 · 추가한 담당자는 이 고객사에 저장돼요</div></div>`;
+}
+function v23ccAdd() { const org = v14val("v14np-o"); const n = v14val("v23cc-n"); if (!n) return toast("담당자 이름을 적어 주세요");
+  const keep = [...document.querySelectorAll(".v23ccx:checked")].map((x) => +x.value);
+  S.v23occ = S.v23occ || {}; (S.v23occ[org] = S.v23occ[org] || []).push({ n, t: v14val("v23cc-t"), m: v14val("v23cc-m") }); save();
+  const L = v23ccList(org); document.getElementById("v23np-cc").innerHTML = v23npCC(org);
+  document.querySelectorAll(".v23ccx").forEach((x) => { x.checked = keep.includes(+x.value) || +x.value === L.length - 1; }); toast(`${n} 담당자를 추가했어요`); }
+const _v23np = v14newPrj;
+v14newPrj = function () { _v23np.apply(this, arguments); const m = document.getElementById("modal"); if (!m) return;
+  const sel = m.querySelector("#v14np-o"); const org = sel ? sel.value : "";
+  const lab = [...m.querySelectorAll(".v14f>label")].find((l) => l.textContent.trim() === "주제 · 목적"); if (!lab) return;
+  lab.insertAdjacentHTML("beforebegin", `<label>고객사 담당자</label><div id="v23np-cc">${v23npCC(org)}</div>`);
+  sel.addEventListener("change", () => { document.getElementById("v23np-cc").innerHTML = v23npCC(sel.value); }); };
+const _v23npMk = v14npMake;
+v14npMake = function () { const org = v14val("v14np-o"); const L = v23ccList(org); const pick = [...document.querySelectorAll(".v23ccx:checked")].map((x) => L[+x.value]).filter(Boolean);
+  if (!pick.length) return toast("고객사 담당자를 한 명 이상 골라 주세요");
+  const before = PRJ.length; _v23npMk.apply(this, arguments); if (PRJ.length > before) { v23pcc()[PRJ[PRJ.length - 1].id] = pick; save(); render(); } };
+const _v23cc = v20cc;
+v20cc = function (p) { const L = p && v23pcc()[p.id]; if (!L || !L.length) return _v23cc.apply(this, arguments); return `고객 담당 ${L[0].n}${L[0].t ? ` (${L[0].t})` : ""}${L.length > 1 ? ` 외 ${L.length - 1}명` : ""}`; };
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23cc{display:flex;flex-direction:column;gap:6px}.v23cc>label{display:flex!important;align-items:center;gap:8px;padding:0!important;font-size:13px;color:#111418}.v23cc>label input{width:auto}.v23cc>label span{color:#8b95a1;font-size:12px}
+.v23cca{display:grid;grid-template-columns:1fr 1.2fr 1.6fr auto;gap:6px;margin-top:2px}.v23cca input{min-width:0}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
