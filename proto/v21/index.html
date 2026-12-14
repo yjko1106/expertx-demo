@@ -9844,6 +9844,17 @@ v12ClientRec = function (i) {
   if (!V11_NAV.expert.some((x) => x.k === "msg")) { const k = V11_NAV.expert.findIndex((x) => x.k === "work"); V11_NAV.expert.splice(k + 1, 0, { k: "msg", ic: "💬", ko: "메시지", subs: [["/expert/messages", "메시지", []]] }); }
 })();
 
+// ═════════════ V21-d · 관리자 홈 인사 영역: 어두운 배경 띠 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v14hm .h-hi{background:#2a2e35;color:#fff;padding:20px 24px 22px;margin:0 0 18px!important;border-radius:2px;position:relative}
+.v14hm .h-hi::after{content:"";position:absolute;left:24px;bottom:12px;width:36px;height:2px;background:#4da6e8}
+.v14hm .h-hi .h-d{color:#a0a6af!important}
+.v14hm .h-hi .v21k{color:#4da6e8!important;margin-top:8px}
+.v14hm .h-hi h1{color:#fff!important}
+.v14hm .h-hi p{color:#c8d0db!important;margin-bottom:6px!important}
+.v14hm .h-hi p b{color:#4da6e8!important}
+`; document.head.appendChild(st); })();
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
