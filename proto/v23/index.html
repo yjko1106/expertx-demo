@@ -3391,7 +3391,7 @@ function aClose(q) {
 }
 
 // ── 전문가 DB · 풀 현황 탭 ──
-const v6exTabs = (k) => `<div class="tabs" style="margin-bottom:14px">${[["/admin/experts", "전문가 DB"], ["/admin/pool", "풀 현황 (산업 × 기능)"]].map(([h, l]) => `<button class="${k === h ? "on" : ""}" onclick="go('${h}')">${l}</button>`).join("")}</div>`;
+const v6exTabs = (k) => `<div class="tabs" style="margin-bottom:14px">${[].map(([h, l]) => `<button class="${k === h ? "on" : ""}" onclick="go('${h}')">${l}</button>`).join("")}</div>`;
 const _v6aExperts = aExperts; aExperts = () => v6exTabs("/admin/experts") + _v6aExperts();
 const _v6aPool = aPool; aPool = () => v6exTabs("/admin/pool") + _v6aPool();
 
@@ -4618,7 +4618,7 @@ const v10s = () => { S.v10 = S.v10 || {}; const v = S.v10; ["vet", "acct", "sec"
 const V10_NAV = [
   { k: "dash", ic: "🏠", ko: "대시보드", en: "Dashboard", subs: [["/admin", "대시보드", []], ["/admin/calendar", "운영 캘린더 · 스케줄", [["/admin/unscheduled", "미확정 일정"]]]] },
   { k: "prj", ic: "📁", ko: "프로젝트 관리", en: "Project Management", subs: [["/admin/projects", "전체 프로젝트", []], ["/admin/requests", "서비스 요청", [["/admin/quickask", "X Q&A"], ["/admin/research", "리서치 주문"], ["/admin/surveys", "서베이"], ["/admin/deploy", "전문가 투입"]]], ["/admin/interviews", "진행 현황", [["/admin/briefs", "설계서 · 시트 검수"], ["/admin/collect", "데이터 시트 수집"], ["/admin/hypotheses", "가설 · IC 메모"], ["/admin/todo", "할 일 전체"]]], ["/admin/projects-done", "완료 프로젝트", []]] },
-  { k: "ex", ic: "👤", ko: "전문가 관리", en: "Expert Management", subs: [["/admin/experts", "전문가 Pool", [["/admin/pool", "풀 현황 (수요 대비)"]]], ["/admin/sourcing", "전문가 발굴·등록", [["/admin/referrals", "추천 네트워크"]]], ["/admin/vetting", "이해상충 · 교육", []], ["/admin/tiers", "평가 및 유지 관리", [["/admin/career", "커리어 · 기회"]]]] },
+  { k: "ex", ic: "👤", ko: "전문가 관리", en: "Expert Management", subs: [["/admin/experts", "전문가 Pool", []], ["/admin/sourcing", "전문가 발굴·등록", [["/admin/referrals", "추천 네트워크"]]], ["/admin/vetting", "이해상충 · 교육", []], ["/admin/tiers", "평가 및 유지 관리", [["/admin/career", "커리어 · 기회"]]]] },
   { k: "cl", ic: "🏢", ko: "고객사 관리", en: "Client Management", subs: [["/admin/clients", "고객사 목록", []], ["/admin/client-accounts", "고객 계정", []], ["/admin/contracts", "계약 및 이용 조건", []], ["/admin/client-activity", "고객 활동 이력", []]] },
   { k: "kb", ic: "📚", ko: "지식·데이터 관리", en: "Knowledge Management", subs: [["/admin/transcribe", "인터뷰 Transcript", [["/admin/meetings", "노트 검수 · 공개"]]], ["/admin/deliverables", "리서치 자료", []], ["/admin/insight", "인사이트 라이브러리", []], ["/admin/industries", "분류 체계", []]] },
   { k: "st", ic: "💰", ko: "정산 관리", en: "Finance & Settlement", subs: [["/admin/settle", "정산 현황", [["/admin/settle?tab=ov", "정산 대시보드"], ["/admin/settle?tab=profit", "프로젝트 수익성"], ["/admin/close", "월 마감"]]], ["/admin/ar", "고객사 청구·수납", []], ["/admin/ap", "전문가 정산·지급", []], ["/admin/adjust", "조정 및 환불", []]] },
@@ -7931,7 +7931,7 @@ v13Cal = function () {
 
 // ── ② 전문가 관리 메뉴: 3개 (전문가 찾기 · 영입 · 관계 관리), 나머지는 화면 위 탭 ──
 const V15_EXG = [
-  ["/admin/experts", "전문가 찾기", [["/admin/experts", "전문가 Pool"], ["/admin/pool", "풀 현황 (수요 대비)"]]],
+  ["/admin/experts", "전문가 찾기", []],
   ["/admin/sourcing", "영입", [["/admin/sourcing", "발굴 · 등록"], ["/admin/referrals", "추천 네트워크"], ["/admin/vetting", "이해상충 · 교육"]]],
   ["/admin/tiers", "관계 관리", [["/admin/tiers", "평가 · 등급"], ["/admin/career", "커리어 · 기회"], ["/admin/insight-req", "Insight 요청"]]],
 ];
@@ -10804,6 +10804,9 @@ shellAdmin = function (path, body) { const h = _v23shAn.apply(this, arguments); 
 .v23an h1.v9h+p.v9p,.v23an h2+p.v9p{display:none!important}
 .v23an .v9prog,.v23an .v9prog>span,.v23an .stk,.v23an .b{border-radius:0!important}
 `; document.head.appendChild(st); })();
+// 풀 현황 페이지 삭제: 예전 링크는 전문가 Pool로
+const _v23RPool = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/pool") { setTimeout(() => go("/admin/experts"), 0); return "<div></div>"; } return _v23RPool.apply(this, arguments); };
 
 window.addEventListener("hashchange", render);
 render();
