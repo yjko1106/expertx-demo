@@ -9837,6 +9837,13 @@ v12ClientRec = function (i) {
   const end = h.lastIndexOf("</div></div></div>"); return h.slice(0, k) + box + "</div>";
 };
 
+// ═════════════ V21-c · 전문가: '메시지'를 내 업무 하위에서 빼고 단독 메뉴로 ═════════════
+(() => {
+  const i = V19_EW.findIndex((x) => x[0] === "/expert/messages"); if (i >= 0) V19_EW.splice(i, 1);
+  const w = V11_NAV.expert.find((x) => x.k === "work"); if (w) w.subs = w.subs.filter((s) => s[0] !== "/expert/messages");
+  if (!V11_NAV.expert.some((x) => x.k === "msg")) { const k = V11_NAV.expert.findIndex((x) => x.k === "work"); V11_NAV.expert.splice(k + 1, 0, { k: "msg", ic: "💬", ko: "메시지", subs: [["/expert/messages", "메시지", []]] }); }
+})();
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
