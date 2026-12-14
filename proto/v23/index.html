@@ -10634,13 +10634,14 @@ v9Home = function () {
   const payL = v7payItems().filter((x) => x.st !== "paid" && x.payable); const pay = payL.reduce((a, x) => a + x.amt, 0);
   const ivN = ev.filter((e) => e.ty === "int").length;
   return `<div class="v14hm v23hm"><div class="h-hi"><div class="h-d">2026년 12월 4일 금요일</div><h1>안녕하세요, ${V6_ME.slice(1)}님</h1><p>오늘 처리할 일 <b>${T.length}개</b> · 오늘 일정 <b>${today}건</b></p></div>
+<div class="nm"><a href="#/admin/projects"><span>진행 중 프로젝트</span><b>${live.length}개</b></a><a href="#/admin/calendar"><span>이번 주 인터뷰</span><b>${ivN}건</b></a><a href="#/admin/ar"><span>미수금</span><b>${v9man(ar)}</b>${od ? `<em>연체 ${od}</em>` : ""}</a><a href="#/admin/ap"><span>12/15 전문가 지급</span><b>${v9man(pay)}</b></a></div>
   <div class="gr"><section class="bx td"><div class="t"><span>오늘 처리할 일 <b>${T.length}</b></span><label class="mn"><input type="checkbox" ${mine ? "checked" : ""} onchange="v23mine(this.checked)"> 내 담당만 보기</label></div>
     <div class="fl"><a class="${f === "all" ? "on" : ""}" onclick="v23hf('all')">전체 ${T.length}</a>${Object.entries(G).map(([k, [l, c]]) => `<a class="${f === k ? "on" : ""}" onclick="v23hf('${k}')"><i style="background:${c}"></i>${l} ${n(k)}</a>`).join("")}</div>
     ${L.length ? L.slice(0, 12).map((x) => `<div class="it"><span class="tg" style="color:${G[x.k][1]};border-color:${G[x.k][1]}">${G[x.k][0]}</span><div class="tx"><div class="ti">${esc(x.ti)}</div><div class="su">${x.when} · ${esc(x.su)}</div></div><div class="ac">${x.ac}</div></div>`).join("") : `<div class="em">✓ 처리할 일이 없어요</div>`}
     ${L.length > 12 ? `<a class="more" href="#/admin/todo">${L.length - 12}개 더 보기 ›</a>` : `<a class="more" href="#/admin/todo">할 일 전체 ›</a>`}</section>
   <aside><section class="bx"><div class="t"><span>오늘 · 이번 주 일정</span><a href="#/admin/calendar">캘린더 ›</a></div>${sch || `<div class="em">이번 주 인터뷰 · 현장 방문이 없어요</div>`}<div class="lg"><i style="background:#1a7fcb"></i>인터뷰 <i style="background:#e0761f"></i>현장 방문</div></section>
   <section class="bx"><div class="t"><span>마감 다가오는 프로젝트</span><a href="#/admin/projects">전체 ›</a></div>${due.slice(0, 3).map(({ p, d, s }) => `<div class="pj" onclick="go('/admin/projects/${p.id}')"><div class="r"><span>${esc(p.name)}</span><b style="color:${d <= 14 ? "#e5484d" : "#5f6670"}">D-${d}</b></div><div class="b"><span style="width:${s.pct}%"></span></div><div class="m">인터뷰 ${s.done}/${s.gs.length} 완료</div></div>`).join("") || `<div class="em">마감이 정해진 프로젝트가 없어요</div>`}</section></aside></div>
-  <div class="nm"><a href="#/admin/projects"><span>진행 중 프로젝트</span><b>${live.length}개</b></a><a href="#/admin/calendar"><span>이번 주 인터뷰</span><b>${ivN}건</b></a><a href="#/admin/ar"><span>미수금</span><b>${v9man(ar)}</b>${od ? `<em>연체 ${od}</em>` : ""}</a><a href="#/admin/ap"><span>12/15 전문가 지급</span><b>${v9man(pay)}</b></a></div></div>`;
+</div>`;
 };
 (() => { const st = document.createElement("style"); st.textContent = `
 .v23hm .gr{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
