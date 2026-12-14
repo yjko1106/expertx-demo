@@ -10960,6 +10960,26 @@ function v23indEx(id, m) {
 .v23ie span{flex:1;min-width:0}.v23ie b{font-size:13.5px}.v23ie small{display:block;font-size:12px;color:#4e5968;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v23ie em{display:block;font-style:normal;font-size:11.5px;color:#8b95a1}
 .v23ie i{font-style:normal;color:#a0a8b3;font-size:18px}.v23i0{color:#8b95a1;font-size:12.5px;padding:10px 4px}
 `; document.head.appendChild(st); })();
+// ── 전문가 기록: 산업 · 공정 태그 바로 수정 (✕ 빼기 · + 태그 추가) ──
+const v23xt = (e) => String(v14exB(e).tags || "").split(",").map((x) => x.trim()).filter(Boolean);
+function v23xtSet(id, L) { const o = v14e().exB; o[id] = { ...(o[id] || {}), tags: v7uniq(L).join(", ") }; save(); render(); }
+function v23xtDel(id, i) { const L = v23xt(exOf(id)); const t = L.splice(i, 1)[0]; v23xtSet(id, L); toast(`'${t}' 태그를 뺐어요`); }
+function v23xtAdd(id) {
+  const e = exOf(id); const cur = v23xt(e);
+  const grp = MAJORS.map((m) => `<optgroup label="${esc(IND[m].name)}">${DB.I.filter((x) => x[1] === m && !cur.includes(x[2])).map((x) => `<option>${esc(x[2])}</option>`).join("")}</optgroup>`).join("");
+  modal(`<div class="h2">산업 · 공정 태그 추가</div><div class="xs muted" style="margin:4px 0 12px">${esc(e.name)} · 산업은 목록에서 고르고, 공정 · 기술 키워드는 직접 적어요. 여러 개는 쉼표로 구분해요</div>
+  <div class="v14f"><label>산업 (산업 분류)</label><select id="v23xti"><option value="">— 선택 안 함 —</option>${grp}</select>
+  <label>공정 · 키워드</label><input id="v23xtk" placeholder="예: 전극 공정, 양극재 소성, 수율 관리"></div>
+  <div class="v9row" style="justify-content:flex-end;gap:6px;margin-top:14px"><button class="v9btn sm" onclick="modal('')">취소</button><button class="v9btn sm p" onclick="v23xtSave(${id})">추가</button></div>`);
+}
+function v23xtSave(id) { const a = document.getElementById("v23xti").value; const k = document.getElementById("v23xtk").value.split(",").map((x) => x.trim()).filter(Boolean);
+  const add = [a, ...k].filter(Boolean); if (!add.length) return toast("추가할 태그를 고르거나 적어 주세요"); modal(''); v23xtSet(id, [...v23xt(exOf(id)), ...add]); toast(`태그 ${add.length}개를 추가했어요`); }
+const _v23ExTg = v12ExRec;
+v12ExRec = function (id) {
+  const h = _v23ExTg.apply(this, arguments); const e = exOf(Number(id)); if (!e || typeof h !== "string") return h;
+  return h.replace(/(<label style="padding:0">산업 · 공정 태그<\/label>)<div class="small">[\s\S]*?<\/div>(<label style="padding:0">검증 근거)/, (m, a, b) =>
+    `${a}<div><div class="v16tp">${v23xt(e).map((t, i) => `<span>${esc(t)}<i onclick="v23xtDel(${e.id},${i})" title="빼기">✕</i></span>`).join("")}<a onclick="v23xtAdd(${e.id})">+ 태그 추가</a></div><div class="xs muted" style="margin-top:4px">산업 태그는 산업 분류 · AI 추천 · 전문가 검색에 쓰여요</div></div>${b}`);
+};
 
 window.addEventListener("hashchange", render);
 render();
