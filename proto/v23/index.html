@@ -10611,7 +10611,7 @@ v9Home = function () {
   const BLK = ["컴플라이언스", "섭외", "예외"], DEC = ["검수", "노트", "X Q&A", "요청"];
   const kOf = (x) => (x.pri === 0 || BLK.includes(x.cat) || x.hold ? "u" : DEC.includes(x.cat) ? "d" : "c");
   const T = ib.map((x) => ({ k: kOf(x), ti: x.title, su: [x.cat, x.pid ? v6prj(x.pid)?.name : "", x.due].filter(Boolean).join(" · "), when: x.pri === 0 ? "지금" : "오늘",
-    ac: `<button class="lk" onclick="v7ibAct('done',['${x.id}'])">완료</button><button class="v9btn sm p" onclick="go('${x.go}')">${btn(x)}</button>` }));
+    ac: `<button class="v9btn sm p" onclick="go('${x.go}')">${btn(x)}</button>` }));
   // 새로 들어온 요청 → 할 일로 합침
   const qaR = v14qaAll().filter((x) => v14qaSt(x) === "review"); const fuA = v14reqs().reqs.filter((r) => r.st === "admin");
   const rq = DB.R.filter((r) => r[3] === "open" || r[3] === "pending"); const irD = v14irs().filter((r) => r.st === "draft");
@@ -10652,7 +10652,7 @@ v9Home = function () {
 .v23hm .it{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:12px;align-items:center;padding:11px 0;border-top:1px solid #f0f1f3}
 .v23hm .tg{font-size:11px;font-weight:700;border:1px solid;padding:2px 0;text-align:center;white-space:nowrap}
 .v23hm .ti{font-size:14px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v23hm .su{font-size:12px;color:#5f6670;margin-top:2px}
-.v23hm .ac{display:grid;grid-template-columns:40px 96px;gap:6px;align-items:center;justify-items:end}.v23hm .ac>.lk{grid-column:1}.v23hm .ac>.v9btn{grid-column:2;width:100%;justify-content:center;text-align:center;white-space:nowrap;padding-left:6px;padding-right:6px}.v23hm .ac .lk{background:none;border:0;color:#8b95a1;font-size:12.5px;cursor:pointer}
+.v23hm .ac{display:grid;grid-template-columns:96px;gap:6px;align-items:center;justify-items:end}.v23hm .ac>.lk{grid-column:1}.v23hm .ac>.v9btn{grid-column:1;width:100%;justify-content:center;text-align:center;white-space:nowrap;padding-left:6px;padding-right:6px}.v23hm .ac .lk{background:none;border:0;color:#8b95a1;font-size:12.5px;cursor:pointer}
 .v23hm .more{display:block;text-align:center;font-size:12.5px;color:#5f6670;padding-top:10px;border-top:1px solid #f0f1f3}
 .v23hm .em{font-size:13px;color:#8b95a1;padding:14px 0;text-align:center}
 .v23hm .hdy{font-size:12px;font-weight:700;color:#5f6670;margin:10px 0 4px}.v23hm .hdy:first-of-type{margin-top:0}
