@@ -10197,6 +10197,117 @@ function v23nr(p) {
 .v23nr:hover{background:#d6ebfa}.v23nr.on{background:#e6f4ea;color:#1c7a43}
 `; document.head.appendChild(st); })();
 
+// ═════════════ V23-d · Insight X 카테고리: 전문가가 글마다 직접 설정 · 관리자는 보기 + 변경 제안 ═════════════
+(() => { const v = v23ix(); v.cat = v.cat || {}; v.catAt = v.catAt || {}; })();
+const _v23ixAll = v23ixAll;
+v23ixAll = function () { const v = v23ix(); v.cat = v.cat || {}; v.catAt = v.catAt || {}; return _v23ixAll().map((p) => (v.cat[p.id] ? { ...p, cat: v.cat[p.id], catAt: v.catAt[p.id] } : p)); };
+function v23setCat(id, c) { const v = v23ix(); v.cat = v.cat || {}; v.catAt = v.catAt || {}; v.cat[id] = c; v.catAt[id] = "12/04"; v9log("Insight X 카테고리", id, c); save(); render(); toast(`카테고리를 '${c}'(으)로 바꿨어요 · Insight X에 바로 반영돼요`); }
+function v23catSuggest(id) { v23ixOp(id); setTimeout(() => { const t = document.getElementById("v23op"); if (t) t.value = "카테고리를 '' (으)로 바꾸는 걸 제안드려요. 이유: "; }, 30); }
+// 관리자 Insight X 표: 카테고리 칸에 '전문가 설정' 표시 + [변경 제안]
+const _v23IXd = v23IX;
+v23IX = function (q) {
+  const all = v23ixAll(); let h = _v23IXd(q);
+  all.forEach((p) => { if (p.stk === "draft") return;
+    const a = `<td><div>${p.ind}</div><div class="s">${p.cat}</div></td>`;
+    const b = `<td><div>${p.ind}</div><div class="s">${p.cat} <span class="v23cs">전문가 설정${p.catAt ? ` · ${p.catAt} 변경` : ""}</span></div><a class="v23cl" onclick="v23catSuggest('${p.id}')">변경 제안</a></td>`;
+    const i = h.indexOf(`v23ixOp('${p.id}')`); if (i < 0) return; const j = h.lastIndexOf(a, i); if (j >= 0) h = h.slice(0, j) + b + h.slice(j + a.length); });
+  return h.replace("산업은 홈페이지와 같은 16개 분류를 써요. 카테고리는 지금 임시 목록이에요.", "산업은 홈페이지와 같은 16개 분류를 써요. 카테고리는 전문가가 글마다 직접 정하고 바꿀 수 있어요. 관리자는 바꾸지 않고 [변경 제안]으로 의견만 보내요.");
+};
+// 전문가 화면 › 기회 · 기고: 내 Insight X 글마다 카테고리 선택
+const _v23car = v11Career;
+v11Career = function () {
+  const mine = v23ixAll().filter((p) => p.eid === 3 && p.stk !== "draft");
+  const box = `<div class="v9sec">내 Insight X 글 <span class="v9s" style="font-weight:400">카테고리는 언제든 직접 바꿀 수 있어요</span></div>${mine.map((p) => `<div class="v9c"><div class="v9row v9sp" style="flex-wrap:wrap;gap:10px"><div style="min-width:0;flex:1"><div class="v9row" style="gap:6px;flex-wrap:wrap"><span class="v9pill ${V23_ST[p.stk][1]}">${V23_ST[p.stk][0]}</span><span class="v9s">${p.ind} · 조회 ${p.read.toLocaleString()}</span></div><div class="v9t" style="margin-top:4px">${esc(p.title)}</div>${p.lim ? `<div class="v9s" style="color:#e5484d;margin-top:2px">공개 제한 사유: ${esc(p.lim)} · 고친 뒤 다시 공개를 요청해 주세요</div>` : ""}${p.op.length ? `<div class="v9s" style="color:#14659f;margin-top:2px">관리자 의견 ${p.op.length}건 · ${esc(p.op[p.op.length - 1].t.slice(0, 40))}</div>` : ""}</div>
+    <label class="v9s" style="display:flex;align-items:center;gap:6px">카테고리 <select class="v23ixs" onchange="v23setCat('${p.id}',this.value)">${V23_CAT.map((c) => `<option ${c === p.cat ? "selected" : ""}>${c}</option>`).join("")}</select></label></div></div>`).join("")}`;
+  return _v23car.apply(this, arguments).replace('<div class="v9sec">내 기고', box + '<div class="v9sec">내 기고')
+    .replace(/toast\('검수를 요청했어요 · 관리자 확인 후 게시돼요'\)">검수 요청/g, "toast('발행했어요 · 사전 승인 없이 Insight X에 바로 나와요')\">발행하기");
+};
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23cs{font-size:10.5px;color:#1c7a43;background:#e6f4ea;padding:1px 6px;margin-left:2px;white-space:nowrap}
+.v23cl{display:inline-block;margin-top:3px;font-size:11.5px;color:#1a7fcb;cursor:pointer}.v23cl:hover{text-decoration:underline}
+`; document.head.appendChild(st); })();
+
+// ═════════════ V23-e · 고객사 청구 · 수납 / 전문가 지급: 고객사별 · 전문가별로 묶은 심플 화면 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23s .hd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap}.v23s h1{font-size:24px;margin:0 0 4px}.v23s .hd p{font-size:13.5px;color:#5f6670;margin:0}
+.v23s .kp{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid #e5e7eb;background:#fff;margin:16px 0 12px}
+.v23s .kp a{padding:14px 16px;border-right:1px solid #e5e7eb;color:inherit;cursor:pointer;position:relative}.v23s .kp a:last-child{border-right:0}
+.v23s .kp a:hover{background:#f4f9fd}.v23s .kp a.on{background:#eaf4fc}.v23s .kp a.on::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#1a7fcb}
+.v23s .kp .l{font-size:12.5px;color:#5f6670}.v23s .kp b{display:block;font-size:22px;margin-top:2px;letter-spacing:-.4px}.v23s .kp small{font-size:12px;color:#5f6670}.v23s .kp .r b{color:#e5484d}
+.v23s .tl{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.v23s .tl .srch{margin:0;min-width:240px}.v23s .tl .sp{flex:1}.v23s .tl a.lk{font-size:12.5px;color:#5f6670}
+.v23s .gp{border:1px solid #e5e7eb;background:#fff;margin-bottom:10px}
+.v23s .gh{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) minmax(0,1.3fr) 24px;gap:12px;align-items:center;padding:13px 16px;cursor:pointer}
+.v23s .gh:hover{background:#fafbfc}.v23s .gh .nm{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px;min-width:0}.v23s .gh .nm span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v23s .gh .sb{font-size:12px;color:#5f6670;font-weight:400}.v23s .gh .v{text-align:right}.v23s .gh .v .l{font-size:11px;color:#5f6670}.v23s .gh .v b{font-size:14px}
+.v23s .gh .ac{display:flex;justify-content:flex-end;gap:4px;flex-wrap:wrap}.v23s .gh .cv{color:#a0a8b3;text-align:center;transition:transform .15s}.v23s .gp.op .gh .cv{transform:rotate(90deg)}
+.v23s .it{border-top:1px solid #f0f1f3}.v23s .ir{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,.9fr) minmax(0,.9fr) minmax(0,1.3fr);gap:12px;align-items:center;padding:9px 16px 9px 40px;font-size:13px;cursor:pointer;border-top:1px solid #f6f7f8}
+.v23s .ir:first-child{border-top:0}.v23s .ir:hover{background:#f4f9fd}.v23s .ir .s{font-size:11.5px;color:#5f6670}.v23s .ir .n{text-align:right;white-space:nowrap}.v23s .ir .ac{display:flex;justify-content:flex-end;gap:4px}
+.v23s .ch{display:inline-block;font-size:11px;font-weight:700;padding:2px 7px;white-space:nowrap}.v23s .ch.g{background:#e6f4ea;color:#1c7a43}.v23s .ch.b{background:#eaf4fc;color:#14659f}.v23s .ch.o{background:#fff4e5;color:#b25a0b}.v23s .ch.r{background:#fdecea;color:#b42318}.v23s .ch.k{background:#f2f3f5;color:#5f6670}
+.v23s .red{color:#e5484d;font-weight:700}.v23s .emp{padding:28px;text-align:center;color:#5f6670;border:1px dashed #e5e7eb;background:#fff}
+.v23s .ft{display:flex;gap:14px;flex-wrap:wrap;font-size:12.5px;margin-top:6px}.v23s .ft a{color:#5f6670;cursor:pointer}.v23s .ft a:hover{color:#1a7fcb}
+@media(max-width:760px){.v23s .kp{grid-template-columns:repeat(2,1fr)}.v23s .kp a{border-bottom:1px solid #e5e7eb}
+.v23s .gh{grid-template-columns:1fr 1fr;gap:6px 10px}.v23s .gh .nm{grid-column:1/-1}.v23s .gh .v{text-align:left}.v23s .gh .ac{grid-column:1/-1;justify-content:flex-start}.v23s .gh .cv{display:none}
+.v23s .ir{grid-template-columns:1fr 1fr;padding:9px 16px}.v23s .ir>:first-child{grid-column:1/-1}.v23s .ir .n{text-align:left}.v23s .ir .ac{grid-column:1/-1;justify-content:flex-start}.v23s .tl .srch{min-width:0;width:100%}}
+`; document.head.appendChild(st); })();
+const v23ex = () => { S.v23exp = S.v23exp || {}; return S.v23exp; };
+function v23tg(k) { const e = v23ex(); e[k] = !e[k]; save(); render(); }
+function v23sq(pg, k, val) { const p = new URLSearchParams(location.hash.split("?")[1] || ""); if (val) p.set(k, val); else p.delete(k); const t = p.toString(); go(pg + (t ? "?" + t : "")); }
+const V23_IS = { unbilled: ["발행 대기", "k"], open: ["수납 대기", "o"], partial: ["부분 수납", "b"], overdue: ["연체", "r"], paid: ["수납 완료", "g"] };
+
+// ── 고객사 청구 · 수납 ──
+function v23AR(q) {
+  const all = v8invs(); const f = q.get("f") || "todo", s = (q.get("s") || "").trim();
+  const F = { todo: (x) => x.status !== "paid", unbilled: (x) => x.status === "unbilled", open: (x) => ["open", "partial"].includes(x.status), overdue: (x) => x.status === "overdue", paid: (x) => x.status === "paid", all: () => true };
+  const L = all.filter((x) => (F[f] || F.todo)(x) && (!s || (x.id + x.org + x.prj).includes(s)));
+  const sum = (l, k) => l.reduce((a, x) => a + x[k], 0);
+  const unb = all.filter(F.unbilled), op = all.filter(F.open), od = all.filter(F.overdue), pd = all.filter((x) => x.status === "paid" && x.mon >= 10);
+  const K = [["unbilled", "발행 대기", won(sum(unb, "total")), `${unb.length}건 · 청구서 보내기 전`], ["open", "수납 대기", won(sum(op, "ar")), `${op.length}건 · 입금 기한 전`], ["overdue", "연체", won(sum(od, "ar")), `${od.length}건 · 기한 지남`, 1], ["paid", "최근 수납 완료", won(sum(pd, "total")), `10월 이후 ${pd.length}건`]];
+  const orgs = v7uniq(L.map((x) => x.org)); const ex = v23ex();
+  const act = (x) => x.status === "unbilled" ? `<button class="v9btn sm p" onclick="event.stopPropagation();v8invIssue(['${x.id}'])">발행</button>` : x.status === "overdue" ? `<button class="v9btn sm" onclick="event.stopPropagation();v8alog('연체 알림','${x.id}','');save();toast('${esc(x.org)} 담당자에게 입금 안내를 보냈어요')">독촉</button><button class="v9btn sm p" onclick="event.stopPropagation();v8invCollect('${x.id}')">수납 확인</button>` : ["open", "partial"].includes(x.status) ? `<button class="v9btn sm p" onclick="event.stopPropagation();v8invCollect('${x.id}')">수납 확인</button>` : "";
+  const G = orgs.map((org) => { const I = L.filter((x) => x.org === org).sort((a, b) => b.mon - a.mon); const A = all.filter((x) => x.org === org);
+    const k = "ar:" + org; const open = ex[k] ?? (f !== "all" && f !== "paid"); const nU = I.filter(F.unbilled), nO = I.filter(F.overdue);
+    const pill = nO.length ? `<span class="ch r">연체 ${nO.length}</span>` : nU.length ? `<span class="ch k">발행 대기 ${nU.length}</span>` : I.some((x) => x.ar) ? `<span class="ch o">수납 대기</span>` : `<span class="ch g">완료</span>`;
+    return `<div class="gp ${open ? "op" : ""}"><div class="gh" onclick="v23tg('${k}')"><div class="nm"><span>${esc(org)}</span>${pill}<span class="sb">청구서 ${I.length}건</span></div>
+      <div class="v"><div class="l">청구액</div><b>${v9man(sum(I, "total"))}</b></div><div class="v"><div class="l">수납</div><b>${v9man(sum(I, "paid"))}</b></div><div class="v"><div class="l">미수</div><b class="${nO.length ? "red" : ""}">${sum(I, "ar") ? v9man(sum(I, "ar")) : "—"}</b></div>
+      <div class="ac" onclick="event.stopPropagation()">${nU.length ? `<button class="v9btn sm p" onclick="v8invIssue(${JSON.stringify(nU.map((x) => x.id)).replace(/"/g, "'")})">청구서 ${nU.length}건 발행</button>` : ""}${nO.length ? `<button class="v9btn sm" onclick="v8alog('연체 알림','${nO.map((x) => x.id).join(",")}','');save();toast('${esc(org)} 담당자에게 입금 안내를 보냈어요')">입금 안내</button>` : ""}</div><span class="cv">›</span></div>
+      ${open ? `<div class="it">${I.map((x) => `<div class="ir" onclick="v8invDrawer('${x.id}')"><div><b>${esc(x.prj)}</b><div class="s">${x.id} · ${x.mon}월분 · ${v7uniq(x.lines.map((l) => l.kind)).join(" · ")}</div></div><div class="n"><b>${won(x.total)}</b><div class="s">${x.ar && x.status !== "unbilled" ? `미수 ${won(x.ar)}` : "VAT 포함"}</div></div><div class="s">${x.st.due ? `기한 ${x.st.due}` : "—"}</div><div><span class="ch ${V23_IS[x.status][1]}">${V23_IS[x.status][0]}</span></div><div class="ac">${act(x)}</div></div>`).join("")}</div>` : ""}</div>`; }).join("");
+  return `<div class="v23s"><div class="hd"><div><h1>고객사 청구 · 수납</h1><p>고객사별로 묶었어요. 고객사를 누르면 청구서가 펼쳐지고, 청구서를 누르면 상세(서비스 · 수납 · 증빙 · 이력)가 열려요.</p></div><a class="v9btn sm" href="#/pay">💳 고객 결제 화면 보기</a></div>
+  <div class="kp">${K.map(([k, l, v, sm, r]) => `<a class="${f === k ? "on" : ""} ${r ? "r" : ""}" onclick="v23sq('/admin/ar','f','${f === k ? "" : k}')"><div class="l">${l}</div><b>${v}</b><small>${sm}</small></a>`).join("")}</div>
+  <div class="tl"><input class="srch" placeholder="🔍 고객사 · 프로젝트 · 청구번호" value="${esc(s)}" onchange="v23sq('/admin/ar','s',this.value)"><span class="v9s">${{ todo: "처리할 청구서", unbilled: "발행 대기", open: "수납 대기", overdue: "연체", paid: "수납 완료", all: "전체" }[f] || "처리할 청구서"} ${L.length}건</span><span class="sp"></span>${f !== "all" ? `<a class="lk" style="cursor:pointer" onclick="v23sq('/admin/ar','f','all')">전체 청구서 보기</a>` : `<a class="lk" style="cursor:pointer" onclick="v23sq('/admin/ar','f','')">처리할 것만 보기</a>`}</div>
+  ${G || `<div class="emp">✓ 처리할 청구서가 없어요</div>`}
+  <div class="ft"><a onclick='v6Csv([["청구번호","고객사","프로젝트","귀속","청구액","수납","미수","상태"],...v8invs().map(x=>[x.id,x.org,x.prj,x.mon+"월",x.total,x.paid,x.ar,V8_IST[x.status][0]])],"accounts_receivable.csv")'>⬇ Excel · CSV</a><a href="#/admin/adjust">조정 · 환불</a></div></div>`;
+}
+
+// ── 전문가 지급 ──
+const V23_PS = { cand: ["승인 대기", "b"], sched: ["지급 예정", "b"], paid: ["지급 완료", "g"], doc: ["서류 미비", "r"], fail: ["송금 실패", "r"], hold: ["보류", "o"] };
+function v23AP(q) {
+  const all = v7payItems().map((x) => ({ ...x, k: v8pst(x) })); const f = q.get("f") || "todo", s = (q.get("s") || "").trim();
+  const F = { todo: (x) => x.k !== "paid", cand: (x) => x.k === "cand", sched: (x) => x.k === "sched", chk: (x) => ["doc", "fail", "hold"].includes(x.k), paid: (x) => x.k === "paid", all: () => true };
+  const L = all.filter((x) => (F[f] || F.todo)(x) && (!s || (String(x.who) + x.prj).includes(s)));
+  const sum = (l) => l.reduce((a, x) => a + x.amt, 0);
+  const c = all.filter(F.cand), sc = all.filter(F.sched), ck = all.filter(F.chk), pd = all.filter(F.paid);
+  const K = [["cand", "승인 대기", won(sum(c)), `${c.length}건 · 승인하면 12/15 회차로`], ["sched", "지급 예정", won(sum(sc)), `${sc.length}건 · 12/15 이체`], ["chk", "확인 필요", won(sum(ck)), `서류 미비 · 보류 · 실패 ${ck.length}건`, 1], ["paid", "지급 완료", won(sum(pd)), `${pd.length}건`]];
+  const who = v7uniq(L.map((x) => x.who)); const ex = v23ex();
+  const G = who.map((w) => { const I = L.filter((x) => x.who === w); const k = "ap:" + w; const open = !!ex[k]; const e = I[0].eid ? exOf(I[0].eid) : null;
+    const cand = I.filter((x) => x.k === "cand").map((x) => x.id), doc = I.some((x) => x.k === "doc"), fail = I.filter((x) => x.k === "fail"), hold = I.some((x) => x.k === "hold");
+    const pill = doc ? `<span class="ch r">서류 미비</span>` : fail.length ? `<span class="ch r">송금 실패</span>` : hold ? `<span class="ch o">보류</span>` : cand.length ? `<span class="ch b">승인 대기</span>` : I.every((x) => x.k === "paid") ? `<span class="ch g">지급 완료</span>` : `<span class="ch b">지급 예정</span>`;
+    return `<div class="gp ${open ? "op" : ""}"><div class="gh" onclick="v23tg('${k}')"><div class="nm">${e ? v7photo(e, 28) : ""}<span>${esc(w)}</span>${pill}<span class="sb">${I.length}건</span></div>
+      <div class="v"><div class="l">세전 사례비</div><b>${won(sum(I))}</b></div><div class="v"><div class="l">원천징수 3.3%</div><b>${won(I.reduce((a, x) => a + x.tax, 0))}</b></div><div class="v"><div class="l">실지급</div><b>${won(I.reduce((a, x) => a + x.net, 0))}</b></div>
+      <div class="ac" onclick="event.stopPropagation()">${cand.length ? `<button class="v9btn sm p" onclick="v8AddToRun(${JSON.stringify(cand).replace(/"/g, "'")})">승인 ${cand.length}건</button>` : ""}${doc ? `<button class="v9btn sm" onclick="v8alog('정산 정보 등록 요청','${esc(w)}','');save();toast('${esc(w)}님에게 계좌 · 서류 등록 요청을 보냈어요')">등록 요청</button>` : ""}${fail.length ? `<button class="v9btn sm" onclick="toast('계좌를 다시 확인한 뒤 재이체를 예약했어요')">재이체</button>` : ""}</div><span class="cv">›</span></div>
+      ${open ? `<div class="it">${I.map((x) => `<div class="ir" onclick="v7PayDrawer('${x.id}')"><div><b>${esc(x.kind)} · ${esc(x.prj)}</b><div class="s">${esc(x.what || "")}${x.mon ? ` · ${x.mon}월` : ""}</div></div><div class="n"><b>${won(x.amt)}</b><div class="s">실지급 ${won(x.net)}</div></div><div><span class="ch ${V23_PS[x.k][1]}">${V23_PS[x.k][0]}</span></div><div class="s" style="grid-column:span 2">${esc(v8next(x, x.k) || "")}</div></div>`).join("")}</div>` : ""}</div>`; }).join("");
+  return `<div class="v23s"><div class="hd"><div><h1>전문가 지급</h1><p>다음 정기 지급일은 <b>12월 15일 (D-${v6days(V8_NEXT.d)})</b>이에요. 전문가별로 묶었고, 전문가를 누르면 자문 건별 내역이 펼쳐져요.</p></div></div>
+  <div class="kp">${K.map(([k, l, v, sm, r]) => `<a class="${f === k ? "on" : ""} ${r ? "r" : ""}" onclick="v23sq('/admin/ap','f','${f === k ? "" : k}')"><div class="l">${l}</div><b>${v}</b><small>${sm}</small></a>`).join("")}</div>
+  <div class="tl"><input class="srch" placeholder="🔍 전문가 · 프로젝트" value="${esc(s)}" onchange="v23sq('/admin/ap','s',this.value)"><span class="v9s">${{ todo: "지급 전", cand: "승인 대기", sched: "지급 예정", chk: "확인 필요", paid: "지급 완료", all: "전체" }[f] || "지급 전"} · 전문가 ${who.length}명 · ${L.length}건</span><span class="sp"></span>${c.length && f !== "paid" ? `<button class="v9btn sm p" onclick="v8AddToRun(${JSON.stringify(c.map((x) => x.id)).replace(/"/g, "'")})">승인 대기 ${c.length}건 모두 승인</button>` : ""}${f !== "all" ? `<a class="lk" style="cursor:pointer" onclick="v23sq('/admin/ap','f','all')">전체 보기</a>` : `<a class="lk" style="cursor:pointer" onclick="v23sq('/admin/ap','f','')">지급 전만 보기</a>`}</div>
+  ${G || `<div class="emp">✓ 처리할 지급 건이 없어요</div>`}
+  <div class="ft"><a href="#/admin/ap?tab=runs">지급 회차 · 송금</a><a href="#/admin/ap?tab=payee">정산 정보 · 세금 · 정산서</a><a onclick='v6Csv([["전문가","서비스","프로젝트","세전","원천징수","실지급","상태"],...v7payItems().map(x=>[x.who,x.kind,x.prj,x.amt,x.tax,x.net,V8_PST2[v8pst(x)][0]])],"payouts.csv")'>⬇ 지급 명세 CSV</a></div></div>`;
+}
+const _v23Re = v10Route;
+v10Route = function (path, seg, q) {
+  if (path === "/admin/ar" && !q.get("tab")) return v23AR(q);
+  if (path === "/admin/ap" && !q.get("tab")) return v23AP(q);
+  return _v23Re.apply(this, arguments);
+};
+
 window.addEventListener("hashchange", render);
 render();
 </script>
