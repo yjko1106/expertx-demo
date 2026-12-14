@@ -10773,6 +10773,22 @@ shellTop = function (role, path, body) { const h = _v23stK.apply(this, arguments
 .v23bn>a{position:relative}
 .v23bb{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:#e5484d;color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;padding:0 4px;box-sizing:border-box}
 `; document.head.appendChild(st); })();
+// ── 검색은 메뉴 맨 위 · 알림은 메뉴 맨 아래 (상단 ⌘K · 🔔 · 검색 버튼 삭제) ──
+const _v23shSB = shellAdmin;
+shellAdmin = function (path, body) {
+  let h = _v23shSB.apply(this, arguments); if (typeof h !== "string") return h;
+  let n = 0; h = h.replace(/<div class="v10ic">[\s\S]*?<\/div>/, (m) => { const b = m.match(/class="badge-n">(\d+)</); n = b ? +b[1] : 0; return ""; });
+  const i = h.indexOf('<aside class="side">'); if (i < 0) return h;
+  const j = h.indexOf("</a></div>", i); if (j > 0) h = h.slice(0, j + 10) + `<button class="v23sr" onclick="v7SearchOpen()"><i>🔍</i><span>검색</span><kbd>Ctrl K</kbd></button>` + h.slice(j + 10);
+  const k = h.indexOf("</aside>", i); if (k > 0) { const f = h.lastIndexOf("</div>", k); h = h.slice(0, f) + `<a class="v23nt" onclick="v12Bell()"><i>🔔</i><span>알림</span>${n ? `<em>${n}</em>` : ""}</a>` + h.slice(f); }
+  return h;
+};
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23sr{display:flex;align-items:center;gap:8px;width:calc(100% - 8px);margin:0 4px 12px;padding:9px 12px;border:1px solid #e5e7eb;background:#f7f8fa;color:#8b95a1;font-size:13px;font-family:inherit;cursor:pointer;text-align:left}
+.v23sr:hover{border-color:#1a7fcb;color:#1a7fcb}.v23sr i{font-style:normal}.v23sr span{flex:1}.v23sr kbd{font-family:inherit;font-size:10.5px;border:1px solid #e5e7eb;background:#fff;padding:1px 5px;color:#a0a8b3}
+.v23nt{display:flex!important;align-items:center;gap:8px;margin-top:8px;padding:10px 14px!important;border-top:1px solid #f2f4f6;cursor:pointer;font-size:13px;color:#4e5968}
+.v23nt:hover{color:#1a7fcb}.v23nt i{font-style:normal}.v23nt span{flex:1}.v23nt em{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
