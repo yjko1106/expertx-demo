@@ -10871,6 +10871,15 @@ v10Route = function (path) { if (path === "/admin/vetting") { S.v23eduOnly = 1; 
   Object.assign(V20_CC, { "가상 대기업 B": ["박지현", "그룹 M&A팀"], "가상 증권 C": ["최민재", "IB본부"], "가상 자산운용 D": ["정하늘", "벤처투자본부"], "가상 중견기업 E": ["한도윤", "신사업팀"] }); })();
 const _v23orgs = v10orgs;
 v10orgs = function () { return _v23orgs.apply(this, arguments).map((o) => (V20_CC[o.org] ? { ...o, contact: V20_CC[o.org][0] } : o)); };
+// ── 서비스 관리 메뉴 신설 (프로젝트 관리 아래) · X Q&A 이동 ──
+(() => { const g = V10_NAV.find((x) => x.k === "prj"); if (!g) return; g.subs = g.subs.filter((s) => s[0] !== "/admin/quickask");
+  if (!V10_NAV.some((x) => x.k === "svc")) V10_NAV.splice(V10_NAV.indexOf(g) + 1, 0, { k: "svc", ic: "🧩", ko: "서비스 관리", en: "Service Management", subs: [["/admin/quickask", "X Q&A", []]] });
+  V10_EXTRA["/admin/quickask/"] = ["svc", "/admin/quickask"]; if (typeof V12_ICP !== "undefined" && !V12_ICP["🧩"]) V12_ICP["🧩"] = V12_ICP["📚"] || V12_ICP["📁"]; })();
+const _v23shSvc = shellAdmin;
+shellAdmin = function (path, body) {
+  const h = _v23shSvc.apply(this, arguments); if (typeof h !== "string" || !path.startsWith("/admin/quickask")) return h;
+  return h.replace(/(<a class="v10g on" href="#\/admin\/quickask">[\s\S]*?<\/a>)/, `$1<div class="v10s"><a href="#/admin/quickask" class="on">X Q&amp;A</a></div>`);
+};
 
 window.addEventListener("hashchange", render);
 render();
