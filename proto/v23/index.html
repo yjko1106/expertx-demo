@@ -11133,6 +11133,66 @@ function v23cBrief(id, q) {
 .v23cb em{font-style:normal;font-size:11px;font-weight:700;align-self:flex-start;margin-top:4px;padding:2px 7px}.v23cb em.g{background:#e6f4ea;color:#1c7a43}.v23cb em.b{background:#eaf4fc;color:#14659f}.v23cb em.o{background:#fff4e5;color:#b25a0b}
 `; document.head.appendChild(st); })();
 (() => { const st = document.createElement("style"); st.textContent = `.v23ph{font-size:11.5px;color:#8b95a1;margin-top:4px;white-space:nowrap}.v23ph a{color:#1a7fcb;cursor:pointer;margin-left:4px;font-weight:600}.v23wn{margin-left:4px;font-size:12.5px;color:#4e5968}`; document.head.appendChild(st); })();
+// ═════════════ V23-UX 지침서: 프로젝트 상세 = 공통 헤더 + 운영 · 산출물 · 정산 3탭 ═════════════
+const V23_T3 = [["ops", "운영"], ["note", "산출물"], ["bill", "정산"]];
+V6_PTABS.splice(0, V6_PTABS.length, ...V23_T3);
+const v23tabOf = (t) => (t === "note" ? "note" : t === "bill" ? "bill" : !t || t === "ops" ? "ops" : "");
+const V23_PST = { active: ["진행 중", "b"], hold: ["보류", "o"], done: ["완료", "g"], closed: ["완료", "g"], cancel: ["취소", ""] };
+v6ProjHead = function (p, pp, tab) {
+  const st = V23_PST[p.status] || ["진행 중", "b"]; const on = v23tabOf(tab);
+  const more = [["요청 · 범위 · 제외 기업 수정", `go('/admin/projects/${p.id}?tab=ov')`], ["질문 설계서 · 데이터 시트", `go('/admin/projects/${p.id}?tab=design')`], ["일정 · 인터뷰 목록", `go('/admin/projects/${p.id}?tab=iv')`], ["보류로 바꾸기", `toast('보류 전환은 확인 후 감사 기록에 남아요 (데모)')`], ["프로젝트 종료", `toast('미결 업무가 있으면 종료 전에 경고해요 (데모)')`], ["변경 이력", `go('/admin/audit')`]];
+  return `<div class="v23ph2"><div class="bc"><a href="#/admin/projects">프로젝트 관리</a> › 프로젝트 상세</div>
+  <div class="tt"><div><h1>${esc(p.name)} <span class="v23sb ${st[1]}">${st[0]}</span></h1><div class="mt">${esc(p.org)} <i>|</i> 담당 ${esc(v6mgr(p.id))} <i>|</i> 마감 ${p.due ? String(p.due).slice(5).replace("-", "/") : "미정"}${p.due && p.status === "active" ? ` (D-${v6days(new Date(p.due))})` : ""} <i>|</i> <span class="v23pc" style="margin:0">PRJ-${String(p.id).padStart(3, "0")}</span></div></div>
+  <div class="ac"><button class="v9btn sm" onclick="v23pInfo(${p.id})">프로젝트 정보</button><details class="v23mo"><summary class="v9btn sm">···</summary><div>${more.map(([l, f]) => `<a onclick="this.closest('details').open=false;${f}">${l}</a>`).join("")}</div></details></div></div></div>
+  <div class="tabs" style="margin-bottom:14px;flex-wrap:wrap">${V23_T3.map(([k, l]) => `<button class="${on === k ? "on" : ""}" onclick="go('/admin/projects/${p.id}?tab=${k}')">${l}</button>`).join("")}</div>${on ? "" : `<div class="v23sub">상세 화면 · <a onclick="go('/admin/projects/${p.id}?tab=ops')">‹ 운영으로 돌아가기</a></div>`}`;
+};
+function v23pInfo(id) {
+  const p = v6prj(id); const b = v14scopeBase(p); const cur = (v14e().scope || {})[id] || b; const pp = v6pp(id); const rules = pp ? exclRules(pp.id) : [];
+  const cc = (typeof v23pcc === "function" && v23pcc()[id]) || (V20_CC[p.org] ? [{ n: V20_CC[p.org][0], t: V20_CC[p.org][1] }] : []);
+  const row = (k, v) => `<div class="r"><span>${k}</span><b>${v}</b></div>`;
+  v7Drawer(`<div class="v9t" style="font-size:18px">프로젝트 정보</div><div class="v9s" style="margin-bottom:10px">${esc(p.name)} · PRJ-${String(id).padStart(3, "0")}</div><div class="v23pi">
+  ${row("목적", esc(cur.purpose || ""))}${row("고객 요청", esc(p.topic || ""))}${row("산업 범위", esc(cur.ind || ""))}${row("지역 범위", esc(cur.region || ""))}${row("고객사", esc(p.org))}${row("고객 담당", cc.map((c) => esc(c.n) + (c.t ? ` (${esc(c.t)})` : "")).join(", ") || "—")}${row("담당 PM", esc(v6mgr(id)))}${row("마감", p.due || "미정")}${row("계약 크레딧", cr(p.budget))}${row("제외 기업", rules.length ? rules.map((r) => esc(r.co)).join(", ") : "없음")}${p.needs ? row("원하는 전문가", esc(p.needs)) : ""}</div>
+  <div class="v9row" style="justify-content:flex-end;margin-top:14px"><button class="v9btn sm p" onclick="v7Drawer('');go('/admin/projects/${id}?tab=ov')">수정 · 전체 보기 ›</button></div>`);
+}
+const V23_SVT = { interview: "X Interview", research: "X DeepResearch", advisory: "X Advisory" };
+const v23svSt = (g) => (g.resp === "declined" ? ["취소", ""] : g.step >= 5 ? ["완료", "g"] : g.step >= 2 ? ["진행 중", "b"] : ["대기", "o"]);
+function v23Ops(p, q) {
+  const s = v9prjStat(p); const all = v7ibAll().filter((x) => x.pid === p.id).sort((a, b) => a.pri - b.pri || (a.cat === "컴플라이언스" ? -1 : 0));
+  const showAll = q.get("all") === "1"; const T = showAll ? all : all.slice(0, 3);
+  const svcOf = (x) => { const m = String(x.title + " " + x.sub).match(/전문가 [A-Z]/); const g = m && ENGS().find((g) => g.pid === p.id && g.alias === m[0]); return g ? `${g.alias} ${SVC[g.svc].ko}` : x.cat === "컴플라이언스" ? "프로젝트 공통" : "—"; };
+  const lbl = (x) => ({ 컴플라이언스: "확인", 마감: "독촉", 요청: "확정", 검수: "검수" }[x.cat] || "처리");
+  const todo = `<div class="v23sec"><b>조치 필요 ${all.length}건</b>${all.length > 3 ? `<a onclick="go('/admin/projects/${p.id}?tab=ops${showAll ? "" : "&all=1"}')">${showAll ? "접기" : `전체 보기 (${all.length}) ›`}</a>` : ""}</div>
+  ${T.length ? `<table class="v23t"><thead><tr><th>조치 내용</th><th>연결 서비스</th><th>담당자</th><th>기한</th><th></th></tr></thead><tbody>${T.map((x) => `<tr class="${x.cat === "컴플라이언스" ? "cp" : ""}"><td>${x.cat === "컴플라이언스" ? `<span class="v23cpb">차단</span>` : ""}${esc(x.title)}</td><td>${esc(svcOf(x))}</td><td>${esc(x.mgr || v6mgr(p.id))}</td><td class="${/지남|경과|즉시/.test(x.due) ? "od" : ""}">${esc(x.due || "")}</td><td style="text-align:right"><button class="v9btn sm" onclick="go('${x.go}')">${lbl(x)}</button></td></tr>`).join("")}</tbody></table>` : `<div class="v23em">처리할 업무가 없습니다</div>`}`;
+  const G = ENGS().filter((g) => g.pid === p.id); const F = q.get("sf") || "";
+  const rows = G.map((g) => ({ g, st: v23svSt(g) })).filter((r) => !F || r.st[0] === F);
+  const done = G.filter((g) => v23svSt(g)[0] === "완료").length;
+  const svc = `<div class="v23sec" style="margin-top:26px"><b>서비스 ${G.length}건 · 완료 ${done}건</b><span class="r"><select onchange="go('/admin/projects/${p.id}?tab=ops'+(this.value?'&sf='+encodeURIComponent(this.value):''))"><option value="">상태 전체</option>${["대기", "진행 중", "완료", "취소"].map((x) => `<option ${F === x ? "selected" : ""}>${x}</option>`).join("")}</select><button class="v9btn sm p" onclick="go('/admin/projects/${p.id}?tab=ov')">+ 서비스 추가</button></span></div>
+  ${rows.length ? `<table class="v23t click"><thead><tr><th>서비스명</th><th>유형</th><th>상태</th><th>담당</th><th>기한</th><th>다음 조치</th></tr></thead><tbody>${rows.map(({ g, st }) => { const e = exOf(g.eid); const nx = st[0] === "완료" ? (g.step >= 6 ? "—" : "노트 공개") : st[0] === "취소" ? "—" : ENG_STEPS[Math.min(g.step + 1, ENG_STEPS.length - 1)];
+    return `<tr onclick="go('/admin/interviews/${g.id}')"><td><b>${esc(g.alias)} ${SVC[g.svc].ko}</b><div class="mu">${esc(e ? e.name : "")}</div></td><td>${V23_SVT[g.svc] || g.svc}</td><td><span class="v23sb ${st[1]}">${st[0]}</span></td><td>${esc(v6mgr(p.id))}</td><td>${esc(g.at ? String(g.at).split(" ")[0] : p.due ? String(p.due).slice(5).replace("-", "/") : "미정")}</td><td>${esc(nx)}</td></tr>`; }).join("")}</tbody></table>` : `<div class="v23em">${F ? "조건에 맞는 서비스가 없습니다" : "아직 서비스가 없습니다 · [+ 서비스 추가]로 시작해요"}</div>`}`;
+  return todo + svc;
+}
+const _v23PT3 = aProjectTabs;
+aProjectTabs = function (id, q) {
+  const t = q.get("tab") || "ops";
+  if (t === "ops") { const p = v6prj(Number(id)); if (!p) return _v23PT3.apply(this, arguments); return v6ProjHead(p, v6pp(p.id), "ops") + v23Ops(p, q); }
+  let h = _v23PT3.apply(this, arguments); const on = v23tabOf(t);
+  return typeof h === "string" ? h.replace(/<button class="[^"]*"( onclick="go\('\/admin\/projects\/\d+\?tab=(\w+)'\)")>/g, (m, a, k) => `<button class="${k === on ? "on" : ""}"${a}>`) : h;
+};
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23ph2 .bc{font-size:12.5px;color:#8b95a1;margin-bottom:6px}.v23ph2 .bc a{color:#4e5968;text-decoration:none}
+.v23ph2 .tt{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.v23ph2 h1{font-size:21px;font-weight:600;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}.v23ph2 .mt{font-size:13px;color:#4e5968;margin-top:6px}.v23ph2 .mt i{color:#d1d6db;font-style:normal;margin:0 6px}
+.v23ph2 .ac{display:flex;gap:6px;align-items:flex-start}
+.v23sb{font-size:11.5px;font-weight:700;padding:2px 8px;background:#eef0f3;color:#4e5968;white-space:nowrap}.v23sb.b{background:#eaf4fc;color:#14659f}.v23sb.g{background:#e6f4ea;color:#1c7a43}.v23sb.o{background:#fff4e5;color:#b25a0b}
+.v23mo{position:relative}.v23mo summary{list-style:none;cursor:pointer}.v23mo summary::-webkit-details-marker{display:none}.v23mo>div{position:absolute;right:0;top:34px;z-index:20;background:#fff;border:1px solid #e5e7eb;box-shadow:0 6px 18px rgba(0,0,0,.08);min-width:210px;padding:4px 0}.v23mo>div a{display:block;padding:8px 14px;font-size:13px;cursor:pointer;color:#111418}.v23mo>div a:hover{background:#f7f9fc}
+.v23sub{font-size:12.5px;color:#8b95a1;margin:-6px 0 12px}.v23sub a{color:#1a7fcb;cursor:pointer}
+.v23sec{display:flex;align-items:center;gap:10px;margin:6px 0 8px;font-size:15px}.v23sec a{font-size:12.5px;color:#1a7fcb;cursor:pointer;margin-left:auto}.v23sec .r{margin-left:auto;display:flex;gap:6px}.v23sec select{border:1px solid #e5e7eb;padding:5px 8px;font:inherit;font-size:12.5px;background:#fff}
+.v23t{width:100%;border-collapse:collapse;background:#fff;border-top:1px solid #111418;font-size:13.5px}.v23t th{font-size:12px;color:#8b95a1;font-weight:600;text-align:left;padding:9px 10px;border-bottom:1px solid #e5e7eb}.v23t td{padding:10px;border-bottom:1px solid #f2f4f6;vertical-align:middle}
+.v23t.click tbody tr{cursor:pointer}.v23t.click tbody tr:hover{background:#f7f9fc}.v23t .mu{font-size:12px;color:#8b95a1}.v23t td.od{color:#b42318;font-weight:600}
+.v23cpb{font-size:11px;font-weight:700;color:#fff;background:#b42318;padding:1px 6px;margin-right:6px}.v23em{padding:18px;color:#8b95a1;font-size:13px;border-top:1px solid #111418;background:#fff}
+.v23pi .r{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;padding:8px 0;border-bottom:1px solid #f2f4f6;font-size:13px}.v23pi .r span{color:#8b95a1}.v23pi .r b{font-weight:500}
+@media(max-width:760px){.v23t th:nth-child(2),.v23t td:nth-child(2),.v23t.click th:nth-child(4),.v23t.click td:nth-child(4),.v23t.click th:nth-child(6),.v23t.click td:nth-child(6){display:none}}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
