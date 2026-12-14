@@ -10880,6 +10880,15 @@ shellAdmin = function (path, body) {
   const h = _v23shSvc.apply(this, arguments); if (typeof h !== "string" || !path.startsWith("/admin/quickask")) return h;
   return h.replace(/(<a class="v10g on" href="#\/admin\/quickask">[\s\S]*?<\/a>)/, `$1<div class="v10s"><a href="#/admin/quickask" class="on">X Q&amp;A</a></div>`);
 };
+// ── 전체 프로젝트: 화면 순서 번호(1,2,3…) + 제목 옆 고유 코드(PRJ-004) ──
+const _v23shNo = shellAdmin;
+shellAdmin = function (path, body) {
+  let h = _v23shNo.apply(this, arguments); if (typeof h !== "string" || !/^\/admin\/projects(\?|$)/.test(path)) return h;
+  let n = 0;
+  return h.replace(/(<div class="ra[^"]*" onclick="go\('\/admin\/projects\/(\d+)'\)"><span class="no">)\d+(<\/span>[\s\S]*?<div class="nm">)([\s\S]*?)(<\/div>)/g,
+    (m, a, id, b, nm, c) => `${a}${++n}${b}${nm}<span class="v23pc">PRJ-${String(id).padStart(3, "0")}</span>${c}`);
+};
+(() => { const st = document.createElement("style"); st.textContent = `.v23pc{margin-left:8px;font-family:Montserrat,sans-serif;font-size:11px;font-weight:600;color:#8b95a1;letter-spacing:.02em;vertical-align:1px}`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
