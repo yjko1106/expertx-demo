@@ -10668,6 +10668,75 @@ v9Home = function () {
 .v23hm .it{grid-template-columns:62px minmax(0,1fr)}.v23hm .it .ac{grid-column:1/-1;justify-content:end}.v23hm .ti{white-space:normal}}
 `; document.head.appendChild(st); })();
 
+// ═════════════ V23-j · 메시지 모바일: 카카오톡식 2단계 (채널 목록 → 대화창 전체 화면) ═════════════
+const _v23Msg = v12Messages;
+v12Messages = function (role, q) {
+  const C = v12ch(role); const un0 = {}; C.forEach((c) => (un0[c.id] = v14unN(c)));
+  const chId = q.get("ch"); const base = `/${role}/messages`;
+  const h = _v23Msg.apply(this, arguments); if (!C.length) return h;
+  const adm = role === "admin"; const f = adm ? q.get("f") || C.find((x) => x.id === chId)?.aud || "client" : "all";
+  const title = (x) => (adm ? x.label : x.name.replace(/^# /, ""));
+  const me = (m) => (adm && m.r === "매니저") || (role === "client" && m.r === "고객") || (role === "expert" && m.r === "전문가");
+  const nm = (m) => (role === "expert" && m.r === "고객" ? "고객 (익명)" : role === "client" && m.r === "전문가" ? "전문가" : me(m) ? "나" : m.by);
+  let mob;
+  const c = chId && C.find((x) => x.id === chId);
+  if (!c) {
+    const vis = C.filter((x) => f === "all" || x.aud === f);
+    const nC = C.filter((x) => x.aud === "client").length, nE = C.filter((x) => x.aud === "expert").length;
+    mob = `<div class="v23mm ls">
+    ${adm ? `<div class="mt">${[["client", "고객사 채널", nC], ["expert", "전문가 채널", nE]].map(([k, l, n]) => `<a class="${f === k ? "on" : ""}" onclick="go('${base}?f=${k}')">${l} ${n}</a>`).join("")}</div>` : ""}
+    <div class="ml">${vis.map((x) => { const ms = v12msgs(x.id), last = ms[ms.length - 1] || {}; const u = un0[x.id] || 0;
+      return `<a class="mr" onclick="go('${base}?${adm ? `f=${x.aud}&` : ""}ch=${x.id}')"><span class="av ${x.aud === "client" ? "c" : "e"}">${esc(title(x)[0])}</span><div class="mx"><div class="r1">${adm ? `<span class="tg ${x.aud === "client" ? "c" : "e"}">${x.aud === "client" ? "고객사" : "전문가"}</span>` : ""}<b class="${u ? "u" : ""}">${esc(title(x))}</b><span class="tm">${esc(String(last.at || "").replace(/^\d{2}\/\d{2} /, ""))}</span></div>
+      <div class="r2"><span>${last.t ? `${esc(nm(last))}: ${esc(last.t)}` : "대화를 시작해 보세요"}</span>${u ? `<em>${u}</em>` : ""}</div></div></a>`; }).join("")}</div></div>`;
+  } else {
+    const isC = c.aud === "client"; const L = v12msgs(c.id);
+    const sub = adm ? (isC ? `${PRJ.find((p) => p.id === c.pid)?.org || "고객사"} · 매니저 ${V6_ME}` : `전문가 ${ENGS().filter((g) => g.pid === c.pid && g.resp !== "declined").length}명 · 매니저 ${V6_ME}`) : `담당 매니저 ${V6_ME}`;
+    let lastD = "";
+    mob = `<div class="v23mm th"><div class="tb"><a class="bk" onclick="go('${base}${adm ? `?f=${c.aud}` : ""}')">‹</a><div class="tt"><div><b>${esc(title(c))}</b>${adm ? `<span class="tg ${isC ? "c" : "e"}">${isC ? "고객사" : "전문가"}</span>` : ""}</div><small>${esc(sub)}</small></div></div>
+    ${adm ? `<div class="nt">🔒 ${isC ? "고객사 담당자와 룩센트 매니저만 볼 수 있어요" : "전문가와 룩센트 매니저만 볼 수 있어요 · 고객사 정보 비공개"}</div>` : ""}
+    <div class="ms">${L.map((m) => { const d = String(m.at || "").split(" ")[0]; const dv = d && d !== lastD ? `<div class="dv"><span>${esc(d)}</span></div>` : ""; lastD = d || lastD;
+      return dv + `<div class="b ${me(m) ? "me" : ""}">${me(m) ? "" : `<span class="av">${esc(nm(m)[0])}</span>`}<div class="bw">${me(m) ? "" : `<div class="who">${esc(nm(m))}</div>`}<div class="row2"><div class="bb">${esc(m.t)}</div><span class="at">${esc(String(m.at || "").split(" ").slice(1).join(" "))}</span></div></div></div>`; }).join("")}</div>
+    <div class="ib"><button class="cl" onclick="toast('파일 첨부 (데모)')" aria-label="첨부">📎</button><input id="v23mi" placeholder="메시지 입력" onkeydown="if(event.key==='Enter'){event.preventDefault();v23mSend('${c.id}','${role}')}"><button class="sd" onclick="v23mSend('${c.id}','${role}')">보내기</button></div></div>`;
+  }
+  return h + mob;
+};
+function v23mSend(id, role) { const i = document.getElementById("v23mi"), o = document.getElementById("v12mi"); if (!i || !i.value.trim()) return; if (o) o.value = i.value; v12Send(id, role); setTimeout(() => { const t = document.querySelector(".v23mm.th"); if (t) t.scrollTop = t.scrollHeight; }, 50); }
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23mm{display:none}
+@media(max-width:760px){
+body:has(.v23mm) .v14chat,body:has(.v23mm) .v14unbar,body:has(.v23mm) #v14nt{display:none!important}
+body:has(.v23mm) .v9row.v9sp:has(>div>h1.v9h){display:none!important}
+.v23mm{display:block;margin:-4px -2px 0}
+.v23mm .mh{padding:6px 2px 10px}.v23mm .mh b{font-size:22px}
+.v23mm .mt{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid #e5e7eb;margin-bottom:2px}
+.v23mm .mt a{text-align:center;padding:11px 0;font-size:14px;color:#8b95a1;font-weight:700;border-bottom:2px solid transparent;cursor:pointer}.v23mm .mt a.on{color:#111418;border-color:#111418}
+.v23mm .mr{display:flex;gap:12px;align-items:center;padding:13px 2px;border-bottom:1px solid #f0f1f3;color:inherit;cursor:pointer}
+.v23mm .av{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background:#eaf4fc;color:#14659f}.v23mm .av.e{background:#e6f4ea;color:#1c7a43}
+.v23mm .mx{flex:1;min-width:0}.v23mm .r1{display:flex;align-items:center;gap:6px}.v23mm .r1 b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.v23mm .r1 b.u{font-weight:800}
+.v23mm .r1 .tm{margin-left:auto;font-size:11.5px;color:#a0a8b3;white-space:nowrap}
+.v23mm .tg{font-size:10.5px;font-weight:700;padding:1px 6px;flex:none}.v23mm .tg.c{background:#eaf4fc;color:#14659f}.v23mm .tg.e{background:#e6f4ea;color:#1c7a43}
+.v23mm .r2{display:flex;align-items:center;gap:8px;margin-top:3px}.v23mm .r2 span{flex:1;min-width:0;font-size:13px;color:#5f6670;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v23mm .r2 em{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+body:has(.v23mm.th) .v8mbot,body:has(.v23mm.th) .v8mtop{display:none!important}
+body:has(.v23mm.th) main,body:has(.v23mm.th) .main{padding-bottom:0!important}
+.v23mm.th{position:fixed;inset:0;z-index:60;overflow-y:auto;margin:0;background:#f4f6f8;padding-bottom:70px}
+.v23mm .tb{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;background:#fff;border-bottom:1px solid #e5e7eb;padding:10px 12px}
+.v23mm .bk{font-size:30px;line-height:1;color:#111418;padding:0 8px 4px 2px;cursor:pointer}
+.v23mm .tt{min-width:0}.v23mm .tt>div{display:flex;align-items:center;gap:6px}.v23mm .tt b{font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.v23mm .tt small{display:block;font-size:12px;color:#5f6670;margin-top:1px}
+.v23mm .nt{font-size:11.5px;color:#5f6670;text-align:center;padding:8px 12px 0}
+.v23mm .ms{padding:6px 12px 10px}
+.v23mm .dv{text-align:center;margin:12px 0 6px}.v23mm .dv span{font-size:11px;color:#5f6670;background:#e7eaee;padding:3px 10px;border-radius:10px}
+.v23mm .b{display:flex;gap:8px;margin:8px 0;align-items:flex-start}.v23mm .b .av{width:34px;height:34px;font-size:13px}
+.v23mm .bw{max-width:78%;min-width:0}.v23mm .who{font-size:12px;color:#5f6670;margin-bottom:3px}
+.v23mm .row2{display:flex;align-items:flex-end;gap:5px}.v23mm .bb{background:#fff;padding:9px 12px;border-radius:4px 14px 14px 14px;font-size:14px;line-height:1.5;word-break:break-word;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.v23mm .at{font-size:10.5px;color:#a0a8b3;white-space:nowrap}
+.v23mm .b.me{justify-content:flex-end}.v23mm .b.me .row2{flex-direction:row-reverse}.v23mm .b.me .bb{background:#1a7fcb;color:#fff;border-radius:14px 4px 14px 14px}
+.v23mm .ib{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;align-items:center;gap:8px;background:#fff;border-top:1px solid #e5e7eb;padding:8px 10px calc(8px + env(safe-area-inset-bottom))}
+.v23mm .ib .cl{background:none;border:0;font-size:20px;padding:4px;cursor:pointer}
+.v23mm .ib input{flex:1;min-width:0;border:1px solid #e5e7eb;border-radius:20px;padding:10px 14px;font-size:14px;font-family:inherit;background:#f7f8fa}
+.v23mm .ib .sd{background:#1a7fcb;color:#fff;border:0;border-radius:18px;padding:9px 14px;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
+}`; document.head.appendChild(st); })();
+
 window.addEventListener("hashchange", render);
 render();
 </script>
