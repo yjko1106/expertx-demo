@@ -11011,7 +11011,7 @@ function v23exclSec(p) {
 const _v23Req = v14ReqTab;
 v14ReqTab = function (p) { return _v23Req.apply(this, arguments) + v23exclSec(p); };
 // ── 프로젝트 상세 탭 8개 → 진행 순서 5개 (① 프로젝트 개요 ② 질문 설계 ③ 인터뷰 ④ 결과물 ⑤ 정산) ──
-const V23_PT = [["ov", "① 프로젝트 개요", [["req", "고객 요청 · 범위"], ["ov", "크레딧 · 서비스 현황"]]], ["design", "② 질문 설계", [["sheet", "설계서 · 데이터 시트"], ["hyp", "가설 메모"]]], ["iv", "③ 인터뷰", [["sched", "일정"], ["iv", "인터뷰 목록"], ["site", "현장 자문"]]], ["note", "④ 결과물", [["note", ""]]], ["bill", "⑤ 정산", [["bill", ""]]]];
+const V23_PT = [["ov", "① 프로젝트 개요", [["req", "고객 요청 · 범위"], ["ov", "크레딧 · 서비스 현황"]]], ["design", "② 질문 설계", [["sheet", "설계서 · 데이터 시트"], ["hyp", "가설 메모"]]], ["iv", "③ 인터뷰", [["sched", "일정"], ["cbrief", "고객사 인터뷰 설계서"], ["iv", "인터뷰 목록"], ["site", "현장 자문"]]], ["note", "④ 결과물", [["note", ""]]], ["bill", "⑤ 정산", [["bill", ""]]]];
 V6_PTABS.splice(0, V6_PTABS.length, ...V23_PT.map(([k, l]) => [k, l]));
 const _v23PTabs = aProjectTabs;
 aProjectTabs = function (id, q) {
@@ -11024,7 +11024,7 @@ aProjectTabs = function (id, q) {
   else { const p = PRJ.find((x) => String(x.id) === String(id));
     const subs = G[2].filter(([k]) => k !== "site" || (p && typeof v14siteEngs === "function" && v14siteEngs(p).length));
     if (subs.length === 1) out = one(subs[0][0]);
-    else { let head = ""; const parts = subs.map(([k, l], n) => { const [h, b] = split(one(k)); if (!n) head = h; return `<div class="v23pts" id="v23s-${k}"><span>${n + 1}</span>${l}</div>${b}`; });
+    else { let head = ""; const parts = subs.map(([k, l], n) => { const [h, b] = k === "cbrief" ? ["", v23cBrief(id, q)] : split(one(k)); if (!n) head = h; return `<div class="v23pts" id="v23s-${k}"><span>${n + 1}</span>${l}</div>${b}`; });
       out = head + `<div class="v23ptn">${subs.map(([k, l], n) => `<a onclick="document.getElementById('v23s-${k}').scrollIntoView({behavior:'smooth',block:'start'})">${n + 1}. ${l}</a>`).join("")}</div>` + parts.join(""); } }
   const on = G ? G[0] : t;
   return typeof out === "string" ? out.replace(/<button class="[^"]*"( onclick="go\('\/admin\/projects\/\d+\?tab=(\w+)'\)")/g, (m, a, k) => `<button class="${k === on ? "on" : ""}"${a}`) : out;
@@ -11110,6 +11110,26 @@ v20cc = function (p) { const L = p && v23pcc()[p.id]; if (!L || !L.length) retur
 (() => { const st = document.createElement("style"); st.textContent = `
 .v23cc{display:flex;flex-direction:column;gap:6px}.v23cc>label{display:flex!important;align-items:center;gap:8px;padding:0!important;font-size:13px;color:#111418}.v23cc>label input{width:auto}.v23cc>label span{color:#8b95a1;font-size:12px}
 .v23cca{display:grid;grid-template-columns:1fr 1.2fr 1.6fr auto;gap:6px;margin-top:2px}.v23cca input{min-width:0}
+`; document.head.appendChild(st); })();
+
+// ── ③ 인터뷰: 고객사가 설계한 인터뷰 설계서(질문지 · 참고 표 · 데이터 시트) 보기 ──
+function v23cBrief(id, q) {
+  const pp = v6pp(id); const pid = pp && pp.id; const L = pid ? allBriefs().filter((b) => b.p === pid) : [];
+  if (!L.length) return `<div class="card empty" style="padding:26px;text-align:center">고객사가 아직 인터뷰 설계서를 만들지 않았어요</div>`;
+  const b = L.find((x) => x.id === q.get("b")) || L[0];
+  const ST = { draft: ["AI 초안", "o"], review: ["컨설턴트 검수 중", "o"], ok: ["고객 확인", "b"], shared: ["전문가 공유됨", "b"], done: ["인터뷰 완료", "g"] };
+  const list = `<div class="v23cb">${L.map((x) => { const st = ST[x.st] || [x.st, ""]; let nq = 0; try { nq = qsOf(x).length; } catch (e) {} return `<a class="${x.id === b.id ? "on" : ""}" onclick="go('/admin/projects/${id}?tab=iv&b=${x.id}')"><b>${esc(x.who)}</b><span>${nq}문항</span><small>${esc(x.label)}</small><small>${esc(x.at)}</small><em class="${st[1]}">${st[0]}</em></a>`; }).join("")}</div>`;
+  let doc = ""; try { const qq = new URLSearchParams(`p=${pid}&b=${b.id}`); doc = cBriefs(qq); const k = doc.indexOf("통합 매트릭스</a></div></div>"); if (k > 0) doc = doc.slice(k + "통합 매트릭스</a></div></div>".length); } catch (e) { doc = `<div class="card empty">설계서를 불러오지 못했어요</div>`; }
+  doc = doc.replace(/#\/client\/briefs\?p=[^&"']*&(amp;)?b=(\w+)/g, `#/admin/projects/${id}?tab=iv&b=$2`).replace(/go\('\/client\/briefs\?p=[^&']*&b=(\w+)'\)/g, `go('/admin/projects/${id}?tab=iv&b=$1')`);
+  return `<div class="xs muted" style="margin:-4px 0 10px">고객사가 만든 질문지 · 참고 표 · 전문가 데이터 시트예요. 전문가를 고르면 해당 설계서가 열려요</div>${list}<div class="v23cbd">${doc}</div>`;
+}
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23cbd>.grid{grid-template-columns:minmax(0,1fr) 300px!important}.v23cbd>.grid>aside:first-child{display:none!important}
+.v23cb{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px;margin-bottom:14px}
+.v23cb a{display:flex;flex-direction:column;gap:2px;border:1px solid #e5e7eb;background:#fff;padding:10px 12px;cursor:pointer;color:inherit;text-decoration:none;position:relative}
+.v23cb a.on{border-color:#1a7fcb;box-shadow:inset 3px 0 0 #1a7fcb}.v23cb a:hover{border-color:#1a7fcb}
+.v23cb b{font-size:14px}.v23cb span{position:absolute;right:12px;top:10px;font-size:12px;color:#1a7fcb;font-weight:700}.v23cb small{font-size:12px;color:#8b95a1}
+.v23cb em{font-style:normal;font-size:11px;font-weight:700;align-self:flex-start;margin-top:4px;padding:2px 7px}.v23cb em.g{background:#e6f4ea;color:#1c7a43}.v23cb em.b{background:#eaf4fc;color:#14659f}.v23cb em.o{background:#fff4e5;color:#b25a0b}
 `; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
