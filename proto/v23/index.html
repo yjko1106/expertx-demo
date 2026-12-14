@@ -8265,7 +8265,7 @@ function v16Rooms() {
   `<div class="v16tabs">${T.map(([k, l]) => { const n = L.filter((g) => (k === "made" ? ["made", "done"].includes(stOf(g)) : stOf(g) === k)).length; return `<a class="${tab === k ? "on" : ""}" onclick="S.v16rt='${k}';save();render()">${l} ${k === "wait" && n ? `<b>${n}</b>` : `<span class="xs muted">${n}</span>`}</a>`; }).join("")}</div>
   <div class="v16tbl"><table><thead><tr><th>일시</th><th>프로젝트 · 고객사</th><th>전문가</th><th>방식</th><th>사전 확인</th><th></th></tr></thead><tbody>${rows.map((g) => { const p = PRJ.find((x) => x.id === g.pid) || {}; const e = exOf(g.eid); const C = v16chk(g); const ready = C.every((c) => c[1]); const st = stOf(g);
     const act = st === "wait" ? (ready ? `<button class="v9btn sm p" onclick="v16RoomOk('${g.id}')">승인 · 룸 생성</button> <button class="v9btn sm" onclick="v16RoomHold('${g.id}')">보류</button>` : `<button class="v9btn sm" onclick="v16RoomNudge('${C.filter((c) => !c[1]).map((c) => c[0]).join(" · ")}')">확인 요청</button><div class="mu">조건이 채워지면 승인할 수 있어요</div>`)
-      : st === "made" ? `<span class="v16code">${R[g.id].code}</span> <a class="v9btn sm" href="#/admin/interviews/${g.id}">룸 열기</a><div class="mu">${R[g.id].at} 승인</div>` : st === "done" ? `<span class="v16st ok">인터뷰 완료</span>` : st === "hold" ? `<button class="v9btn sm" onclick="delete v16rm()['${g.id}'];save();render()">다시 검토</button>` : `<span class="mu">일정 확정 후 승인</span>`;
+      : st === "made" ? `<span class="v16code">${R[g.id].code}</span> <a class="v9btn sm p" href="#/admin/room?g=${g.id}">관리자로 입장 ›</a><div class="mu">${R[g.id].at} 승인</div>` : st === "done" ? `<span class="v16st ok">인터뷰 완료</span> <a class="v9btn sm" href="#/admin/room?g=${g.id}">룸 입장 ›</a>` : st === "hold" ? `<button class="v9btn sm" onclick="delete v16rm()['${g.id}'];save();render()">다시 검토</button>` : `<span class="mu">일정 확정 후 승인</span>`;
     return `<tr><td style="white-space:nowrap"><b>${esc(g.at || "미정")}</b></td><td><b>${esc(p.name || "")}</b><div class="mu">${esc(p.org || "")} · 담당 ${v6mgr(g.pid)}</div></td><td><b>${esc(e ? e.name : g.alias)}</b>${e ? v14trB(e) : ""}<div class="mu">고객에게는 ${esc(g.alias)}</div></td><td>${svc(g)}</td><td><div class="v16ck">${C.map(([l, ok]) => `<span class="${ok ? "" : "no"}">${ok ? "✓" : "✕"} ${l}</span>`).join("")}</div></td><td style="white-space:nowrap">${act}</td></tr>`; }).join("") || `<tr><td colspan="6" style="text-align:center;color:#8b95a1;padding:26px">해당하는 미팅이 없어요</td></tr>`}</tbody></table></div>`;
 }
 const _v16R10 = v10Route;
@@ -10907,6 +10907,41 @@ function v23pcDom() {
 (() => { let q = 0; const run = () => { q = 0; try { v23pcDom(); } catch (e) {} };
   new MutationObserver(() => { if (!q) q = requestAnimationFrame(run); }).observe(document.getElementById("app") || document.body, { childList: true, subtree: true });
   window.addEventListener("hashchange", () => setTimeout(run, 50)); setTimeout(run, 300); })();
+// ── 미팅 룸: 관리자 입장 (참관 모드) ──
+function v23AdminRoom(q) {
+  const g = ENGS().find((x) => String(x.id) === String(q.get("g"))); if (!g) return `<a class="v9s" href="#/admin/rooms">‹ 미팅 승인</a><div class="empty">미팅 룸을 찾을 수 없어요</div>`;
+  const p = PRJ.find((x) => x.id === g.pid) || {}; const e = exOf(g.eid); const R = v16rm()[g.id] || {}; const done = g.step >= 5;
+  const cc = (typeof V20_CC !== "undefined" && V20_CC[p.org]) || ["고객 담당", ""]; const svc = SVC[g.svc] ? SVC[g.svc].ko : "인터뷰";
+  const tile = (nm, sub, c, me) => `<div class="tl ${me ? "me" : ""}"><span class="av" style="background:${c}">${esc(nm[0])}</span><b>${esc(nm)}</b><small>${esc(sub)}</small>${me ? `<i>🔇 마이크 꺼짐</i>` : ""}</div>`;
+  const C = v16chk(g);
+  return `<a class="v9s" href="#/admin/rooms">‹ 미팅 승인</a>
+  <div class="v23rm"><div class="hd"><div><h1 class="v9h">${esc(p.name || "")} · ${esc(svc)}</h1><div class="mu">${esc(p.org || "")} · 전문가 ${esc(e ? e.name : g.alias)} (고객에게는 ${esc(g.alias)}) · ${esc(g.at || "일정 미정")}${R.code ? ` · 룸 코드 <b>${esc(R.code)}</b>` : ""}</div></div>
+  <span class="st ${done ? "dn" : "lv"}">${done ? "인터뷰 완료 · 기록 보기" : "● 진행 중 · 녹음 중"}</span></div>
+  <div class="ob"><b>관리자 참관 모드</b> 고객 · 전문가 화면에는 '룩센트 매니저'로 표시되고, 마이크 · 카메라는 꺼진 상태로 들어가요.</div>
+  <div class="bd"><div class="vd">${tile(cc[0], `${p.org || ""} ${cc[1] || ""}`.trim(), "#1a7fcb")}${tile(e ? e.name : g.alias, `전문가 · 고객에게는 ${g.alias}`, "#1c7a43")}${tile(V6_ME, "룩센트 매니저 (나)", "#6b7684", 1)}
+  <div class="ct"><button class="v9btn sm">🎙 마이크 켜기</button><button class="v9btn sm">📷 카메라 켜기</button><button class="v9btn sm">💬 참석자에게 메시지</button><button class="v9btn sm" style="margin-left:auto;color:#b42318;border-color:#f3c3bf" onclick="go('/admin/rooms')">나가기</button></div></div>
+  <div class="sd"><div class="bx"><b>사전 확인</b>${C.map(([l, ok]) => `<div class="ck ${ok ? "" : "no"}">${ok ? "✓" : "✕"} ${esc(l)}</div>`).join("")}</div>
+  <div class="bx"><b>실시간 메모 (관리자만)</b><textarea placeholder="MNPI · 컴플라이언스 이슈, 후속 질문 등을 적어 두세요"></textarea></div>
+  <div class="bx"><b>바로가기</b><a href="#/admin/projects/${g.pid}">프로젝트 상세 ›</a><a href="#/admin/transcribe">녹음 · 전사 ›</a><a href="#/admin/messages">메시지 ›</a></div></div></div></div>`;
+}
+const _v23RRoom = v10Route;
+v10Route = function (path, seg, q) { if (path === "/admin/room") return v23AdminRoom(q); return _v23RRoom.apply(this, arguments); };
+V10_EXTRA["/admin/room"] = ["prj", "/admin/rooms"];
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23rm .hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin:10px 0 12px}.v23rm .mu{font-size:13px;color:#5f6670;margin-top:4px}
+.v23rm .st{font-size:12px;font-weight:700;padding:5px 10px;white-space:nowrap}.v23rm .st.lv{background:#fdecec;color:#b42318}.v23rm .st.dn{background:#eef0f3;color:#4e5968}
+.v23rm .ob{padding:9px 14px;border:1px solid #bfe0f7;background:#f4f9fd;font-size:13px;color:#4e5968;margin-bottom:14px}.v23rm .ob b{color:#14659f;margin-right:8px}
+.v23rm .bd{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px}
+.v23rm .vd{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-content:start}
+.v23rm .tl{border:0!important;background:#111418;color:#fff;aspect-ratio:4/3;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative}
+.v23rm .tl .av{width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;margin-bottom:6px}
+.v23rm .tl small{font-size:11.5px;color:#a0a8b3;text-align:center;padding:0 8px}.v23rm .tl i{position:absolute;left:8px;bottom:8px;font-style:normal;font-size:11px;color:#a0a8b3}.v23rm .tl.me{background:#2b3038}.v23rm .tl::before,.v23rm .tl::after{display:none!important}
+.v23rm .ct{grid-column:1/-1;display:flex;gap:6px;flex-wrap:wrap;padding-top:4px}
+.v23rm .bx{border:1px solid #e5e7eb;background:#fff;padding:12px 14px;margin-bottom:10px;font-size:13px}.v23rm .bx>b{display:block;margin-bottom:8px}
+.v23rm .ck{color:#1c7a43;padding:2px 0}.v23rm .ck.no{color:#b42318}.v23rm textarea{width:100%;box-sizing:border-box;min-height:90px;border:1px solid #e5e7eb;padding:8px;font:inherit;font-size:13px;resize:vertical}
+.v23rm .bx a{display:block;color:#1a7fcb;text-decoration:none;padding:3px 0}
+@media(max-width:900px){.v23rm .bd{grid-template-columns:1fr}.v23rm .vd{grid-template-columns:1fr 1fr}.v23rm .hd{flex-direction:column}}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
