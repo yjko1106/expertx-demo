@@ -6566,7 +6566,7 @@ function v14Msg(role, q) {
   const nm = (m) => (role === "expert" && m.r === "고객" ? "고객 (익명)" : role === "client" && m.r === "전문가" ? "전문가" : me(m) ? "나" : m.by);
   const title = (x) => (role === "admin" ? x.label : x.name.replace(/^# /, ""));
   const item = (x) => { const ms = v12msgs(x.id), last = ms[ms.length - 1] || {}; const un = x.id !== c.id && v12chUn(x);
-    return `<div class="v14it ${x.id === c.id ? "on" : ""}" onclick="go('${base}?${role === "admin" ? `f=${f}&` : ""}ch=${x.id}')"><span class="av ${x.aud === "client" ? "c" : "e"}">${role === "admin" ? (x.aud === "client" ? "고객" : "전문") : esc(title(x)[0])}</span><div style="min-width:0"><div class="nm" style="${un ? "font-weight:800" : ""}">${esc(title(x))}</div><div class="pv">${esc(last.t || "")}</div></div><div><div class="tm">${String(last.at || "").split(" ")[0]}</div>${un ? `<div class="dot"></div>` : ""}</div></div>`; };
+    return `<div class="v14it ${x.id === c.id ? "on" : ""}" onclick="go('${base}?${role === "admin" ? `f=${f}&` : ""}ch=${x.id}')"><span class="av ${x.aud === "client" ? "c" : "e"}">${role === "admin" ? esc(v23chWho(x).n[0]) : esc(title(x)[0])}</span><div style="min-width:0"><div class="nm" style="${un ? "font-weight:800" : ""}">${role === "admin" ? `${esc(v23chWho(x).n)} <span style="font-weight:400;color:#8b95a1;font-size:12px">${esc(title(x))}</span>` : esc(title(x))}</div><div class="pv">${esc(last.t || "")}</div></div><div><div class="tm">${String(last.at || "").split(" ")[0]}</div>${un ? `<div class="dot"></div>` : ""}</div></div>`; };
   const grp = (aud, t, col) => { const G = vis.filter((x) => x.aud === aud); return G.length ? `<div class="gh"><i style="background:${col}"></i>${t} · ${G.length}</div>${G.map(item).join("")}` : ""; };
   const nC = C.filter((x) => x.aud === "client").length, nE = C.filter((x) => x.aud === "expert").length;
   const isC = c.aud === "client";
@@ -10672,6 +10672,10 @@ v9Home = function () {
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-j · 메시지 모바일: 카카오톡식 2단계 (채널 목록 → 대화창 전체 화면) ═════════════
+function v23chWho(x) { const pr = PRJ.find((p) => p.id === x.pid);
+  if (x.aud === "client") { const cc = (typeof V20_CC !== "undefined" && V20_CC[pr?.org]) || ["", ""]; return { n: pr?.org || "고객사", s: cc[0] ? `담당 ${cc[0]}${cc[1] ? " · " + cc[1] : ""}` : "고객사" }; }
+  const ex = v7uniq(ENGS().filter((g) => g.pid === x.pid && g.resp !== "declined").map((g) => exOf(g.eid)?.name).filter(Boolean));
+  return { n: ex.length ? `${ex[0]}${ex.length > 1 ? ` 외 ${ex.length - 1}명` : ""}` : "배정 전문가", s: `전문가 ${ex.length}명` }; }
 const _v23Msg = v12Messages;
 v12Messages = function (role, q) {
   const C = v12ch(role); const un0 = {}; C.forEach((c) => (un0[c.id] = v14unN(c)));
@@ -10681,11 +10685,7 @@ v12Messages = function (role, q) {
   const title = (x) => (adm ? x.label : x.name.replace(/^# /, ""));
   const me = (m) => (adm && m.r === "매니저") || (role === "client" && m.r === "고객") || (role === "expert" && m.r === "전문가");
   const nm = (m) => (role === "expert" && m.r === "고객" ? "고객 (익명)" : role === "client" && m.r === "전문가" ? "전문가" : me(m) ? "나" : m.by);
-  const who = (x) => { if (!adm) return { n: V6_ME, s: role === "client" ? "룩센트 담당 매니저" : "룩센트 담당 매니저" };
-    const pr = PRJ.find((p) => p.id === x.pid);
-    if (x.aud === "client") { const cc = (typeof V20_CC !== "undefined" && V20_CC[pr?.org]) || ["고객 담당자", ""]; return { n: cc[0], s: `${pr?.org || "고객사"}${cc[1] ? " " + cc[1] : ""}` }; }
-    const ex = v7uniq(ENGS().filter((g) => g.pid === x.pid && g.resp !== "declined").map((g) => exOf(g.eid)?.name).filter(Boolean));
-    return { n: ex.length ? `${ex[0]}${ex.length > 1 ? ` 외 ${ex.length - 1}명` : ""}` : "배정 전문가", s: `전문가 ${ex.length}명` }; };
+  const who = (x) => (adm ? v23chWho(x) : { n: V6_ME, s: "룩센트 담당 매니저" });
   let mob;
   const c = chId && C.find((x) => x.id === chId);
   if (!c) {
