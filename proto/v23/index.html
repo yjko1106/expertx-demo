@@ -6994,14 +6994,15 @@ function v14bill(p) {
   return o[p.id];
 }
 function v14bSet(pid, k, v) { const b = v14bill(v6prj(pid)); const [t] = k.split(":"); b.st[k] = v; save(); render(); toast(v14fixed(t, v) ? `'${v}'로 확정했어요 · 이후에는 조정으로만 바꿀 수 있어요` : `'${v}'로 바꿨어요`); }
-function v14bAmt(pid, k, v) { v14bill(v6prj(pid)).amt[k] = Number(v) || 0; save(); render(); }
+function v14bAmt(pid, k, v, def) { const b = v14bill(v6prj(pid)); const nv = Number(String(v).replace(/[^0-9-]/g, "")) || 0; const ov = b.amt[k] ?? def; if (nv === ov) return render(); b.hist = b.hist || {}; (b.hist[k] = b.hist[k] || []).unshift({ from: ov, to: nv, at: v14now(), by: V6_ME }); b.amt[k] = nv; save(); render(); toast(`${won(ov)} → ${won(nv)}로 바꿨어요`); }
+function v14bUndo(pid, k) { const b = v14bill(v6prj(pid)); const h = (b.hist || {})[k] || []; if (!h.length) return; const last = h.shift(); b.amt[k] = last.from; save(); render(); toast(`이전 금액 ${won(last.from)}으로 되돌렸어요`); }
 function v14bAdj(pid, k, lbl) { const a = prompt(`${lbl}\n조정액을 적어 주세요 (빼려면 -50000처럼)`, "-50000"); if (a === null || !Number(a)) return; const why = prompt("변경 사유 (감사 기록에 남아요)", "노쇼 보상 할인"); if (why === null) return; v14bill(v6prj(pid)).adj.unshift({ k, amt: Number(a), why: why || "사유 없음", at: v14now(), by: V6_ME }); save(); render(); toast(`조정 ${won(Number(a))}을 기록했어요`); }
 function v14bX(pid) { const t = prompt("실비 항목 (예: 출장 교통비)", "출장 교통비"); if (!t) return; const a = Number(prompt("금액 (원)", "120000")); if (!a) return; const who = confirm("고객에게 청구할까요? (취소 = 내부 부담)") ? "고객 청구" : "내부 부담"; const b = v14bill(v6prj(pid)); b.x.push({ id: "x" + Date.now(), t, amt: a, who }); save(); render(); toast("실비를 추가했어요"); }
 function v14BillMgr(p) {
   const b = v14bill(p); const l = ENGS().filter((g) => g.pid === p.id && g.resp !== "declined");
   const adjOf = (k) => b.adj.filter((a) => a.k === k); const adjSum = (k) => adjOf(k).reduce((s, a) => s + a.amt, 0);
   const sel = (t, k, def) => { const v = b.st[k] || def; return `<select onchange="v14bSet(${p.id},'${k}',this.value)">${V14_BST[t].map((s) => `<option ${s === v ? "selected" : ""}>${s}</option>`).join("")}</select>`; };
-  const amtCell = (t, k, def) => { const v = b.amt[k] ?? def; const st = b.st[k]; return v14fixed(t, st || "") ? `<b>${won(v)}</b>` : `<input type="number" step="10000" value="${v}" style="width:120px;text-align:right" onchange="v14bAmt(${p.id},'${k}',this.value)">`; };
+  const amtCell = (t, k, def) => { const v = b.amt[k] ?? def; const st = b.st[k]; const H = (b.hist || {})[k] || []; const prev = H.length ? `<div class="v23ph">이전 ${won(H[0].from)} · ${esc(String(H[0].at))} ${esc(H[0].by)}${v14fixed(t, st || "") ? "" : ` <a onclick="v14bUndo(${p.id},'${k}')">↩ 되돌리기</a>`}</div>` : ""; return (v14fixed(t, st || "") ? `<b>${won(v)}</b>` : `<input type="text" inputmode="numeric" value="${Number(v).toLocaleString("ko-KR")}" style="width:130px;text-align:right" oninput="const d=this.value.replace(/[^0-9]/g,'');this.value=d?Number(d).toLocaleString('ko-KR'):''" onchange="v14bAmt(${p.id},'${k}',this.value,${def})"><span class="v23wn">원</span>`) + prev; };
   const adjRows = (k, n) => adjOf(k).map((a) => `<tr class="adj"><td colspan="${n}">↳ 조정 ${a.amt > 0 ? "+" : ""}${won(a.amt)} · ${esc(a.why)} · ${a.at} ${esc(a.by)}</td></tr>`).join("");
   const C = l.map((g) => ({ g, k: `c:${g.id}`, def: Math.round(costCr(g) * KRW_PER_CR), st0: isDone(g) ? "청구서 발행" : "청구 전" }));
   const E = l.map((g) => ({ g, k: `e:${g.id}`, def: feeKrw(g), st0: g.pay === "paid" ? "지급 완료" : isDone(g) ? "지급 예정" : "지급 전" }));
@@ -11131,6 +11132,7 @@ function v23cBrief(id, q) {
 .v23cb b{font-size:14px}.v23cb span{position:absolute;right:12px;top:10px;font-size:12px;color:#1a7fcb;font-weight:700}.v23cb small{font-size:12px;color:#8b95a1}
 .v23cb em{font-style:normal;font-size:11px;font-weight:700;align-self:flex-start;margin-top:4px;padding:2px 7px}.v23cb em.g{background:#e6f4ea;color:#1c7a43}.v23cb em.b{background:#eaf4fc;color:#14659f}.v23cb em.o{background:#fff4e5;color:#b25a0b}
 `; document.head.appendChild(st); })();
+(() => { const st = document.createElement("style"); st.textContent = `.v23ph{font-size:11.5px;color:#8b95a1;margin-top:4px;white-space:nowrap}.v23ph a{color:#1a7fcb;cursor:pointer;margin-left:4px;font-weight:600}.v23wn{margin-left:4px;font-size:12.5px;color:#4e5968}`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
