@@ -10865,6 +10865,12 @@ v10Route = function (path) { if (path === "/admin/vetting") { S.v23eduOnly = 1; 
 .v23edc .v9btn.sm{padding:3px 10px;font-size:11.5px}
 .v12sum{grid-template-columns:repeat(5,minmax(0,1fr))!important}
 `; document.head.appendChild(st); })();
+// ── 고객사 다양화: PE 외 대기업 M&A · 증권/IB · VC/자산운용 · 중견기업 신사업 (기존 프로젝트 고객사만 교체) ──
+(() => { const M = { 2: "가상 대기업 B", 8: "가상 대기업 B", 3: "가상 증권 C", 11: "가상 증권 C", 6: "가상 자산운용 D", 10: "가상 자산운용 D", 4: "가상 중견기업 E", 7: "가상 중견기업 E" };
+  PRJ.forEach((p) => { if (M[p.id]) p.org = M[p.id]; }); DB.P.forEach((r) => { if (M[r[0]]) r[3] = M[r[0]]; });
+  Object.assign(V20_CC, { "가상 대기업 B": ["박지현", "그룹 M&A팀"], "가상 증권 C": ["최민재", "IB본부"], "가상 자산운용 D": ["정하늘", "벤처투자본부"], "가상 중견기업 E": ["한도윤", "신사업팀"] }); })();
+const _v23orgs = v10orgs;
+v10orgs = function () { return _v23orgs.apply(this, arguments).map((o) => (V20_CC[o.org] ? { ...o, contact: V20_CC[o.org][0] } : o)); };
 
 window.addEventListener("hashchange", render);
 render();
