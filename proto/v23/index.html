@@ -10619,6 +10619,7 @@ v9Home = function () {
   qaR.forEach((q) => T.push({ k: "d", ti: q.title, su: "X Q&A · 질문 검수", when: "새 요청", ac: `<button class="v9btn sm p" onclick="go('/admin/quickask?t=review&id=${q.id}')">검수</button>` }));
   fuA.forEach((r) => { const pid = v14fuPid(r); if (isMine(pid)) T.push({ k: "d", ti: `고객 추가 요청 · ${esc(r.q || r.title || "추가 질문")}`.slice(0, 60), su: `전문가에게 전달 · ${v6prj(pid)?.name || ""}`, when: "새 요청", ac: `<button class="v9btn sm p" onclick="go('/admin/projects/${pid}?tab=iv')">전달</button>` }); });
   if (irD.length) T.push({ k: "d", ti: `Insight 요청 초안 ${irD.length}건`, su: "Insight 요청 · 초안 확인", when: "새 요청", ac: `<button class="v9btn sm p" onclick="go('/admin/insight-req')">확인</button>` });
+  if (!mine) window.__v23tN = T.length;
   const G = { u: ["긴급", "#e5484d"], d: ["승인 · 결정", "#1a7fcb"], c: ["확인 필요", "#e0761f"] };
   const n = (k) => T.filter((x) => x.k === k).length;
   const L = T.filter((x) => f === "all" || x.k === f).sort((a, b) => "udc".indexOf(a.k) - "udc".indexOf(b.k));
@@ -10744,6 +10745,32 @@ body:has(.v23mm.th) main,body:has(.v23mm.th) .main{padding-bottom:0!important}
 .v23mm .ib input{flex:1;min-width:0;border:1px solid #e5e7eb;border-radius:20px;padding:10px 14px;font-size:14px;font-family:inherit;background:#f7f8fa}
 .v23mm .ib .sd{background:#1a7fcb;color:#fff;border:0;border-radius:18px;padding:9px 14px;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
 }`; document.head.appendChild(st); })();
+
+// ═════════════ V23-k · 모바일 하단 메뉴 재구성 ═════════════
+// 관리자: 홈 · 프로젝트 · 메시지 · 정산 · 전체 메뉴 / 전문가: 홈 · 내 업무 · 메시지 · 수익 · 더보기
+function v23todoN() { if (window.__v23tN == null) { const m = S.v23mine; S.v23mine = 0; try { v9Home(); } catch (e) {} S.v23mine = m; } if (window.__v23tN != null) return window.__v23tN; try {
+  const ib = v7ibAll().filter((x) => !/^제외 기업 충돌/.test(x.title) && x.pri <= 1).length;
+  const qa = v14qaAll().filter((x) => v14qaSt(x) === "review").length, fu = v14reqs().reqs.filter((r) => r.st === "admin").length;
+  const rq = DB.R.some((r) => r[3] === "open" || r[3] === "pending") ? 1 : 0, ir = v14irs().some((r) => r.st === "draft") ? 1 : 0;
+  return ib + qa + fu + rq + ir; } catch (e) { return 0; } }
+function v23msgN(role) { try { return v12ch(role).reduce((a, c) => a + v14unN(c), 0); } catch (e) { return 0; } }
+function v23bnav(role, path) {
+  const P = path.split("?")[0];
+  const I = role === "admin"
+    ? [["/admin", "🏠", "홈", (p) => p === "/admin", v23todoN()], ["/admin/projects", "📁", "프로젝트", (p) => /^\/admin\/(projects|quickask|rooms|site-meet|interviews|requests)/.test(p)], ["/admin/messages", "💬", "메시지", (p) => p.startsWith("/admin/messages"), v23msgN("admin")], ["/admin/settle", "💰", "정산", (p) => /^\/admin\/(settle|ar|ap|adjust|close|payouts|runs)/.test(p)]]
+    : [["/expert", "🏠", "홈", (p) => p === "/expert", 0], ["/expert/projects", "💼", "내 업무", (p) => /^\/expert\/(projects|done|followups|room|briefs|training|notes|transcribe)/.test(p)], ["/expert/messages", "💬", "메시지", (p) => p.startsWith("/expert/messages"), v23msgN("expert")], ["/expert/earnings", "💰", "수익", (p) => p.startsWith("/expert/earnings")]];
+  const any = I.some((x) => x[3](P));
+  return `<nav class="v8mbot v23bn">${I.map(([h, ic, l, on, n]) => `<a href="#${h}" class="${on(P) ? "on" : ""}"><i>${ic}</i>${l}${n ? `<span class="v23bb">${n > 99 ? "99+" : n}</span>` : ""}</a>`).join("")}<a onclick="document.body.classList.add('v8nav')" class="${any ? "" : "on"}"><i>☰</i>${role === "admin" ? "전체 메뉴" : "더보기"}</a></nav>`;
+}
+const v23swapNav = (h, role, path) => (typeof h === "string" ? h.replace(/<nav class="v8mbot">[\s\S]*?<\/nav>/, v23bnav(role, path)) : h);
+const _v23shK = shellAdmin;
+shellAdmin = function (path, body) { return v23swapNav(_v23shK.apply(this, arguments), "admin", path); };
+const _v23stK = shellTop;
+shellTop = function (role, path, body) { const h = _v23stK.apply(this, arguments); return role === "expert" ? v23swapNav(h, "expert", path) : h; };
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23bn>a{position:relative}
+.v23bb{position:absolute;top:2px;left:calc(50% + 6px);min-width:17px;height:17px;border-radius:9px;background:#e5484d;color:#fff;font-size:10.5px;font-weight:800;line-height:17px;text-align:center;padding:0 4px;box-sizing:border-box}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
