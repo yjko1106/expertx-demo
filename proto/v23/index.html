@@ -2727,7 +2727,7 @@ function aUsers() {
 function aIndustries() {
   const ex = allEx();
   return `<div class="h1">산업 분류</div><p class="muted small" style="margin:4px 0 16px">전문가 산업 태그 · AI 추천 · 고객 요청 인식 · 대시보드가 모두 이 목록을 씁니다. 인식 단어는 고객 요청 문장에서 산업을 알아보는 단어입니다. 사용을 끄면 새로 선택할 수 없고 기존 태그는 유지됩니다.</p>
-  <div class="grid g2" style="align-items:start">${MAJORS.map((m) => { const subs = DB.I.filter((x) => x[1] === m); return `<div class="card col" style="gap:6px"><div class="between"><b style="font-size:15px">${IND[m].name}</b><span class="xs muted">세부 ${subs.length}개 · 전문가 ${ex.filter((e) => majorOf(e) === IND[m].name).length}명</span></div>${subs.map(([id, , name, kw]) => { const off = S.indOff.includes(id); return `<div class="row small" style="border-top:1px solid #eef0f3;padding-top:6px;${off ? "opacity:.45" : ""}"><span style="width:150px"><b>${name}</b></span><span class="xs muted" style="flex:1">${kw}</span><span class="xs">P ${ex.filter((e) => e.prim.includes(id)).length} · S ${ex.filter((e) => e.sec.includes(id)).length}</span><label class="row xs"><input type="checkbox" ${off ? "" : "checked"} onchange="S.indOff=this.checked?S.indOff.filter(x=>x!==${id}):[...S.indOff,${id}];save();render()">사용</label></div>`; }).join("")}</div>`; }).join("")}</div>`;
+  <div class="grid g2" style="align-items:start">${MAJORS.map((m) => { const subs = DB.I.filter((x) => x[1] === m); return `<div class="card col" style="gap:6px"><div class="between v23ir" onclick="v23indEx(0,MAJORS[${MAJORS.indexOf(m)}])"><b style="font-size:15px">${IND[m].name} <span class="v23ia">전문가 보기 ›</span></b><span class="xs muted">세부 ${subs.length}개 · 전문가 ${ex.filter((e) => majorOf(e) === IND[m].name).length}명</span></div>${subs.map(([id, , name, kw]) => { const off = S.indOff.includes(id); return `<div class="row small v23ir" onclick="if(/LABEL|INPUT/.test(event.target.tagName))return;v23indEx(${id})" style="border-top:1px solid #eef0f3;padding-top:6px;${off ? "opacity:.45" : ""}"><span style="width:150px"><b>${name}</b></span><span class="xs muted" style="flex:1">${kw}</span><span class="xs">P ${ex.filter((e) => e.prim.includes(id)).length} · S ${ex.filter((e) => e.sec.includes(id)).length}</span><label class="row xs"><input type="checkbox" ${off ? "" : "checked"} onchange="S.indOff=this.checked?S.indOff.filter(x=>x!==${id}):[...S.indOff,${id}];save();render()">사용</label></div>`; }).join("")}</div>`; }).join("")}</div>`;
 }
 function transcribePage(role) { return eTranscribe().replace('<div class="xs muted">인터뷰</div>', `${role === "admin" ? "" : `<div class="xs muted">인터뷰</div>`}`); }
 
@@ -10941,6 +10941,24 @@ V10_EXTRA["/admin/room"] = ["prj", "/admin/rooms"];
 .v23rm .ck{color:#1c7a43;padding:2px 0}.v23rm .ck.no{color:#b42318}.v23rm textarea{width:100%;box-sizing:border-box;min-height:90px;border:1px solid #e5e7eb;padding:8px;font:inherit;font-size:13px;resize:vertical}
 .v23rm .bx a{display:block;color:#1a7fcb;text-decoration:none;padding:3px 0}
 @media(max-width:900px){.v23rm .bd{grid-template-columns:1fr}.v23rm .vd{grid-template-columns:1fr 1fr}.v23rm .hd{flex-direction:column}}
+`; document.head.appendChild(st); })();
+// ── 산업 분류: 산업(대·세부)을 누르면 해당 전문가 목록 ──
+function v23indEx(id, m) {
+  const ex = allEx(); let title, P, Sx;
+  if (id) { const r = DB.I.find((x) => x[0] === id); title = `${IND[r[1]].name} › ${r[2]}`; P = ex.filter((e) => e.prim.includes(id)); Sx = ex.filter((e) => e.sec.includes(id) && !e.prim.includes(id)); }
+  else { title = IND[m].name; P = ex.filter((e) => majorOf(e) === IND[m].name); Sx = []; }
+  const row = (e) => `<a class="v23ie" onclick="v7Drawer('');go('/admin/x/${e.id}')">${v7photo(e, 34)}<span><b>${esc(e.name)}</b>${typeof v14trB === "function" ? v14trB(e) : ""}<small>${esc(e.head)}</small><em>${esc(subOf(e))} · ${esc(e.fn)} · ${esc(tierOf(tierFor(e)).ko)} · ${esc(stageKo(e))}</em></span><i>›</i></a>`;
+  const sec = (t, L, d) => `<div class="v23ih"><b>${t}</b> <span>${L.length}명</span>${d ? `<small>${d}</small>` : ""}</div>${L.length ? L.map(row).join("") : `<div class="v23i0">해당 전문가가 없어요</div>`}`;
+  v7Drawer(`<div class="v9t" style="font-size:18px">${esc(title)}</div><div class="v9s" style="margin-bottom:10px">전문가 ${P.length + Sx.length}명 · 이름을 누르면 전문가 기록 페이지로 가요</div>
+  ${id ? sec("주 산업 (P)", P, "이 산업이 대표 경력인 전문가") + sec("보조 산업 (S)", Sx, "이 산업 경험도 있는 전문가") : sec("전체", P)}`);
+}
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23ir{cursor:pointer}.v23ir:hover{background:#f7f9fc}.v23ir:hover b{color:#1a7fcb}
+.v23ia{font-size:11.5px;font-weight:600;color:#1a7fcb;margin-left:6px}
+.v23ih{margin:14px 0 6px;padding-bottom:6px;border-bottom:1px solid #e5e7eb;font-size:13px}.v23ih span{color:#1a7fcb;font-weight:700}.v23ih small{display:block;color:#8b95a1;font-size:11.5px;margin-top:2px}
+.v23ie{display:flex;align-items:center;gap:10px;padding:9px 4px;border-bottom:1px solid #f2f4f6;cursor:pointer;color:inherit;text-decoration:none}.v23ie:hover{background:#f7f9fc}
+.v23ie span{flex:1;min-width:0}.v23ie b{font-size:13.5px}.v23ie small{display:block;font-size:12px;color:#4e5968;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v23ie em{display:block;font-style:normal;font-size:11.5px;color:#8b95a1}
+.v23ie i{font-style:normal;color:#a0a8b3;font-size:18px}.v23i0{color:#8b95a1;font-size:12.5px;padding:10px 4px}
 `; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
