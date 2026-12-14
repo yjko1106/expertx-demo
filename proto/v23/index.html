@@ -11004,9 +11004,9 @@ const _v23shPN = shellAdmin;
 shellAdmin = function (path, body) { const h = _v23shPN.apply(this, arguments); return typeof h === "string" && /^\/admin\/projects(\?|$)/.test(path) ? h.replace("<h1>전체 프로젝트</h1>", "<h1>프로젝트 현황</h1>") : h; };
 function v23exclSec(p) {
   const pp = v6pp(p.id); const rules = pp ? exclRules(pp.id) : []; const list = v6Conflicts().filter((x) => x.pid === p.id); const open = list.filter((x) => !x.res).length;
-  return `<div class="v23xs"><div class="v14sec" style="margin-top:22px"><b>제외 기업 · 이해상충</b><span class="xs muted">고객이 지정한 제외 기업 · 섭외 · 후보 추천 때 자동으로 대조해요${open ? ` · <b style="color:#b42318">충돌 ${open}건 미처리</b>` : ""}</span></div>
+  return `<div class="v23xs"><div class="v14sec" style="margin-top:22px"><b>제외 기업 · 이해상충</b><span class="xs muted">고객이 지정한 제외 기업 · 섭외 · 후보 추천 때 자동으로 대조해요</span></div>
   <div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><div class="h2" style="padding:12px 14px">고객 제외 기업 · ${rules.length}개</div><table class="t"><thead><tr><th>회사</th><th>유형</th><th>범위</th><th>적용</th><th>메모</th></tr></thead><tbody>${rules.map((r) => `<tr><td><b>${esc(r.co)}</b></td><td><span class="chip ${EXCL_TYPES[r.type][1]}">${EXCL_TYPES[r.type][0]}</span></td><td class="small">${(EXCL_SCOPES.find((s) => s[0] === r.scope) || [, ""])[1]}</td><td class="small">${r.proj === "all" ? "모든 프로젝트" : "이 프로젝트"}</td><td class="xs muted">${esc(r.memo || "")}</td></tr>`).join("") || `<tr><td colspan="5" class="empty">등록된 제외 기업이 없습니다</td></tr>`}</tbody></table></div>
-  <div class="card" style="padding:0;overflow:auto"><div class="between" style="padding:12px 14px"><span class="h2">충돌 · ${open}건 미처리</span><a class="xs" style="color:var(--brand)" href="#/admin/compliance?tab=log">감사 로그 →</a></div>${v6ConfTable(list, false)}</div></div>`;
+  </div>`;
 }
 const _v23Req = v14ReqTab;
 v14ReqTab = function (p) { return _v23Req.apply(this, arguments) + v23exclSec(p); };
