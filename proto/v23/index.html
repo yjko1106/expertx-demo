@@ -6566,7 +6566,7 @@ function v14Msg(role, q) {
   const nm = (m) => (role === "expert" && m.r === "고객" ? "고객 (익명)" : role === "client" && m.r === "전문가" ? "전문가" : me(m) ? "나" : m.by);
   const title = (x) => (role === "admin" ? x.label : x.name.replace(/^# /, ""));
   const item = (x) => { const ms = v12msgs(x.id), last = ms[ms.length - 1] || {}; const un = x.id !== c.id && v12chUn(x);
-    return `<div class="v14it ${x.id === c.id ? "on" : ""}" onclick="go('${base}?${role === "admin" ? `f=${f}&` : ""}ch=${x.id}')">${role === "admin" ? v23chAv(x) : `<span class="av ${x.aud === "client" ? "c" : "e"}">${esc(title(x)[0])}</span>`}<div style="min-width:0"><div class="nm" style="${un ? "font-weight:800" : ""}">${role === "admin" ? esc(v23chWho(x).n) : esc(title(x))}</div><div class="pv">${role === "admin" ? esc(title(x)) + " · " : ""}${esc(last.t || "")}</div></div><div><div class="tm">${String(last.at || "").split(" ")[0]}</div>${un ? `<div class="dot"></div>` : ""}</div></div>`; };
+    return `<div class="v14it ${x.id === c.id ? "on" : ""}" onclick="go('${base}?${role === "admin" ? `f=${f}&` : ""}ch=${x.id}')">${role === "admin" ? "" : `<span class="av ${x.aud === "client" ? "c" : "e"}">${esc(title(x)[0])}</span>`}<div style="min-width:0"><div class="nm" style="${un ? "font-weight:800" : ""}">${role === "admin" ? esc(v23chWho(x).n) : esc(title(x))}</div><div class="pv">${role === "admin" ? esc(title(x)) + " · " : ""}${esc(last.t || "")}</div></div><div><div class="tm">${String(last.at || "").split(" ")[0]}</div>${un ? `<div class="dot"></div>` : ""}</div></div>`; };
   const grp = (aud, t, col) => { const G = vis.filter((x) => x.aud === aud); return G.length ? `<div class="gh"><i style="background:${col}"></i>${t} · ${G.length}</div>${G.map(item).join("")}` : ""; };
   const nC = C.filter((x) => x.aud === "client").length, nE = C.filter((x) => x.aud === "expert").length;
   const isC = c.aud === "client";
@@ -10760,7 +10760,8 @@ body:has(.v23mm.th) main,body:has(.v23mm.th) .main{padding-bottom:0!important}
 .v23mm .ib .sd{background:#1a7fcb;color:#fff;border:0;border-radius:18px;padding:9px 14px;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap}
 }`; document.head.appendChild(st); })();
 (() => { const st = document.createElement("style"); st.textContent = `
-.av.v23sa{display:inline-flex!important;flex-direction:column;align-items:center;justify-content:center;background:#eaf4fc!important;color:#14659f!important;line-height:1.05;flex:0 0 auto}
+.v14it:not(:has(>.av)){grid-template-columns:minmax(0,1fr) auto!important}
+.av.v23sa{display:none!important;flex-direction:column;align-items:center;justify-content:center;background:#eaf4fc!important;color:#14659f!important;line-height:1.05;flex:0 0 auto}
 .av.v23sa b{font-family:Montserrat,sans-serif;font-size:13px;font-weight:800}.av.v23sa b small{font-size:9px;font-weight:600;color:#6b9ac2}
 .av.v23sa em{font-style:normal;font-size:9.5px;font-weight:600;margin-top:1px}
 .av.v23sa.dn{background:#eef0f3!important;color:#6b7684!important}.av.v23sa.dn b{font-family:inherit;font-size:11px}
