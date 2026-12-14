@@ -9789,7 +9789,7 @@ shellAdmin = function (path, body) {
   const en = g ? (g.en || V21_EN[g.k] || "") : path === "/admin" ? "Dashboard" : "";
   if (!en) return h;
   const kick = `<p class="v21k">${en}</p>`;
-  if (path === "/admin") { const i = h.indexOf('<div class="wrap">'); if (i > 0) { const j = h.indexOf('<div class="v10top">', i); const k2 = j > 0 ? h.indexOf("</div></div>", j) + 12 : i + 18;
+  if (false && path === "/admin") { const i = h.indexOf('<div class="wrap">'); if (i > 0) { const j = h.indexOf('<div class="v10top">', i); const k2 = j > 0 ? h.indexOf("</div></div>", j) + 12 : i + 18;
       return h.slice(0, k2) + `<div class="v21hero"><div><p class="v21k">EXPERT X · ADMIN</p><h2>검증된 전문가를 <em>컨설팅 관점</em>으로 연결합니다</h2><p>오늘 처리할 일과 이번 주 일정을 한눈에 봐요.</p><div class="bar"></div></div></div>` + h.slice(k2); } }
   return h.replace(/(<h1 class="v9h"[^>]*>|<div class="h1"[^>]*>|<h1>)/, kick + "$1");
 };
