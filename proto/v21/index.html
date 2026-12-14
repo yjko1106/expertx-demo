@@ -386,7 +386,7 @@ const NOTES = {
     sowhat: ["대상사의 가동률 추이와 고객별 물량 계약 확인이 밸류에이션 핵심", "래그 구조로 인한 재고 평가손익을 정상 이익에서 분리해 분석"],
     views: [["'27년 리튬 가격 완만한 회복", "'27.12", "탄산리튬 · 수산화리튬 지수"]],
     checks: ["비중국 원료 프리미엄 10~20% — 셀 업체 구매 관점 교차 확인", "장기계약 비중 60% — 업계 자료로 확인"],
-    follow: ["셀 업체 구매 관점 전문가 인터뷰 (Quick Ask 질문 진행 중)"],
+    follow: ["셀 업체 구매 관점 전문가 인터뷰 (X Q&A 질문 진행 중)"],
     log: [],
   },
   "orion-a": {
@@ -405,7 +405,7 @@ const NOTES = {
   },
 };
 
-// Quick Ask (고객이 실제로 올린 질문)
+// X Q&A (고객이 실제로 올린 질문)
 const QA = [
   { id: "q1", proj: "atlas", title: "국내 HBM용 TC 본더 리드타임이 최근 1년간 얼마나 늘었나요?", body: "증설 일정 검토 중입니다. 상위 장비사 기준 발주 후 입고까지 걸리는 기간과, 1년 전 대비 변화 폭을 알고 싶습니다. 범위로 답해 주셔도 됩니다.", reward: 0.5, status: "open", due: "12/06", posted: "12/02",
     answers: [
@@ -422,7 +422,7 @@ const QA = [
 ];
 const QST = { open: ["답변 받는 중", "c-brand"], adopted: ["채택 완료", "c-ok"], review: ["검수 중", "c-warn"], closed: ["마감 · 차감 없음", "c-gray"] };
 
-// 전문가에게 보이는 Quick Ask (고객사명 · 프로젝트명 없이 고객 유형만)
+// 전문가에게 보이는 X Q&A (고객사명 · 프로젝트명 없이 고객 유형만)
 const EQA = [
   { id: "e2", field: "이차전지 · 배터리 셀", mine: true, ctype: "컨설팅사", urgent: true, title: "북미 배터리 셀 공장의 kWh당 인건비는 한국 대비 몇 배 수준인가요?", body: "북미 셀 공장 원가 모델을 만들고 있습니다. 직접 인건비 기준으로 한국 공장 대비 배수, 그리고 초기 2~3년 수율 차이가 원가에 주는 영향을 범위로 알고 싶습니다.", reward: 1.2, due: "12/04 18:00", left: "24시간 긴급", posted: "12/03", others: 0 },
   { id: "e1", field: "이차전지 · 양극재", mine: true, ctype: "PE", title: "LFP 양극재 장기공급계약에서 메탈 가격 연동 주기는 보통 어떻게 되나요?", body: "양극재 업체 실사 중입니다. 셀 업체와의 장기공급계약에서 리튬 등 메탈 가격을 판가에 반영하는 주기(월 · 분기)와 시차(래그), 반영 비율을 일반적인 범위로 알고 싶습니다.", reward: 0.8, due: "12/08", left: "5일 남음", posted: "12/03", others: 1 },
@@ -513,7 +513,7 @@ const CNAV = [
   { h: "/client/projects", l: "프로젝트" },
   { l: "전문가 찾기", items: [{ h: "/client/find", l: "전문가 직접 찾기" }, { h: "/client/request", l: "전문가 요청" }, { h: "/client/network", l: "전문가 네트워크" }, { h: "/client/exclude", l: "제외 기업 목록" }] },
   { l: "인터뷰", items: [{ h: "/client/schedule", l: "일정 · 가능 시간" }, { h: "/client/room", l: "인터뷰 룸" }, { h: "/client/design", l: "인터뷰 설계" }, { h: "/client/sheets", l: "데이터 시트 요청" }, { h: "/client/notes", l: "녹음 · 노트" }] },
-  { h: "/client/quickask", l: "Quick Ask" },
+  { h: "/client/quickask", l: "X Q&A" },
   { l: "리서치", items: [{ h: "/client/research", l: "리서치 주문" }, { h: "/client/report", l: "리포트 샘플" }] },
 ];
 const ENAV = [
@@ -521,7 +521,7 @@ const ENAV = [
   { h: "/expert/projects", l: "내 업무", badge: () => workCounts().offers || "" },
   { l: "인터뷰", items: [{ h: "/expert/briefs", l: "인터뷰 준비 자료" }, { h: "/expert/room", l: "인터뷰 룸" }, { h: "/expert/notes", l: "인터뷰 노트" }, { h: "/expert/transcribe", l: "녹음 전사" }] },
   { h: "/expert/schedule", l: "일정" },
-  { h: "/expert/quickask", l: "Quick Ask", badge: () => eqaTodo().length || "" },
+  { h: "/expert/quickask", l: "X Q&A", badge: () => eqaTodo().length || "" },
   { h: "/expert/training", l: "인터뷰 트레이닝", badge: () => (S.trainPassed ? "" : "NEW") },
   { h: "/expert/tier", l: "활동 등급" },
   { h: "/expert/profile", l: "내 프로필" },
@@ -531,7 +531,7 @@ const ANAV = [
   { t: "프로젝트", items: [["/admin/projects", "프로젝트"], ["/admin/requests", "신규 요청 · AI 추천"]] },
   { t: "일정", items: [["/admin/calendar", "운영 캘린더"], ["/admin/unscheduled", "미확정 일정"]] },
   { t: "인터뷰", items: [["/admin/interviews", "인터뷰 파이프라인"], ["/admin/briefs", "설계서 · 시트 검수"], ["/admin/collect", "데이터 시트 수집"], ["/admin/transcribe", "녹음 · 전사"], ["/admin/meetings", "노트 검수 · 공개"]] },
-  { t: "서비스", items: [["/admin/quickask", "Quick Ask"], ["/admin/surveys", "서베이"], ["/admin/research", "리서치"], ["/admin/deploy", "전문가 투입"], ["/admin/deliverables", "전문가 제출물"], ["/admin/hypotheses", "가설 검증 · IC 메모"]] },
+  { t: "서비스", items: [["/admin/quickask", "X Q&A"], ["/admin/surveys", "서베이"], ["/admin/research", "리서치"], ["/admin/deploy", "전문가 투입"], ["/admin/deliverables", "전문가 제출물"], ["/admin/hypotheses", "가설 검증 · IC 메모"]] },
   { t: "컴플라이언스", items: [["/admin/compliance", "이해상충 · 감사 로그"], ["/admin/exceptions", "예외 · 메시지 검토"]] },
   { t: "전문가", items: [["/admin/experts", "전문가 DB"], ["/admin/sourcing", "등록 · 초대"], ["/admin/referrals", "추천 네트워크"], ["/admin/career", "커리어 · 브랜딩"], ["/admin/tiers", "활동 등급"]] },
   { t: "정산", items: [["/admin/close", "월 마감"], ["/admin/payouts", "전문가 지급"], ["/admin/billing", "고객 청구"]] },
@@ -576,7 +576,7 @@ function cHome() {
   const today = new Date(2026, 11, 4);
   return `
   <div class="between" style="margin-bottom:18px"><div><span class="xs muted">${today.getFullYear()}년 ${today.getMonth() + 1}월 ${today.getDate()}일 (금)</span><div class="h1" style="margin-top:2px">${CLIENT.name}님, 안녕하세요</div><p class="muted small" style="margin-top:2px">${CLIENT.org} · 진행 중 프로젝트 ${PROJECTS.length}개</p></div>
-    <div class="row"><a class="btn" href="#/client/quickask">Quick Ask 질문하기</a><a class="btn" href="#/client/request">전문가 요청</a><a class="btn primary" href="#/client/find">전문가 찾기</a></div></div>
+    <div class="row"><a class="btn" href="#/client/quickask">X Q&A 질문하기</a><a class="btn" href="#/client/request">전문가 요청</a><a class="btn primary" href="#/client/find">전문가 찾기</a></div></div>
 
   <div class="dh-hero" style="margin-bottom:16px"><div class="grid" style="grid-template-columns:1.25fr 1fr;gap:28px;position:relative;z-index:1">
     <div class="col" style="gap:10px"><span style="font-size:13px;opacity:.8">사용 가능한 크레딧</span>
@@ -589,7 +589,7 @@ function cHome() {
 
   <div class="grid g4" style="margin-bottom:16px;gap:12px">
     <a class="dh-act" href="#/client/notes/atlas-a"><span class="n" style="background:var(--brand-soft);color:var(--brand)">2</span><span class="col" style="gap:0"><b class="small">새 인터뷰 노트</b><span class="xs muted">반도체 소재 수요 전망 전문가 A · C</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
-    <a class="dh-act" href="#/client/quickask/q1"><span class="n" style="background:#fff4e8;color:var(--orange)">${qaWaiting}</span><span class="col" style="gap:0"><b class="small">Quick Ask 답변 도착</b><span class="xs muted">채택하면 크레딧 차감</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
+    <a class="dh-act" href="#/client/quickask/q1"><span class="n" style="background:#fff4e8;color:var(--orange)">${qaWaiting}</span><span class="col" style="gap:0"><b class="small">X Q&A 답변 도착</b><span class="xs muted">채택하면 크레딧 차감</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
     <a class="dh-act" href="#/client/schedule"><span class="n" style="background:var(--ok-soft);color:var(--ok)">${next.length}</span><span class="col" style="gap:0"><b class="small">다가오는 인터뷰</b><span class="xs muted">가장 빠른 ${next[0]?.at ?? "—"}</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
     <a class="dh-act" href="#/client/projects/atlas"><span class="n" style="background:var(--warn-soft);color:var(--warn)">1</span><span class="col" style="gap:0"><b class="small">크레딧 50% 이상 사용</b><span class="xs muted">반도체 소재 수요 전망 · ${krw(7.91)}</span></span><span style="margin-left:auto;color:var(--muted)">›</span></a>
   </div>
@@ -629,7 +629,7 @@ const HYPS = {
   falcon: [["대상 회사는 원료 조달 단가에서 경쟁사 대비 우위가 있다", "mixed", [["장기계약 비중이 절반을 넘는 업체들이 가격 변동기에 확실히 유리했다", "전문가 D · 배터리 원료 × 구매"], ["하락기에는 스팟 비중이 높은 쪽이 원가가 빨리 내려간다", "전문가 D · 배터리 원료 × 구매"], ["장기계약 비중 업계 평균 60% 안팎 — 전문가 검증 '맞음'", "리서치 R-14 · 수치 검증"]], 1, "우위 여부는 계약 구조(기간 · 연동 공식)에 달려 있어 VDR 확인 전까지 '혼재'로 둡니다."],
     ["주요 셀사 고객의 공급사 교체 비용이 높아 매출이 안정적이다", "support", [["셀사의 공급사 인증에만 1.5–2년이 걸려 품질 문제가 없으면 거의 바꾸지 않는다", "전문가 C · 양극재 × 구매"], ["인증 기간 18–24개월 — 리서치 수치 검증 '맞음'", "리서치 R-14"]], 0, ""],
     ["'27년 증설 계획은 원료 · 전구체 확보 측면에서 실현 가능하다", "unknown", [], 0, ""]],
-  atlas: [["적층 공정 병목으로 장비 수요는 '27년까지 공급 부족이 이어진다", "support", [["상위 2개사 기준 리드타임 6–9개월, 1년 전보다 2–4개월 늘었다", "Quick Ask · 반도체 장비 × 영업"], ["12단 이상 고정밀 모델은 대기 물량이 많다", "전문가 A · 후공정 × R&D"]], 1, "인터뷰 2건과 Quick Ask가 같은 방향이라 '지지'로 확정했습니다."],
+  atlas: [["적층 공정 병목으로 장비 수요는 '27년까지 공급 부족이 이어진다", "support", [["상위 2개사 기준 리드타임 6–9개월, 1년 전보다 2–4개월 늘었다", "X Q&A · 반도체 장비 × 영업"], ["12단 이상 고정밀 모델은 대기 물량이 많다", "전문가 A · 후공정 × R&D"]], 1, "인터뷰 2건과 X Q&A가 같은 방향이라 '지지'로 확정했습니다."],
     ["유지보수 · 소모 부품 매출이 사이클 방어력을 준다", "refute", [["대상 업체군은 장비 판매 비중이 80% 이상이라 다운사이클 방어력이 약하다", "전문가 C · 반도체 장비 × 영업"]], 0, ""],
     ["하이브리드 본딩 전환이 대상사 제품군을 잠식하지 않는다", "support", [["하이브리드 본딩은 '28년 이후 16단부터, TC 본더와 당분간 병행", "전문가 A · 후공정 × R&D"], ["전환 속도는 고객사 수율에 달려 있다", "전문가 C · 반도체 장비 × 영업"]], 1, "2건 모두 단기 잠식 가능성 낮다고 봄. 다만 '28년 이후는 별도 확인 권장."]],
   kestrel: [["PB 비중 확대로 대상사 물량은 연 10% 이상 성장한다", "support", [["편의점 3사 PB 비중이 매년 2–3%p씩 오르고 있다", "전문가 A · 오프라인 유통 × 영업"]], 0, ""],
@@ -649,7 +649,7 @@ function hypChip(pid, i, big) {
   const badge = !on ? `<span class="xs" style="color:var(--muted)">AI 초안 · 검증 옵션 없음</span>` : h.ok ? `<span class="xs" style="color:var(--ok)">✓ 컨설턴트 확인</span>` : `<span class="xs" style="color:var(--warn)">AI 초안 · 검토 중</span>`;
   return `<div class="hx" onclick="hypOpen('${pid}',${i})" style="cursor:pointer;border-radius:10px;padding:10px 12px;background:${on && h.ok ? k[2] : "#fafbfc"};border:1px ${on && h.ok ? "solid" : "dashed"} ${on && h.ok ? k[1] + "55" : "var(--line2)"};display:flex;flex-direction:column;gap:4px;height:100%">
     <div class="row" style="gap:6px"><b style="font-size:12px;color:${k[1]}">H${i + 1} · ${k[0]}</b><span class="xs muted" style="margin-left:auto">근거 ${h.ev.length}</span></div>
-    <span class="xs" style="line-height:1.5;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${h.text}</span><div class="row" style="gap:2px">${VIEWS.map(([v, l]) => `<span title="${l} 관점 근거" style="font-size:10px;padding:0 5px;border-radius:4px;background:${hypViews(pid, i).has(v) ? "#1a7fcb" : "#e8ebf0"};color:${hypViews(pid, i).has(v) ? "#fff" : "#8c93a1"}">${l}</span>`).join("")}</div>${badge}${h.st === "unknown" || h.st === "mixed" ? `<button class="btn sm" style="padding:3px 8px;font-size:11px;align-self:flex-start" onclick="event.stopPropagation();hypQA('${pid}',${i})">⚡ Quick Ask로 빠르게 확인</button>` : ""}</div>`;
+    <span class="xs" style="line-height:1.5;color:var(--ink2);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${h.text}</span><div class="row" style="gap:2px">${VIEWS.map(([v, l]) => `<span title="${l} 관점 근거" style="font-size:10px;padding:0 5px;border-radius:4px;background:${hypViews(pid, i).has(v) ? "#1a7fcb" : "#e8ebf0"};color:${hypViews(pid, i).has(v) ? "#fff" : "#8c93a1"}">${l}</span>`).join("")}</div>${badge}${h.st === "unknown" || h.st === "mixed" ? `<button class="btn sm" style="padding:3px 8px;font-size:11px;align-self:flex-start" onclick="event.stopPropagation();hypQA('${pid}',${i})">⚡ X Q&A로 빠르게 확인</button>` : ""}</div>`;
 }
 function hypOpen(pid, i) {
   const h = hypState(pid, i); const p = PROJECTS.find((x) => x.id === pid); const on = progOn(pid); const k = HST[h.st];
@@ -660,7 +660,7 @@ function hypOpen(pid, i) {
     <div class="col" style="gap:8px"><b class="small">근거 ${h.ev.length}건</b>${h.ev.map(([q, s], j) => `<div style="border-left:3px solid ${k[1]};padding:4px 12px"><span class="small">“${q}”</span><div class="xs muted">${s}${((HYP_EVV[pid] || [])[i] || [])[j] ? ` · ${VIEWS.find((x) => x[0] === HYP_EVV[pid][i][j])[2]} 관점` : ""}</div></div>`).join("") || `<span class="xs muted">아직 근거가 없습니다. 이 가설을 검증할 전문가를 요청해 보세요.</span>`}</div>
     ${!on ? `<div class="notice n-warn small">지금은 AI가 노트를 읽고 만든 초안입니다. <b>가설 기반 인터뷰 프로그램</b>(+${PROG_CR} cr)을 추가하면 컨설턴트가 근거를 검토 · 확정하고 가설별 종합을 드립니다.</div>` : ""}
     <div class="col" style="gap:6px"><b class="small">4관점 근거</b><div class="row" style="gap:6px;flex-wrap:wrap">${VIEWS.map(([v, l, full]) => `<span class="chip ${hypViews(pid, i).has(v) ? "c-brand" : "c-gray"}">${hypViews(pid, i).has(v) ? "✓" : "○"} ${full}</span>`).join("")}</div></div>
-    <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap">${!on ? `<button class="btn" onclick="modal('');progOrder('${pid}')">컨설턴트 검증 추가 (${krw(PROG_CR)})</button>` : ""}<button class="btn" onclick="bAddFromHyp('${pid}',${i})">설계서에 질문 추가</button><button class="btn" onclick="hypQA('${pid}',${i})">⚡ Quick Ask로 확인</button><button class="btn primary" onclick="hypReq('${pid}',${i})">이 가설로 전문가 요청</button></div>`);
+    <div class="row" style="justify-content:flex-end;gap:8px;flex-wrap:wrap">${!on ? `<button class="btn" onclick="modal('');progOrder('${pid}')">컨설턴트 검증 추가 (${krw(PROG_CR)})</button>` : ""}<button class="btn" onclick="bAddFromHyp('${pid}',${i})">설계서에 질문 추가</button><button class="btn" onclick="hypQA('${pid}',${i})">⚡ X Q&A로 확인</button><button class="btn primary" onclick="hypReq('${pid}',${i})">이 가설로 전문가 요청</button></div>`);
 }
 function progOrder(pid) { const p = PROJECTS.find((x) => x.id === pid); modal(`<div class="h2">가설 기반 인터뷰 프로그램 · ${p.name}</div><p class="small muted" style="line-height:1.7">컨설턴트가 가설 3개를 함께 다듬고, 가설마다 관점이 다른 전문가를 배정하고, 인터뷰에 동석해 가설별 결론(지지 · 반박 · 혼재)과 근거를 정리해 드립니다.</p><table class="t"><tbody>${[["포함", "가설 설계 워크숍 30분 · 전문가 배정 설계 · 인터뷰 동석(최대 6건) · 가설별 종합"], ["판정 방식", "AI가 노트에서 근거를 찾아 초안 → 컨설턴트가 확인 · 확정"], ["비용", `${krw(PROG_CR)} (${cr(PROG_CR)}) + 인터뷰 비용 별도`], ["시작", "신청 후 1영업일 안에 담당 컨설턴트 배정"]].map(([a, b]) => `<tr><td class="muted small" style="width:90px">${a}</td><td class="small">${b}</td></tr>`).join("")}</tbody></table><div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="S.prog['${pid}']=1;save();modal('');render();toast('신청했습니다 · 담당 컨설턴트가 AI 초안을 검토합니다')">${krw(PROG_CR)}로 신청</button></div>`); }
 const ICM_ST = ["접수", "종합 작성", "컨설턴트 검수", "납품"];
@@ -701,7 +701,7 @@ function projHyp(pid) {
 function aHyp() {
   const pend = PROJECTS.filter((p) => progOn(p.id)).flatMap((p) => HYPS[p.id].map((_, i) => [p, i, hypState(p.id, i)])).filter(([, , h]) => !h.ok);
   const done = PROJECTS.filter((p) => progOn(p.id)).flatMap((p) => HYPS[p.id].map((_, i) => [p, i, hypState(p.id, i)])).filter(([, , h]) => h.ok);
-  return `<div class="h1">가설 검증 · IC 메모</div><p class="muted small" style="margin:4px 0 16px">컨설팅 옵션을 신청한 프로젝트의 가설 판정을 확정합니다. AI가 노트 · Quick Ask · 리서치에서 근거를 찾아 초안을 만들고, 컨설턴트가 확인합니다. 확정한 판정은 고객 프로젝트 화면에 바로 반영됩니다.</p>
+  return `<div class="h1">가설 검증 · IC 메모</div><p class="muted small" style="margin:4px 0 16px">컨설팅 옵션을 신청한 프로젝트의 가설 판정을 확정합니다. AI가 노트 · X Q&A · 리서치에서 근거를 찾아 초안을 만들고, 컨설턴트가 확인합니다. 확정한 판정은 고객 프로젝트 화면에 바로 반영됩니다.</p>
   <div class="grid g4" style="margin-bottom:14px">${kpi("검토 대기", `${pend.length}건`, "AI 초안 상태")}${kpi("확정", `${done.length}건`, "컨설턴트 확인")}${kpi("가설 프로그램", `${PROJECTS.filter((p) => progOn(p.id)).length}개 프로젝트`, `${PROG_CR} cr / 프로젝트`)}${kpi("IC 메모", `${Object.keys(S.icm).length}건`, `${ICM_CR} cr / 건`)}</div>
   <div class="col" style="gap:12px">${pend.map(([p, i, h]) => `<div class="card col" style="gap:8px"><div class="between"><div class="row" style="gap:8px"><span class="chip c-warn">AI 초안</span><b>${p.name} · H${i + 1}</b></div><span class="xs muted">AI 판정 <b style="color:${HST[h.ai][1]}">${HST[h.ai][0]}</b> · 근거 ${h.ev.length}건</span></div><span class="small">${h.text}</span>${h.ev.map(([q, s]) => `<div class="xs" style="border-left:3px solid var(--line2);padding:2px 10px">“${q}” <span class="muted">— ${s}</span></div>`).join("") || `<span class="xs muted">근거 없음 · 추가 인터뷰 필요</span>`}
     <div class="row" style="gap:8px;flex-wrap:wrap"><span class="xs muted">최종 판정</span>${Object.entries(HST).map(([k, [l, c]]) => `<button class="rq-o ${((S.hyp[p.id] || {})[i] || {}).st === k || (!((S.hyp[p.id] || {})[i] || {}).st && h.ai === k) ? "on" : ""}" onclick="hypSet('${p.id}',${i},'st','${k}')">${l}</button>`).join("")}<input class="input" style="flex:1;min-width:220px;padding:6px 10px" placeholder="고객에게 보일 컨설턴트 의견 (한두 줄)" value="${esc(((S.hyp[p.id] || {})[i] || {}).cmt || "")}" onchange="hypSet('${p.id}',${i},'cmt',this.value,1)"><button class="btn sm primary" onclick="hypSet('${p.id}',${i},'ok',true);toast('확정했습니다 · 고객 화면에 반영됩니다')">확정</button></div></div>`).join("") || `<div class="empty">검토할 AI 초안이 없습니다.</div>`}</div>
@@ -715,7 +715,7 @@ const P_START = { kestrel: "2026-10-01", atlas: "2026-11-02", orion: "2026-10-15
 const P_TODAY = new Date(2026, 11, 4);
 const pDate = (s) => { const [y, m, d] = s.split("-").map(Number); return new Date(y, m - 1, d); };
 const dDay = (s) => Math.round((pDate(s) - P_TODAY) / 864e5);
-// ═════════════════════ 프로젝트 화면 개선 (테마 키트 · 4관점 · Quick Ask 연결 · 새 프로젝트 · 흐름 연결) ═════════════════════
+// ═════════════════════ 프로젝트 화면 개선 (테마 키트 · 4관점 · X Q&A 연결 · 새 프로젝트 · 흐름 연결) ═════════════════════
 const VIEWS = [["in", "내부자", "전직 내부자"], ["cu", "고객", "고객 (구매자)"], ["su", "공급사", "공급사"], ["ob", "관찰자", "업계 관찰자 (애널리스트 · 컨설턴트)"]];
 // 근거별 관점 (HYPS 근거 순서와 같음)
 const HYP_EVV = { falcon: [["in", "in", "ob"], ["cu", "ob"], []], atlas: [["ob", "in"], ["in"], ["in", "ob"]], kestrel: [["cu"], ["cu"], []], orion: [["in"], [], ["ob"]], lynx: [[], ["cu"], []] };
@@ -740,14 +740,14 @@ function hypReq(pid, i) {
   S.rq = { ...base, type: "interview", sel: { ...base.sel, stage: m.stage ? [m.stage] : [], role: m.rel ? [m.rel] : [], view: miss.length ? miss.map((x) => VIEWS.find(([, , l]) => l.startsWith(x))[2]) : ["전직 내부자"] }, txt: { ...base.txt, proj: pid, need: `'${h.text}' 가설을 검증할 전문가${miss.length ? ` — 아직 없는 관점: ${miss.join(" · ")}` : ""}`, hyp: `H${i + 1}. ${h.text}`, from: `${pid}:${i}` } };
   save(); modal(""); go("/client/request"); toast(`${PROJECTS.find((x) => x.id === pid).name} H${i + 1} 내용으로 요청서를 채웠습니다`);
 }
-// 가설 → Quick Ask
+// 가설 → X Q&A
 function hypQA(pid, i) { const h = hypState(pid, i); modal(""); newQ(); setTimeout(() => { $("#nq-p").value = pid; $("#nq-t").value = `'${h.text}' — 업계에서 보시기에 맞는 이야기인가요?`; $("#nq-b").value = `H${i + 1} 가설 검증용입니다. 맞다/아니다와 그 근거(경험 · 수치 범위)를 짧게 부탁드립니다.`; }, 0); }
 // 가설 문장 수정
-function hypEdit(pid) { const p = PROJECTS.find((x) => x.id === pid); modal(`<div class="h2">검증 가설 수정 · ${p.name}</div><p class="small muted">가설은 전문가 요청 · Quick Ask · 컨설턴트 판정의 기준이 됩니다. 회사명 대신 '대상 회사'로 적어 주세요.</p>${HYPS[pid].map((_, i) => `<label class="f">H${i + 1}<input id="he-${i}" class="input" value="${esc(hypState(pid, i).text)}"></label>`).join("")}<div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="S.hypTxt={...(S.hypTxt||{}),'${pid}':[0,1,2].map(i=>$('#he-'+i).value)};save();modal('');render();toast('가설을 저장했습니다')">저장</button></div>`); }
+function hypEdit(pid) { const p = PROJECTS.find((x) => x.id === pid); modal(`<div class="h2">검증 가설 수정 · ${p.name}</div><p class="small muted">가설은 전문가 요청 · X Q&A · 컨설턴트 판정의 기준이 됩니다. 회사명 대신 '대상 회사'로 적어 주세요.</p>${HYPS[pid].map((_, i) => `<label class="f">H${i + 1}<input id="he-${i}" class="input" value="${esc(hypState(pid, i).text)}"></label>`).join("")}<div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="S.hypTxt={...(S.hypTxt||{}),'${pid}':[0,1,2].map(i=>$('#he-'+i).value)};save();modal('');render();toast('가설을 저장했습니다')">저장</button></div>`); }
 // 새 프로젝트
 function newProj() {
   const stages = RQ_COMMON.find((g) => g[0] === "stage")[3], rels = RQ_COMMON.find((g) => g[0] === "role")[3];
-  modal(`<div class="between"><div class="h2">새 프로젝트</div><button class="btn sm ghost" onclick="modal('')">✕</button></div><p class="small muted">한 번 저장한 단계 · 대상사 관계 · 제외 기업 · 가설은 전문가 요청 · Quick Ask에 자동으로 채워집니다.</p>
+  modal(`<div class="between"><div class="h2">새 프로젝트</div><button class="btn sm ghost" onclick="modal('')">✕</button></div><p class="small muted">한 번 저장한 단계 · 대상사 관계 · 제외 기업 · 가설은 전문가 요청 · X Q&A에 자동으로 채워집니다.</p>
     <div class="grid g2" style="gap:10px"><label class="f">프로젝트 코드명 *<input id="np-n" class="input" placeholder="예: 폐배터리 재활용 시장"></label><label class="f">주제 *<input id="np-t" class="input" placeholder="예: 2차전지 리사이클링 업체 인수 검토"></label>
     <label class="f">단계<select id="np-s" class="input">${stages.map((x) => `<option>${x}</option>`).join("")}</select></label><label class="f">대상 회사와의 관계<select id="np-r" class="input">${rels.map((x) => `<option>${x}</option>`).join("")}</select></label>
     <label class="f">실사 종료 예정<input id="np-d" class="input" type="date" value="2027-02-26"></label><label class="f">투자심의(IC) 예정<input id="np-i" class="input" type="date" value="2027-03-05"></label>
@@ -779,7 +779,7 @@ function projStats(p) {
   if (usePct > 50 && usePct - timePct > 15) alerts.push(["크레딧 소진이 일정보다 빠름", `기간 ${Math.round(timePct)}% 지났는데 크레딧 ${Math.round(usePct)}% 사용`, "warn"]);
   if (dDay(p.due) <= 21 && c("prep") > 0) alerts.push([`마감 D-${dDay(p.due)} · 섭외 중 ${c("prep")}건`, "일정 확정이 늦어지면 마감 전에 인터뷰를 못 할 수 있습니다", "bad"]);
   if (w.some((x) => x.st === "declined")) alerts.push(["전문가 사양 1건", "대체 후보 추천을 요청할 수 있습니다", "gray"]);
-  if (qas.some((x) => x.status === "open" && x.answers.length)) alerts.push(["Quick Ask 답변 도착", "채택하지 않으면 크레딧은 차감되지 않습니다", "brand"]);
+  if (qas.some((x) => x.status === "open" && x.answers.length)) alerts.push(["X Q&A 답변 도착", "채택하지 않으면 크레딧은 차감되지 않습니다", "brand"]);
   return { w, c, notes, qas, ords, timePct, usePct, left, next, alerts, done: c("done"), live: c("prep") + c("sched") };
 }
 function cProjects(q) {
@@ -803,7 +803,7 @@ function cProjects(q) {
       <div class="row" style="gap:8px;color:${r[2]};font-size:12.5px;font-weight:500;min-height:20px">${ic(r[0] === "green" ? "check" : "alert", r[2], 15)}<span>${r[4]}</span></div>
       <div class="grid g2" style="gap:10px"><div class="col" style="gap:4px"><div class="row xs"><span class="muted">기간</span><b style="margin-left:auto">${Math.round(s.timePct)}%</b></div><div class="bar" style="height:6px"><span style="width:${s.timePct}%;background:#9aa3b2"></span></div><span class="xs muted">마감 D-${dd} · IC ${P_IC[p.id].slice(5).replace("-", "/")}</span></div>
         <div class="col" style="gap:4px"><div class="row xs"><span class="muted">크레딧</span><b style="margin-left:auto;${s.usePct - s.timePct > 15 && s.usePct > 50 ? "color:var(--warn)" : ""}">${Math.round(s.usePct)}%</b></div><div class="bar" style="height:6px"><span style="width:${(p.used / p.budget) * 100}%;background:var(--ok)"></span><span style="width:${(p.planned / p.budget) * 100}%;background:var(--orange)"></span></div><span class="xs muted">남음 <b style="color:var(--ink)">${krw(s.left)}</b></span></div></div>
-      <div class="row" style="gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden">${[["섭외", s.c("prep"), "#b25a12"], ["확정", s.c("sched"), "var(--brand)"], ["완료", s.done, "var(--ok)"], ["노트", s.notes.length, "var(--ink)"], ["Quick Ask", s.qas.length, "var(--orange)"]].map(([l, n, c], i) => `<div style="flex:1;text-align:center;padding:7px 0;${i ? "border-left:1px solid var(--line)" : ""}"><b style="font-size:17px;color:${c}">${n}</b><div class="xs muted">${l}</div></div>`).join("")}</div>
+      <div class="row" style="gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden">${[["섭외", s.c("prep"), "#b25a12"], ["확정", s.c("sched"), "var(--brand)"], ["완료", s.done, "var(--ok)"], ["노트", s.notes.length, "var(--ink)"], ["X Q&A", s.qas.length, "var(--orange)"]].map(([l, n, c], i) => `<div style="flex:1;text-align:center;padding:7px 0;${i ? "border-left:1px solid var(--line)" : ""}"><b style="font-size:17px;color:${c}">${n}</b><div class="xs muted">${l}</div></div>`).join("")}</div>
       <div class="row" style="gap:6px">${HYPS[p.id].map((_, i) => { const h = hypState(p.id, i); const k = HST[h.st]; const conf = progOn(p.id) && h.ok; return `<span onclick="hypOpen('${p.id}',${i})" title="${esc(h.text)}" style="cursor:pointer;flex:1;text-align:center;border-radius:8px;padding:4px 0;font-size:11.5px;font-weight:600;background:${conf ? k[2] : "#fafbfc"};color:${k[1]};border:1px ${conf ? "solid transparent" : "dashed var(--line2)"}">H${i + 1} ${k[0]}</span>`; }).join("")}</div>
       ${kitBar(p.id)}
       <div class="row small" style="gap:8px;color:var(--ink2)">${ic("cal", "var(--muted)", 15)}${s.next ? `<span><b>${s.next.at}</b> · ${s.next.a} <span class="xs muted">${SVC[s.next.svc].ko}</span></span>` : `<span class="muted">예정된 일정 없음</span>`}</div>
@@ -817,7 +817,7 @@ function cProjects(q) {
   ${secHead("01", "상태판", "프로젝트마다 신호 하나로 요약합니다 · 빨강 = ① 마감 3주 안인데 섭외 중 또는 ② 가설 반박(AI 초안 포함) · 주황 = ③ 크레딧이 기간보다 15%p 이상 빠름 또는 ④ 미확인 가설 1개 이상 · 초록 = 해당 없음", `<div class="row" style="gap:8px"><div class="tabs">${[["rag", "상태 순"], ["due", "마감 순"], ["credit", "크레딧 순"]].map(([k, l]) => `<button class="${sort === k ? "on" : ""}" onclick="S.pSort='${k}';save();render()">${l}</button>`).join("")}</div><div class="tabs">${[["card", "카드"], ["table", "표"]].map(([k, l]) => `<button class="${view === k ? "on" : ""}" onclick="S.pView='${k}';save();render()">${l}</button>`).join("")}</div></div>`)}
   ${view === "card" ? `<div class="grid g3">${list.map(card).join("")}</div>` : table}
 
-  ${secHead("02", "가설 검증 매트릭스", "인터뷰 · Quick Ask · 리서치에서 나온 근거로 투자 가설을 판정합니다. AI가 노트에서 근거를 찾아 초안을 만들고, 컨설턴트가 확인해 확정합니다. 칸을 누르면 근거를 볼 수 있습니다.", `<span class="legend">${Object.values(HST).map(([l, c]) => `<span><i class="dot" style="background:${c}"></i>${l}</span>`).join("")}<span>실선 = 컨설턴트 확인 · 점선 = AI 초안</span></span>`)}
+  ${secHead("02", "가설 검증 매트릭스", "인터뷰 · X Q&A · 리서치에서 나온 근거로 투자 가설을 판정합니다. AI가 노트에서 근거를 찾아 초안을 만들고, 컨설턴트가 확인해 확정합니다. 칸을 누르면 근거를 볼 수 있습니다.", `<span class="legend">${Object.values(HST).map(([l, c]) => `<span><i class="dot" style="background:${c}"></i>${l}</span>`).join("")}<span>실선 = 컨설턴트 확인 · 점선 = AI 초안</span></span>`)}
   ${hypMatrix()}
 
   ${secHead("03", "타임라인", "", `<span class="legend"><span><i class="dot" style="background:var(--ok)"></i>완료</span><span><i class="dot" style="background:var(--brand)"></i>일정 확정</span><span>◆ 투자심의(IC)</span><span style="color:var(--bad)">│ 오늘 12/4</span></span>`)}
@@ -890,7 +890,7 @@ function noteView(id, role) {
       <div class="card tight col" style="gap:8px"><span class="h3">수정 기록 <span class="muted small">${log.length}건</span></span>
         ${log.length ? log.slice().reverse().map((x) => `<div class="small" style="border-top:1px solid #eef0f3;padding-top:6px"><span class="chip ${x.who === "고객" ? "c-brand" : "c-res"}">${x.who}</span> <span class="xs muted">${x.at}</span><div class="xs">${esc(x.what)}</div></div>`).join("") : `<span class="xs muted">아직 수정 기록이 없습니다.</span>`}
         ${log.length && S.notes[id] ? `<button class="btn sm" onclick="delete S.notes['${id}'];save();render();toast('처음 전달된 버전으로 되돌렸습니다')">처음 버전으로 되돌리기</button>` : ""}</div>
-      ${role === "client" ? `<div class="card tight col" style="gap:6px"><span class="h3">이 전문가에게 더 묻기</span><span class="xs muted">짧은 후속 질문은 Quick Ask로 올리면 같은 전문가에게도 전달됩니다.</span><a class="btn sm" href="#/client/quickask?new=1">Quick Ask 질문하기</a></div>` : ""}
+      ${role === "client" ? `<div class="card tight col" style="gap:6px"><span class="h3">이 전문가에게 더 묻기</span><span class="xs muted">짧은 후속 질문은 X Q&A로 올리면 같은 전문가에게도 전달됩니다.</span><a class="btn sm" href="#/client/quickask?new=1">X Q&A 질문하기</a></div>` : ""}
     </aside></div>`;
 }
 function saveNote(id, role) {
@@ -1033,7 +1033,7 @@ function doExport() {
 function cExclude() {
   const blockedAll = POOL.filter((e) => S.excl.some((r) => exclHit(e, r)));
   const pname = (id) => id === "all" ? "모든 프로젝트" : (PROJECTS.find((p) => p.id === id) || {}).name;
-  return `<div class="xs muted">전문가 찾기</div><div class="h1">제외 기업 목록</div><p class="muted small" style="margin:4px 0 16px">여기 등록한 회사의 재직자 · 퇴직자는 <b>전문가 직접 찾기 · 매니저 섭외 · Quick Ask 답변자 선정</b>에서 모두 자동으로 빠집니다. 전문가에게는 회사명이 보이지 않습니다. (모든 회사명은 가상)</p>
+  return `<div class="xs muted">전문가 찾기</div><div class="h1">제외 기업 목록</div><p class="muted small" style="margin:4px 0 16px">여기 등록한 회사의 재직자 · 퇴직자는 <b>전문가 직접 찾기 · 매니저 섭외 · X Q&A 답변자 선정</b>에서 모두 자동으로 빠집니다. 전문가에게는 회사명이 보이지 않습니다. (모든 회사명은 가상)</p>
   <div class="grid g4" style="margin-bottom:16px">${[["등록한 회사", `${S.excl.length}곳`, `대상 회사 ${S.excl.filter((r) => r.type === "target").length} · 경쟁사 ${S.excl.filter((r) => r.type === "comp").length} · 포트폴리오 ${S.excl.filter((r) => r.type === "port").length}`], ["적용 프로젝트", `${new Set(S.excl.map((r) => r.proj)).size}개`, "모든 프로젝트 규칙 포함"], ["지금 풀에서 제외되는 전문가", `${blockedAll.length}명`, "규칙 바꾸면 즉시 반영"], ["섭외 전 재확인", "100%", "확정 전 전문가 본인 서약으로 한 번 더"]].map(([l, v, s]) => `<div class="card kpi"><span class="l">${l}</span><span class="v">${v}</span><span class="xs muted">${s}</span></div>`).join("")}</div>
   <div class="grid" style="grid-template-columns:340px minmax(0,1fr);align-items:start">
     <div class="card col" style="gap:10px"><span class="h2">회사 추가</span>
@@ -1121,20 +1121,20 @@ function cQuick(q) {
   const all = [...S.myQs, ...QA];
   const f = q.get("f") || "all";
   const shown = all.filter((x) => f === "all" || x.status === f);
-  return `<div class="between" style="margin-bottom:16px"><div><div class="h1">Quick Ask <span class="muted" style="font-size:15px;font-weight:400">· 빠르게 전문가에게 묻기</span></div><p class="muted small" style="margin-top:4px">짧은 질문을 올리면 검증된 업계 전문가들이 답합니다. 가장 도움이 된 답변을 채택할 때만 크레딧이 차감됩니다.</p></div><button class="btn primary" onclick="newQ()">+ 질문하기</button></div>
+  return `<div class="between" style="margin-bottom:16px"><div><div class="h1">X Q&A <span class="muted" style="font-size:15px;font-weight:400">· 빠르게 전문가에게 묻기</span></div><p class="muted small" style="margin-top:4px">짧은 질문을 올리면 검증된 업계 전문가들이 답합니다. 가장 도움이 된 답변을 채택할 때만 크레딧이 차감됩니다.</p></div><button class="btn primary" onclick="newQ()">+ 질문하기</button></div>
   <div class="tabs" style="margin-bottom:14px">${[["all", "전체"], ["open", "답변 받는 중"], ["review", "검수 중"], ["adopted", "채택 완료"], ["closed", "마감"]].map(([k, l]) => `<a href="#/client/quickask?f=${k}" class="${f === k ? "on" : ""}">${l} ${all.filter((x) => k === "all" || x.status === k).length}</a>`).join("")}</div>
   <div class="col" style="gap:10px">${shown.map((x) => { const st = QST[x.status]; const p = PROJECTS.find((pp) => pp.id === x.proj);
     return `<a class="card tight col" style="gap:6px" href="#/client/quickask/${x.id}"><div class="between"><b style="font-size:15px">${esc(x.title)}</b><span class="chip ${st[1]}">${st[0]}</span></div><p class="small muted" style="display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden">${esc(x.body)}</p>
     <div class="row xs muted" style="gap:14px"><span>${p?.name ?? ""}</span><span>올린 날 ${x.posted}</span><span>마감 ${x.due}</span><span>채택 보상 <b style="color:var(--ink)">${cr(x.reward)}</b></span><span style="margin-left:auto;color:var(--brand);font-weight:500">답변 ${x.answers.length}개</span></div></a>`; }).join("") || `<div class="empty">해당 질문이 없습니다.</div>`}</div>`;
 }
-function newQ() { modal(`<div class="h2">Quick Ask 질문하기</div><label class="f">프로젝트<select id="nq-p" class="input">${PROJECTS.map((p) => `<option value="${p.id}">${p.name} · ${p.topic}</option>`).join("")}</select></label><label class="f">질문 (한 문장)<input id="nq-t" class="input" placeholder="예: 국내 전해액 첨가제 시장 상위 3개사 점유율은?"></label><label class="f">배경 · 원하는 답의 형태<textarea id="nq-b" class="input" rows="3" placeholder="범위로 답해도 되는지, 어떤 기준(연도 · 단위)인지 적어 주세요"></textarea></label><div class="grid g2"><label class="f">채택 보상<select id="nq-r" class="input"><option value="0.5">0.50 cr (일반)</option><option value="0.8">0.80 cr (구체 수치)</option><option value="1.2">1.20 cr (긴급 · 24시간)</option></select></label><label class="f">마감<select class="input"><option>3일 후</option><option>5일 후</option><option>24시간</option></select></label></div><div class="notice n-brand">검수(약 1시간) 후 해당 분야 전문가에게 공개됩니다. 회사명 · 미공개 정보를 묻는 질문은 게시되지 않습니다.</div><div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="postQ()">질문 올리기</button></div>`); }
+function newQ() { modal(`<div class="h2">X Q&A 질문하기</div><label class="f">프로젝트<select id="nq-p" class="input">${PROJECTS.map((p) => `<option value="${p.id}">${p.name} · ${p.topic}</option>`).join("")}</select></label><label class="f">질문 (한 문장)<input id="nq-t" class="input" placeholder="예: 국내 전해액 첨가제 시장 상위 3개사 점유율은?"></label><label class="f">배경 · 원하는 답의 형태<textarea id="nq-b" class="input" rows="3" placeholder="범위로 답해도 되는지, 어떤 기준(연도 · 단위)인지 적어 주세요"></textarea></label><div class="grid g2"><label class="f">채택 보상<select id="nq-r" class="input"><option value="0.5">0.50 cr (일반)</option><option value="0.8">0.80 cr (구체 수치)</option><option value="1.2">1.20 cr (긴급 · 24시간)</option></select></label><label class="f">마감<select class="input"><option>3일 후</option><option>5일 후</option><option>24시간</option></select></label></div><div class="notice n-brand">검수(약 1시간) 후 해당 분야 전문가에게 공개됩니다. 회사명 · 미공개 정보를 묻는 질문은 게시되지 않습니다.</div><div class="row" style="justify-content:flex-end"><button class="btn" onclick="modal('')">취소</button><button class="btn primary" onclick="postQ()">질문 올리기</button></div>`); }
 function postQ() { const t = $("#nq-t").value.trim(); if (!t) { toast("질문을 적어 주세요"); return; } const d = new Date(); S.myQs.unshift({ id: "m" + Date.now(), proj: $("#nq-p").value, title: t, body: $("#nq-b").value || "(배경 없음)", reward: Number($("#nq-r").value), status: "review", due: `${d.getMonth() + 1}/${d.getDate() + 3}`, posted: `${d.getMonth() + 1}/${d.getDate()}`, answers: [] }); save(); modal(""); if (location.hash === "#/client/quickask") render(); else go("/client/quickask"); toast("질문을 올렸습니다 · 검수 후 전문가에게 공개됩니다"); }
 function cQuickDetail(id) {
   const x0 = [...S.myQs, ...QA].find((y) => y.id === id); if (!x0) return `<div class="empty">질문을 찾을 수 없습니다.</div>`;
   const mine = S.eAns[id]; const x = mine && ["passed", "adopted"].includes(mine.status) ? { ...x0, answers: [...x0.answers, { code: ME_EXPERT.code, label: ME_PUBLIC, tier: ME_EXPERT.tier, at: mine.at, body: `${mine.concl}\n${mine.body}${mine.when ? `\n(${mine.when} · 근거: ${mine.basis || "—"} · 확신도: ${mine.conf || "—"})` : ""}`, fresh: true }] } : x0;
   const adopted = S.adopt[id] ?? x.answers.findIndex((a) => a.adopted);
   const st = adopted >= 0 ? QST.adopted : QST[x.status];
-  return `<a class="small" style="color:var(--brand)" href="#/client/quickask">← Quick Ask</a>
+  return `<a class="small" style="color:var(--brand)" href="#/client/quickask">← X Q&A</a>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 280px;align-items:start;margin-top:8px">
   <div class="col" style="gap:14px"><div class="card col" style="gap:8px"><div class="row"><span class="chip ${st[1]}">${st[0]}</span><span class="xs muted">${PROJECTS.find((p) => p.id === x.proj)?.name} · 올린 날 ${x.posted} · 마감 ${x.due}</span></div><div class="h1" style="font-size:20px">${esc(x.title)}</div><p class="small" style="color:var(--ink2)">${esc(x.body)}</p></div>
   <span class="h2">답변 ${x.answers.length}개</span>
@@ -1566,10 +1566,10 @@ function eHome() {
     </div>
   </div>
   <div class="card" style="margin-bottom:16px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-left:3px solid var(--orange)"><div class="col" style="gap:2px;flex:1"><span class="h2">현장 자문 · 리서치 · 서베이</span><span class="xs muted">새 요청 ${workCounts().offers}건 · 진행 중 현장 자문 ${workCounts().adv} · 리서치 ${workCounts().res} · 응답 가능한 서베이 · 질문지 ${workCounts().sv}</span></div>${[["advisory", "현장 자문", "c-adv"], ["research", "리서치", "c-res"], ["survey", "서베이 · 질문지", "c-gray"]].map(([k, l, c]) => `<a class="btn sm" href="#/expert/projects?tab=${k}"><span class="chip ${c}">${l}</span> →</a>`).join("")}<a class="btn sm primary" href="#/expert/projects">내 업무 전체</a></div>
-  <div class="card col" style="gap:10px"><div class="between"><span class="h2">내 분야 Quick Ask <span class="chip c-brand">${eqaTodo().length}건</span></span><a class="xs" style="color:var(--brand)" href="#/expert/quickask">전체 →</a></div>
+  <div class="card col" style="gap:10px"><div class="between"><span class="h2">내 분야 X Q&A <span class="chip c-brand">${eqaTodo().length}건</span></span><a class="xs" style="color:var(--brand)" href="#/expert/quickask">전체 →</a></div>
     ${eqaTodo().slice(0, 3).map((x) => `<div class="row" style="border-top:1px solid #eef0f3;padding-top:8px"><span class="small" style="flex:1"><b>${esc(x.title)}</b><span class="xs muted" style="display:block">${x.field} · ${x.left} · 채택 시 ${cr(myReward(x.reward))} (등급 가산 포함)</span></span>${x.urgent ? `<span class="chip" style="background:#fde8e8;color:var(--bad)">긴급</span>` : ""}<a class="btn sm primary" href="#/expert/quickask/${x.id}">답변하기</a></div>`).join("") || `<span class="xs muted">지금 답할 질문이 없습니다.</span>`}</div>`;
 }
-// ───────────── 전문가 Quick Ask (답변하기) ─────────────
+// ───────────── 전문가 X Q&A (답변하기) ─────────────
 const myBonus = () => S.tierBonus[TIERS.findIndex((t) => t.key === ME_EXPERT.tier)];
 const myReward = (r) => r * (1 + myBonus() / 100);
 const eqaTodo = () => EQA.filter((x) => x.mine && !x.closed && !S.eAns[x.id]?.status?.match(/submitted|passed|adopted/) && !S.ePass.includes(x.id));
@@ -1584,7 +1584,7 @@ function eQuick(q) {
     return `<a class="card tight col" style="gap:6px;${x.urgent ? "border-left:3px solid var(--bad)" : ""}" href="#/expert/quickask/${x.id}"><div class="between"><span class="row" style="gap:6px"><span class="chip c-gray">${x.field}</span>${x.mine ? `<span class="chip c-brand">내 분야</span>` : ""}${x.urgent ? `<span class="chip" style="background:#fde8e8;color:var(--bad)">긴급 · 24시간</span>` : ""}<span class="xs muted">고객 유형 · ${x.ctype}</span></span>${st ? `<span class="chip ${st[1]}">${st[0]}</span>` : `<span class="xs muted">${x.left}</span>`}</div>
       <b style="font-size:15px">${esc(x.title)}</b><p class="small muted" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${esc(x.body)}</p>
       <div class="row xs muted" style="gap:14px"><span>올린 날 ${x.posted}</span><span>마감 ${x.due}</span><span>다른 전문가 답변 ${x.others}개</span><span style="margin-left:auto">채택 시 내 보상 <b style="color:var(--ink);font-size:13px">${cr(myReward(x.reward))}</b> <span>(${cr(x.reward)} + ${tierOf(ME_EXPERT.tier).ko} ${myBonus()}%)</span></span></div></a>`; };
-  return `<div class="between" style="margin-bottom:16px"><div><div class="h1">Quick Ask <span class="muted" style="font-size:15px;font-weight:400">· 내 경험으로 짧게 답하기</span></div><p class="muted small" style="margin-top:4px">고객이 올린 짧은 질문에 서면으로 답합니다. 인터뷰 일정 없이 10~20분이면 충분하고, 고객이 채택하면 보상이 지급됩니다. 고객사명 · 프로젝트명은 표시되지 않습니다.</p></div></div>
+  return `<div class="between" style="margin-bottom:16px"><div><div class="h1">X Q&A <span class="muted" style="font-size:15px;font-weight:400">· 내 경험으로 짧게 답하기</span></div><p class="muted small" style="margin-top:4px">고객이 올린 짧은 질문에 서면으로 답합니다. 인터뷰 일정 없이 10~20분이면 충분하고, 고객이 채택하면 보상이 지급됩니다. 고객사명 · 프로젝트명은 표시되지 않습니다.</p></div></div>
   <div class="grid g4" style="margin-bottom:16px">${[["답변을 기다리는 질문", `${eqaTodo().length}건`, "내 분야 · 마감 전"], ["이번 달 채택", `${adopted.length}건`, `채택률 ${answered.length ? Math.round((adopted.length / answered.length) * 100) : 0}%`], ["받은 보상", cr(earned), `원화 약 ${won(earned * 300000)}`], ["활동 등급 반영", `${answered.length}회`, `${tierOf(ME_EXPERT.nextTier).ko} 조건 '전문성'과 별개`]].map(([l, v, s]) => `<div class="card kpi"><span class="l">${l}</span><span class="v">${v}</span><span class="xs muted">${s}</span></div>`).join("")}</div>
   <div class="tabs" style="margin-bottom:14px">${[["rec", "내 분야 추천"], ["all", "전체 공개 질문"], ["mine", "내 답변"]].map(([k, l]) => `<a href="#/expert/quickask?f=${k}" class="${f === k ? "on" : ""}">${l} ${lists[k].length}</a>`).join("")}</div>
   <div class="col" style="gap:10px">${lists[f].map(card).join("") || `<div class="empty">${f === "rec" ? "지금 답할 질문이 없습니다. 새 질문이 올라오면 알림을 보내 드립니다." : "아직 없습니다."}</div>`}</div>
@@ -1620,7 +1620,7 @@ function eQuickDetail(id) {
       <b>${esc(a.concl)}</b><p class="small" style="white-space:pre-wrap;line-height:1.75">${esc(a.body)}</p><span class="xs muted">${[a.basis && `근거: ${a.basis}`, a.conf && `확신도: ${a.conf}`, a.when, `제출 ${a.at}`].filter(Boolean).join(" · ")}</span>
       ${a.status === "adopted" ? `<div class="notice n-ok">✓ 고객이 이 답변을 채택했습니다 · 보상 ${cr(myReward(x.reward))} 지급 (다음 정산일 12/15)</div>` : a.status === "submitted" ? `<div class="notice n-brand">관리자 검수 중입니다 (보통 1시간). 검수가 끝나면 고객에게 익명으로 공개됩니다.</div>` : `<div class="notice n-brand">고객에게 공개되었습니다. 마감(${x.due})까지 고객이 채택 여부를 정합니다. 미채택이어도 활동 등급의 '비인터뷰 접점' 1회로 인정됩니다.</div>`}
       ${a.status === "submitted" ? `<div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="S.eAns['${id}'].status='draft';save();render()">제출 취소 · 다시 고치기</button></div>` : ""}</div>`;
-  return `<a class="small" style="color:var(--brand)" href="#/expert/quickask">← Quick Ask</a>
+  return `<a class="small" style="color:var(--brand)" href="#/expert/quickask">← X Q&A</a>
   <div class="grid" style="grid-template-columns:minmax(0,1fr) 300px;align-items:start;margin-top:8px">
   <div class="col" style="gap:14px">
     <div class="card col" style="gap:8px"><div class="row" style="gap:6px"><span class="chip c-gray">${x.field}</span>${x.urgent ? `<span class="chip" style="background:#fde8e8;color:var(--bad)">긴급 · 24시간</span>` : ""}<span class="xs muted">고객 유형 · ${x.ctype} · 올린 날 ${x.posted} · 마감 ${x.due}</span></div><div class="h1" style="font-size:20px">${esc(x.title)}</div><p class="small" style="color:var(--ink2);line-height:1.75">${esc(x.body)}</p></div>
@@ -1658,7 +1658,7 @@ function eTraining() {
     <p class="small"><b>예시 질문 ·</b> 국내 양극재 시장에서 원가 경쟁력은 어떻게 결정되나요?</p>
     <div class="grid g2" style="gap:12px"><div style="border:1px solid #F2C4C0;background:#fdf4f3;border-radius:8px;padding:14px"><span class="xs" style="font-weight:700;color:var(--bad)">✕ 아쉬운 답변</span><p class="small" style="margin-top:6px;line-height:1.7;color:var(--ink2)">음… 여러 가지가 있죠. 원료도 중요하고 공정도 중요하고, 회사마다 다르다고 봐야 할 것 같아요.</p></div><div style="border:1px solid #B9DFC7;background:#eef8f1;border-radius:8px;padding:14px"><span class="xs" style="font-weight:700;color:var(--ok)">✓ 좋은 답변</span><p class="small" style="margin-top:6px;line-height:1.7;color:var(--ink2)">결론부터 말씀드리면 메탈은 판가에 연동되기 때문에, 실제 차이는 가공비 · 수율 · 가동률에서 납니다. 이유는 두 가지인데 ① 메탈은 분기 단위로 100% 판가에 반영되고 ② 가동률 70% 아래에서는 고정비 부담으로 가공 마진이 급감하기 때문입니다. 제 경험상 가동률이 높은 회사일수록 분기 마진 변동이 작았습니다.</p></div></div>`)}
   <div class="grid g2" style="gap:18px;align-items:start">
-    ${sec(4, "자주 받는 질문 유형", `<div class="col">${TR_TYPES.map(([t, q]) => `<div class="row small" style="border-top:1px solid #eef0f3;padding:9px 0"><b style="width:96px;color:var(--brand)">${t}</b><span style="color:var(--ink2)">${q}</span></div>`).join("")}</div><a class="xs" style="color:var(--brand)" href="#/expert/quickask">Quick Ask에서 짧은 질문으로 연습해 보기 →</a>`)}
+    ${sec(4, "자주 받는 질문 유형", `<div class="col">${TR_TYPES.map(([t, q]) => `<div class="row small" style="border-top:1px solid #eef0f3;padding:9px 0"><b style="width:96px;color:var(--brand)">${t}</b><span style="color:var(--ink2)">${q}</span></div>`).join("")}</div><a class="xs" style="color:var(--brand)" href="#/expert/quickask">X Q&A에서 짧은 질문으로 연습해 보기 →</a>`)}
     ${sec(5, "인터뷰 전 체크리스트", `<div class="col" style="gap:8px">${TR_CHECK.map((c) => `<label class="row small" style="gap:10px"><input type="checkbox"> ${c}</label>`).join("")}</div><a class="xs" style="color:var(--brand)" href="#/expert/room">인터뷰 룸에서 마이크 테스트 →</a>`)}
   </div>
   ${sec(6, "수료 퀴즈", `<div class="row"><div class="bar" style="flex:1;height:8px"><span style="width:${(answered / 5) * 100}%;background:var(--brand)"></span></div><span class="small muted">${answered}/5 · 정답 ${score}</span></div>
@@ -1729,10 +1729,10 @@ function eNotes() {
 }
 function eTier() {
   const mi = TIERS.findIndex((t) => t.key === ME_EXPERT.tier); const n = tierOf(ME_EXPERT.nextTier); const me = tierOf(ME_EXPERT.tier);
-  return `<div class="h1">활동 등급 · 혜택</div><p class="muted small" style="margin:4px 0 18px">Expert X는 전문가를 <b>Member → Professional → Senior → Principal</b> 4단계 활동 사다리로 운영합니다. 단계가 오를수록 받는 일(Roundtable · 리포트 · 프로젝트)과 보상이 커지고, 같은 인터뷰에서도 사례비 · Quick Ask 보상을 더 받습니다.</p>
+  return `<div class="h1">활동 등급 · 혜택</div><p class="muted small" style="margin:4px 0 18px">Expert X는 전문가를 <b>Member → Professional → Senior → Principal</b> 4단계 활동 사다리로 운영합니다. 단계가 오를수록 받는 일(Roundtable · 리포트 · 프로젝트)과 보상이 커지고, 같은 인터뷰에서도 사례비 · X Q&A 보상을 더 받습니다.</p>
   <div class="card" style="margin-bottom:16px;display:grid;grid-template-columns:auto 1fr 1.3fr;gap:24px;align-items:center">
     <div class="col" style="align-items:center;gap:6px">${tierIcon(ME_EXPERT.tier, 72)}<b style="font-size:18px;color:${me.color}">${me.ko}</b><span class="xs muted">${me.sub} · ${ME_EXPERT.code}</span></div>
-    <div class="col" style="gap:6px"><span class="muted small">지금 받는 가산</span><div style="font-size:28px;font-weight:700">+${S.tierBonus[mi]}%</div><span class="small">시간당 사례비 ${won(ME_EXPERT.baseFee)} → <b>${won(ME_EXPERT.baseFee * (1 + S.tierBonus[mi] / 100))}</b></span><span class="xs muted">Quick Ask 채택 보상에도 같은 비율 가산 · 고객 과금은 그대로</span></div>
+    <div class="col" style="gap:6px"><span class="muted small">지금 받는 가산</span><div style="font-size:28px;font-weight:700">+${S.tierBonus[mi]}%</div><span class="small">시간당 사례비 ${won(ME_EXPERT.baseFee)} → <b>${won(ME_EXPERT.baseFee * (1 + S.tierBonus[mi] / 100))}</b></span><span class="xs muted">X Q&A 채택 보상에도 같은 비율 가산 · 고객 과금은 그대로</span></div>
     <div class="col" style="gap:8px"><span class="row small"><b>${n.ko}</b> 승급 조건 ${tierIcon(n.key, 16)} <span class="muted xs">달성 시 +${S.tierBonus[TIERS.indexOf(n)]}% · ${n.perks[0]}</span></span>${tierProgress()}</div>
   </div>
   <div class="ladder">${TIERS.map((t, i) => `<div class="rung ${i === mi ? "me" : ""}">${i === mi ? `<span class="you">내 위치</span>` : ""}<div class="row">${tierIcon(t.key, 34)}<div><b style="color:${t.color};font-size:16px">T${i + 1} ${t.ko}</b><div class="xs muted">${t.sub}</div></div><b style="margin-left:auto;font-size:18px">+${S.tierBonus[i]}%</b></div>
@@ -1743,13 +1743,13 @@ function eTier() {
   <div class="grid g2" style="margin-top:16px">
     <div class="card col" style="gap:8px"><span class="h3">운영 원칙</span>
       <span class="small"><b>기준 공개</b> · 승급 조건을 모두 공개해 다음 단계가 보이게 합니다.</span>
-      <span class="small"><b>강등 대신 휴면</b> · 12개월 활동이 없으면 휴면으로 표시하고, 레터 · Quick Ask에 다시 참여하면 바로 복귀합니다.</span>
+      <span class="small"><b>강등 대신 휴면</b> · 12개월 활동이 없으면 휴면으로 표시하고, 레터 · X Q&A에 다시 참여하면 바로 복귀합니다.</span>
       <span class="small"><b>고정 멤버</b> · Senior부터는 같은 산업 소그룹(Roundtable)에 1년 고정 소속됩니다.</span>
       <span class="small"><b>현직자 보호</b> · 현직 전문가는 소속사 겸업 규정 안에서만 상위 활동을 제안합니다.</span></div>
     <div class="card col" style="gap:8px"><span class="h3">자주 묻는 질문</span>
       <span class="small"><b>등급은 언제 바뀌나요?</b> 매년 1월 전체 재산정하고, 조건을 채우면 분기 리뷰 때 바로 승급합니다.</span>
-      <span class="small"><b>평가는 어떻게 매겨지나요?</b> 인터뷰 · Quick Ask가 끝난 뒤 고객이 5점 만점으로 평가하고, 최근 12개월 평균을 씁니다.</span>
-      <span class="small"><b>가산은 어디에 적용되나요?</b> 시간당 사례비와 Quick Ask 채택 보상에 적용되며, 고객이 내는 크레딧은 바뀌지 않습니다.</span></div>
+      <span class="small"><b>평가는 어떻게 매겨지나요?</b> 인터뷰 · X Q&A가 끝난 뒤 고객이 5점 만점으로 평가하고, 최근 12개월 평균을 씁니다.</span>
+      <span class="small"><b>가산은 어디에 적용되나요?</b> 시간당 사례비와 X Q&A 채택 보상에 적용되며, 고객이 내는 크레딧은 바뀌지 않습니다.</span></div>
   </div>`;
 }
 function eProfile() {
@@ -1983,7 +1983,7 @@ function bMatrix(pid) {
   const rows = keys.map((x) => { const cells = bs.map((b) => { let a = ansOf(b, x.k); const sr = x.k === "lt" || x.k === "switch" ? sheetRange(b, x.k) : null; if (sr) a = a ? [a[0], a[1], a[2] || sr] : [`데이터 시트 ${sr[0]}–${sr[1]}`, "데이터 시트", sr]; return a; }); return [x, cells, bConsensus(cells)]; }).filter(([, c]) => c.some(Boolean));
   const ok = rows.filter((r) => r[2][1].startsWith("일치")).length, mix = rows.filter((r) => r[2][1] === "혼재").length;
   const unit = { lt: "%", switch: "개월", mkt: "%" };
-  return `<div class="grid g4" style="margin-bottom:14px">${kpi("답변이 모인 인터뷰", `${bs.length}건`, bs.map((b) => b.who).join(" · "))}${kpi("비교 질문", `${rows.length}개`, "전문가 배경 · 추천 제외")}${kpi("의견 일치", `${ok}개`, "수치 범위 겹침 · 같은 선택")}${kpi("혼재 · 1건뿐", `${rows.length - ok}개`, "추가 인터뷰 · Quick Ask 후보")}</div>
+  return `<div class="grid g4" style="margin-bottom:14px">${kpi("답변이 모인 인터뷰", `${bs.length}건`, bs.map((b) => b.who).join(" · "))}${kpi("비교 질문", `${rows.length}개`, "전문가 배경 · 추천 제외")}${kpi("의견 일치", `${ok}개`, "수치 범위 겹침 · 같은 선택")}${kpi("혼재 · 1건뿐", `${rows.length - ok}개`, "추가 인터뷰 · X Q&A 후보")}</div>
   <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th style="width:230px">질문</th>${bs.map((b) => `<th>${b.who}<div class="xs muted" style="font-weight:400">${b.label}</div><div class="xs muted" style="font-weight:400">${b.at.split(" · ")[0]}</div></th>`).join("")}<th style="width:200px">종합</th></tr></thead><tbody>
   ${rows.map(([x, cells, con]) => { const rng = cells.map((c) => c && Array.isArray(c[2]) ? c[2] : null); const has = rng.filter(Boolean); const mx = x.k === "switch" ? 36 : 100;
     return `<tr><td><b class="small">${esc(x.s)}</b>${x.star ? ` <span style="color:#E0761F">★</span>` : ""}<div class="xs muted" style="line-height:1.5">${esc(x.q)}</div>${x.h != null && HYPS[pid] ? `<span class="chip c-brand" style="margin-top:4px">H${x.h + 1}</span>` : ""}</td>
@@ -2532,7 +2532,7 @@ function aHome() {
   const cell = S.covCell || ["이차전지", "구매·SCM"];
   const cov = (m, f) => ex.filter((e) => majorOf(e) === m && e.fn === f && e.stage >= 4);
   const cellEx = cov(cell[0], cell[1]);
-  const todo = [["예외 대기열", `${exc.length}건`, `급한 건 ${exc.filter((x) => x.urgent).length}건`, "/admin/exceptions"], ["고객 요청", `${DB.R.filter((r) => r[3] === "pending").length}건`, "처리 대기", "/admin/requests"], ["Quick Ask 검수", `${1 + EQA.filter((x) => S.eAns[x.id]?.status === "submitted").length}건`, "게시 · 공개 전 확인", "/admin/quickask"], ["리서치 주문", `${S.orders.filter((o) => o.step < 2).length}건`, "범위 확정 필요", "/admin/research"], ["미지급 사례비", won(unpaid.reduce((a, g) => a + feeKrw(g), 0)), `${new Set(unpaid.map((g) => g.eid)).size}명 대기`, "/admin/by-expert"]];
+  const todo = [["예외 대기열", `${exc.length}건`, `급한 건 ${exc.filter((x) => x.urgent).length}건`, "/admin/exceptions"], ["고객 요청", `${DB.R.filter((r) => r[3] === "pending").length}건`, "처리 대기", "/admin/requests"], ["X Q&A 검수", `${1 + EQA.filter((x) => S.eAns[x.id]?.status === "submitted").length}건`, "게시 · 공개 전 확인", "/admin/quickask"], ["리서치 주문", `${S.orders.filter((o) => o.step < 2).length}건`, "범위 확정 필요", "/admin/research"], ["미지급 사례비", won(unpaid.reduce((a, g) => a + feeKrw(g), 0)), `${new Set(unpaid.map((g) => g.eid)).size}명 대기`, "/admin/by-expert"]];
   return `<div class="card" style="margin-bottom:16px;background:#fafbfc"><span class="h3">오늘 처리할 일</span><div class="grid" style="grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:10px">${todo.map(([l, v, s, h]) => `<a href="#${h}" class="col" style="gap:2px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px"><span class="xs muted">${l}</span><b style="font-size:18px">${v}</b><span class="xs" style="color:var(--brand)">${s} →</span></a>`).join("")}</div></div>
   <div class="between" style="margin-bottom:14px"><div><div class="h1">대시보드</div><p class="muted small" style="margin-top:4px">전문가 풀 · 인터뷰 · 고객 크레딧을 한눈에 봅니다. 카드를 누르면 해당 화면으로 이동합니다.</p></div><a class="btn primary" href="#/admin/sourcing">+ 전문가 등록 · 초대</a></div>
   <div class="grid g4" style="margin-bottom:16px">
@@ -2704,7 +2704,7 @@ function aSettings() {
   return `<div class="h1">과금 정책</div><p class="muted small" style="margin:4px 0 16px">고객 화면에는 크레딧 숫자와 환산 기준 한 줄만 표시됩니다.</p>
   <div class="grid g2" style="align-items:start"><div class="col" style="gap:14px">
     <div class="card col" style="gap:10px"><span class="h2">크레딧 환산</span><div class="row">1 credit = <input class="input" type="number" style="width:110px" value="${st.usd}" onchange="S.billing.usd=Number(this.value);save()"> USD</div></div>
-    <div class="card col" style="gap:10px"><span class="h2">Quick Ask</span><span class="xs muted">바꾼 값은 새로 올라오는 질문부터 적용됩니다.</span>
+    <div class="card col" style="gap:10px"><span class="h2">X Q&A</span><span class="xs muted">바꾼 값은 새로 올라오는 질문부터 적용됩니다.</span>
       ${[["경쟁형", "여러 전문가가 동시에 답하고, 고객이 기한 안에 하나를 채택합니다. 채택하지 않으면 크레딧은 차감되지 않습니다."], ["순차형", "한 번에 한 답변만 전달되고, 고객이 응답 기한 안에 채택 · 거절합니다. 응답이 없으면 자동 채택됩니다."]].map(([k, d]) => `<label class="row small" style="align-items:flex-start;gap:8px;border:1px solid ${st.mode === k ? "var(--brand)" : "var(--line)"};border-radius:10px;padding:10px"><input type="radio" name="qam" ${st.mode === k ? "checked" : ""} onchange="S.billing.mode='${k}';save();render()"><span><b>${k}</b><div class="xs muted">${d}</div></span></label>`).join("")}
       <div class="grid g2"><label class="f">채택 시 고객 차감 (cr)<input class="input" type="number" step="0.1" value="${st.qaCr}" onchange="S.billing.qaCr=Number(this.value);save()"></label><label class="f">채택 보상 · 전문가 (원)<input class="input" type="number" step="10000" value="${st.qaKrw}" onchange="S.billing.qaKrw=Number(this.value);save()"></label></div>
       <button class="btn primary" style="align-self:flex-end" onclick="toast('저장했습니다')">저장</button></div>
@@ -2712,7 +2712,7 @@ function aSettings() {
       <span class="h3" style="margin-top:4px">현장 자문 경비 1일 한도</span><div class="grid g3">${EXP_TYPES.map(([k, l]) => `<label class="f">${l} (원)<input class="input" type="number" step="10000" value="${S.expPol[k]}" onchange="S.expPol.${k}=Number(this.value);save()"></label>`).join("")}</div><span class="xs muted">한도를 넘는 청구는 '한도 초과'로 표시되고 매니저 승인 후 지급됩니다.</span><button class="btn primary" style="align-self:flex-end" onclick="toast('저장했습니다')">저장</button></div></div>
     <div class="col" style="gap:14px"><div class="card col" style="gap:6px"><span class="h2">비용 계산 규칙</span>${["비용 = 시간당 크레딧 × 진행 시간(분) ÷ 60 + 고정 추가 비용(통역 등)", "시간당 크레딧: 전문가 기본값 → 배정 시 복사, 프로젝트에서 건별 조정", "진행 시간: 녹음 길이(분 단위 올림) 우선, 없으면 매니저 입력", "완료 전에는 예정 시간 기준 예상 비용, 완료 후 실제 시간 기준 확정 비용", "컴플라이언스 확인 필요 건은 비용을 계산하지 않음", "시간 · 단가 수정 이력은 활동 기록에 남고 고객에게 보이지 않음"].map((x) => `<span class="small">· ${x}</span>`).join("")}</div>
       <div class="card col" style="gap:6px"><span class="h2">전문가 보상 가산</span><span class="small">활동 등급별 가산율 ${TIERS.map((t, i) => `${t.ko} +${S.tierBonus[i]}%`).join(" · ")}</span><a class="xs" style="color:var(--brand)" href="#/admin/tiers">활동 등급 정책에서 수정 →</a></div>
-      <div class="card col" style="gap:6px"><span class="h2">AI · 전사 연결 상태</span><span class="small">Claude (매칭 · 노트 초안 · Quick Ask 검수) <span class="chip c-gray">데모</span></span><span class="small">음성 전사 (네이버 CLOVA) <span class="chip c-gray">데모</span></span></div></div></div>`;
+      <div class="card col" style="gap:6px"><span class="h2">AI · 전사 연결 상태</span><span class="small">Claude (매칭 · 노트 초안 · X Q&A 검수) <span class="chip c-gray">데모</span></span><span class="small">음성 전사 (네이버 CLOVA) <span class="chip c-gray">데모</span></span></div></div></div>`;
 }
 
 function aUsers() {
@@ -2733,10 +2733,10 @@ function transcribePage(role) { return eTranscribe().replace('<div class="xs mut
 
 // ───────────────────────────── 관리자 화면 ─────────────────────────────
 function aTiers() {
-  return `<div class="h1">활동 등급 정책</div><p class="muted small" style="margin:4px 0 16px">Member → Professional → Senior → Principal 4단계 활동 사다리의 조건과 가산율을 정합니다. 가산율은 전문가 사례비 · Quick Ask 보상에만 적용되고 고객 크레딧 단가는 바뀌지 않습니다. 등급은 매년 1월 재산정, 승급은 분기 리뷰 때 반영합니다.</p>
+  return `<div class="h1">활동 등급 정책</div><p class="muted small" style="margin:4px 0 16px">Member → Professional → Senior → Principal 4단계 활동 사다리의 조건과 가산율을 정합니다. 가산율은 전문가 사례비 · X Q&A 보상에만 적용되고 고객 크레딧 단가는 바뀌지 않습니다. 등급은 매년 1월 재산정, 승급은 분기 리뷰 때 반영합니다.</p>
   <div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>단계</th><th>조건</th><th>유료 활동</th><th>평가</th><th>전문성</th><th>가산율</th><th>인원</th></tr></thead><tbody>
   ${TIERS.map((t, i) => `<tr><td><span class="row">${tierIcon(t.key, 22)}<span><b style="color:${t.color}">${t.ko}</b><div class="xs muted">${t.sub}</div></span></span></td><td class="small" style="max-width:260px">${t.cond}</td><td>${t.need.done}건+</td><td>${t.need.rating || "—"}</td><td>${t.need.extra}개</td><td><span class="row"><input type="number" class="input" style="width:70px;padding:5px 8px" value="${S.tierBonus[i]}" onchange="S.tierBonus[${i}]=Number(this.value);save();toast('가산율을 바꿨습니다 · 전문가 화면에 바로 반영됩니다')"> %</span></td><td>${[112, 56, 22, 10][i]}명</td></tr>`).join("")}</tbody></table></div>
-  <p class="xs muted" style="margin-top:8px">가산율을 바꾼 뒤 '전문가' 화면의 홈 · 활동 등급 페이지를 열면 바뀐 비율이 보입니다. 휴면(12개월 활동 없음) 31명은 강등하지 않고 레터 · Quick Ask로 다시 깨웁니다.</p>`;
+  <p class="xs muted" style="margin-top:8px">가산율을 바꾼 뒤 '전문가' 화면의 홈 · 활동 등급 페이지를 열면 바뀐 비율이 보입니다. 휴면(12개월 활동 없음) 31명은 강등하지 않고 레터 · X Q&A로 다시 깨웁니다.</p>`;
 }
 function aResearch() {
   return `<div class="h1">리서치 주문</div><p class="muted small" style="margin:4px 0 16px">고객이 주문한 리서치입니다. 단계를 눌러 진행 상태를 바꿉니다.</p>
@@ -2746,9 +2746,9 @@ function aResearch() {
 function aQuick() {
   const pend = [...S.myQs.filter((q) => q.status === "review"), QA[2]];
   const ans = EQA.filter((x) => S.eAns[x.id]?.status === "submitted");
-  return `<div class="h1">Quick Ask 검수</div><p class="muted small" style="margin:4px 0 16px">고객 질문은 게시 전에, 전문가 답변은 고객에게 공개하기 전에 회사명 · 미공개 정보 포함 여부를 확인합니다.</p>
+  return `<div class="h1">X Q&A 검수</div><p class="muted small" style="margin:4px 0 16px">고객 질문은 게시 전에, 전문가 답변은 고객에게 공개하기 전에 회사명 · 미공개 정보 포함 여부를 확인합니다.</p>
   <div class="h2" style="margin-bottom:8px">전문가 답변 <span class="chip c-warn">${ans.length}건</span></div>
-  <div class="col" style="gap:10px;margin-bottom:22px">${ans.map((x) => { const a = S.eAns[x.id]; return `<div class="card tight col" style="gap:6px"><div class="between"><span class="small muted">질문 · ${esc(x.title)}</span><span class="chip c-warn">검수 중</span></div><div class="row xs">${tierIcon(ME_EXPERT.tier, 14)}<b>${ME_EXPERT.code}</b> <span class="muted">${ME_EXPERT.name} · ${ME_PUBLIC} · 제출 ${a.at}</span></div><b class="small">${esc(a.concl)}</b><span class="small" style="white-space:pre-wrap">${esc(a.body)}</span><span class="xs muted">근거 ${a.basis || "—"} · 확신도 ${a.conf || "—"} · MNPI 미포함 서약 ✓</span><div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="S.eAns['${x.id}'].status='draft';save();render();toast('전문가에게 수정 요청을 보냈습니다')">수정 요청</button><button class="btn sm primary" onclick="S.eAns['${x.id}'].status='passed';save();render();toast('고객에게 공개했습니다')">통과 · 고객에게 공개</button></div></div>`; }).join("") || `<div class="empty">검수할 전문가 답변이 없습니다. 전문가 화면 → Quick Ask에서 답변을 제출해 보세요.</div>`}</div>
+  <div class="col" style="gap:10px;margin-bottom:22px">${ans.map((x) => { const a = S.eAns[x.id]; return `<div class="card tight col" style="gap:6px"><div class="between"><span class="small muted">질문 · ${esc(x.title)}</span><span class="chip c-warn">검수 중</span></div><div class="row xs">${tierIcon(ME_EXPERT.tier, 14)}<b>${ME_EXPERT.code}</b> <span class="muted">${ME_EXPERT.name} · ${ME_PUBLIC} · 제출 ${a.at}</span></div><b class="small">${esc(a.concl)}</b><span class="small" style="white-space:pre-wrap">${esc(a.body)}</span><span class="xs muted">근거 ${a.basis || "—"} · 확신도 ${a.conf || "—"} · MNPI 미포함 서약 ✓</span><div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="S.eAns['${x.id}'].status='draft';save();render();toast('전문가에게 수정 요청을 보냈습니다')">수정 요청</button><button class="btn sm primary" onclick="S.eAns['${x.id}'].status='passed';save();render();toast('고객에게 공개했습니다')">통과 · 고객에게 공개</button></div></div>`; }).join("") || `<div class="empty">검수할 전문가 답변이 없습니다. 전문가 화면 → X Q&A에서 답변을 제출해 보세요.</div>`}</div>
   <div class="h2" style="margin-bottom:8px">고객 질문</div>
   <div class="col" style="gap:10px">${pend.map((q) => `<div class="card tight col" style="gap:6px"><div class="between"><b>${esc(q.title)}</b><span class="chip c-warn">검수 중</span></div><span class="small muted">${esc(q.body)}</span><div class="row" style="justify-content:flex-end"><button class="btn sm" onclick="toast('게시 불가로 처리했습니다 (데모)')">게시 불가</button><button class="btn sm primary" onclick="toast('게시했습니다 · 해당 분야 전문가에게 공개됩니다 (데모)')">게시</button></div></div>`).join("")}</div>`;
 }
@@ -2757,12 +2757,12 @@ function aQuick() {
 function homePage() {
   const ex = allEx().filter((e) => e.stage >= 4);
   const svcs = [["🎙", "#eef2fd", "#1a7fcb", "전문가 인터뷰", "검증된 산업 전문가와 30–90분 음성 인터뷰. 담당 매니저가 동석하고, 끝나면 질문별 답변 · 핵심 수치 · 투자 시사점이 담긴 노트를 받습니다.", "1 credit / 시간부터"],
-    ["⚡", "#fff4e8", "#E0761F", "Quick Ask", "한 문장 질문을 올리면 해당 분야 전문가 여러 명이 짧게 답합니다. 마음에 드는 답변만 채택하고, 채택한 답변에만 비용이 듭니다.", "0.5 credit / 채택"],
+    ["⚡", "#fff4e8", "#E0761F", "X Q&A", "한 문장 질문을 올리면 해당 분야 전문가 여러 명이 짧게 답합니다. 마음에 드는 답변만 채택하고, 채택한 답변에만 비용이 듭니다.", "0.5 credit / 채택"],
     ["📊", "#f1ecfa", "#7C5CC4", "리서치", "데스크 리서치 · 전문가 서베이 · 시장 규모 추정 · 경쟁사 벤치마킹. 실사 착수 전에 필요한 숫자와 구조를 1–2주 안에 정리합니다.", "2 credit / 건부터"],
     ["🏭", "#e7f5ec", "#1c7a43", "현장 자문", "공장 실사 동행, 경영진 미팅 동석, PMI 100일 계획 자문까지. 인수 전후 현장에서 판단을 돕는 업계 출신 자문가를 연결합니다.", "일 · 주 단위 견적"]];
   const steps = [["01", "요청", "찾는 전문가를 문장으로 적고, 프로젝트 단계 · 검증 가설 · 제외 기업을 고릅니다."], ["02", "추천", "매니저가 1영업일 안에 익명 후보 3–5명을 추천합니다. 적합도 이유와 비용이 함께 보입니다."], ["03", "인터뷰", "가능한 시간을 맞추면 자동으로 일정이 확정되고, 인터뷰 룸에서 바로 진행합니다."], ["04", "노트 · 활용", "48시간 안에 노트가 도착합니다. 전체 검색 · 보고서용 내보내기로 실사 자료에 바로 씁니다."]];
   const comp = [["MNPI 차단", "모든 전문가가 미공개 정보 금지 서약과 인터뷰 트레이닝을 마칩니다. 고객 질문도 게시 전에 검수합니다."], ["제외 기업 자동 필터", "대상 회사 · 경쟁사 · 포트폴리오를 등록하면 해당 경력자는 후보에서 자동으로 빠집니다."], ["양방향 익명", "고객은 전문가 실명 · 소속을, 전문가는 고객사 · 프로젝트명을 보지 않습니다."], ["모든 기록 보존", "추천 · 섭외 · 노트 수정 · 법무 검토 이력이 감사 기록으로 남습니다."]];
-  const faq = [["크레딧은 어떻게 쓰이나요?", "1 credit = 1,000 USD입니다. 인터뷰는 전문가별 시간당 크레딧 × 실제 진행 시간(녹음 기준)으로 차감되고, 완료 전에는 예정 금액만 잡혀 있습니다. Quick Ask는 채택한 답변에만 차감됩니다."],
+  const faq = [["크레딧은 어떻게 쓰이나요?", "1 credit = 1,000 USD입니다. 인터뷰는 전문가별 시간당 크레딧 × 실제 진행 시간(녹음 기준)으로 차감되고, 완료 전에는 예정 금액만 잡혀 있습니다. X Q&A는 채택한 답변에만 차감됩니다."],
     ["후보는 얼마나 빨리 받을 수 있나요?", "등록된 분야는 보통 1영업일 안에 3–5명을 추천합니다. 네트워크에 없는 분야는 매니저가 외부에서 발굴하며 3–5영업일이 걸립니다."],
     ["현직자와도 인터뷰할 수 있나요?", "가능하지만 소속사 겸업 규정과 주제 제한을 먼저 확인합니다. 대상 회사 · 경쟁사 현직자는 기본적으로 제외됩니다."],
     ["인터뷰 노트는 누가 작성하나요?", "녹음 전사를 바탕으로 매니저가 정리하고, 고객과 전문가에게 동시에 전달됩니다. 사실관계가 다르면 양쪽 모두 직접 고칠 수 있고 수정 이력이 남습니다."],
@@ -2805,7 +2805,7 @@ function homePage() {
   <section id="hp-expert"><div class="in grid g2" style="gap:64px;align-items:center">
     <div class="hp-card" style="padding:30px;background:linear-gradient(160deg,#f4f9fd,#fff)"><b>활동 사다리</b><p class="xs muted" style="margin:4px 0 18px">활동이 쌓일수록 사례비 가산과 우선 추천이 붙습니다</p><div class="col" style="gap:12px">${TIERS.map((t, i) => `<div class="row" style="gap:14px;padding:12px 14px;border-radius:14px;background:#fff;border:1px solid #eef0f5;margin-left:${i * 18}px">${tierIcon(t.key, 32)}<div class="col" style="gap:0;flex:1"><b>${t.ko}</b><span class="xs muted">${["등록 · 검증 완료", "최근 활동 · 정보 최신", "꾸준한 인터뷰 · 높은 평가", "업계 대표 · 동료 추천"][i]}</span></div><span style="font-weight:700;color:${t.color}">+${S.tierBonus[i]}%</span></div>`).join("")}</div></div>
     <div><span class="kick">For Experts</span><h2>경험이 가치가 되는 곳</h2><p class="lead">관심 있는 주제의 요청만 골라 수락하고, 가능한 시간에만 참여합니다. 고객에게 실명 · 소속은 공개되지 않고, 사례비는 진행 시간 기준으로 정산됩니다.</p>
-      <div class="col" style="gap:10px;margin:26px 0 30px;font-size:15px">${["시간당 사례비 + 활동 등급 가산", "Quick Ask로 짧게 답하고 채택 보상", "인터뷰 트레이닝으로 컴플라이언스 미리 확인", "노트를 직접 확인 · 수정"].map((x) => `<span class="row" style="gap:10px"><span style="width:22px;height:22px;border-radius:50%;background:#e7f5ec;color:#1c7a43;display:grid;place-items:center;font-size:12px">✓</span>${x}</span>`).join("")}</div>
+      <div class="col" style="gap:10px;margin:26px 0 30px;font-size:15px">${["시간당 사례비 + 활동 등급 가산", "X Q&A로 짧게 답하고 채택 보상", "인터뷰 트레이닝으로 컴플라이언스 미리 확인", "노트를 직접 확인 · 수정"].map((x) => `<span class="row" style="gap:10px"><span style="width:22px;height:22px;border-radius:50%;background:#e7f5ec;color:#1c7a43;display:grid;place-items:center;font-size:12px">✓</span>${x}</span>`).join("")}</div>
       <a class="hp-btn pri lg" href="#/expert">전문가로 참여하기 →</a></div></div></section>
 
   ${evSection()}
@@ -2861,9 +2861,9 @@ function hpGo(id) { const el = document.getElementById("hp-" + id); if (el) wind
 
 // ───────────────────────────── 라우터 ─────────────────────────────
 function startPage() {
-  const roles = [["client", "고객사", "PE · 기업 담당자", "#1a7fcb", ["홈 대시보드 · 프로젝트 보드(유형별)", "전문가 직접 찾기 · 요청 · 네트워크 · 제외 기업", "일정 · 가능 시간 · 인터뷰 룸 · 인터뷰 설계", "녹음 · 노트 (노트 검색 · 내보내기 · 녹음 전사 통합)", "Quick Ask · 리서치 주문 · 리포트 샘플"]],
-    ["expert", "전문가", "현직 · 퇴직 전문가", "#1F8A8A", ["홈 · 요청 수락 · 내 프로젝트", "인터뷰 룸 · 노트 공동 수정 · 녹음 전사", "일정 · 가능 시간", "Quick Ask 답변 작성", "인터뷰 트레이닝 · 활동 등급"]],
-    ["admin", "관리자", "룩센트 운영팀", "#B8860B", ["대시보드 · 오늘 처리할 일 · 커버리지", "고객 요청 · 예외 대기열 · Quick Ask 검수 · 이해상충", "고객별 현황 · 프로젝트 배정 · 스케줄 · 인터뷰 · 노트", "전문가 DB(200명) · 신규 등록 · 추천 네트워크 · 활동 등급", "전문가별 정산 · 과금 정책 · 계정 · 산업 분류"]]];
+  const roles = [["client", "고객사", "PE · 기업 담당자", "#1a7fcb", ["홈 대시보드 · 프로젝트 보드(유형별)", "전문가 직접 찾기 · 요청 · 네트워크 · 제외 기업", "일정 · 가능 시간 · 인터뷰 룸 · 인터뷰 설계", "녹음 · 노트 (노트 검색 · 내보내기 · 녹음 전사 통합)", "X Q&A · 리서치 주문 · 리포트 샘플"]],
+    ["expert", "전문가", "현직 · 퇴직 전문가", "#1F8A8A", ["홈 · 요청 수락 · 내 프로젝트", "인터뷰 룸 · 노트 공동 수정 · 녹음 전사", "일정 · 가능 시간", "X Q&A 답변 작성", "인터뷰 트레이닝 · 활동 등급"]],
+    ["admin", "관리자", "룩센트 운영팀", "#B8860B", ["대시보드 · 오늘 처리할 일 · 커버리지", "고객 요청 · 예외 대기열 · X Q&A 검수 · 이해상충", "고객별 현황 · 프로젝트 배정 · 스케줄 · 인터뷰 · 노트", "전문가 DB(200명) · 신규 등록 · 추천 네트워크 · 활동 등급", "전문가별 정산 · 과금 정책 · 계정 · 산업 분류"]]];
   return `<div style="max-width:1080px;margin:0 auto;padding:56px 24px">
     <div class="between"><div class="row" style="gap:10px">${LOGO("")}<span class="chip c-gray">클릭형 프로토타입</span></div><a class="btn" href="#/home">🌐 Expert X 홈페이지 보기 →</a></div>
     <div class="h1" style="font-size:30px;margin-top:18px">Expert X 클릭형 프로토타입</div>
@@ -2871,7 +2871,7 @@ function startPage() {
     <div class="grid" style="grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">${roles.map(([k, l, sub, c, items]) => `<a class="card col" href="#/${k}" style="gap:10px;border-top:4px solid ${c}"><div class="between"><b style="font-size:20px;color:${c}">${l}</b><span class="xs muted">${sub}</span></div>${items.map((x) => `<span class="small">· ${x}</span>`).join("")}<span class="btn primary" style="margin-top:8px;background:${c};border-color:${c};justify-content:center">${l} 화면으로 →</span></a>`).join("")}</div>
     <div class="card tight" style="margin-top:20px;background:#fafbfc"><b class="small">따라가 보기</b><div class="col small" style="gap:4px;margin-top:6px">
       <span>① 고객사 › 인터뷰 › 일정 · 가능 시간 — 빈 칸을 눌러 가능 시간 추가 → 전문가와 겹치는 시간 확인</span>
-      <span>② 전문가 › Quick Ask — 질문에 답변 제출 → 관리자 › Quick Ask 검수에서 통과 → 고객사 › Quick Ask에서 채택</span>
+      <span>② 전문가 › X Q&A — 질문에 답변 제출 → 관리자 › X Q&A 검수에서 통과 → 고객사 › X Q&A에서 채택</span>
       <span>③ 고객사 › 인터뷰 › 녹음 · 노트 — '리드타임' 검색 → 노트 열기 → 내보내기(Word · Excel · PDF)</span>
       <span>④ 고객사 › 전문가 찾기 › 제외 기업 목록 — 회사 추가 → 직접 찾기 후보에서 자동 제외 → 관리자 › 이해상충 검사</span></div></div>
   </div>`;
@@ -2968,7 +2968,7 @@ function aCollect(q) {
     <span class="xs muted">노랑 = 아직 아무도 답하지 않은 칸 · 초록 = 컨설턴트 확인 완료. 응답자는 후보 코드로만 표시됩니다.</span></div>`; })() : ""}`;
 }
 
-// ── Quick Ask 운영: 선착순 → 거절 시 다음 순번 ──
+// ── X Q&A 운영: 선착순 → 거절 시 다음 순번 ──
 const QA_RULE = { maxTurn: 3, timeoutH: 48 };
 function v5qaState(q) { const v = v5st(); const f = v.qa[q.id] || { turn: 0, rej: [], st: q.status === "adopted" ? "adopted" : "open" }; return f; }
 function v5qaAct(id, act) {
@@ -3073,8 +3073,8 @@ function aDeploy() {
 function v5payItems() {
   const v = v5st(); const items = [];
   ENGS().filter((g) => isDone(g)).forEach((g) => items.push({ id: "g" + g.id, who: exOf(g.eid)?.name || g.alias, kind: SVC[g.svc]?.ko || g.svc, what: `${PRJ.find((p) => p.id === g.pid)?.name} · ${g.alias}`, amt: feeKrw(g), st: g.pay === "paid" ? "paid" : "wait" }));
-  QA.filter((q) => q.status === "adopted" && q.answers?.length).forEach((q) => items.push({ id: "q" + q.id, who: q.answers[0].code, kind: "Quick Ask", what: q.title, amt: Math.round(q.reward * S.billing.usd * 1400 * 0.5 / 1000) * 1000, st: "wait" }));
-  v.ledger.filter((l) => /확정/.test(l.kind)).forEach((l, i) => items.push({ id: "l" + i + l.who, who: l.who, kind: "Quick Ask", what: l.q, amt: Math.round(l.cr * S.billing.usd * 1400 * 0.5 / 1000) * 1000, st: "wait" }));
+  QA.filter((q) => q.status === "adopted" && q.answers?.length).forEach((q) => items.push({ id: "q" + q.id, who: q.answers[0].code, kind: "X Q&A", what: q.title, amt: Math.round(q.reward * S.billing.usd * 1400 * 0.5 / 1000) * 1000, st: "wait" }));
+  v.ledger.filter((l) => /확정/.test(l.kind)).forEach((l, i) => items.push({ id: "l" + i + l.who, who: l.who, kind: "X Q&A", what: l.q, amt: Math.round(l.cr * S.billing.usd * 1400 * 0.5 / 1000) * 1000, st: "wait" }));
   Object.entries(SH_RESP_INIT).forEach(([sid, rs]) => Object.keys(rs).forEach((w) => items.push({ id: "s" + sid + w, who: `후보 ${w}`, kind: "데이터 시트", what: sheetOf(sid)?.title || sid, amt: S.rates?.sheet || 150000, st: "wait" })));
   DEPLOYS.forEach((d) => { const ok = d.ts.filter((t, i) => (v.dp[d.id] || []).includes(i)).reduce((a, t) => a + t[1], 0); if (ok) items.push({ id: "d" + d.id, who: exOf(d.eid)?.name || d.who, kind: "전문가 투입", what: d.role, amt: ok * d.rate, st: "wait" }); });
   return items.map((x) => ({ ...x, st: v.pay[x.id] || x.st }));
@@ -3084,7 +3084,7 @@ function aPayouts(q) {
   const STP = { wait: ["지급 대기", "c-warn"], hold: ["보류", "c-bad"], paid: ["지급 완료", "c-ok"] };
   const sum = (k) => items.filter((x) => x.st === k).reduce((a, x) => a + x.amt, 0);
   const kinds = [...new Set(items.map((x) => x.kind))];
-  return `<div class="h1">정산 · 지급</div><p class="muted small" style="margin:4px 0 16px">인터뷰 · Quick Ask · 데이터 시트 · 전문가 투입 사례비를 한 곳에서 지급합니다. 전문가 화면의 '이번 달 수입'과 같은 숫자입니다 (전문가 1순위 니즈 = 수익).</p>
+  return `<div class="h1">정산 · 지급</div><p class="muted small" style="margin:4px 0 16px">인터뷰 · X Q&A · 데이터 시트 · 전문가 투입 사례비를 한 곳에서 지급합니다. 전문가 화면의 '이번 달 수입'과 같은 숫자입니다 (전문가 1순위 니즈 = 수익).</p>
   <div class="grid" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:14px">${[["지급 대기", won(sum("wait"))], ["보류", won(sum("hold"))], ["지급 완료", won(sum("paid"))], ["유형", kinds.map((k) => `${k} ${items.filter((x) => x.kind === k).length}`).join(" · ")]].map(([k, x]) => `<div class="card tight"><div class="xs muted">${k}</div><div class="${k === "유형" ? "xs" : "h2"}">${x}</div></div>`).join("")}</div>
   <div class="tabs" style="margin-bottom:10px">${Object.entries(STP).map(([k, [l]]) => `<button class="${f === k ? "on" : ""}" onclick="go('/admin/payouts?f=${k}')">${l} ${items.filter((x) => x.st === k).length}</button>`).join("")}</div>
   <div class="card" style="padding:0;overflow:hidden"><table class="t"><thead><tr><th>전문가</th><th>유형</th><th>내용</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody>${items.filter((x) => x.st === f).map((x) => `<tr><td><b>${esc(x.who)}</b></td><td><span class="chip c-gray">${x.kind}</span></td><td class="small">${esc(x.what)}</td><td><b>${won(x.amt)}</b></td><td><span class="chip ${STP[x.st][1]}">${STP[x.st][0]}</span></td><td style="text-align:right;white-space:nowrap">${x.st !== "paid" ? `<button class="btn sm" onclick="v5st().pay['${x.id}']='${x.st === "hold" ? "wait" : "hold"}';save();render()">${x.st === "hold" ? "보류 해제" : "보류"}</button> <button class="btn sm primary" onclick="v5st().pay['${x.id}']='paid';save();render();toast('지급 완료로 표시했습니다')">지급</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">없음</td></tr>`}</tbody></table></div>
@@ -3108,7 +3108,7 @@ function v5DashStrip() {
   const trs = ENGS().filter((g) => g.svc === "interview" && g.step >= 5 && (v.trs[g.id] ?? (noteKeyOf(g) ? 4 : g.rec ? 1 : 0)) < 4).length;
   const rq = S.orders.filter((r) => (v.rq[r.id] || []).length < RQ_CHECK.length).length;
   const pay = v5payItems().filter((x) => x.st === "wait").reduce((a, x) => a + x.amt, 0);
-  const it = [["후보 미발송 요청", reqs, "/admin/requests"], ["제외 기업 충돌", conf, "/admin/conflicts"], ["시트 미수집 칸", ungot, "/admin/collect"], ["시트 미확인 칸", unconf, "/admin/collect"], ["Quick Ask 순번 대기", qaw, "/admin/quickask"], ["전사 · 요약 대기", trs, "/admin/transcribe"], ["리서치 검수 대기", rq, "/admin/research"], ["지급 대기", won(pay), "/admin/payouts"]];
+  const it = [["후보 미발송 요청", reqs, "/admin/requests"], ["제외 기업 충돌", conf, "/admin/conflicts"], ["시트 미수집 칸", ungot, "/admin/collect"], ["시트 미확인 칸", unconf, "/admin/collect"], ["X Q&A 순번 대기", qaw, "/admin/quickask"], ["전사 · 요약 대기", trs, "/admin/transcribe"], ["리서치 검수 대기", rq, "/admin/research"], ["지급 대기", won(pay), "/admin/payouts"]];
   return `<div class="card tight" style="margin-bottom:16px;border-color:var(--brand)"><div class="between" style="margin-bottom:8px"><span class="h3">운영 현황 · 12/08 미팅 반영 <span class="chip c-brand">V5</span></span><a class="xs" style="color:var(--brand)" href="#/admin/interviews">인터뷰 통합 화면 →</a></div><div class="grid" style="grid-template-columns:repeat(8,minmax(0,1fr));gap:8px">${it.map(([k, n, h]) => `<a href="#${h}" class="col" style="gap:2px;padding:8px;border:1px solid var(--line);border-radius:10px;color:inherit"><span class="xs muted">${k}</span><b style="font-size:17px;${n && n !== "0원" ? "color:var(--brand)" : ""}">${n}</b></a>`).join("")}</div></div>`;
 }
 
@@ -3157,7 +3157,7 @@ function v6Conflicts() {
     candsOf(pp.id).forEach((c) => { const why = candConflict(c); if (!why) return;
       out.push({ id: `cand-${c.id}`, src: c.src === "x" ? "후보 · 추천" : "외부 ENS 후보", proj: pp.name, pid: prj?.id, who: c.code, co: c.co, why, stage: { cand: "후보", pick: "고객 선택", sched: "일정 확정", done: "인터뷰 완료", "2nd": "2차 요청" }[c.st] || c.st });
       sheetsOf(pp.id).forEach((sh) => { if ((sh.to || []).includes(c.id)) out.push({ id: `sheet-${sh.id}-${c.id}`, src: "데이터 시트 발송", proj: pp.name, pid: prj?.id, who: c.code, co: c.co, why, stage: sh.title }); if (shResp(sh.id)[c.id]) out.push({ id: `resp-${sh.id}-${c.id}`, src: "데이터 시트 응답", proj: pp.name, pid: prj?.id, who: c.code, co: c.co, why, stage: sh.title }); });
-      QA.forEach((q) => (q.answers || []).forEach((a) => { if (a.code === c.code) out.push({ id: `qa-${q.id}-${c.code}`, src: "Quick Ask 답변", proj: pp.name, pid: prj?.id, who: c.code, co: c.co, why, stage: q.title }); }));
+      QA.forEach((q) => (q.answers || []).forEach((a) => { if (a.code === c.code) out.push({ id: `qa-${q.id}-${c.code}`, src: "X Q&A 답변", proj: pp.name, pid: prj?.id, who: c.code, co: c.co, why, stage: q.title }); }));
       if (c.st === "done") out.push({ id: `bill-${c.id}`, src: "정산 · 청구", proj: pp.name, pid: prj?.id, who: c.code, co: c.co, why, stage: "청구 대상 인터뷰" });
     });
   });
@@ -3180,7 +3180,7 @@ function v6ConfTable(list, showProj) {
 function aCompliance(q) {
   const v = v6s(); const all = v6Conflicts(); const tab = q.get("tab") || "open"; const open = all.filter((x) => !x.res);
   const srcs = [...new Set(all.map((x) => x.src))];
-  return `<div class="h1">이해상충 · 감사 로그</div><p class="muted small" style="margin:4px 0 16px">고객 제외 기업 규칙을 <b>모든 경로</b>(매니저 섭외 · 후보 추천 · 외부 ENS · 데이터 시트 발송/응답 · Quick Ask · 정산)에 같은 엔진으로 대조합니다. 건별 처리는 각 프로젝트의 '제외 기업 · 이해상충' 탭에서도 할 수 있고, 모든 처리는 감사 로그에 남습니다.</p>
+  return `<div class="h1">이해상충 · 감사 로그</div><p class="muted small" style="margin:4px 0 16px">고객 제외 기업 규칙을 <b>모든 경로</b>(매니저 섭외 · 후보 추천 · 외부 ENS · 데이터 시트 발송/응답 · X Q&A · 정산)에 같은 엔진으로 대조합니다. 건별 처리는 각 프로젝트의 '제외 기업 · 이해상충' 탭에서도 할 수 있고, 모든 처리는 감사 로그에 남습니다.</p>
   <div class="grid g4" style="margin-bottom:14px">${kpi("미처리 충돌", `${open.length}건`, "발송 · 정산 전 차단")}${kpi("처리 완료", `${all.length - open.length}건`, "교체 · 승인 · 중단")}${kpi("적용 규칙", `${S.excl.length}개`, "고객 제외 기업")}${kpi("감사 로그", `${v.log.length}건`, "처리 · 승인 기록")}</div>
   <div class="row" style="flex-wrap:wrap;gap:6px;margin-bottom:12px">${srcs.map((s) => `<span class="chip c-gray">${s} ${all.filter((x) => x.src === s && !x.res).length}/${all.filter((x) => x.src === s).length}</span>`).join("")}</div>
   <div class="tabs" style="margin-bottom:12px">${[["open", `미처리 ${open.length}`], ["done", `처리 완료 ${all.length - open.length}`], ["log", `감사 로그 ${v.log.length}`], ["rules", `규칙 ${S.excl.length}`]].map(([k, l]) => `<button class="${tab === k ? "on" : ""}" onclick="go('/admin/compliance?tab=${k}')">${l}</button>`).join("")}</div>
@@ -3354,7 +3354,7 @@ aPayouts = function (q) {
   const sum = (st) => all.filter((x) => x.st === st).reduce((a, x) => a + x.amt, 0);
   const url = (o) => `/admin/payouts?${new URLSearchParams({ f, m: mon, v: view, ...o })}`;
   const byEx = Object.values(list.reduce((a, x) => { (a[x.who] = a[x.who] || { who: x.who, n: 0, amt: 0, kinds: new Set(), ids: [] }); a[x.who].n++; a[x.who].amt += x.amt; a[x.who].kinds.add(x.kind); a[x.who].ids.push(x.id); return a; }, {}));
-  return `<div class="h1">전문가 지급</div><p class="muted small" style="margin:4px 0 16px">인터뷰 · Quick Ask · 데이터 시트 · 전문가 투입 사례비를 한 목록에서 지급합니다. 대시보드 · 월 마감 · 전문가 화면이 모두 이 숫자를 씁니다. 원천징수 3.3% 공제 후 지급.</p>
+  return `<div class="h1">전문가 지급</div><p class="muted small" style="margin:4px 0 16px">인터뷰 · X Q&A · 데이터 시트 · 전문가 투입 사례비를 한 목록에서 지급합니다. 대시보드 · 월 마감 · 전문가 화면이 모두 이 숫자를 씁니다. 원천징수 3.3% 공제 후 지급.</p>
   <div class="grid g4" style="margin-bottom:12px">${kpi("지급 대기", won(sum("wait")), `${all.filter((x) => x.st === "wait").length}건`)}${kpi("보류", won(sum("hold")), `${all.filter((x) => x.st === "hold").length}건 · 시간 미기록 등`)}${kpi("지급 완료", won(sum("paid")), `${all.filter((x) => x.st === "paid").length}건`)}${kpi("원천징수 (대기분)", won(all.filter((x) => x.st === "wait").reduce((a, x) => a + x.tax, 0)), "3.3%")}</div>
   <div class="row" style="flex-wrap:wrap;gap:8px;margin-bottom:10px"><div class="tabs">${Object.entries(V6_PST).map(([k, [l]]) => `<button class="${f === k ? "on" : ""}" onclick="go('${url({ f: k })}')">${l} ${all.filter((x) => x.st === k).length}</button>`).join("")}</div>
   <select class="input" style="width:auto;padding:5px 8px" onchange="go('${url({ m: "__" })}'.replace('__',this.value))">${[["all", "전체 기간"], ["12", "12월"], ["11", "11월"], ["10", "10월"], ["9", "9월"], ["8", "8월"], ["7", "7월"]].map(([k, l]) => `<option value="${k}" ${mon === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -3366,12 +3366,12 @@ aPayouts = function (q) {
 function v6Bills(mon) {
   const v = v6s(); const orgs = {}; const add = (org, k, crv, krwv) => { orgs[org] = orgs[org] || { org, items: {}, cr: 0, krw: 0 }; orgs[org].items[k] = (orgs[org].items[k] || 0) + 1; orgs[org].cr += crv; orgs[org].krw += krwv; };
   ENGS().filter(isDone).forEach((g) => { const d = v6date(g.at); if (d && d.d.getMonth() + 1 === mon) add(v6prj(g.pid).org, SVC[g.svc].ko, costCr(g), costCr(g) * KRW_PER_CR); });
-  if (mon === 12) { QA.filter((q) => q.status === "adopted").forEach((q) => { const p = v6prjOfProto(q.proj); if (p) add(p.org, "Quick Ask", q.reward, q.reward * KRW_PER_CR); }); Object.entries(SH_RESP_INIT).forEach(([sid, rs]) => { const p = v6prjOfProto(sheetOf(sid)?.p); if (p) Object.keys(rs).forEach(() => add(p.org, "데이터 시트", 0, S.rates.sheet || 150000)); }); S.orders.filter((o) => o.step >= 4).forEach((o) => { const p = v6prjOfProto(o.proj); if (p) add(p.org, "리서치", o.cr, o.cr * KRW_PER_CR); }); }
+  if (mon === 12) { QA.filter((q) => q.status === "adopted").forEach((q) => { const p = v6prjOfProto(q.proj); if (p) add(p.org, "X Q&A", q.reward, q.reward * KRW_PER_CR); }); Object.entries(SH_RESP_INIT).forEach(([sid, rs]) => { const p = v6prjOfProto(sheetOf(sid)?.p); if (p) Object.keys(rs).forEach(() => add(p.org, "데이터 시트", 0, S.rates.sheet || 150000)); }); S.orders.filter((o) => o.step >= 4).forEach((o) => { const p = v6prjOfProto(o.proj); if (p) add(p.org, "리서치", o.cr, o.cr * KRW_PER_CR); }); }
   return Object.values(orgs).map((o) => ({ ...o, st: v.inv[`${mon}-${o.org}`] || "none" }));
 }
 function aBilling(q) {
   const mon = Number(q.get("m") || 12); const bs = v6Bills(mon);
-  return `<div class="h1">고객 청구</div><p class="muted small" style="margin:4px 0 16px">고객사별 월 사용 내역(인터뷰 · 현장 자문 · 리서치 · Quick Ask · 데이터 시트)을 모아 청구서를 발행합니다. 청구 기준 시간은 운영팀만 수정할 수 있습니다. 1 credit = 1,000 USD 가정.</p>
+  return `<div class="h1">고객 청구</div><p class="muted small" style="margin:4px 0 16px">고객사별 월 사용 내역(인터뷰 · 현장 자문 · 리서치 · X Q&A · 데이터 시트)을 모아 청구서를 발행합니다. 청구 기준 시간은 운영팀만 수정할 수 있습니다. 1 credit = 1,000 USD 가정.</p>
   <div class="row" style="gap:8px;margin-bottom:12px"><div class="tabs">${[9, 10, 11, 12].map((m) => `<button class="${mon === m ? "on" : ""}" onclick="go('/admin/billing?m=${m}')">${m}월</button>`).join("")}</div><span class="xs muted">발행 ${bs.filter((b) => b.st === "sent").length} / ${bs.length}곳</span></div>
   <div class="card" style="padding:0;overflow:auto"><table class="t"><thead><tr><th>고객사</th><th>내역</th><th>크레딧</th><th>청구액 (원)</th><th>상태</th><th></th></tr></thead><tbody>${bs.map((b) => `<tr><td><b>${b.org}</b></td><td class="xs">${Object.entries(b.items).map(([k, n]) => `${k} ${n}`).join(" · ")}</td><td>${cr(b.cr)}</td><td><b>${won(b.krw)}</b></td><td><span class="chip ${b.st === "sent" ? "c-ok" : "c-warn"}">${b.st === "sent" ? "발행 완료" : "미발행"}</span></td><td style="text-align:right">${b.st === "sent" ? "" : `<button class="btn sm primary" onclick="v6s().inv['${mon}-${v6q(b.org)}']='sent';save();render();toast('${v6q(b.org)} ${mon}월 청구서를 발행했습니다 (데모)')">청구서 발행</button>`}</td></tr>`).join("") || `<tr><td colspan="6" class="empty">이 달 사용 내역이 없습니다</td></tr>`}</tbody></table></div>`;
 }
@@ -3407,7 +3407,7 @@ const V6_OPPS = [
   { id: "o7", ty: "mentor", title: "신규 등록 전문가 인터뷰 멘토 (3개월)", need: "Senior 이상", due: "12/31", slots: 3, app: [20] },
 ];
 const V6_CAREER = { 3: [["talk", "write", "board"], "퇴직 · 겸업 제한 없음", "셀 원가 구조 · 북미 공장 주제 강연 희망"], 1: [["round", "talk"], "퇴직", "IRA · 북미 공급망 Roundtable"], 7: [["board", "report"], "퇴직 4년 · 사외이사 1곳 재직 중", "소재 · 장비사 사외이사"], 11: [["write", "mentor"], "퇴직", "원료 트레이딩 기고"], 12: [["board", "field"], "퇴직", "실사 동행 · 고문"], 13: [["field", "report"], "현직 · 회사 겸업 승인 필요", "현장 실사 동행"], 14: [["round", "talk"], "퇴직", "배터리 원료 패널"], 20: [["mentor", "write"], "퇴직", "후배 멘토링 · 기고"], 25: [["report", "talk"], "현직 · 기고는 회사 사전 승인", "HBM 리포트 저자"] };
-const V6_CITES = [{ eid: 14, where: "2차전지 장비 경쟁 분석 · IC 메모 (가상 PE)", what: "원료 장기계약 비중 60% 안팎", at: "12/02", fb: "근거가 구체적이라 IC 자료에 그대로 인용했습니다" }, { eid: 3, where: "펫푸드 시장 조사 · 실사 보고서", what: "PB 협력사 원가 전가 구조", at: "11/20", fb: "업계 구조 설명이 명확했습니다" }, { eid: 25, where: "반도체 소재 수요 전망 · 가설 H1 근거", what: "적층 장비 리드타임 6–9개월", at: "11/28", fb: "수치 범위가 다른 전문가와 일치" }, { eid: 7, where: "Quick Ask 채택 답변", what: "GLP-1 처방 채널 구조", at: "11/25", fb: "빠르고 정확한 답변" }];
+const V6_CITES = [{ eid: 14, where: "2차전지 장비 경쟁 분석 · IC 메모 (가상 PE)", what: "원료 장기계약 비중 60% 안팎", at: "12/02", fb: "근거가 구체적이라 IC 자료에 그대로 인용했습니다" }, { eid: 3, where: "펫푸드 시장 조사 · 실사 보고서", what: "PB 협력사 원가 전가 구조", at: "11/20", fb: "업계 구조 설명이 명확했습니다" }, { eid: 25, where: "반도체 소재 수요 전망 · 가설 H1 근거", what: "적층 장비 리드타임 6–9개월", at: "11/28", fb: "수치 범위가 다른 전문가와 일치" }, { eid: 7, where: "X Q&A 채택 답변", what: "GLP-1 처방 채널 구조", at: "11/25", fb: "빠르고 정확한 답변" }];
 const V6_CONTENT = [{ id: "w1", eid: 3, ty: "write", title: "Insight Letter 기고 초안 — 셀 원가에서 원료가 차지하는 비중", chk: [["회사명 노출", 1, "없음"], ["MNPI 표현", 0, "'내년 1분기 공급 계약 갱신' 문장 확인 필요"], ["수치 출처", 1, "공개 자료 2건 명시"]] }, { id: "w2", eid: 25, ty: "report", title: "Industry Report 3장 — 하이브리드 본딩 전환 속도", chk: [["회사명 노출", 1, "없음"], ["MNPI 표현", 1, "없음"], ["수치 출처", 0, "출처 미기재 수치 2곳"]] }, { id: "w3", eid: 1, ty: "write", title: "레터 코멘트 — IRA 세액공제 변화", chk: [["회사명 노출", 1, "없음"], ["MNPI 표현", 1, "없음"], ["수치 출처", 1, "법령 원문"]] }];
 const v6exStat = (eid) => { const gs = ENGS().filter((g) => g.eid === eid); const done = gs.filter(isDone); const last = done.map((g) => v6date(g.at)?.d).filter(Boolean).sort((a, b) => b - a)[0]; return { done: done.length, hours: Math.round(done.reduce((a, g) => a + mins(g), 0) / 6) / 10, rating: (4.2 + (eid % 8) / 10).toFixed(1), cites: V6_CITES.filter((c) => c.eid === eid).length, qa: eid % 3, view: `${eid % 4}/${(eid % 4) + 1}`, declines: gs.filter((g) => g.resp === "declined").length, last, opps: V6_OPPS.filter((o) => (v6s().opp[o.id]?.sel || []).includes(eid)).length, applied: V6_OPPS.filter((o) => o.app.includes(eid)).length }; };
 const v6health = (eid) => { const s = v6exStat(eid); const idle = s.last ? -v6days(s.last) : 999; const score = Math.max(0, Math.min(100, 100 - Math.min(60, Math.round(idle / 3)) - s.declines * 15 + s.opps * 10 + s.applied * 3)); return { ...s, idle, score, risk: score < 45 ? ["이탈 위험", "c-bad"] : score < 70 ? ["관심 필요", "c-warn"] : ["양호", "c-ok"] }; };
@@ -3452,7 +3452,7 @@ function v6Inbox() {
   allBriefs().filter((b) => b.st === "review").forEach((b) => add("검수", 1, `설계서 검수 · ${b.title || b.id}`, PROJECTS.find((p) => p.id === b.p)?.name, v6prjOfProto(b.p)?.id, "/admin/briefs", "24시간 내"));
   sheetsOf().filter((s) => s.st === "review").forEach((s) => add("검수", 1, `데이터 시트 검수 · ${s.title}`, PROJECTS.find((p) => p.id === s.p)?.name, v6prjOfProto(s.p)?.id, "/admin/briefs", "24시간 내"));
   PROJECTS.filter((p) => progOn(p.id)).forEach((p) => HYPS[p.id].forEach((_, i) => { if (!hypState(p.id, i).ok) add("검수", 2, `가설 판정 확인 · H${i + 1}`, p.name, v6prjOfProto(p.id)?.id, "/admin/hypotheses", `IC ${P_IC[p.id] || ""}`); }));
-  QA.filter((q) => q.answers.length && v5qaState(q).st === "open").forEach((q) => add("Quick Ask", 2, `순번 대기 · ${q.title}`, PROJECTS.find((p) => p.id === q.proj)?.name, v6prjOfProto(q.proj)?.id, "/admin/quickask", `마감 ${q.due}`));
+  QA.filter((q) => q.answers.length && v5qaState(q).st === "open").forEach((q) => add("X Q&A", 2, `순번 대기 · ${q.title}`, PROJECTS.find((p) => p.id === q.proj)?.name, v6prjOfProto(q.proj)?.id, "/admin/quickask", `마감 ${q.due}`));
   sheetsOf().filter((s) => s.st === "sent").forEach((s) => { const d = v6date(s.due); const st = v5sheetStat(s); if (d && v6days(d.d) <= 7 && st.got.length < st.cells.length) add("마감", v6days(d.d) <= 1 ? 0 : 2, `시트 마감 ${s.due} · ${s.title}`, `수집 ${st.got.length}/${st.cells.length}`, v6prjOfProto(s.p)?.id, `/admin/collect?s=${s.id}`, v6days(d.d) < 0 ? `${-v6days(d.d)}일 지남` : `D-${v6days(d.d)}`); });
   S.orders.filter((o) => (v.rq[o.id] || []).length < RQ_CHECK.length && o.step < 4).forEach((o) => { const d = v6date(o.due); add("마감", d && v6days(d.d) <= 3 ? 1 : 3, `리서치 납품 ${o.due} · ${o.id} 검수 ${(v.rq[o.id] || []).length}/${RQ_CHECK.length}`, PROJECTS.find((p) => p.id === o.proj)?.name, v6prjOfProto(o.proj)?.id, "/admin/research", d ? `D-${v6days(d.d)}` : ""); });
   v5ivRows().filter((r) => ["draft", "review"].includes(v6noteSt(r.g)) && v6prj(r.g.pid)?.status === "active").forEach((r) => add("노트", 2, `노트 ${V6_NST[v6noteSt(r.g)][0]} · ${r.g.alias}`, r.p?.name, r.g.pid, `/admin/interviews/${r.g.id}`, "48시간 SLA"));
@@ -3462,7 +3462,7 @@ function v6Inbox() {
   if (wait.length) add("정산", 3, `전문가 지급 대기 ${wait.length}건`, won(wait.reduce((a, x) => a + x.amt, 0)), null, "/admin/payouts", "12/15 지급일");
   return out.sort((a, b) => a.pri - b.pri);
 }
-const V6_CATS = ["컴플라이언스", "요청", "검수", "마감", "노트", "Quick Ask", "섭외", "일정", "정산"];
+const V6_CATS = ["컴플라이언스", "요청", "검수", "마감", "노트", "X Q&A", "섭외", "일정", "정산"];
 const _v6aHome = aHome;
 aHome = function () {
   const v = v6s(); const mine = v.mine; const cat = v.cat || ""; const all = v6Inbox(); const list = all.filter((x) => (!mine || x.mgr === V6_ME) && (!cat || x.cat === cat));
@@ -3481,7 +3481,7 @@ aHome = function () {
 const V6_ALIAS = { "/admin/pool": "/admin/experts", "/admin/notes": "/admin/meetings", "/admin/schedule": "/admin/calendar", "/admin/conflicts": "/admin/compliance", "/admin/by-expert": "/admin/payouts", "/admin/angles": "/admin/projects" };
 function v6Badges() {
   const ib = v6Inbox(); const n = (c) => ib.filter((x) => x.cat === c).length;
-  return { "/admin": ib.length, "/admin/requests": n("요청"), "/admin/compliance": v6Conflicts().filter((x) => !x.res).length, "/admin/exceptions": exceptions().filter((x) => x.urgent).length, "/admin/briefs": allBriefs().filter((b) => b.st === "review").length + sheetsOf().filter((s) => s.st === "review").length, "/admin/hypotheses": PROJECTS.filter((p) => progOn(p.id)).reduce((a, p) => a + HYPS[p.id].filter((_, i) => !hypState(p.id, i).ok).length, 0), "/admin/quickask": n("Quick Ask"), "/admin/meetings": n("노트"), "/admin/unscheduled": v6Unsched().length, "/admin/payouts": v6payItems().filter((x) => x.st !== "paid").length, "/admin/research": S.orders.filter((o) => (v5st().rq[o.id] || []).length < RQ_CHECK.length && o.step < 4).length };
+  return { "/admin": ib.length, "/admin/requests": n("요청"), "/admin/compliance": v6Conflicts().filter((x) => !x.res).length, "/admin/exceptions": exceptions().filter((x) => x.urgent).length, "/admin/briefs": allBriefs().filter((b) => b.st === "review").length + sheetsOf().filter((s) => s.st === "review").length, "/admin/hypotheses": PROJECTS.filter((p) => progOn(p.id)).reduce((a, p) => a + HYPS[p.id].filter((_, i) => !hypState(p.id, i).ok).length, 0), "/admin/quickask": n("X Q&A"), "/admin/meetings": n("노트"), "/admin/unscheduled": v6Unsched().length, "/admin/payouts": v6payItems().filter((x) => x.st !== "paid").length, "/admin/research": S.orders.filter((o) => (v5st().rq[o.id] || []).length < RQ_CHECK.length && o.step < 4).length };
 }
 shellAdmin = function (path, body) {
   const b = v6Badges(); const cur = V6_ALIAS[path] || (path.startsWith("/admin/notes/") ? "/admin/meetings" : path);
@@ -3607,7 +3607,7 @@ aPayouts = function () {
 function v7billLines() {
   const L = []; const add = (prj, kind, mon, crv, krwv, what) => prj && L.push({ org: prj.org, prj: prj.name, pid: prj.id, mgr: v6mgr(prj.id), kind, mon, cr: crv, krw: krwv, what });
   ENGS().filter(isDone).forEach((g) => { const d = v6date(g.at); if (d) add(v6prj(g.pid), SVC[g.svc].ko, d.d.getMonth() + 1, costCr(g), costCr(g) * KRW_PER_CR, `${g.alias} · ${g.at}`); });
-  QA.filter((q) => q.status === "adopted").forEach((q) => add(v6prjOfProto(q.proj), "Quick Ask", 12, q.reward, q.reward * KRW_PER_CR, q.title));
+  QA.filter((q) => q.status === "adopted").forEach((q) => add(v6prjOfProto(q.proj), "X Q&A", 12, q.reward, q.reward * KRW_PER_CR, q.title));
   Object.entries(SH_RESP_INIT).forEach(([sid, rs]) => Object.keys(rs).forEach((w) => add(v6prjOfProto(sheetOf(sid)?.p), "데이터 시트", 12, 0, S.rates.sheet || 150000, `${sheetOf(sid)?.title} · ${w}`)));
   S.orders.filter((o) => o.step >= 4).forEach((o) => { const d = v6date(o.due); add(v6prjOfProto(o.proj), "리서치", d ? d.d.getMonth() + 1 : 12, o.cr, o.cr * KRW_PER_CR, `${o.id} ${o.title}`); });
   return L;
@@ -3708,7 +3708,7 @@ function v7SearchItems() {
   ENGS().forEach((g) => out.push(["인터뷰 · 배정", `${v6prj(g.pid)?.name} · ${g.alias}`, `${exOf(g.eid)?.name || ""} · ${SVC[g.svc].ko} · ${g.at || "일정 미정"}`, g.svc === "interview" ? `/admin/interviews/${g.id}` : `/admin/projects/${g.pid}?tab=iv`]));
   S.orders.forEach((o) => out.push(["리서치", `${o.id} ${o.title}`, `납품 ${o.due}`, "/admin/research"]));
   sheetsOf().forEach((s) => out.push(["데이터 시트", s.title, `마감 ${s.due || "—"}`, `/admin/collect?s=${s.id}`]));
-  QA.forEach((q) => out.push(["Quick Ask", q.title, `마감 ${q.due}`, "/admin/quickask"]));
+  QA.forEach((q) => out.push(["X Q&A", q.title, `마감 ${q.due}`, "/admin/quickask"]));
   return out;
 }
 function v7Search(qs) {
@@ -3756,7 +3756,7 @@ const V8_ADJ_INIT = [
   { id: "aj2", who: "민연우", prj: "펫푸드 시장 조사", mon: 12, amt: 80000, why: "경비 추가", memo: "현장 방문 교통비 (영수증 첨부)", by: "박서연", at: "12/02" },
   { id: "aj3", who: "하민재", prj: "의료기기 해외 진출", mon: 11, amt: -100000, why: "노쇼 차감", memo: "1차 일정 무단 불참 · 정책 2.3조", by: "박서연", at: "11/21" },
 ];
-const V8_WHY = ["시간 정정", "노쇼 차감", "Quick Ask 환불", "경비 추가", "보너스", "기타"];
+const V8_WHY = ["시간 정정", "노쇼 차감", "X Q&A 환불", "경비 추가", "보너스", "기타"];
 // 정산 항목: V7 + 조정 + 소득 구분별 세금 + 지급 가능 여부 + 회차
 const _v8pay6 = v6payItems;
 v6payItems = function () {
@@ -3869,7 +3869,7 @@ function v8AddAdj() {
 function aAdjust() {
   const v = v8s(); const it = v7payItems(); const whos = v7uniq(it.filter((x) => x.kind !== "조정").map((x) => x.who)); const prjs = PRJ.map((p) => p.name);
   const sum = v.adj.reduce((a, x) => a + x.amt, 0);
-  return `<div class="h1">조정 · 차감</div><p class="muted small" style="margin:4px 0 12px">시간 정정 · 노쇼 차감 · Quick Ask 환불 · 경비 추가를 원래 건은 그대로 두고 <b>조정 항목</b>으로 더하거나 뺍니다. 사유 · 처리자가 남고, 다음 지급 회차와 정산서에 자동 반영됩니다.</p>
+  return `<div class="h1">조정 · 차감</div><p class="muted small" style="margin:4px 0 12px">시간 정정 · 노쇼 차감 · X Q&A 환불 · 경비 추가를 원래 건은 그대로 두고 <b>조정 항목</b>으로 더하거나 뺍니다. 사유 · 처리자가 남고, 다음 지급 회차와 정산서에 자동 반영됩니다.</p>
   <div class="grid" style="grid-template-columns:340px minmax(0,1fr);gap:14px;align-items:start"><div class="card col" style="gap:8px"><span class="h2">조정 등록</span>
     <label class="f">전문가<select id="aj-who" class="input">${whos.map((w) => `<option>${esc(w)}</option>`).join("")}</select></label>
     <label class="f">프로젝트<select id="aj-prj" class="input">${prjs.map((p) => `<option>${p}</option>`).join("")}</select></label>
@@ -4370,7 +4370,7 @@ function v9postSet(id, st) { const p = v9post(V9_POSTS.find((x) => x.id === id))
 // ── 셸: 탭 5개 + 하위 칩 ──
 const V9_TABS = [
   { k: "home", ic: "🏠", l: "홈", h: "/admin", sub: [["/admin", "오늘"], ["/admin/calendar", "캘린더"], ["/admin/todo", "할 일 전체"]], more: [["/admin/unscheduled", "미확정 일정"]] },
-  { k: "prj", ic: "📁", l: "프로젝트", h: "/admin/projects", sub: [["/admin/projects", "프로젝트"], ["/admin/requests", "새 요청"], ["/admin/interviews", "인터뷰"], ["/admin/quickask", "Quick Ask"]], more: [["/admin/briefs", "설계서 · 시트 검수"], ["/admin/collect", "데이터 시트 수집"], ["/admin/transcribe", "녹음 · 전사"], ["/admin/meetings", "노트 검수 · 공개"], ["/admin/surveys", "서베이"], ["/admin/research", "리서치"], ["/admin/deploy", "전문가 투입"], ["/admin/deliverables", "전문가 제출물"], ["/admin/hypotheses", "가설 · IC 메모"], ["/admin/compliance", "이해상충 · 감사 로그"], ["/admin/exceptions", "예외 · 메시지 검토"]] },
+  { k: "prj", ic: "📁", l: "프로젝트", h: "/admin/projects", sub: [["/admin/projects", "프로젝트"], ["/admin/requests", "새 요청"], ["/admin/interviews", "인터뷰"], ["/admin/quickask", "X Q&A"]], more: [["/admin/briefs", "설계서 · 시트 검수"], ["/admin/collect", "데이터 시트 수집"], ["/admin/transcribe", "녹음 · 전사"], ["/admin/meetings", "노트 검수 · 공개"], ["/admin/surveys", "서베이"], ["/admin/research", "리서치"], ["/admin/deploy", "전문가 투입"], ["/admin/deliverables", "전문가 제출물"], ["/admin/hypotheses", "가설 · IC 메모"], ["/admin/compliance", "이해상충 · 감사 로그"], ["/admin/exceptions", "예외 · 메시지 검토"]] },
   { k: "ex", ic: "👤", l: "전문가", h: "/admin/experts", sub: [["/admin/experts", "전문가"], ["/admin/career", "커리어"], ["/admin/insight", "기고 · Insight"]], more: [["/admin/sourcing", "등록 · 초대"], ["/admin/referrals", "추천 네트워크"], ["/admin/tiers", "활동 등급"], ["/admin/pool", "풀 현황"]] },
   { k: "ap", ic: "✅", l: "결재", h: "/admin/approvals", sub: [], more: [] },
   { k: "st", ic: "💰", l: "정산", h: "/admin/settle", sub: [["/admin/settle", "이번 달"], ["/admin/ar", "청구서"], ["/admin/ap", "전문가 지급"]], more: [["/admin/settle?tab=ov", "정산 대시보드"], ["/admin/settle?tab=an", "현황 분석"], ["/admin/settle?tab=profit", "프로젝트 수익성"], ["/admin/adjust", "조정 · 환불"], ["/admin/close", "월 마감"], ["/admin/settle-config", "정산 설정"]] },
@@ -4407,7 +4407,7 @@ function v9Home() {
   const week = v6Events().filter((e) => v6days(e.d) >= 0 && v6days(e.d) <= 7 && e.ty !== "dep").sort((a, b) => a.d - b.d || String(a.t).localeCompare(String(b.t)));
   const inv = v8invs(); const ar = inv.reduce((s, x) => s + x.ar, 0); const od = inv.filter((x) => x.status === "overdue").length;
   const live = PRJ.filter((p) => p.status === "active");
-  const btnTxt = (x) => ({ 컴플라이언스: "확인하기", 요청: "후보 보내기", 검수: "검수하기", 마감: "독촉하기", 노트: "노트 보기", "Quick Ask": "열기", 섭외: "확인하기", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리하기");
+  const btnTxt = (x) => ({ 컴플라이언스: "확인하기", 요청: "후보 보내기", 검수: "검수하기", 마감: "독촉하기", 노트: "노트 보기", "X Q&A": "열기", 섭외: "확인하기", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리하기");
   window.__v9ib = ib;
   const dn = ["일", "월", "화", "수", "목", "금", "토"];
   return `<div class="v9row v9sp" style="align-items:flex-end;flex-wrap:wrap"><div><div class="v9s">2026년 12월 4일 금요일</div><h1 class="v9h">안녕하세요, ${V6_ME.slice(1)}님</h1><p class="v9p" style="margin-bottom:0">오늘 처리할 일이 <b style="color:#1a7fcb">${urgent.length + ap.length}개</b> 있어요${od ? ` · 기한 지난 청구서가 ${od}건 있어요` : ""}</p></div></div>
@@ -4576,7 +4576,7 @@ function v9Insight(seg) {
   <div class="row" style="gap:12px">${p.anon ? `<div class="v9av" style="background:#fff">EX</div>` : v7photo(e, 44)}<div><b>${esc(w.name)}</b> <span style="font-size:12px;opacity:.85">· ${esc(w.head)}</span><div style="font-size:12px;opacity:.85">✓ Expert X 검증 전문가 · ${tierOf(tierFor(e)).ko} · 자문 ${s.done}건 · 평점 ${s.rating}</div></div></div></div>
   <div class="body"><div style="background:#f5f8ff;border-radius:12px;padding:12px 16px;font-size:14px"><b>3줄 요약</b>${p.sum.map((x, i) => `<div>${"①②③"[i]} ${x}</div>`).join("")}</div>${V9_BODY[p.id] || ""}
   <div style="background:#f7f8fa;border-radius:12px;padding:12px 16px;font-size:12.5px;color:#5f6670;margin-top:22px">이 글은 공개 자료와 필자의 일반적인 업계 경험을 바탕으로 작성되었으며, 특정 회사의 미공개 정보(MNPI)를 포함하지 않습니다. Expert X 컴플라이언스 검수${p.st === "pub" ? " 완료" : " 진행 중"} · 수치는 범위로 표기했습니다. 등장 인물 · 수치는 데모용 가상입니다.</div>
-  <div class="v9row v9sp" style="margin-top:20px;flex-wrap:wrap;gap:10px"><span class="small">이 주제로 더 이야기하고 싶다면</span><span class="row" style="gap:6px"><button class="v9btn sm" onclick="toast('Quick Ask 질문 화면으로 이동해요 (고객 화면)')">⚡ Quick Ask로 질문</button><button class="v9btn sm p" onclick="toast('${p.anon ? "이 전문가" : esc(e.name) + " 전문가"}와 인터뷰 요청을 보냈어요 (데모)')">이 전문가와 인터뷰 요청</button></span></div></div></div></div></div>`;
+  <div class="v9row v9sp" style="margin-top:20px;flex-wrap:wrap;gap:10px"><span class="small">이 주제로 더 이야기하고 싶다면</span><span class="row" style="gap:6px"><button class="v9btn sm" onclick="toast('X Q&A 질문 화면으로 이동해요 (고객 화면)')">⚡ X Q&A로 질문</button><button class="v9btn sm p" onclick="toast('${p.anon ? "이 전문가" : esc(e.name) + " 전문가"}와 인터뷰 요청을 보냈어요 (데모)')">이 전문가와 인터뷰 요청</button></span></div></div></div></div></div>`;
 }
 function v9Public(path, seg, q) {
   v9s();
@@ -4617,7 +4617,7 @@ const v10s = () => { S.v10 = S.v10 || {}; const v = S.v10; ["vet", "acct", "sec"
 
 const V10_NAV = [
   { k: "dash", ic: "🏠", ko: "대시보드", en: "Dashboard", subs: [["/admin", "대시보드", []], ["/admin/calendar", "운영 캘린더 · 스케줄", [["/admin/unscheduled", "미확정 일정"]]]] },
-  { k: "prj", ic: "📁", ko: "프로젝트 관리", en: "Project Management", subs: [["/admin/projects", "전체 프로젝트", []], ["/admin/requests", "서비스 요청", [["/admin/quickask", "Quick Ask"], ["/admin/research", "리서치 주문"], ["/admin/surveys", "서베이"], ["/admin/deploy", "전문가 투입"]]], ["/admin/interviews", "진행 현황", [["/admin/briefs", "설계서 · 시트 검수"], ["/admin/collect", "데이터 시트 수집"], ["/admin/hypotheses", "가설 · IC 메모"], ["/admin/todo", "할 일 전체"]]], ["/admin/projects-done", "완료 프로젝트", []]] },
+  { k: "prj", ic: "📁", ko: "프로젝트 관리", en: "Project Management", subs: [["/admin/projects", "전체 프로젝트", []], ["/admin/requests", "서비스 요청", [["/admin/quickask", "X Q&A"], ["/admin/research", "리서치 주문"], ["/admin/surveys", "서베이"], ["/admin/deploy", "전문가 투입"]]], ["/admin/interviews", "진행 현황", [["/admin/briefs", "설계서 · 시트 검수"], ["/admin/collect", "데이터 시트 수집"], ["/admin/hypotheses", "가설 · IC 메모"], ["/admin/todo", "할 일 전체"]]], ["/admin/projects-done", "완료 프로젝트", []]] },
   { k: "ex", ic: "👤", ko: "전문가 관리", en: "Expert Management", subs: [["/admin/experts", "전문가 Pool", [["/admin/pool", "풀 현황 (수요 대비)"]]], ["/admin/sourcing", "전문가 발굴·등록", [["/admin/referrals", "추천 네트워크"]]], ["/admin/vetting", "검증 및 심사", []], ["/admin/tiers", "평가 및 유지 관리", [["/admin/career", "커리어 · 기회"]]]] },
   { k: "cl", ic: "🏢", ko: "고객사 관리", en: "Client Management", subs: [["/admin/clients", "고객사 목록", []], ["/admin/client-accounts", "고객 계정", []], ["/admin/contracts", "계약 및 이용 조건", []], ["/admin/client-activity", "고객 활동 이력", []]] },
   { k: "kb", ic: "📚", ko: "지식·데이터 관리", en: "Knowledge Management", subs: [["/admin/transcribe", "인터뷰 Transcript", [["/admin/meetings", "노트 검수 · 공개"]]], ["/admin/deliverables", "리서치 자료", []], ["/admin/insight", "인사이트 라이브러리", []], ["/admin/industries", "분류 체계", []]] },
@@ -4712,7 +4712,7 @@ function v10AnBiz() { const bl = v7billLines(), pay = v7payItems(); const R = (m
   `<div class="v9c"><div class="v9t">월별 추이</div>${v10bars(V10_MON.map((m) => ({ l: m + "월", v: [R(m), C(m), R(m) - C(m)] })), ["#1a7fcb", "#E0761F", "#1c7a43"])}<div class="v9row xs muted" style="gap:14px"><span>■ <span style="color:#1a7fcb">매출</span></span><span>■ <span style="color:#E0761F">전문가 비용</span></span><span>■ <span style="color:#1c7a43">남는 돈</span></span></div></div>`; }
 function v10AnSvc() { const bl = v7billLines(); const K = v7uniq(bl.map((x) => x.kind)); const tot = bl.reduce((a, x) => a + x.krw, 0);
   return v10h("서비스 성과", "서비스별 매출 · 건수 · 건당 금액") + `<div class="v9c" style="padding:6px 12px"><table class="v10tbl"><thead><tr><th>서비스</th><th style="text-align:right">건수</th><th style="text-align:right">매출</th><th style="width:30%">비중</th><th style="text-align:right">건당</th></tr></thead><tbody>${K.map((k) => { const l = bl.filter((x) => x.kind === k); const s = l.reduce((a, x) => a + x.krw, 0); return { k, n: l.length, s }; }).sort((a, b) => b.s - a.s).map((r) => `<tr><td><b>${r.k}</b></td><td style="text-align:right">${r.n}</td><td style="text-align:right">${won(r.s)}</td><td><div class="v9prog" style="margin:0"><span style="width:${tot ? (r.s / tot) * 100 : 0}%"></span></div><span class="xs muted">${tot ? Math.round((r.s / tot) * 100) : 0}%</span></td><td style="text-align:right" class="small">${won(r.n ? r.s / r.n : 0)}</td></tr>`).join("")}</tbody></table></div>
-  <div class="v9g2" style="margin-top:14px"><div class="v9c" style="margin:0"><div class="v9s">Quick Ask 평균 첫 답변</div><div class="v9big" style="font-size:22px">5.4시간</div></div><div class="v9c" style="margin:0"><div class="v9s">인터뷰 고객 만족도</div><div class="v9big" style="font-size:22px">4.6 / 5</div></div></div>`; }
+  <div class="v9g2" style="margin-top:14px"><div class="v9c" style="margin:0"><div class="v9s">X Q&A 평균 첫 답변</div><div class="v9big" style="font-size:22px">5.4시간</div></div><div class="v9c" style="margin:0"><div class="v9s">인터뷰 고객 만족도</div><div class="v9big" style="font-size:22px">4.6 / 5</div></div></div>`; }
 function v10AnExpert() { const ids = v7uniq(ENGS().filter(isDone).map((g) => g.eid)); const rows = ids.map((id) => { const e = exOf(id); const s = v6exStat(id); const fee = v7payItems().filter((x) => x.eid === id).reduce((a, x) => a + x.amt, 0); return { e, s, fee }; }).sort((a, b) => b.s.done - a.s.done || b.fee - a.fee).slice(0, 15);
   return v10h("전문가 성과", `실적이 있는 전문가 ${ids.length}명 · 자문 건수 순`) + `<div class="v9c" style="padding:6px 12px"><table class="v10tbl"><thead><tr><th>전문가</th><th style="text-align:right">자문</th><th style="text-align:right">시간</th><th style="text-align:right">평점</th><th style="text-align:right">보고서 인용</th><th style="text-align:right">받은 자문료</th></tr></thead><tbody>${rows.map(({ e, s, fee }) => `<tr class="click" onclick="go('/admin/experts/${e.id}')"><td><span class="v9row" style="gap:8px">${v7photo(e, 28)}<span><b class="small">${esc(e.name)}</b><div class="xs muted">${tierOf(tierFor(e)).ko}</div></span></span></td><td style="text-align:right">${s.done}</td><td style="text-align:right">${s.hours}h</td><td style="text-align:right">${s.rating}</td><td style="text-align:right">${s.cites}</td><td style="text-align:right">${won(fee)}</td></tr>`).join("")}</tbody></table></div>`; }
 function v10AnClient() { const O = v10orgs().sort((a, b) => b.rev - a.rev); const mx = Math.max(1, ...O.map((o) => o.rev));
@@ -4771,13 +4771,13 @@ const V11_NAV = {
     { k: "home", ic: "🏠", ko: "홈", subs: [["/client", "홈", []]] },
     { k: "prj", ic: "📁", ko: "프로젝트", subs: [["/client/projects", "프로젝트", []], ["/client/schedule", "일정", []], ["/client/room", "인터뷰 룸", []]], more: [["/client/design", "인터뷰 설계 · 질문지"], ["/client/sheets", "데이터 시트"], ["/client/notes", "녹음 · 노트"], ["/client/exclude", "제외 기업"]] },
     { k: "req", ic: "🔎", ko: "전문가 요청", subs: [["/client/request", "요청하기", []], ["/client/find", "직접 찾기", []]] },
-    { k: "svc", ic: "⚡", ko: "Quick Ask · 리서치", subs: [["/client/quickask", "Quick Ask", []], ["/client/research", "리서치 주문", []], ["/client/report", "리포트 샘플", []]] },
+    { k: "svc", ic: "⚡", ko: "X Q&A · 리서치", subs: [["/client/quickask", "X Q&A", []], ["/client/research", "리서치 주문", []], ["/client/report", "리포트 샘플", []]] },
     { k: "bill", ic: "💳", ko: "결제 · 청구", subs: [["/client/billing", "청구서 · 결제", []]] },
   ],
   expert: [
     { k: "home", ic: "🏠", ko: "홈", subs: [["/expert", "홈", []]] },
     { k: "work", ic: "💼", ko: "내 업무", subs: [["/expert/projects", "내 업무", []], ["/expert/schedule", "일정", []], ["/expert/room", "인터뷰 룸", []], ["/expert/briefs", "준비 자료 · 시트", []]], more: [["/expert/notes", "인터뷰 노트"], ["/expert/transcribe", "녹음 전사"], ["/expert/training", "인터뷰 트레이닝"]] },
-    { k: "qa", ic: "⚡", ko: "Quick Ask", subs: [["/expert/quickask", "Quick Ask", []]] },
+    { k: "qa", ic: "⚡", ko: "X Q&A", subs: [["/expert/quickask", "X Q&A", []]] },
     { k: "pay", ic: "💰", ko: "수익", subs: [["/expert/earnings", "수익 · 정산", []]] },
     { k: "car", ic: "🌱", ko: "커리어", subs: [["/expert/career", "기회 · 기고", []], ["/expert/tier", "활동 등급", []], ["/expert/profile", "내 프로필", []]] },
   ],
@@ -5028,7 +5028,7 @@ function v12notis(role) {
   } else {
     add("pay:1215", "중요", "💰", "12월 15일에 자문료가 입금돼요", "수익 · 정산에서 확인하세요", "12/15", "/expert/earnings");
     try { if (workCounts().offers) add("off:" + workCounts().offers, "긴급", "📨", `새 자문 요청 ${workCounts().offers}건`, "수락하면 가능한 시간을 골라 주세요", "오늘", "/expert/projects"); } catch (e) {}
-    try { if (eqaTodo().length) add("qa:" + eqaTodo().length, "중요", "⚡", `답할 수 있는 Quick Ask ${eqaTodo().length}건`, "먼저 답하면 크레딧이 지급돼요", "오늘", "/expert/quickask"); } catch (e) {}
+    try { if (eqaTodo().length) add("qa:" + eqaTodo().length, "중요", "⚡", `답할 수 있는 X Q&A ${eqaTodo().length}건`, "먼저 답하면 크레딧이 지급돼요", "오늘", "/expert/quickask"); } catch (e) {}
     add("opp:o1", "일반", "🌱", "새 기회 · 이차전지 소재 세미나 패널", "마감 12/18", "12/03", "/expert/career");
     v12ch("expert").filter((c) => v12chUn(c)).forEach((c) => add("msg:" + c.id + ":" + v12msgs(c.id).length, "일반", "💬", `새 메시지 · ${c.name}`, v12msgs(c.id).slice(-1)[0]?.t || "", "방금", `/expert/messages?ch=${c.id}`));
   }
@@ -5197,7 +5197,7 @@ function v12Find(q) {
 }
 function v12FindDetail(id) {
   const e = exOf(Number(id)); if (!e || e.stage < 5) return `<div class="empty">볼 수 없는 전문가예요</div>`; const s = v6exStat(e.id); const v = v12s(); const key = "x" + e.id;
-  const svc = v.svc || "iv"; const SV = { iv: ["인터뷰 60분", e.rate], half: ["현장 자문 반나절", Math.round(e.rate * 4 * 10) / 10], qa: ["Quick Ask 질문 1건", 0.3] };
+  const svc = v.svc || "iv"; const SV = { iv: ["인터뷰 60분", e.rate], half: ["현장 자문 반나절", Math.round(e.rate * 4 * 10) / 10], qa: ["X Q&A 질문 1건", 0.3] };
   const car = (DB.C[e.id] || []).map(([co, dep, pos, job, per]) => `<div style="padding:8px 0;border-bottom:1px solid #f2f4f6"><b class="small">${co.replace(/^(국내|글로벌|외국계) /, "$1 ")}</b> <span class="xs muted">· ${pos}</span><div class="xs muted">${job} · ${per}</div></div>`).join("");
   return `<a class="v9s" href="#/client/find">‹ 전문가 찾기</a><div class="v9g" style="margin-top:12px"><div>
   <div class="v9c"><div class="v9row" style="gap:12px"><div class="v9av" style="width:56px;height:56px;font-size:20px">${e.fn.slice(0, 1)}</div><div><h1 class="v9h">${anonCode(e)}</h1><div class="v9s">${esc(e.head)}</div><div class="v9row" style="gap:4px;margin-top:4px"><span class="v9pill b">✓ Expert X 검증</span><span class="v9pill">${tierOf(tierFor(e)).ko}</span><span class="v9pill g">${fresh(e) === "최신" ? "정보 최신" : "정보 확인 중"}</span></div></div></div>
@@ -5209,11 +5209,11 @@ function v12FindDetail(id) {
   <div><div class="v9c" style="position:sticky;top:12px"><div class="v9row v9sp"><b style="font-size:18px">${SV[svc][1]} cr</b><span class="xs muted">≈ ${krw(SV[svc][1])}</span></div>
   <div class="v12views" style="margin:10px 0">${Object.entries(SV).map(([k, [l]]) => `<a class="${svc === k ? "on" : ""}" style="cursor:pointer" onclick="v12s().svc='${k}';save();render()">${l}</a>`).join("")}</div>
   <label class="f small">프로젝트<select id="v12pj" class="input">${PROJECTS.map((p) => `<option>${p.name}</option>`).join("")}</select></label>
-  ${svc === "qa" ? `<div class="xs muted" style="margin:10px 0">Quick Ask는 일정 없이 질문을 남기면 먼저 답한 전문가에게 연결돼요.</div>` : `<div style="margin-top:12px">${v12Slots(key, "render()")}</div>`}
+  ${svc === "qa" ? `<div class="xs muted" style="margin:10px 0">X Q&A는 일정 없이 질문을 남기면 먼저 답한 전문가에게 연결돼요.</div>` : `<div style="margin-top:12px">${v12Slots(key, "render()")}</div>`}
   <button class="v9btn p w" style="margin-top:12px;padding:13px" onclick="v12Book(${e.id},'${svc}')">${svc === "qa" ? "질문 남기기" : v.slot[key] ? `${v.slot[key]} 자문 신청` : "시간을 골라 주세요"}</button>
   <div class="xs muted" style="margin-top:8px;text-align:center">신청하면 담당 매니저가 이해상충을 확인하고 24시간 안에 확정해 드려요. 확정 전에는 크레딧이 차감되지 않아요.</div></div></div></div>`;
 }
-function v12Book(id, svc) { const v = v12s(); const e = exOf(id); const key = "x" + id; if (svc !== "qa" && !v.slot[key]) return toast("가능한 시간을 먼저 골라 주세요"); v.req.unshift({ code: anonCode(e), eid: id, svc: { iv: "인터뷰 60분", half: "현장 자문 반나절", qa: "Quick Ask" }[svc], slot: svc === "qa" ? "" : v.slot[key], prj: document.getElementById("v12pj")?.value, at: "12/04" }); save(); modal(`<div style="text-align:center;padding:10px 0"><div style="font-size:44px">✅</div><div class="v9t" style="font-size:19px;margin-top:6px">자문을 신청했어요</div><div class="v9s" style="margin-top:4px">${anonCode(e)} · ${v.req[0].svc}${v.req[0].slot ? ` · ${v.req[0].slot}` : ""}</div><div class="v9s">담당 매니저가 이해상충을 확인한 뒤 24시간 안에 확정 알림을 보내 드려요.</div><div class="row" style="justify-content:center;gap:6px;margin-top:14px"><button class="v9btn" onclick="modal('')">닫기</button><button class="v9btn p" onclick="modal('');go('/client/projects')">프로젝트로 가기</button></div></div>`); }
+function v12Book(id, svc) { const v = v12s(); const e = exOf(id); const key = "x" + id; if (svc !== "qa" && !v.slot[key]) return toast("가능한 시간을 먼저 골라 주세요"); v.req.unshift({ code: anonCode(e), eid: id, svc: { iv: "인터뷰 60분", half: "현장 자문 반나절", qa: "X Q&A" }[svc], slot: svc === "qa" ? "" : v.slot[key], prj: document.getElementById("v12pj")?.value, at: "12/04" }); save(); modal(`<div style="text-align:center;padding:10px 0"><div style="font-size:44px">✅</div><div class="v9t" style="font-size:19px;margin-top:6px">자문을 신청했어요</div><div class="v9s" style="margin-top:4px">${anonCode(e)} · ${v.req[0].svc}${v.req[0].slot ? ` · ${v.req[0].slot}` : ""}</div><div class="v9s">담당 매니저가 이해상충을 확인한 뒤 24시간 안에 확정 알림을 보내 드려요.</div><div class="row" style="justify-content:center;gap:6px;margin-top:14px"><button class="v9btn" onclick="modal('')">닫기</button><button class="v9btn p" onclick="modal('');go('/client/projects')">프로젝트로 가기</button></div></div>`); }
 function v12Resched() { modal(`<div class="h2">인터뷰 일정 변경</div><p class="small muted" style="margin:4px 0 12px">새 시간을 고르면 전문가와 매니저에게 바로 알려 드려요. 24시간 전까지는 무료로 바꾸거나 취소할 수 있어요.</p>${v12Slots("re", "v12Resched()")}<div class="row" style="justify-content:space-between;margin-top:14px"><button class="v9btn" style="color:#b42318" onclick="modal('');toast('인터뷰를 취소했어요 · 크레딧은 차감되지 않아요')">인터뷰 취소</button><span class="row" style="gap:6px"><button class="v9btn" onclick="modal('')">닫기</button><button class="v9btn p" onclick="if(!v12s().slot.re)return toast('새 시간을 골라 주세요');modal('');toast(v12s().slot.re+'(으)로 일정 변경을 요청했어요')">변경 요청</button></span></div>`); }
 const _v12cTop = v11cTop;
 v11cTop = function () { return _v12cTop().replace(/(<button class="v9btn sm" onclick="enterRoom\([^"]*\);v11s\(\)\.room\.tab='prep'">준비 자료 보기<\/button>)/, `$1<button class="v9btn sm" onclick="v12Resched()">일정 변경</button>`); };
@@ -5749,7 +5749,7 @@ v12Pool = function () {
   return v10h("전문가 Pool", `${T.length}명 · 활동 지표로 저조 · 휴면 전문가를 먼저 챙겨요. 머리글을 누르면 정렬, 필터로 좁혀 볼 수 있어요.`, `<a class="v9btn sm" href="#/admin/sourcing">+ 전문가 등록</a>`) + sum +
   `<div class="v12tool"><input class="input" style="width:220px;padding:6px 10px" placeholder="이름 · 경력 · 키워드 검색" value="${esc(P.q || "")}" onchange="v12P2set(p=>p.q=this.value)">${V12_PF.map(fmenu).join("")}${sortSel}${Object.values(P.f).some((a) => a.length) || P.q ? `<a class="xs" style="color:#1a7fcb;cursor:pointer" onclick="v12P2set(p=>{p.q='';Object.keys(p.f).forEach(k=>p.f[k]=[])})">필터 초기화</a>` : ""}<span class="xs muted" style="margin-left:auto">${L.length} / ${T.length}명</span></div>${chips ? `<div style="margin:-2px 0 10px">${chips}</div>` : ""}
   <div class="v9c" style="padding:2px 8px;overflow:auto"><table class="v10tbl v12pool"><thead><tr>${th("name", "이름")}${th("head", "경력")}${th("ind", "산업")}${th("fn", "직무")}${th("tier", "등급")}${th("st", "상태")}${th("act", "활동 지표")}${th("last", "최근 활동")}${th("n90", "90일 참여")}${th("resp", "응답률")}${th("done", "자문")}${th("rating", "평점")}<th></th></tr></thead><tbody>${rows || `<tr><td colspan="13" class="empty">조건에 맞는 전문가가 없어요</td></tr>`}</tbody></table></div>
-  <div class="xs muted" style="margin-top:8px">활동 지표 기준 · <b style="color:#1c7a43">활발</b> 최근 7일 안에 활동 + 90일 참여 4건 이상 · <b style="color:#1a7fcb">보통</b> · <b style="color:#E0761F">활동 저조</b> 45일 넘게 활동 없음 또는 요청 응답률 50% 미만 · <b style="color:#8b95a1">휴면</b> 6개월 넘게 활동 없음 · 활동 = 자문 · 데이터 시트 · Quick Ask 답변 · 요청 응답 · 로그인 (데모 가상 데이터)</div>`;
+  <div class="xs muted" style="margin-top:8px">활동 지표 기준 · <b style="color:#1c7a43">활발</b> 최근 7일 안에 활동 + 90일 참여 4건 이상 · <b style="color:#1a7fcb">보통</b> · <b style="color:#E0761F">활동 저조</b> 45일 넘게 활동 없음 또는 요청 응답률 50% 미만 · <b style="color:#8b95a1">휴면</b> 6개월 넘게 활동 없음 · 활동 = 자문 · 데이터 시트 · X Q&A 답변 · 요청 응답 · 로그인 (데모 가상 데이터)</div>`;
 };
 // 기록 페이지에도 활동 지표
 const _v12rec2 = v12ExRec;
@@ -6304,7 +6304,7 @@ function v13InsList(ctx) {
   <div class="v13il"><div class="v13cards">${L.map((p) => v13InsCard(p, ctx)).join("") || `<div class="v9c empty">조건에 맞는 글이 없어요</div>`}</div>
   <div class="v13side"><div class="box"><b>많이 읽은 전문가</b>${top.map((t) => `<div class="it"><span class="v13av">${t.e.name[0]}</span><span style="min-width:0"><b class="small">${v13who(t.e).nm}</b><div class="xs muted" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v13who(t.e).hd)}</div></span><span class="xs muted" style="margin-left:auto;white-space:nowrap">${t.n}편 · ${t.r.toLocaleString()}</span></div>`).join("")}</div>
   <div class="box"><b>글 형식 안내</b>${Object.entries(V13_FMT).map(([k, v]) => `<div class="it" style="cursor:pointer" onclick="v13InsF('f','${k}')"><span class="v13fb">${v[0]}</span><span class="xs muted">${v[1]}</span></div>`).join("")}</div>
-  <div class="box" style="background:#f5f8ff;border-color:#dce4f8"><b>전문가와 바로 이야기하기</b><div class="xs muted" style="margin:6px 0 10px">글을 읽고 궁금한 점이 생기면 Quick Ask로 묻거나 30분 통화를 요청할 수 있어요.</div>${ctx === "client" ? `<a class="v9btn sm p w" href="#/client/request">전문가 요청하기</a>` : `<a class="v9btn sm p w" href="#/client">고객 화면으로 보기</a>`}</div></div></div></div>`;
+  <div class="box" style="background:#f5f8ff;border-color:#dce4f8"><b>전문가와 바로 이야기하기</b><div class="xs muted" style="margin:6px 0 10px">글을 읽고 궁금한 점이 생기면 X Q&A로 묻거나 30분 통화를 요청할 수 있어요.</div>${ctx === "client" ? `<a class="v9btn sm p w" href="#/client/request">전문가 요청하기</a>` : `<a class="v9btn sm p w" href="#/client">고객 화면으로 보기</a>`}</div></div></div></div>`;
 }
 function v13InsUnlock(id, how) {
   const k = v12kb(); if (how === "free") { if (!v12freeLeft()) return toast("이번 달 무료 열람권을 모두 썼어요"); k.kb.used++; }
@@ -6319,7 +6319,7 @@ function v13InsArt(id, ctx) {
   const banner = p.st !== "pub" ? `<div style="background:#fff3e6;color:#b25a0b;padding:10px 16px;border-radius:12px;margin-bottom:12px;font-size:13px">미리보기 · ${p.st === "review" ? "결재 대기 중이라 아직 공개되지 않았어요" : "작성 중인 글이에요"}</div>` : "";
   const ask = (q) => ctx === "client" ? `go('/client/quickask')` : `v12Consult(${e.id},'${p.id}')`;
   const lock = m.lock ? `<div class="v13lock ${open ? "open" : ""}"><div style="padding:12px 16px 0;font-weight:700;font-size:14px">핵심 표 · ${m.lock[0]}</div><div class="in">${m.lock[1]}</div>${open ? "" : `<div class="ov"><b>핵심 표는 고객에게만 열려요</b><div class="xs muted">본문은 무료 · 전문가의 핵심 수치표만 잠겨 있어요</div>${ctx === "client" ? `<div class="v9row" style="gap:6px">${v13pro() && v12freeLeft() ? `<button class="v9btn sm p" onclick="v13InsUnlock('${p.id}','free')">무료 열람권으로 보기 (${v12freeLeft()}건 남음)</button>` : ""}<button class="v9btn sm ${v13pro() && v12freeLeft() ? "" : "p"}" onclick="v13InsUnlock('${p.id}','cr')">0.1 cr로 보기</button></div>` : `<button class="v9btn sm p" onclick="v12Consult(${e.id},'${p.id}')">고객 상담 신청하고 보기</button>`}</div>`}</div>` : "";
-  const cta = ctx === "client" ? [["go('/client/quickask')", "가볍게", "Quick Ask로 질문", "짧은 질문 · 여러 전문가 답변"], [`v12AskFrom(${e.id})`, "깊게", "30분 통화 요청", "이 전문가와 1:1 · 시간 고르기", 1], ["go('/client/request')", "함께", "프로젝트에 섭외", "인터뷰 여러 건 · 자문역"]] : [[`v12Consult(${e.id},'${p.id}')`, "가볍게", "질문 남기기", "담당 매니저가 연결해요"], [`v12Consult(${e.id},'${p.id}')`, "깊게", "30분 통화 요청", "이 전문가와 1:1", 1], [`v12Consult(${e.id},'${p.id}')`, "함께", "프로젝트 상담", "인터뷰 · 자문 프로젝트"]];
+  const cta = ctx === "client" ? [["go('/client/quickask')", "가볍게", "X Q&A로 질문", "짧은 질문 · 여러 전문가 답변"], [`v12AskFrom(${e.id})`, "깊게", "30분 통화 요청", "이 전문가와 1:1 · 시간 고르기", 1], ["go('/client/request')", "함께", "프로젝트에 섭외", "인터뷰 여러 건 · 자문역"]] : [[`v12Consult(${e.id},'${p.id}')`, "가볍게", "질문 남기기", "담당 매니저가 연결해요"], [`v12Consult(${e.id},'${p.id}')`, "깊게", "30분 통화 요청", "이 전문가와 1:1", 1], [`v12Consult(${e.id},'${p.id}')`, "함께", "프로젝트 상담", "인터뷰 · 자문 프로젝트"]];
   const rel = v13pub().filter((x) => x.id !== p.id && (x.ind === p.ind || (V13_IM[x.id] || {}).f === m.f)).slice(0, 2);
   const rel2 = rel.length ? rel : v13pub().filter((x) => x.id !== p.id).slice(0, 2);
   return `<div class="v13ia"><div>${banner}<a class="v9s" href="${v13href(ctx)}">‹ Insight 목록</a><div class="card0" style="margin-top:10px">
@@ -6536,7 +6536,7 @@ v9Home = function () {
   const fu = v14reqs().reqs.filter((r) => r.st === "admin").length;
   const K = [["승인 대기", ap.length, "/admin/approvals", "결재함"], ["이해상충 · 예외", v6Conflicts().filter((x) => !x.res).length + exceptions().filter((x) => x.urgent).length, "/admin/compliance", "섭외 전 확인"], ["고객 추가 요청", fu, "/admin/followups", "전문가에게 전달"], ["연체 · 이체 실패", od + fails, "/admin/settle-issues", "정산 예외"], ["예산 80% 초과", over.length, "/admin/projects", "고객 · PM 알림"]];
   const dn = ["일", "월", "화", "수", "목", "금", "토"];
-  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "Quick Ask": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
+  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "X Q&A": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
   window.__v9ib = ib;
   const todo = urgent.slice(0, 6).map((x) => `<div class="v14row"><span class="v14tag ${x.pri === 0 ? "r" : "o"}">${x.pri === 0 ? "지금" : "오늘"}</span><div style="min-width:0"><div class="ti">${esc(x.title)}</div><div class="su">${x.cat} · ${esc(x.pid ? v6prj(x.pid)?.name || "" : "")}${x.due ? ` · ${esc(x.due)}` : ""}</div></div><div class="v14act"><button class="lk" onclick="v7ibAct('done',['${x.id}'])">완료</button><button class="v9btn sm p" onclick="go('${x.go}')">${btn(x)}</button></div></div>`).join("") || `<div class="v14row"><span></span><span class="su">급한 일이 없어요</span><span></span></div>`;
   const appr = ap.slice(0, 3).map((a) => `<div class="v14row"><span class="v14tag ${a.pill === "r" ? "r" : a.pill === "o" ? "o" : "b"}">${a.ty}</span><div style="min-width:0"><div class="ti">${esc(a.title)}</div><div class="su">${esc(a.sub)}</div></div><div class="v14act">${a.more ? `<button class="lk" onclick="${a.more}">자세히</button>` : ""}<button class="v9btn sm" onclick="${a.fn}">${a.no || "반려"}</button><button class="v9btn sm p" onclick="${a.fy}">${a.yes}</button></div></div>`).join("");
@@ -7049,19 +7049,19 @@ aProjectTabs = function (id, q) {
   return h;
 };
 
-// ═════════════ V14 · 관리자 메뉴 (홈 · 캘린더 · 메시지) + Quick Ask 관리 ═════════════
+// ═════════════ V14 · 관리자 메뉴 (홈 · 캘린더 · 메시지) + X Q&A 관리 ═════════════
 // ── 메뉴: 대시보드 → 홈, 캘린더 · 메시지를 홈과 같은 레벨로 ──
 (() => {
   const d = V10_NAV[0]; d.ko = "홈"; d.subs = [["/admin", "홈", []]];
   const i = V10_NAV.indexOf(d) + 1;
   V10_NAV.splice(i, 0, { k: "cal", ic: "📅", ko: "캘린더", en: "", subs: [["/admin/calendar", "캘린더", []]] }, { k: "msg", ic: "💬", ko: "메시지", en: "", subs: [["/admin/messages", "메시지", []]] });
   V10_EXTRA["/admin/unscheduled"] = ["cal", "/admin/calendar"];
-  // 프로젝트 관리 › Quick Ask
-  const g = V10_NAV.find((x) => x.k === "prj"); if (!g.subs.some((s) => s[0] === "/admin/quickask")) g.subs.push(["/admin/quickask", "Quick Ask", []]);
+  // 프로젝트 관리 › X Q&A
+  const g = V10_NAV.find((x) => x.k === "prj"); if (!g.subs.some((s) => s[0] === "/admin/quickask")) g.subs.push(["/admin/quickask", "X Q&A", []]);
   V10_EXTRA["/admin/quickask/"] = ["prj", "/admin/quickask"];
 })();
 
-// ── Quick Ask 관리 ──
+// ── X Q&A 관리 ──
 const V14_QA_EXTRA = [
   { id: "qx1", proj: "falcon", title: "국내 양극재 업체의 하이니켈 라인 가동률은 최근 어느 정도인가요?", body: "양극재 업체 실사 중입니다. 다온배터리 납품 라인 기준으로 하이니켈 라인 가동률 범위와 1년 전 대비 변화를 알고 싶습니다.", reward: 0.6, status: "open", due: "12/06", posted: "12/03",
     answers: [{ code: "EX-0211", label: "이차전지 · 양극재 × 구매 · 퇴직 5년", tier: "active", at: "12/04 08:10", v14wait: 1, body: "한결케미칼 기준으로 보면 이번 분기 실적 발표 전이라 정확한 수치는 어렵지만 가동률은 60~70% 수준으로 알고 있습니다. 1년 전에는 85% 안팎이었습니다." }] },
@@ -7109,7 +7109,7 @@ function v14qaAdopt(id, ok) { const q = v14qaGet(id); const v = v5st(); const f 
   delete v14qa1(id).st; save(); render(); }
 function v14qaAdj(id) { const a = prompt("조정액 (원) · 빼려면 -50000처럼", "-50000"); if (a === null || !Number(a)) return; const why = prompt("변경 사유 (감사 기록에 남아요)", "답변 품질 이슈로 일부 환불"); if (why === null) return; v14qa1(id).adj.unshift({ amt: Number(a), why, at: v14now(), by: V6_ME }); save(); render(); toast(`조정 ${won(Number(a))}을 기록했어요`); }
 // 6. 운영 규칙
-function v14qaRules() { const r = v14qaR(); modal(`<div class="h2">Quick Ask 운영 규칙</div><div class="xs muted" style="margin:4px 0 12px">새로 게시하는 질문부터 적용돼요</div><div class="v14f"><label>기본 보상</label><input id="v14r1" type="number" step="0.1" value="${r.reward}"><label>기본 마감 (시간)</label><input id="v14r2" type="number" value="${r.dueH}"><label>최대 답변 순번</label><input id="v14r3" type="number" value="${r.maxTurn}"><label>전문가 몫 (%)</label><input id="v14r4" type="number" value="${r.share}"></div><div class="xs muted" style="margin-top:10px">① 공개 전 자동 점검 + 관리자 검수 ② 먼저 답한 사람이 1순번 ③ 채택하면 크레딧 확정 ④ 거절하면 다음 순번 ⑤ 모두 거절하면 환불 ⑥ 무응답이면 다시 공개</div><div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="Object.assign(v14qaR(),{reward:Number(v14val('v14r1')),dueH:Number(v14val('v14r2')),maxTurn:Number(v14val('v14r3')),share:Number(v14val('v14r4'))});QA_RULE.timeoutH=v14qaR().dueH;QA_RULE.maxTurn=v14qaR().maxTurn;save();modal('');render();toast('규칙을 저장했어요')">저장</button></div>`); }
+function v14qaRules() { const r = v14qaR(); modal(`<div class="h2">X Q&A 운영 규칙</div><div class="xs muted" style="margin:4px 0 12px">새로 게시하는 질문부터 적용돼요</div><div class="v14f"><label>기본 보상</label><input id="v14r1" type="number" step="0.1" value="${r.reward}"><label>기본 마감 (시간)</label><input id="v14r2" type="number" value="${r.dueH}"><label>최대 답변 순번</label><input id="v14r3" type="number" value="${r.maxTurn}"><label>전문가 몫 (%)</label><input id="v14r4" type="number" value="${r.share}"></div><div class="xs muted" style="margin-top:10px">① 공개 전 자동 점검 + 관리자 검수 ② 먼저 답한 사람이 1순번 ③ 채택하면 크레딧 확정 ④ 거절하면 다음 순번 ⑤ 모두 거절하면 환불 ⑥ 무응답이면 다시 공개</div><div class="row" style="justify-content:flex-end;gap:6px;margin-top:12px"><button class="btn" onclick="modal('')">닫기</button><button class="btn primary" onclick="Object.assign(v14qaR(),{reward:Number(v14val('v14r1')),dueH:Number(v14val('v14r2')),maxTurn:Number(v14val('v14r3')),share:Number(v14val('v14r4'))});QA_RULE.timeoutH=v14qaR().dueH;QA_RULE.maxTurn=v14qaR().maxTurn;save();modal('');render();toast('규칙을 저장했어요')">저장</button></div>`); }
 
 function v14qaDetail(q) {
   const id = q.id; const st = v14qaSt(q); const o = v14qa1(id); const f = v5qaState(q); const R = v14qaR(); const recs = v14qaRecs(q);
@@ -7152,7 +7152,7 @@ function v14QuickAsk(q) {
   const used = L.filter((x) => x.st === "adopted").reduce((s, x) => s + v14qv(x.q, "reward"), 0);
   const row = ({ q: x, st }) => { const recs = st === "review" ? [] : v14qaRecs(x); const wait = x.answers.filter((_, i) => v14ansSt(x, i) === "wait").length; const on = sel === x.id;
     return `<div class="v9c" style="${on ? "border-color:#1a7fcb" : ""}"><div class="v9row v9sp" style="cursor:pointer;gap:12px" onclick="go('/admin/quickask?t=${tab}${on ? "" : `&id=${x.id}`}')"><div style="min-width:0"><div class="v9row" style="gap:6px"><span class="v9pill ${V14_QS[st][1]}">${V14_QS[st][0]}</span>${wait ? `<span class="v9pill o">답변 검수 ${wait}</span>` : ""}${v14flags(v14qv(x, "title") + v14qv(x, "body")).length && st === "review" ? `<span class="v9pill r">자동 점검 경고</span>` : ""}</div><div class="v9t" style="margin-top:5px">${esc(v14qv(x, "title"))}</div><div class="v9s">${esc(PROJECTS.find((p) => p.id === x.proj)?.name || "")} · 접수 ${x.posted} · 마감 ${v14qv(x, "due")} · 보상 ${cr(v14qv(x, "reward"))}${st !== "review" ? ` · 알림 ${recs.filter((m) => m.s).length} · 읽음 ${recs.filter((m) => m.s === "read").length} · 답변 ${x.answers.length}` : ""}</div></div><span class="small" style="color:#1a7fcb;white-space:nowrap">${on ? "닫기 ▴" : "열기 ▾"}</span></div>${on ? `<div style="margin-top:6px;border-top:1px solid #f2f4f6">${v14qaDetail(x)}</div>` : ""}</div>`; };
-  return v10h("Quick Ask", "고객 질문 검수 → 전문가 알림 → 답변 검수 → 채택 · 정산까지 한 곳에서 관리해요", `<button class="v9btn sm" onclick="v14qaRules()">규칙 설정</button>`) +
+  return v10h("X Q&A", "고객 질문 검수 → 전문가 알림 → 답변 검수 → 채택 · 정산까지 한 곳에서 관리해요", `<button class="v9btn sm" onclick="v14qaRules()">규칙 설정</button>`) +
   v10kpi([["검수 대기", L.filter((x) => x.st === "review").length + L.reduce((s, x) => s + x.q.answers.filter((_, i) => v14ansSt(x.q, i) === "wait").length, 0) + "건", "질문 + 답변", "#b25a0b"], ["평균 첫 답변", "7시간", "게시 후"], ["채택률", decided ? Math.round((ad / decided) * 100) + "%" : "—", `채택 ${ad} · 환불 ${decided - ad}`], ["이번 달 사용", cr(used), "채택 확정 기준"]]) +
   `<div class="v9tabs">${T.map((k) => `<button class="${tab === k ? "on" : ""}" onclick="go('/admin/quickask?t=${k}')">${V14_QS[k][0]} ${L.filter((x) => x.st === k).length}</button>`).join("")}</div>` +
   (R.map(row).join("") || `<div class="v9c empty">이 상태의 질문이 없어요</div>`);
@@ -7215,10 +7215,10 @@ v9Home = function () {
   const conf = v6Conflicts().filter((x) => !x.res).length + exceptions().filter((x) => x.urgent).length;
   const over = PROJECTS.filter((p) => (p.used + p.planned) / p.budget >= 0.8).length;
   const qa = v14qaAll().filter((x) => v14qaSt(x) === "review").length;
-  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "Quick Ask": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
+  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "X Q&A": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
   const items = [...urgent.map((x) => ({ c: x.pri === 0 ? "#b42318" : "#e0761f", ti: x.title, su: `${x.pri === 0 ? "지금" : "오늘"} · ${x.cat}${x.pid ? " · " + (v6prj(x.pid)?.name || "") : ""}${x.due ? " · " + x.due : ""}`, ac: `<button class="h-lk" onclick="v7ibAct('done',['${x.id}'])">완료</button><button class="v9btn sm p" onclick="go('${x.go}')">${btn(x)}</button>` })),
     ...ap.map((a) => ({ c: "#1a7fcb", ti: a.title, su: `결재 · ${a.sub}`, ac: `<button class="v9btn sm" onclick="${a.fn}">${a.no || "반려"}</button><button class="v9btn sm p" onclick="${a.fy}">${a.yes}</button>` }))];
-  const al = [["이해상충 · 예외", conf, "/admin/compliance"], ["Quick Ask 검수", qa, "/admin/quickask"], ["연체 · 이체 실패", od + fails, "/admin/settle-issues"], ["예산 80% 넘음", over, "/admin/projects?f=hot"]].filter((x) => x[1]);
+  const al = [["이해상충 · 예외", conf, "/admin/compliance"], ["X Q&A 검수", qa, "/admin/quickask"], ["연체 · 이체 실패", od + fails, "/admin/settle-issues"], ["예산 80% 넘음", over, "/admin/projects?f=hot"]].filter((x) => x[1]);
   const week = v6Events().filter((e) => v6days(e.d) >= 0 && v6days(e.d) <= 7 && e.ty !== "dep" && e.ty !== "ic").sort((a, b) => a.d - b.d || String(a.t).localeCompare(String(b.t))).slice(0, 7);
   const dn = ["일", "월", "화", "수", "목", "금", "토"]; const dl = (d) => { const n = v6days(d); return n === 0 ? "오늘" : n === 1 ? "내일" : `${d.getMonth() + 1}/${d.getDate()} (${dn[d.getDay()]})`; };
   let last = ""; const sch = week.map((e) => { const h = dl(e.d); const g = h !== last ? `<div class="h-dy">${h}</div>` : ""; last = h; return g + `<div class="h-ev" onclick="go('${e.go}')"><span class="h-tm">${e.t || "종일"}</span><div style="min-width:0"><div class="h-ti">${esc(e.title)}</div>${e.who ? `<div class="h-su">${esc(e.who)}</div>` : ""}</div></div>`; }).join("");
@@ -7232,10 +7232,10 @@ v9Home = function () {
 
 // ═════════════ V14 · 서비스 · 과금 정책: 서비스별 과금 기준 표 (5개 서비스) ═════════════
 const V14_SVCPOL = [
-  ["영문", "Preliminary Research", "Expert Consultation", "On-site Advisory", "Quick Ask", "Monthly X-Insight"],
+  ["영문", "Preliminary Research", "Expert Consultation", "On-site Advisory", "X Q&A", "Monthly X-Insight"],
   ["제공 방식", "맞춤 조사·결과물", "전문가 인터뷰", "현장 방문 자문", "고객 질문에 전문가가 서면 답변", "전문가 기고문을 담은 월간 뉴스레터"],
   ["기본 과금 단위", "건 · 결과물", "시간 · 분", "시간 · 일", "질문 · 답변", "월 · 원고"],
-  ["고객 과금", "조사 범위 기준 건별 청구", "계약 단가 × 인정 시간", "계약 단가 × 자문 기간", "월 구독료에 일정 질문 수 포함", "초기에는 Quick Ask 고객사 구독에 포함 제안. 글에서 연결된 자문은 기존 자문 기준으로 별도 청구"],
+  ["고객 과금", "조사 범위 기준 건별 청구", "계약 단가 × 인정 시간", "계약 단가 × 자문 기간", "월 구독료에 일정 질문 수 포함", "초기에는 X Q&A 고객사 구독에 포함 제안. 글에서 연결된 자문은 기존 자문 기준으로 별도 청구"],
   ["전문가 지급", "건별 합의 금액", "전문가 단가 × 인정 시간", "일당·시간당 단가", "검토 후 공개된 답변당 정액", "게재 확정 원고당 합의 사례비. 자문이 성사되면 자문료 별도 지급"],
   ["추가 비용", "추가 조사 비용", "초과 시간", "교통비 · 숙박비", "포함 질문 수 초과 시 질문당 크레딧", "—"],
   ["완료 기준", "결과물 검수", "인터뷰 완료 확인", "현장 자문·결과물 확인", "답변 공개 후 종료", "월간호 발행 및 구독 고객사 발송 완료"],
@@ -7245,7 +7245,7 @@ const _v14SetCfg = aSettleCfg;
 aSettleCfg = function (q) {
   const h = _v14SetCfg(q); if ((q.get("tab") || "rate") !== "rate") return h;
   const mk = '<div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><table class="t"><thead><tr><th></th><th>사전 리서치</th>';
-  const card = `<div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><div class="h2" style="padding:12px 14px 4px">서비스별 과금 기준</div><table class="t"><thead><tr><th>구분</th><th>사전 리서치</th><th>인터뷰 자문</th><th>현장 자문</th><th>Quick Ask</th><th>Monthly X-Insight</th></tr></thead><tbody>${V14_SVCPOL.map((r) => `<tr><td style="white-space:nowrap"><b>${r[0]}</b></td>${r.slice(1).map((c, i) => `<td class="small" style="${i === 4 ? "font-weight:700;min-width:220px" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
+  const card = `<div class="card" style="padding:0;overflow:auto;margin-bottom:12px"><div class="h2" style="padding:12px 14px 4px">서비스별 과금 기준</div><table class="t"><thead><tr><th>구분</th><th>사전 리서치</th><th>인터뷰 자문</th><th>현장 자문</th><th>X Q&A</th><th>Monthly X-Insight</th></tr></thead><tbody>${V14_SVCPOL.map((r) => `<tr><td style="white-space:nowrap"><b>${r[0]}</b></td>${r.slice(1).map((c, i) => `<td class="small" style="${i === 4 ? "font-weight:700;min-width:220px" : ""}">${c}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`;
   const k = h.indexOf(mk); if (k < 0) return h; const e = h.indexOf("</table></div>", k) + "</table></div>".length; return h.slice(0, k) + card + h.slice(e);
 };
 
@@ -7261,7 +7261,7 @@ aSettleCfg = function (q) {
 `; document.head.appendChild(st); })();
 
 // ─────────── 1) 서비스 지정 ───────────
-const V14_SV = [["rs", "사전 리서치"], ["iv", "인터뷰 자문"], ["os", "현장 자문"], ["qa", "Quick Ask"], ["xi", "Monthly X-Insight"]];
+const V14_SV = [["rs", "사전 리서치"], ["iv", "인터뷰 자문"], ["os", "현장 자문"], ["qa", "X Q&A"], ["xi", "Monthly X-Insight"]];
 const V14_SVMAP = { research: "rs", interview: "iv", advisory: "os" };
 const v14used = (p) => { const s = new Set(ENGS().filter((g) => g.pid === p.id).map((g) => V14_SVMAP[g.svc]).filter(Boolean)); const pp = v6pp(p.id); if (pp && QA.some((q) => q.proj === pp.id)) s.add("qa"); return s; };
 function v14orgSv(org) {
@@ -7452,13 +7452,13 @@ v9Home = function () {
   const ib = v7ibAll().filter((x) => !/^제외 기업 충돌/.test(x.title)), // 제외 기업 충돌은 추천 단계에서 걸러지므로 홈에 두지 않음
     ap = v9apprs(), urgent = ib.filter((x) => x.pri <= 1).sort((a, b) => a.pri - b.pri);
   const inv = v8invs(), ar = inv.reduce((s, x) => s + x.ar, 0), od = inv.filter((x) => x.status === "overdue").length;
-  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "Quick Ask": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
-  const BLK = ["컴플라이언스", "섭외", "예외"], DEC = ["검수", "노트", "Quick Ask", "요청"];
+  const btn = (x) => ({ 컴플라이언스: "확인", 요청: "후보 보내기", 검수: "검수", 마감: "독촉", 노트: "노트 보기", "X Q&A": "열기", 섭외: "확인", 일정: "일정 잡기", 정산: "정산 보기" }[x.cat] || "처리");
+  const BLK = ["컴플라이언스", "섭외", "예외"], DEC = ["검수", "노트", "X Q&A", "요청"];
   const toIt = (x) => ({ ti: x.title, su: `${x.pri === 0 ? "지금" : "오늘"} · ${x.cat}${x.pid ? " · " + (v6prj(x.pid)?.name || "") : ""}${x.due ? " · " + x.due : ""}`, ac: `<button class="h-lk" onclick="v7ibAct('done',['${x.id}'])">완료</button><button class="v9btn sm p" onclick="go('${x.go}')">${btn(x)}</button>`, go: `go('${x.go}')`, bt: btn(x), c: x.pri === 0 ? "#b42318" : "#e0761f" });
   const apIt = (a) => ({ ti: a.title, su: `결재 · ${a.sub}`, ac: `<button class="v9btn sm" onclick="${a.fn}">${a.no || "반려"}</button><button class="v9btn sm p" onclick="${a.fy}">${a.yes}</button>`, go: a.fy, bt: a.yes, c: "#1a7fcb" });
   const qaR = v14qaAll().filter((x) => v14qaSt(x) === "review"); const fuA = v14reqs().reqs.filter((r) => r.st === "admin");
   const G = [["막힌 일", "#b42318", [...urgent.filter((x) => BLK.includes(x.cat) || x.hold).map(toIt)]],
-    ["결정할 일", "#1a7fcb", [...ap.map(apIt), ...urgent.filter((x) => DEC.includes(x.cat)).map(toIt), ...qaR.map((q) => ({ ti: q.title, su: "Quick Ask · 질문 검수", ac: `<button class="v9btn sm p" onclick="go('/admin/quickask?t=review&id=${q.id}')">검수</button>`, go: `go('/admin/quickask?t=review&id=${q.id}')`, bt: "검수", c: "#1a7fcb" }))]],
+    ["결정할 일", "#1a7fcb", [...ap.map(apIt), ...urgent.filter((x) => DEC.includes(x.cat)).map(toIt), ...qaR.map((q) => ({ ti: q.title, su: "X Q&A · 질문 검수", ac: `<button class="v9btn sm p" onclick="go('/admin/quickask?t=review&id=${q.id}')">검수</button>`, go: `go('/admin/quickask?t=review&id=${q.id}')`, bt: "검수", c: "#1a7fcb" }))]],
     ["챙길 일", "#e0761f", urgent.filter((x) => !BLK.includes(x.cat) && !DEC.includes(x.cat) && !x.hold).map(toIt)]];
   const all = G.flatMap((g) => g[2]); const one = G[0][2][0] || G[1][2][0] || G[2][2][0];
   const live = PRJ.filter((p) => p.status === "active"); const due = live.filter((p) => p.due).map((p) => ({ p, d: v6days(new Date(p.due)), s: v9prjStat(p) })).sort((a, b) => a.d - b.d);
@@ -7469,7 +7469,7 @@ v9Home = function () {
   const dn = ["일", "월", "화", "수", "목", "금", "토"]; const dl = (d) => { const n = v6days(d); return n === 0 ? "오늘" : n === 1 ? "내일" : `${d.getMonth() + 1}/${d.getDate()} (${dn[d.getDay()]})`; };
   let last = ""; const sch = week.slice(0, 6).map((e) => { const h = dl(e.d); const g = h !== last ? `<div class="h-dy">${h}</div>` : ""; last = h; return g + `<div class="h-ev" onclick="go('${e.go}')"><span class="h-tm">${e.t || "종일"}</span><div style="min-width:0"><div class="h-ti">${esc(e.title)}</div>${e.who ? `<div class="h-su">${esc(e.who)}</div>` : ""}</div></div>`; }).join("");
   const row = (x) => `<div class="h-it"><span class="h-dt" style="background:${x.c}"></span><div class="h-tx"><div class="h-ti">${esc(x.ti)}</div><div class="h-su">${esc(x.su)}</div></div><div class="h-ac">${x.ac}</div></div>`;
-  const nw = [["고객 요청", DB.R.filter((r) => r[3] === "open" || r[3] === "pending").length, "/admin/projects"], ["Quick Ask 검수", qaR.length, "/admin/quickask"], ["고객 추가 요청", fuA.length, `/admin/projects/${fuA[0] ? v14fuPid(fuA[0]) : 1}?tab=iv`], ["Insight 초안", v14irs().filter((r) => r.st === "draft").length, "/admin/insight-req"]];
+  const nw = [["고객 요청", DB.R.filter((r) => r[3] === "open" || r[3] === "pending").length, "/admin/projects"], ["X Q&A 검수", qaR.length, "/admin/quickask"], ["고객 추가 요청", fuA.length, `/admin/projects/${fuA[0] ? v14fuPid(fuA[0]) : 1}?tab=iv`], ["Insight 초안", v14irs().filter((r) => r.st === "draft").length, "/admin/insight-req"]];
   return `<div class="v14hm"><div class="h-hi"><div class="h-d">2026년 12월 4일 금요일</div><h1>안녕하세요, ${V6_ME.slice(1)}님</h1><p>오늘 처리할 일 <b>${all.length}개</b>${all.length ? "가 있어요" : " · 모두 끝났어요"}</p></div>
   ${one ? `<div class="h-one"><div style="flex:1;min-width:0"><div class="k">지금 1순위</div><div class="ti">${esc(one.ti)}</div><div class="su">${esc(one.su)}</div></div><button class="v9btn" onclick="${one.go}">${one.bt} ›</button></div>` : ""}
   <div class="h-st"><a href="#/admin/projects"><div class="h-l">진행 중 프로젝트</div><b>${live.length}개</b><div class="c ${soon ? "w" : ""}">마감 2주 이내 ${soon}개</div></a><a href="#/admin/calendar"><div class="h-l">이번 주 인터뷰</div><b>${ivN}건</b><div class="c ${ivN < IVT ? "w" : ""}">목표 ${IVT}건${ivN < IVT ? ` · ${IVT - ivN}건 부족` : " · 달성"}</div></a><a href="#/admin/ar"><div class="h-l">미수금</div><b>${v9man(ar)}</b><div class="c ${od ? "w" : ""}">${od ? `연체 ${od}건` : "연체 없음"}</div></a><a href="#/admin/ap"><div class="h-l">12/15 전문가 지급</div><b>${v9man(pay)}</b><div class="c">${v7uniq(payL.map((x) => x.who)).length}명 · 지급 전 결재 필요</div></a></div>
@@ -7783,7 +7783,7 @@ aSettleCfg = function (q) {
       .replace("<th>Monthly X-Insight</th>", '<th>Monthly X-Insight<span class="new">신규</span></th>')
       .replace('<div class="grid g4" style="margin-bottom:12px">', H(2, "기본 과금 규칙", "모든 서비스에 공통으로 적용") + '<div class="grid g4" style="margin-bottom:8px">')
       .replace("단가 변경은 새 거래부터 적용하고, 과거 정산은 당시 적용 단가 · 환율을 보존합니다. 아래는 기존 고객 과금 정책입니다.", "단가를 바꾸면 새 거래부터 적용되고, 지난 정산은 당시 단가 · 환율을 그대로 보존해요.")
-      .replace('<div style="margin-top:12px">', H(3, "단가 · 서비스 설정", "크레딧 환산 · Quick Ask · 전문가 단가 · 계산 규칙") + '<div style="margin-top:4px">');
+      .replace('<div style="margin-top:12px">', H(3, "단가 · 서비스 설정", "크레딧 환산 · X Q&A · 전문가 단가 · 계산 규칙") + '<div style="margin-top:4px">');
   }
   return h.slice(0, te) + `<div class="v15cfg">${b}</div>`;
 };
@@ -8914,7 +8914,7 @@ v12Pool = function () {
 // ── 서비스 목록 (홈페이지 'SERVICES' 기준) ──
 const V18_SVC0 = [
   { k: "iv", ko: "1:1 전문가 자문", en: "Interview", tag: "Interview", d: "질문에 꼭 맞는 산업 전문가와 직접 대화합니다. 컨설팅 인사이트로 설계한 질문과 정리된 인터뷰 노트를 함께 드립니다.", pub: 1, old: "인터뷰 자문" },
-  { k: "qa", ko: "서면 자문", en: "Q&A", tag: "Q&A", d: "핵심 질문에 전문가가 서면으로 답합니다. 짧은 확인과 후속 질문에 빠르게 대응합니다.", pub: 1, old: "Quick Ask" },
+  { k: "qa", ko: "서면 자문", en: "Q&A", tag: "Q&A", d: "핵심 질문에 전문가가 서면으로 답합니다. 짧은 확인과 후속 질문에 빠르게 대응합니다.", pub: 1, old: "X Q&A" },
   { k: "sv", ko: "전문가 서베이", en: "Survey", tag: "Survey", d: "여러 전문가의 의견을 정량적으로 모아, 시장과 가설을 객관적으로 검증합니다.", pub: 1, nw: 1 },
   { k: "ad", ko: "프로젝트 자문위원", en: "Advisory", tag: "Advisory", d: "프로젝트 기간 동안 전문가가 자문위원으로 함께하며, 중요한 판단마다 경험을 더합니다.", pub: 1, nw: 1 },
   { k: "rs", ko: "X DeepResearch", en: "DeepResearch", tag: "리서치 보고서", d: "여러 산업 전문가의 자문을 바탕으로 룩센트 컨설턴트가 분석과 시사점을 담은 리서치 보고서로 완성해 드립니다.", pub: 1, old: "사전 리서치", hero: 1 },
@@ -8926,8 +8926,8 @@ const V18_POL = {
   rs: ["Preliminary Research → DeepResearch", "맞춤 조사·결과물", "건 · 결과물", "조사 범위 기준 건별 청구", "건별 합의 금액", "추가 조사 비용", "결과물 검수", "재작업 · 범위 변경"],
   iv: ["Expert Consultation", "전문가 인터뷰", "시간 · 분", "계약 단가 × 인정 시간", "전문가 단가 × 인정 시간", "초과 시간", "인터뷰 완료 확인", "노쇼 · 취소 · 시간 변경"],
   os: ["On-site Advisory", "현장 방문 자문", "시간 · 일", "계약 단가 × 자문 기간", "일당·시간당 단가", "교통비 · 숙박비", "현장 자문·결과물 확인", "일정 변경 · 출장 취소"],
-  qa: ["Quick Ask → Q&A", "고객 질문에 전문가가 서면 답변", "질문 · 답변", "월 구독료에 일정 질문 수 포함", "검토 후 공개된 답변당 정액", "포함 질문 수 초과 시 질문당 크레딧", "답변 공개 후 종료", "모든 답변 거절 시 환불 · 무응답 시 다시 공개"],
-  xi: ["Monthly X-Insight", "전문가 기고문을 담은 월간 뉴스레터", "월 · 원고", "초기에는 Quick Ask 고객사 구독에 포함 제안. 글에서 연결된 자문은 기존 자문 기준으로 별도 청구", "게재 확정 원고당 합의 사례비. 자문이 성사되면 자문료 별도 지급", "—", "월간호 발행 및 구독 고객사 발송 완료", "게재 취소 · 발행 연기"],
+  qa: ["X Q&A", "고객 질문에 전문가가 서면 답변", "질문 · 답변", "월 구독료에 일정 질문 수 포함", "검토 후 공개된 답변당 정액", "포함 질문 수 초과 시 질문당 크레딧", "답변 공개 후 종료", "모든 답변 거절 시 환불 · 무응답 시 다시 공개"],
+  xi: ["Monthly X-Insight", "전문가 기고문을 담은 월간 뉴스레터", "월 · 원고", "초기에는 X Q&A 고객사 구독에 포함 제안. 글에서 연결된 자문은 기존 자문 기준으로 별도 청구", "게재 확정 원고당 합의 사례비. 자문이 성사되면 자문료 별도 지급", "—", "월간호 발행 및 구독 고객사 발송 완료", "게재 취소 · 발행 연기"],
   sv: ["Expert Survey", "여러 전문가에게 같은 문항으로 정량 응답 수집", "응답 · 건", "응답 수 × 응답 단가 (최소 응답 수 설정)", "응답 건당 정액 (10분 기준)", "문항 추가 · 응답 시간 초과", "목표 응답 수 달성 · 집계 결과 공유", "불성실 응답 제외 · 부족분 재수집"],
   ad: ["Project Advisory", "프로젝트 기간 동안 자문위원으로 참여", "월 · 계약 기간", "월 고정 자문료 (포함 시간 설정)", "월 고정 사례비 + 초과 시간 단가", "포함 시간 초과 시 시간당 단가", "월별 활동 확인 · 계약 기간 종료", "중도 해지 · 기간 연장"],
 };
