@@ -2729,7 +2729,7 @@ function aIndustries() {
   return `<div class="h1">산업 분류</div><p class="muted small" style="margin:4px 0 16px">전문가 산업 태그 · AI 추천 · 고객 요청 인식 · 대시보드가 모두 이 목록을 씁니다. 인식 단어는 고객 요청 문장에서 산업을 알아보는 단어입니다. 사용을 끄면 새로 선택할 수 없고 기존 태그는 유지됩니다.</p>
   <div class="grid g2" style="align-items:start">${MAJORS.map((m) => { const subs = DB.I.filter((x) => x[1] === m); return `<div class="card col" style="gap:6px"><div class="between"><b style="font-size:15px">${IND[m].name}</b><span class="xs muted">세부 ${subs.length}개 · 전문가 ${ex.filter((e) => majorOf(e) === IND[m].name).length}명</span></div>${subs.map(([id, , name, kw]) => { const off = S.indOff.includes(id); return `<div class="row small" style="border-top:1px solid #eef0f3;padding-top:6px;${off ? "opacity:.45" : ""}"><span style="width:150px"><b>${name}</b></span><span class="xs muted" style="flex:1">${kw}</span><span class="xs">P ${ex.filter((e) => e.prim.includes(id)).length} · S ${ex.filter((e) => e.sec.includes(id)).length}</span><label class="row xs"><input type="checkbox" ${off ? "" : "checked"} onchange="S.indOff=this.checked?S.indOff.filter(x=>x!==${id}):[...S.indOff,${id}];save();render()">사용</label></div>`; }).join("")}</div>`; }).join("")}</div>`;
 }
-function transcribePage(role) { return eTranscribe().replace('<div class="xs muted">인터뷰</div>', `<div class="xs muted">${role === "admin" ? "서비스 진행" : "인터뷰"}</div>`); }
+function transcribePage(role) { return eTranscribe().replace('<div class="xs muted">인터뷰</div>', `${role === "admin" ? "" : `<div class="xs muted">인터뷰</div>`}`); }
 
 // ───────────────────────────── 관리자 화면 ─────────────────────────────
 function aTiers() {
@@ -9786,7 +9786,7 @@ shellAdmin = function (path, body) {
   let h = _v21shA.apply(this, arguments); if (typeof h !== "string") return h;
   let g = null; try { for (const x of V10_NAV) { if (x.subs.some(([s]) => path === s || (s !== "/admin" && path.startsWith(s + "/")))) { g = x; break; } } } catch (e) {}
   if (!g && typeof V10_EXTRA !== "undefined") for (const [p0, [k]] of Object.entries(V10_EXTRA)) if (path === p0 || path.startsWith(p0)) { g = V10_NAV.find((x) => x.k === k); break; }
-  const en = g ? (g.en || V21_EN[g.k] || "") : path === "/admin" ? "Dashboard" : "";
+  const en = g ? (g.en || V21_EN[g.k] || "") : path === "/admin" || path === "/admin/todo" ? "Dashboard" : "";
   if (!en) return h;
   const kick = `<p class="v21k">${en}</p>`;
   if (false && path === "/admin") { const i = h.indexOf('<div class="wrap">'); if (i > 0) { const j = h.indexOf('<div class="v10top">', i); const k2 = j > 0 ? h.indexOf("</div></div>", j) + 12 : i + 18;
@@ -10788,6 +10788,11 @@ shellAdmin = function (path, body) {
 .v23sr:hover{border-color:#1a7fcb;color:#1a7fcb}.v23sr i{font-style:normal}.v23sr span{flex:1}.v23sr kbd{font-family:inherit;font-size:10.5px;border:1px solid #e5e7eb;background:#fff;padding:1px 5px;color:#a0a8b3}
 .v23nt{display:flex!important;align-items:center;gap:8px;margin-top:8px;padding:10px 14px!important;border-top:1px solid #f2f4f6;cursor:pointer;font-size:13px;color:#4e5968}
 .v23nt:hover{color:#1a7fcb}.v23nt i{font-style:normal}.v23nt span{flex:1}.v23nt em{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font-size:11px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+`; document.head.appendChild(st); })();
+// ── 페이지 제목 통일: 영문 키커(파란 Montserrat) + 제목 21px · 600 (운영 캘린더와 동일) ──
+(() => { const st = document.createElement("style"); st.textContent = `
+main .v21k{margin:0 0 6px!important;font-family:Montserrat,sans-serif!important;font-size:12px!important;font-weight:700!important;letter-spacing:.14em!important;text-transform:uppercase!important;color:#4da6e8!important;line-height:1.4!important}
+main h1.v9h,main .h1,main .v17p .hd h1,main .v23ix h1,main .v23s h1,main .v23d h1{font-size:21px!important;font-weight:600!important;letter-spacing:-.01em!important;color:#111418!important;line-height:1.35!important;margin-top:0!important}
 `; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
