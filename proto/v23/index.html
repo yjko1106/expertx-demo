@@ -9254,7 +9254,7 @@ v9Projects = function (q) {
   const sg = (k, t) => `<span class="sg ${k}"><i></i>${t || V17_SG[k]}</span>`;
   const row = (x) => { const p = x.p; const k = x.sig; const d = p.due ? new Date(p.due + "T00:00:00") : null;
     return `<div class="ra ${k === "rk" || k === "wn" ? k : ""}" onclick="go('/admin/projects/${p.id}')"><span class="no">${num.get(p.id)}</span>
-    <div class="c1"><div class="nm">${esc(p.name)}</div><div class="sub">담당 ${v6mgr(p.id)} · 전문가 ${x.nEx}명${x.done ? ` · 인터뷰 ${x.done}건 완료` : ""}</div>${x.why ? `<div class="why" style="color:${k === "rk" ? "#b42318" : "#b25a0b"}">${sg(k, "")} ${x.why}</div>` : ""}</div>
+    <div class="c1"><div class="nm">${esc(p.name)}</div><div class="sub">담당 ${v6mgr(p.id)} · 전문가 ${x.nEx}명${x.done ? ` · 인터뷰 ${x.done}건 완료` : ""}</div>${v23nr(p)}${x.why ? `<div class="why" style="color:${k === "rk" ? "#b42318" : "#b25a0b"}">${sg(k, "")} ${x.why}</div>` : ""}</div>
     <div class="c2"><div class="ph">${[1, 2, 3, 4, 5, 6].map((i) => `<span title="STEP ${i} · ${V22_STEPS[i - 1][0]}" class="${i < x.ph ? "d" : i === x.ph ? (p.status === "active" ? "c" : "d") : ""}"></span>`).join("")}</div><div class="phl"><b>${x.ph}/6</b> ${esc(x.phl)}</div></div>
     <div class="c3 nx" onclick="event.stopPropagation()"><div><b>${esc(x.nx.t)}</b>${x.nx.s ? `<div class="mu">${esc(x.nx.s)}</div>` : ""}</div><button class="${x.nx.p ? "p" : ""}" onclick="go('${x.nx.go}')">${x.nx.b}</button></div>
     <div class="c4"><span class="lb">마감일</span>${d ? `<span class="dd ${x.dd <= 21 && p.status === "active" ? "r" : ""}">${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} (${W[d.getDay()]})</span>${p.status === "active" ? `<div class="mu">D-${x.dd}</div>` : `<div class="mu">종료</div>`}` : `<span class="dd m">미정</span>`}</div><span class="ar">›</span></div>`; };
@@ -10175,6 +10175,27 @@ v10Route = function (path, seg, q) {
   if (path === "/admin/approvals") { setTimeout(() => go("/admin/settle"), 0); return "<div></div>"; }
   return _v23R.apply(this, arguments);
 };
+
+// ═════════════ V23-c · 프로젝트 관리: 노트 · 리포트는 각 프로젝트 줄에 · 메뉴 삭제 / 미팅 룸 + 현장 미팅 승인 → '미팅 승인' 하나로 ═════════════
+(() => { const g = V10_NAV.find((x) => x.k === "prj"); if (!g) return;
+  g.subs = g.subs.filter((s) => s[0] !== "/admin/reports" && s[0] !== "/admin/site-meet");
+  const r = g.subs.find((s) => s[0] === "/admin/rooms"); if (r) r[1] = "미팅 승인";
+  V10_EXTRA["/admin/reports"] = ["prj", "/admin/projects"]; V10_EXTRA["/admin/site-meet"] = ["prj", "/admin/rooms"]; })();
+const V23_MT = [["/admin/rooms", "미팅 룸 (온라인 인터뷰)"], ["/admin/site-meet", "현장 미팅"]];
+const _v23shM = shellAdmin;
+shellAdmin = function (path, body) {
+  if (typeof body === "string" && V23_MT.some(([t]) => t === path) && !body.includes("v23mt")) body = `<div class="v15tb v23mt">${V23_MT.map(([t, l]) => `<a href="#${t}" class="${t === path ? "on" : ""}">${l}</a>`).join("")}</div>` + body;
+  return _v23shM.apply(this, [path, body, ...[].slice.call(arguments, 2)]);
+};
+function v23nr(p) {
+  let T; try { T = v17Stat(p); } catch (e) { return ""; }
+  const n = T.N ? `노트 ${T.ok}/${T.N.length}` : `인터뷰 ${T.done}건 완료`;
+  return `<a class="v23nr ${T.k >= 4 ? "on" : ""}" onclick="event.stopPropagation();go('/admin/projects/${p.id}?tab=note')" title="인터뷰 노트 · 리포트 열기">📝 ${n} · ${esc(T.lab)} ›</a>`;
+}
+(() => { const st = document.createElement("style"); st.textContent = `
+.v23nr{display:inline-block;margin-top:5px;font-size:11.5px;color:#14659f;background:#eaf4fc;padding:2px 8px;cursor:pointer;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.v23nr:hover{background:#d6ebfa}.v23nr.on{background:#e6f4ea;color:#1c7a43}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
