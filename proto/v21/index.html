@@ -9904,6 +9904,20 @@ new MutationObserver(() => { if (document.querySelector(".v17d a.e")) v21calDom(
 
 try { const m = location.search.match(/[?&]calv=(week|list|month)/); if (m) { S.v17calm = 1; S.v15calv = 1; v6s().cal.v = m[1]; if (m[1] === "week") v6s().cal.wk = 1; } } catch (e) {}
 
+// ═════════════ V21-h · 모바일 캘린더: 칸에는 색 점만, 일정 내용은 아래 목록으로 ═════════════
+(() => { const st = document.createElement("style"); st.textContent = `
+@media(max-width:760px){
+.v17cal .v17mw{display:block!important}
+.v17cal .v17d{min-height:54px!important;padding:5px 3px!important;text-align:center}
+.v17cal .v17d .v21ev{display:inline-block!important;width:7px;height:7px;padding:0!important;margin:3px 1px 0!important;border:0!important;border-radius:50%!important;background:var(--c,#1a7fcb)!important;vertical-align:top}
+.v17cal .v17d .v21ev *{display:none!important}
+.v17cal .v17d .m{font-size:10px!important;margin-top:2px}
+.v17cal .v17d.sel{background:#eaf4fc!important}
+.v17cal .cx-side,.v17cal .v17side,.v17cal .v17mw+*{display:block!important;width:auto!important;margin-top:12px}
+.cx-week{display:block!important}.cx-week .col{min-height:0!important;margin-bottom:8px}
+.cx-week .col .v21ev .p,.cx-week .col .v21ev .w{white-space:normal!important}
+}`; document.head.appendChild(st); })();
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
