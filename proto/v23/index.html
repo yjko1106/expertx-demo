@@ -5062,7 +5062,7 @@ function v12Messages(role, q) {
   const hits = s ? C.flatMap((x) => v12msgs(x.id).filter((m) => m.t.includes(s)).map((m) => ({ ...m, ch: x }))) : null;
   const nm = (m) => (role === "expert" && m.r === "고객" ? "고객 (익명)" : role === "client" && m.r === "전문가" ? "전문가" : role === "expert" && m.r === "전문가" ? "나" : m.by);
   const base = `/${role}/messages`;
-  return v10h("메시지", role === "admin" ? "프로젝트마다 고객 방 · 전문가 방이 따로 있어요. 고객과 전문가는 서로의 방을 볼 수 없어요." : role === "client" ? "프로젝트마다 담당 매니저와 이야기해요." : "인터뷰마다 담당 매니저와 이야기해요. 고객 정보는 보이지 않아요.", `<input class="input" style="width:220px" placeholder="🔍 메시지 · 자료 검색" value="${esc(s)}" onchange="go('${base}?ch=${c.id}&s='+encodeURIComponent(this.value))">`) +
+  return v10h("메시지", role === "admin" ? "프로젝트마다 고객사 채널 · 전문가 채널이 따로 있어요. 고객사와 전문가는 서로의 채널을 볼 수 없어요." : role === "client" ? "프로젝트마다 담당 매니저와 이야기해요." : "인터뷰마다 담당 매니저와 이야기해요. 고객 정보는 보이지 않아요.", `<input class="input" style="width:220px" placeholder="🔍 메시지 · 자료 검색" value="${esc(s)}" onchange="go('${base}?ch=${c.id}&s='+encodeURIComponent(this.value))">`) +
   (hits ? `<div class="v9c"><b class="small">검색 결과 ${hits.length}건</b>${hits.map((m) => `<div class="small" style="margin-top:6px;cursor:pointer" onclick="go('${base}?ch=${m.ch.id}')"><span class="v9pill">${m.ch.name}</span> ${esc(nm(m))}: ${esc(m.t)}</div>`).join("")}</div>` : "") +
   `<div class="v12chat"><div class="ch">${C.map((x) => `<a class="${x.id === c.id ? "on" : v12chUn(x) ? "un" : ""}" onclick="go('${base}?ch=${x.id}')"><span>${x.name}</span>${x.id !== c.id && v12chUn(x) ? `<span class="badge-n">●</span>` : ""}</a>`).join("")}</div>
   <div class="th"><div style="padding:12px 18px;border-bottom:1px solid #e5e7eb"><b>${c.name}</b> <span class="xs muted">${role === "admin" ? `${c.label} · ${c.aud === "client" ? "고객 · 매니저" : "전문가 · 매니저"}` : "담당 매니저 고유진"}</span></div>
@@ -6557,7 +6557,7 @@ v9Home = function () {
 // ── 메시지: 프로젝트 방(고객) / 전문가 방 구분 ──
 function v14Msg(role, q) {
   const C = v12ch(role); if (!C.length) return v10h("메시지", "아직 대화방이 없어요");
-  const f = role === "admin" ? q.get("f") || "all" : "all"; const base = `/${role}/messages`;
+  const f = role === "admin" ? q.get("f") || C.find((x) => x.id === q.get("ch"))?.aud || "client" : "all"; const base = `/${role}/messages`;
   const vis = C.filter((x) => f === "all" || x.aud === f); const id = q.get("ch") || vis[0]?.id; const c = C.find((x) => x.id === id) || vis[0] || C[0];
   v12s().seen[c.id] = v12msgs(c.id).length; save();
   const s = (q.get("s") || "").trim(); const L = v12msgs(c.id);
@@ -6570,12 +6570,12 @@ function v14Msg(role, q) {
   const grp = (aud, t, col) => { const G = vis.filter((x) => x.aud === aud); return G.length ? `<div class="gh"><i style="background:${col}"></i>${t} · ${G.length}</div>${G.map(item).join("")}` : ""; };
   const nC = C.filter((x) => x.aud === "client").length, nE = C.filter((x) => x.aud === "expert").length;
   const isC = c.aud === "client";
-  return v10h("메시지", role === "admin" ? "프로젝트 방은 고객과, 전문가 방은 전문가와 이야기하는 곳이에요. 고객과 전문가는 서로의 방을 볼 수 없어요." : role === "client" ? "프로젝트마다 담당 매니저와 이야기해요." : "인터뷰마다 담당 매니저와 이야기해요. 고객 정보는 보이지 않아요.", `<input class="input" style="width:220px" placeholder="메시지 · 자료 검색" value="${esc(s)}" onchange="go('${base}?ch=${c.id}&s='+encodeURIComponent(this.value))">`) +
-  (hits ? `<div class="v9c"><b class="small">검색 결과 ${hits.length}건</b>${hits.map((m) => `<div class="small" style="margin-top:6px;cursor:pointer" onclick="go('${base}?ch=${m.ch.id}')"><span class="v9pill ${m.ch.aud === "client" ? "b" : "g"}">${m.ch.aud === "client" ? "프로젝트 방" : "전문가 방"} · ${esc(title(m.ch))}</span> ${esc(nm(m))}: ${esc(m.t)}</div>`).join("")}</div>` : "") +
-  `<div class="v14chat"><div class="ls">${role === "admin" ? `<div class="seg">${[["all", `전체 ${C.length}`], ["client", `프로젝트 방 ${nC}`], ["expert", `전문가 방 ${nE}`]].map(([k, l]) => `<a class="${f === k ? "on" : ""}" onclick="go('${base}?f=${k}')">${l}</a>`).join("")}</div>` : ""}
-  <div class="sc">${role === "admin" ? grp("client", "프로젝트 방 · 고객과 대화", "#1a7fcb") + grp("expert", "전문가 방 · 전문가와 대화", "#1c7a43") : vis.map(item).join("")}</div></div>
-  <div class="v14th"><div class="hd">${role === "admin" ? `<span class="tp ${isC ? "c" : "e"}">${isC ? "프로젝트 방" : "전문가 방"}</span>` : ""}<b style="font-size:15px">${esc(title(c))}</b><span class="xs muted" style="margin-left:auto">${role === "admin" ? (isC ? `${esc(PRJ.find((p) => p.id === c.pid)?.org || "고객사")} · 매니저 ${V6_ME}` : `전문가 ${ENGS().filter((g) => g.pid === c.pid && g.resp !== "declined").length}명 · 매니저 ${V6_ME}`) : `담당 매니저 ${V6_ME}`}</span></div>
-  ${role === "admin" ? `<div class="nt">${isC ? "이 방은 고객과 룩센트 매니저만 봐요. 전문가 실명 · 연락처는 적지 말아 주세요." : "이 방은 전문가와 룩센트 매니저만 봐요. 전문가에게는 고객사 · 프로젝트명이 보이지 않아요."}</div>` : ""}
+  return v10h("메시지", role === "admin" ? "고객사 채널은 고객사 담당자와, 전문가 채널은 자문 전문가와 소통하는 곳이에요. 두 채널은 분리되어 고객사와 전문가가 서로의 대화를 볼 수 없어요." : role === "client" ? "프로젝트마다 담당 매니저와 이야기해요." : "인터뷰마다 담당 매니저와 이야기해요. 고객 정보는 보이지 않아요.", `<input class="input" style="width:220px" placeholder="메시지 · 자료 검색" value="${esc(s)}" onchange="go('${base}?ch=${c.id}&s='+encodeURIComponent(this.value))">`) +
+  (hits ? `<div class="v9c"><b class="small">검색 결과 ${hits.length}건</b>${hits.map((m) => `<div class="small" style="margin-top:6px;cursor:pointer" onclick="go('${base}?ch=${m.ch.id}')"><span class="v9pill ${m.ch.aud === "client" ? "b" : "g"}">${m.ch.aud === "client" ? "고객사 채널" : "전문가 채널"} · ${esc(title(m.ch))}</span> ${esc(nm(m))}: ${esc(m.t)}</div>`).join("")}</div>` : "") +
+  `<div class="v14chat"><div class="ls">${role === "admin" ? `<div class="seg">${[["client", `고객사 채널 ${nC}`], ["expert", `전문가 채널 ${nE}`]].map(([k, l]) => `<a class="${f === k ? "on" : ""}" onclick="go('${base}?f=${k}')">${l}</a>`).join("")}</div>` : ""}
+  <div class="sc">${role === "admin" ? grp("client", "고객사 채널 · 고객사 담당자와 소통", "#1a7fcb") + grp("expert", "전문가 채널 · 자문 전문가와 소통", "#1c7a43") : vis.map(item).join("")}</div></div>
+  <div class="v14th"><div class="hd">${role === "admin" ? `<span class="tp ${isC ? "c" : "e"}">${isC ? "고객사 채널" : "전문가 채널"}</span>` : ""}<b style="font-size:15px">${esc(title(c))}</b><span class="xs muted" style="margin-left:auto">${role === "admin" ? (isC ? `${esc(PRJ.find((p) => p.id === c.pid)?.org || "고객사")} · 매니저 ${V6_ME}` : `전문가 ${ENGS().filter((g) => g.pid === c.pid && g.resp !== "declined").length}명 · 매니저 ${V6_ME}`) : `담당 매니저 ${V6_ME}`}</span></div>
+  ${role === "admin" ? `<div class="nt">${isC ? "이 채널은 고객사 담당자와 룩센트 매니저만 볼 수 있어요. 전문가 실명 · 연락처는 적지 말아 주세요." : "이 채널은 전문가와 룩센트 매니저만 볼 수 있어요. 전문가에게는 고객사 · 프로젝트명이 보이지 않아요."}</div>` : ""}
   <div class="ms">${L.map((m) => `<div class="v14b ${me(m) ? "me" : ""}">${me(m) ? "" : `<span class="av">${esc(nm(m)[0])}</span>`}<div><div class="who">${esc(nm(m))}${m.r === "매니저" && !me(m) ? " · 룩센트 매니저" : ""} · ${m.at}</div><div class="bb">${esc(m.t)}</div></div></div>`).join("")}</div>
   <div class="in"><button class="v9btn sm" onclick="toast('파일 첨부 (데모)')">첨부</button><input id="v12mi" class="input" style="flex:1" placeholder="${role !== "admin" ? "담당 매니저에게" : isC ? "고객에게" : "전문가에게"} 메시지 보내기" onkeydown="if(event.key==='Enter')v12Send('${c.id}','${role}')"><button class="v9btn sm p" onclick="v12Send('${c.id}','${role}')">보내기</button></div></div></div>`;
 }
@@ -7608,7 +7608,7 @@ const v14unN = (c) => Math.max(0, v12msgs(c.id).length - (v12s().seen[c.id] ?? (
 function v14ntShow(role, c, m) {
   let box = document.getElementById("v14nt"); if (!box) { box = document.createElement("div"); box.id = "v14nt"; document.body.appendChild(box); }
   const el = document.createElement("div"); el.className = "v14ntc";
-  const room = role === "admin" ? `${c.aud === "client" ? "프로젝트 방" : "전문가 방"} · ${c.label}` : c.name.replace(/^# /, "");
+  const room = role === "admin" ? `${c.aud === "client" ? "고객사 채널" : "전문가 채널"} · ${c.label}` : c.name.replace(/^# /, "");
   el.innerHTML = `<div class="ic">${esc(String(m.by)[0])}</div><div style="flex:1;min-width:0"><div class="k">새 메시지 · ${esc(room)}</div><div class="t">${esc(role === "expert" && m.r === "고객" ? "고객 (익명)" : m.by)}</div><div class="m">${esc(m.t)}</div><div class="a"><button class="p">보기</button><button class="g">닫기</button></div></div>`;
   el.querySelector(".p").onclick = () => { el.remove(); go(`/${role}/messages?ch=${c.id}`); };
   el.querySelector(".g").onclick = () => el.remove();
@@ -7637,7 +7637,7 @@ v12Messages = function (role, q) {
   let h = _v14Msg(role, q);
   before.forEach(([c, n]) => { h = h.replace(new RegExp(`(onclick="go\\('/${role}/messages\\?(?:f=[a-z]+&)?ch=${c.id}'\\)">[\\s\\S]*?)<div class="dot"><\\/div>`), `$1<span class="ubn">${n}</span>`); });
   const un = C.filter((c) => v12chUn(c)); const tot = un.reduce((s, c) => s + v14unN(c), 0);
-  const bar = un.length ? `<div class="v14unbar"><span><b>읽지 않은 메시지 ${tot}개</b> · ${un.length}개 대화방 · ${un.slice(0, 3).map((c) => esc(role === "admin" ? `${c.label} (${c.aud === "client" ? "고객" : "전문가"})` : c.name.replace(/^# /, ""))).join(", ")}${un.length > 3 ? " 외" : ""}</span><button class="v9btn sm" onclick="v12ch('${role}').forEach(c=>v12s().seen[c.id]=v12msgs(c.id).length);save();render()">모두 읽음</button></div>` : "";
+  const bar = un.length ? `<div class="v14unbar"><span><b>읽지 않은 메시지 ${tot}개</b> · ${un.length}개 채널 · ${un.slice(0, 3).map((c) => esc(role === "admin" ? `${c.label} (${c.aud === "client" ? "고객" : "전문가"})` : c.name.replace(/^# /, ""))).join(", ")}${un.length > 3 ? " 외" : ""}</span><button class="v9btn sm" onclick="v12ch('${role}').forEach(c=>v12s().seen[c.id]=v12msgs(c.id).length);save();render()">모두 읽음</button></div>` : "";
   const k = h.indexOf('<div class="v14chat">'); return k > 0 ? h.slice(0, k) + bar + h.slice(k) : h;
 };
 
@@ -7989,7 +7989,7 @@ const v15nf = () => (S.v15nf = S.v15nf || { mj: [], fn: [], mode: "all" });
 function v15nfT(k, v) { const f = v15nf(); if (k === "mode") f.mode = v; else { const a = f[k]; const i = a.indexOf(v); i < 0 ? a.push(v) : a.splice(i, 1); } save(); render(); }
 function v15nSel(id) { S.v15ns = id; S.v15cell = ""; const e = exOf(id); if (e && e.hub) S.refHub = id; save(); render(); }
 function v15cell(k) { S.v15cell = S.v15cell === k ? "" : k; save(); render(); }
-function v15nAsk(id) { const e = exOf(id); toast(`${e ? e.name : "전문가"}님께 추천 요청을 보냈어요 · 메시지 › 전문가 방에서 이어서 대화해요`); }
+function v15nAsk(id) { const e = exOf(id); toast(`${e ? e.name : "전문가"}님께 추천 요청을 보냈어요 · 메시지 › 전문가 채널에서 이어서 대화해요`); }
 function v15gaps() {
   const ex = allEx(); const live = PRJ.filter((p) => p.status === "active");
   const demand = new Set(ENGS().filter((g) => live.some((p) => p.id === g.pid)).map((g) => majorOf(exOf(g.eid) || { prim: [0] })));
