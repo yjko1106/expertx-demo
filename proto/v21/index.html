@@ -9863,6 +9863,15 @@ v10AnBiz = function () {
   return _v21Biz.apply(this, arguments) + (an ? `<div style="margin-top:28px;padding-top:20px;border-top:1px solid #e5e7eb"><p class="v21k">Period Comparison</p><h2 style="margin:0 0 4px;font-size:20px;font-weight:600">기간 비교 분석</h2><p class="v9p" style="margin:0 0 14px">기간을 골라 매출 · 사례비 · 마진을 이전 기간과 비교해요.</p>${an}</div>` : "");
 };
 
+// ═════════════ V21-f · 정산 대시보드(?tab=ov · an · profit)가 왼쪽 메뉴에서 '정산 관리'로 표시되게 ═════════════
+const _v21loc = v10loc;
+v10loc = function (path) {
+  const L = _v21loc.apply(this, arguments);
+  if (path === "/admin/settle" && L.g === V10_NAV[0]) { const g = V10_NAV.find((x) => x.k === "st"); const t = new URLSearchParams(location.hash.split("?")[1] || "").get("tab");
+    if (g) return { g, sub: "/admin/settle", cur: t === "an" ? "현황 분석" : t === "profit" ? "프로젝트 수익성" : "정산 대시보드" }; }
+  return L;
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
