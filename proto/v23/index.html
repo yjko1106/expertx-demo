@@ -10679,6 +10679,11 @@ v12Messages = function (role, q) {
   const title = (x) => (adm ? x.label : x.name.replace(/^# /, ""));
   const me = (m) => (adm && m.r === "매니저") || (role === "client" && m.r === "고객") || (role === "expert" && m.r === "전문가");
   const nm = (m) => (role === "expert" && m.r === "고객" ? "고객 (익명)" : role === "client" && m.r === "전문가" ? "전문가" : me(m) ? "나" : m.by);
+  const who = (x) => { if (!adm) return { n: V6_ME, s: role === "client" ? "룩센트 담당 매니저" : "룩센트 담당 매니저" };
+    const pr = PRJ.find((p) => p.id === x.pid);
+    if (x.aud === "client") { const cc = (typeof V20_CC !== "undefined" && V20_CC[pr?.org]) || ["고객 담당자", ""]; return { n: cc[0], s: `${pr?.org || "고객사"}${cc[1] ? " " + cc[1] : ""}` }; }
+    const ex = v7uniq(ENGS().filter((g) => g.pid === x.pid && g.resp !== "declined").map((g) => exOf(g.eid)?.name).filter(Boolean));
+    return { n: ex.length ? `${ex[0]}${ex.length > 1 ? ` 외 ${ex.length - 1}명` : ""}` : "배정 전문가", s: `전문가 ${ex.length}명` }; };
   let mob;
   const c = chId && C.find((x) => x.id === chId);
   if (!c) {
@@ -10687,13 +10692,14 @@ v12Messages = function (role, q) {
     mob = `<div class="v23mm ls">
     ${adm ? `<div class="mt">${[["client", "고객사 채널", nC], ["expert", "전문가 채널", nE]].map(([k, l, n]) => `<a class="${f === k ? "on" : ""}" onclick="go('${base}?f=${k}')">${l} ${n}</a>`).join("")}</div>` : ""}
     <div class="ml">${vis.map((x) => { const ms = v12msgs(x.id), last = ms[ms.length - 1] || {}; const u = un0[x.id] || 0;
-      return `<a class="mr" onclick="go('${base}?${adm ? `f=${x.aud}&` : ""}ch=${x.id}')"><span class="av ${x.aud === "client" ? "c" : "e"}">${esc(title(x)[0])}</span><div class="mx"><div class="r1">${adm ? `<span class="tg ${x.aud === "client" ? "c" : "e"}">${x.aud === "client" ? "고객사" : "전문가"}</span>` : ""}<b class="${u ? "u" : ""}">${esc(title(x))}</b><span class="tm">${esc(String(last.at || "").replace(/^\d{2}\/\d{2} /, ""))}</span></div>
-      <div class="r2"><span>${last.t ? `${esc(nm(last))}: ${esc(last.t)}` : "대화를 시작해 보세요"}</span>${u ? `<em>${u}</em>` : ""}</div></div></a>`; }).join("")}</div></div>`;
+      const w = who(x); const pv = last.t ? (me(last) ? "나: " : "") + last.t : "대화를 시작해 보세요";
+      return `<a class="mr" onclick="go('${base}?${adm ? `f=${x.aud}&` : ""}ch=${x.id}')"><span class="av ${x.aud === "client" ? "c" : "e"}">${esc(w.n[0])}</span><div class="mx"><div class="r1"><b class="${u ? "u" : ""}">${esc(w.n)}</b><span class="pj">${esc(title(x))}</span><span class="tm">${esc(String(last.at || "").replace(/^\d{2}\/\d{2} /, ""))}</span></div>
+      <div class="r2"><span>${esc(pv)}</span>${u ? `<em>${u}</em>` : ""}</div></div></a>`; }).join("")}</div></div>`;
   } else {
     const isC = c.aud === "client"; const L = v12msgs(c.id);
     const sub = adm ? (isC ? `${PRJ.find((p) => p.id === c.pid)?.org || "고객사"} · 매니저 ${V6_ME}` : `전문가 ${ENGS().filter((g) => g.pid === c.pid && g.resp !== "declined").length}명 · 매니저 ${V6_ME}`) : `담당 매니저 ${V6_ME}`;
     let lastD = "";
-    mob = `<div class="v23mm th"><div class="tb"><a class="bk" onclick="go('${base}${adm ? `?f=${c.aud}` : ""}')">‹</a><div class="tt"><div><b>${esc(title(c))}</b>${adm ? `<span class="tg ${isC ? "c" : "e"}">${isC ? "고객사" : "전문가"}</span>` : ""}</div><small>${esc(sub)}</small></div></div>
+    mob = `<div class="v23mm th"><div class="tb"><a class="bk" onclick="go('${base}${adm ? `?f=${c.aud}` : ""}')">‹</a><span class="av ${isC ? "c" : "e"}" style="width:36px;height:36px;font-size:14px">${esc(who(c).n[0])}</span><div class="tt"><div><b>${esc(who(c).n)}</b>${adm ? `<span class="tg ${isC ? "c" : "e"}">${isC ? "고객사" : "전문가"}</span>` : ""}</div><small>${esc(title(c))} · ${esc(who(c).s)}</small></div></div>
     ${adm ? `<div class="nt">🔒 ${isC ? "고객사 담당자와 룩센트 매니저만 볼 수 있어요" : "전문가와 룩센트 매니저만 볼 수 있어요 · 고객사 정보 비공개"}</div>` : ""}
     <div class="ms">${L.map((m) => { const d = String(m.at || "").split(" ")[0]; const dv = d && d !== lastD ? `<div class="dv"><span>${esc(d)}</span></div>` : ""; lastD = d || lastD;
       return dv + `<div class="b ${me(m) ? "me" : ""}">${me(m) ? "" : `<span class="av">${esc(nm(m)[0])}</span>`}<div class="bw">${me(m) ? "" : `<div class="who">${esc(nm(m))}</div>`}<div class="row2"><div class="bb">${esc(m.t)}</div><span class="at">${esc(String(m.at || "").split(" ").slice(1).join(" "))}</span></div></div></div>`; }).join("")}</div>
@@ -10715,7 +10721,7 @@ body:has(.v23mm) .v9row.v9sp:has(>div>h1.v9h){display:none!important}
 .v23mm .mr{display:flex;gap:12px;align-items:center;padding:13px 2px;border-bottom:1px solid #f0f1f3;color:inherit;cursor:pointer}
 .v23mm .av{width:44px;height:44px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px;background:#eaf4fc;color:#14659f}.v23mm .av.e{background:#e6f4ea;color:#1c7a43}
 .v23mm .mx{flex:1;min-width:0}.v23mm .r1{display:flex;align-items:center;gap:6px}.v23mm .r1 b{font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.v23mm .r1 b.u{font-weight:800}
-.v23mm .r1 .tm{margin-left:auto;font-size:11.5px;color:#a0a8b3;white-space:nowrap}
+.v23mm .r1 .pj{font-size:12px;color:#8b95a1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;flex:1}.v23mm .r1 b{flex:none;max-width:60%}.v23mm .r1 .tm{margin-left:auto;font-size:11.5px;color:#a0a8b3;white-space:nowrap}
 .v23mm .tg{font-size:10.5px;font-weight:700;padding:1px 6px;flex:none}.v23mm .tg.c{background:#eaf4fc;color:#14659f}.v23mm .tg.e{background:#e6f4ea;color:#1c7a43}
 .v23mm .r2{display:flex;align-items:center;gap:8px;margin-top:3px}.v23mm .r2 span{flex:1;min-width:0;font-size:13px;color:#5f6670;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .v23mm .r2 em{font-style:normal;min-width:20px;height:20px;border-radius:10px;background:#e5484d;color:#fff;font-size:11.5px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
