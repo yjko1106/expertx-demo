@@ -9855,6 +9855,14 @@ v12ClientRec = function (i) {
 .v14hm .h-hi p b{color:#4da6e8!important}
 `; document.head.appendChild(st); })();
 
+// ═════════════ V21-e · 사업 성과 아래에 기간 비교 분석 · 하위 메뉴 삭제 ═════════════
+(() => { const g = V10_NAV.find((x) => x.k === "an"); if (g) g.subs.forEach((s) => { if (s[0] === "/admin/an-biz") s[2] = []; }); })();
+const _v21Biz = v10AnBiz;
+v10AnBiz = function () {
+  let an = ""; try { an = v8strip(_v8aSettle()); } catch (e) { an = ""; }
+  return _v21Biz.apply(this, arguments) + (an ? `<div style="margin-top:28px;padding-top:20px;border-top:1px solid #e5e7eb"><p class="v21k">Period Comparison</p><h2 style="margin:0 0 4px;font-size:20px;font-weight:600">기간 비교 분석</h2><p class="v9p" style="margin:0 0 14px">기간을 골라 매출 · 사례비 · 마진을 이전 기간과 비교해요.</p>${an}</div>` : "");
+};
+
 function render() {
   const raw = location.hash.slice(1) || "/start";
   const [path, qs] = raw.split("?"); const q = new URLSearchParams(qs || "");
