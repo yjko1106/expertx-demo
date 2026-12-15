@@ -11823,11 +11823,11 @@ const V23_PC = [
   ["rating", "평점", (e) => Number(v6exStat(e.id).rating), "c", 0],
   ["prep", "준비", (e) => v23pPrep(e).v === "완료" ? "완료" : "미완료", "t", 1],
   ["ctr", "계약", (e) => ({ signed: "체결", sent: "서명 대기", resign: "재서명", none: "계약 없음" })[xcSt(e.id).st], "t", 1, (e) => ({ signed: 4, sent: 3, resign: 2, none: 1 })[xcSt(e.id).st]],
-  ["more", "", () => 0, "x", 0],
+  ["ins", "", () => 0, "x", 0],
 ];
 function v23pCell(k, e) {
   const a = v12Act(e), s = v6exStat(e.id);
-  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14trB(e)}</span>`;
+  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14tr(e) ? v14trB(e) : `<a class="phv ptrs" title="Trusted 지정" onclick="event.stopPropagation();v14trSet(${e.id})">☆</a>`}</span>`;
   if (k === "ti") { const c = v23pCar(e); return `<span title="${esc(e.head)}">${esc(c.ti)}</span>`; }
   if (k === "car") { const c = v23pCar(e); return c.Y ? `<span title="${c.Y.sy}–${c.Y.ey}">${c.Y.tot}년</span>` : ""; }
   if (k === "ind") return `<span title="${esc(majorOf(e))} › ${esc(subOf(e))}">${esc(subOf(e))}</span>`;
@@ -11841,8 +11841,9 @@ function v23pCell(k, e) {
   if (k === "rating") return s.done ? s.rating : "";
   if (k === "prep") { const p = v23pPrep(e); if (p.v === "완료") return ""; const m = p.v === "소싱 중" ? "소싱 중 · 동의 · 교육 · 이해상충 확인 전" : p.miss.length ? `남은 확인: ${p.miss.join(" · ")}` : "확인 3개 완료 · 이수 확인만 남음"; return `<a class="pwn" title="${m}" onclick="event.stopPropagation();v10VetSheet(${e.id})"><i></i>미완료</a>`; }
   if (k === "no") return "";
+  if (k === "ins") return `<button class="pico" title="Insight 요청" onclick="event.stopPropagation();v14irNew(${e.id})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>`;
   if (k === "more") return `<button class="pmore" onclick="event.stopPropagation();v23pMore(event,${e.id})">⋯</button>`;
-  if (k === "ctr") { const r = xcSt(e.id); if (r.st === "none") return ""; const d = r.st === "signed" ? r.signedAt : r.st === "sent" ? r.sentAt : ""; const L = { signed: ["체결", "ok"], sent: ["서명 대기", "wait"], resign: ["재서명", "warn"] }[r.st]; return `<span class="pbg ${L[1]}" title="${d ? esc(d) : ""}${r.sVer && r.st === "signed" ? " · " + esc(r.sVer) : ""}">${L[0]}</span>`; }
+  if (k === "ctr") { const r = xcSt(e.id); if (r.st === "none") return `<a class="phv pinv" onclick="event.stopPropagation();xcInvite([${e.id}])">+ 계약 초청</a>`; const d = r.st === "signed" ? r.signedAt : r.st === "sent" ? r.sentAt : ""; const L = { signed: ["체결", "ok"], sent: ["서명 대기", "wait"], resign: ["재서명", "warn"] }[r.st]; return `<span class="pbg ${L[1]}" title="${d ? esc(d) : ""}${r.sVer && r.st === "signed" ? " · " + esc(r.sVer) : ""}">${L[0]}</span>`; }
   return "";
 }
 function v23pList() {
@@ -11861,6 +11862,7 @@ v12Pool = function () {
   const P = v23pS(); const { T, L } = v23pList(); const hide = P.hide || [];
   const C = V23_PC.filter((c) => !hide.includes(c[0]));
   const th = ([k, l, f, ty, fil]) => {
+    if (k === "no") return `<th class="c-no"><label class="psel ${V23SEL.size ? "on" : ""}"><input type="checkbox" title="전체 선택" ${V23SEL.size && L.every((e) => V23SEL.has(e.id)) ? "checked" : ""} onchange="v23selAll(this.checked)"></label></th>`;
     if (ty === "x") return `<th class="c-${k}"></th>`;
     const on = (P.f[k] && P.f[k].length) || (k === "name" && P.tr); const so = P.sort.k === k; const open = V23PF_OPEN === k;
     const vals = fil ? v7uniq(T.map((e) => String(f(e)))).sort((a, b) => a.localeCompare(b, "ko")) : [];
@@ -11870,11 +11872,16 @@ v12Pool = function () {
   const chips = (P.tr ? `<span class="pchip">✔ Trusted만<a onclick="v23pSet(p=>p.tr=0)">✕</a></span>` : "") + Object.entries(P.f).flatMap(([k, a]) => (a || []).map((v) => `<span class="pchip">${(V23_PC.find((c) => c[0] === k) || [, k])[1]}: ${esc(v)}<a onclick="v23pPick('${k}','${String(v).replace(/'/g, "\\'")}',false)">✕</a></span>`)).join("");
   const right = `<a class="v9btn sm p" href="#/admin/sourcing">+ 전문가 등록</a>`;
   const colm = V23PF_OPEN === "_cols" ? `<div class="pfm r" onclick="event.stopPropagation()">${V23_PC.filter((c) => c[3] !== "x").map(([k, l]) => `<label><input type="checkbox" ${hide.includes(k) ? "" : "checked"} ${k === "name" ? "disabled" : ""} onchange="v23pSet(p=>{p.hide=(p.hide||[]).filter(x=>x!=='${k}');if(!this.checked)p.hide.push('${k}')})"><span>${l}</span></label>`).join("")}</div>` : "";
-  const rows = L.map((e, i) => `<tr class="click" onclick="go('/admin/x/${e.id}')">${C.map(([k, l, , ty]) => `<td class="c-${k} ${ty === "n" ? "n" : ""}">${k === "no" ? i + 1 : v23pCell(k, e)}</td>`).join("")}</tr>`).join("");
+  const rows = L.map((e, i) => `<tr class="click" onclick="go('/admin/x/${e.id}')">${C.map(([k, l, , ty]) => `<td class="c-${k} ${ty === "n" ? "n" : ""}">${k === "no" ? `<label class="psel ${V23SEL.has(e.id) ? "on" : ""}" onclick="event.stopPropagation()"><span>${i + 1}</span><input type="checkbox" ${V23SEL.has(e.id) ? "checked" : ""} onchange="v23sel(${e.id},this.checked)"></label>` : v23pCell(k, e)}</td>`).join("")}</tr>`).join("");
   return `<div class="v23pp">${v10h("전문가 Pool", "", right)}
   <div class="ptool"><input class="psrch" placeholder="이름 · 경력 · 키워드" value="${esc(P.q || "")}" onchange="v23pSet(p=>p.q=this.value)">${chips}${chips || P.q ? `<a class="pclr" onclick="v23pSet(p=>{p.f={};p.q='';p.tr=0})">모두 지우기</a>` : ""}<span class="psp"></span><span class="pmu">${L.length} / ${T.length}명</span><span style="position:relative"><button class="v9btn sm" onclick="event.stopPropagation();v23pTog('_cols')">표시할 칸</button>${colm}</span></div>
+  ${V23SEL.size ? `<div class="pbulk"><b>${V23SEL.size}명 선택</b><button onclick="xcInvite([...V23SEL])">계약 초청</button><button onclick="v23bulkIr()">Insight 요청</button><span class="psp"></span><a onclick="V23SEL.clear();render()">선택 해제</a></div>` : ""}
   <div class="pbox"><table class="ptbl"><colgroup>${C.map(([k]) => `<col class="w-${k}">`).join("")}</colgroup><thead><tr>${C.map(th).join("")}</tr></thead><tbody>${rows || `<tr><td colspan="${C.length}" class="pemp">조건에 맞는 전문가가 없어요</td></tr>`}</tbody></table></div></div>`;
 };
+const V23SEL = new Set();
+function v23sel(id, on) { on ? V23SEL.add(id) : V23SEL.delete(id); render(); }
+function v23selAll(on) { const { L } = v23pList(); L.forEach((e) => (on ? V23SEL.add(e.id) : V23SEL.delete(e.id))); render(); }
+function v23bulkIr() { const ids = [...V23SEL]; v14irNew(ids[0]); setTimeout(() => document.querySelectorAll("#v14irE option").forEach((o) => { if (ids.includes(Number(o.value))) o.selected = true; }), 30); }
 function v23pMore(ev, id) {
   const old = document.getElementById("pmm"); if (old) { old.remove(); if (old.dataset.id == id) return; }
   const e = exOf(id); const r = ev.currentTarget.getBoundingClientRect(); const tr = v14tr(e); const cs = xcSt(id).st;
@@ -11909,7 +11916,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pfm{position:absolute;top:40px;left:0;z-index:20;min-width:180px;max-height:320px;overflow:auto;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px;font-weight:400;color:#262b31;text-align:left}.pfm.r{left:auto;right:0}
 .pfm>a{display:block;padding:7px 10px;cursor:pointer;font-size:13px}.pfm>a:hover,.pfm label:hover{background:#f5f6f8}.pfs{height:1px;background:#f2f3f5;margin:4px 0}
 .pfm label{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}.pfm label span{flex:1}.pfm label em{font-style:normal;color:#8b95a1;font-size:12px}
-.w-no{width:44px}.w-name{width:128px}.w-ti{width:84px}.w-car{width:60px}.w-ind{width:118px}.w-fn{width:100px}.w-tier{width:100px}.w-act{width:92px}.w-done{width:60px}.w-rating{width:60px}.w-prep{width:92px}.w-ctr{width:104px}.w-more{width:40px}
+.w-no{width:44px}.w-name{width:128px}.w-ti{width:84px}.w-car{width:60px}.w-ind{width:118px}.w-fn{width:100px}.w-tier{width:100px}.w-act{width:92px}.w-done{width:60px}.w-rating{width:60px}.w-prep{width:92px}.w-ctr{width:104px}.w-ins{width:44px}
 @media(max-width:760px){.psrch{width:100%}.ptbl{min-width:0!important;table-layout:auto}.ptbl colgroup,.ptbl thead{display:none!important}.ptbl tbody{display:block}
 .ptbl tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid #f2f3f5!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
 .ptbl td{display:none!important;height:auto!important;padding:0!important;border:0!important;font-size:13px}.ptbl td::before{display:none!important;content:none!important}
@@ -11922,6 +11929,14 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pbg.ok{background:#e7f5ec;color:#1c7a43}.pbg.wait{background:#fff;color:#1a7fcb;border-color:#1a7fcb}.pbg.warn{background:#fff6ec;color:#b25a0b}
 .v23pp ~ * .v21k,main:has(.v23pp) .v21k{display:none!important}
 .ptbl td.c-done,.ptbl td.c-rating,.ptbl td.c-car{text-align:center}.ptbl th.c-done .pth,.ptbl th.c-rating .pth,.ptbl th.c-car .pth{justify-content:center}.ptbl td.c-ti{font-weight:600}
+
+.ptbl td.c-no{overflow:visible}.psel{display:flex;align-items:center;justify-content:center;width:100%;height:100%;cursor:pointer}.psel input{display:none;width:15px;height:15px;margin:0;accent-color:#1a7fcb;cursor:pointer}
+.ptbl tbody tr:hover .psel span,.psel.on span,.v23pp:has(.pbulk) .psel span{display:none}.ptbl tbody tr:hover .psel input,.psel.on input,.v23pp:has(.pbulk) .psel input,.ptbl th .psel input{display:block}
+.phv{opacity:0;cursor:pointer;font-size:12px;font-weight:600;color:#1a7fcb;white-space:nowrap;transition:opacity .12s}.ptbl tbody tr:hover .phv{opacity:1}.phv:hover{text-decoration:underline}
+.ptrs{color:#8b95a1;font-weight:500;flex:none;font-size:15px;line-height:1}.ptrs:hover{color:#1a7fcb}
+.pinv{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px dashed #93c5ec;background:#f5faff}.pinv:hover{text-decoration:none;background:#eaf4fc}
+.ptbl td.c-ins{padding:0;text-align:center}.pico{width:30px;height:30px;border:1px solid transparent;background:none;color:#a0a8b3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ptbl tbody tr:hover .pico{color:#4e5968;border-color:#e5e7eb;background:#fff}.pico:hover{color:#1a7fcb!important;border-color:#1a7fcb!important}
+.pbulk{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;margin-bottom:8px;background:#111418;color:#fff;font-size:13px}.pbulk b{margin-right:8px}.pbulk button{height:30px;padding:0 12px;border:1px solid #4e5968;background:#262b31;color:#fff;font:inherit;font-weight:600;cursor:pointer}.pbulk button:hover{background:#1a7fcb;border-color:#1a7fcb}.pbulk a{color:#b0b8c1;cursor:pointer;font-size:12.5px}
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-p · 전문가 화면 교체: #/expert → expert.html (새 전문가 페이지) · 데모 전문가 김도현(901) ═════════════
