@@ -12165,12 +12165,33 @@ function xqSync(X) {
     p.acts.push(a.id); a.po = p.id;
   });
 }
-function XS() { if (!S.xs || S.xs.v !== 5) { S.xs = xqClone(); S.xs.v = 5; save(); } return S.xs; }
+function XS() { if (!S.xs || S.xs.v !== 5) { S.xs = xqClone(); S.xs.v = 5; save(); } xqMergeClient(S.xs); return S.xs; }
+// 고객 페이지에서 결제한 내역(카드 · 예치금 · 충전)을 관리자 정산 데이터에 반영 (같은 건은 한 번만)
+function xqMergeClient(X) {
+  let P = []; try { const C = JSON.parse(localStorage.getItem("xproto_v23c") || "{}"); P = ((C.xqc && C.xqc.v === 2 && C.xqc.paid) || []).filter((p) => !p.st || p.st === "완료"); } catch (e) {}
+  X.cpaid = X.cpaid || []; let ch = 0;
+  P.filter((p) => !X.cpaid.includes(p.id)).forEach((p) => {
+    X.cpaid.push(p.id); ch = 1; const org = p.org || V11_CORG;
+    if (p.kind === "top") { X.tx.push({ id: p.id, org, at: p.at, type: "충전", memo: `고객 카드 충전 · ${p.card || ""}`, amt: p.amt }); return; }
+    const v = X.inv.find((x) => x.id === p.inv); if (!v) return;
+    if (p.method === "예치금") { X.tx.push({ id: p.id, org: v.org, at: p.at, type: "이용료 차감", memo: v.id, inv: v.id, amt: -p.amt }); v.pays.push({ id: "p" + p.id, at: p.at, amt: p.amt, method: "예치금 차감", memo: "고객 결제", tx: p.id }); }
+    else v.pays.push({ id: "p" + p.id, at: p.at, amt: p.amt, method: "카드", memo: `고객 결제 · ${p.card || ""} · 승인 ${p.appr || ""}` });
+    v.hist.push({ at: p.at, who: "고객", t: `고객 결제 ${xqW(p.amt)} (${p.method || "카드"})` });
+  });
+  if (ch) save();
+}
 
 const xqBilled = (X) => { const s = new Set(); X.inv.filter((v) => !v.cancel).forEach((v) => v.acts.forEach((a) => s.add(a))); return s; };
 const xqOrgs = () => [...new Set(PRJ.map((p) => p.org))];
 const xqH = (o, t) => { o.hist.push({ at: XS_TODAY, who: V6_ME, t }); };
-const xqSt = (st, cls) => `<span class="xqst ${cls[st] || ""}">${st}</span>`;
+const XQ_UNI = { "미수납": "미결제", "부분 수납": "부분 결제", "수납 완료": "결제 완료", "확정 대기": "정산 확인 중" };
+const xqU = (st) => XQ_UNI[st] || st;
+const xqSt = (st, cls) => `<span class="xqst ${cls[st] || ""}">${xqU(st)}</span>`;
+const xqOverD = (v) => Math.max(0, Math.round((new Date(XS_TODAY) - new Date(v.due)) / 864e5));
+const XQ_TAXS = { "3.3": "사업소득", "8.8": "기타소득", "0": "세금계산서" };
+function xqRemind(id) { const X = XS(); const v = X.inv.find((x) => x.id === id); if (!v) return; (v.remind = v.remind || []).push(XS_TODAY); xqH(v, "입금 요청 발송 (고객 담당자 · 메일 · 고객 페이지 알림)"); save(); toast(`${v.org}에 입금 요청을 보냈어요`); xqRows("ar"); if (typeof xqDraw === "function") try { xqDraw(); } catch (e) {} }
+function xqApprove(ids) { const X = XS(); let n = 0; ids.forEach((id) => { const p = X.po.find((x) => x.id === id); if (p && !p.apv && p.st !== "정산 제외") { p.apv = { by: "재무 승인자", at: XS_TODAY }; xqH(p, "지급 승인 (재무)"); n++; } }); save(); XU.sel = []; toast(n ? `${n}건을 승인했어요` : "승인할 건이 없어요"); xqRows("ap"); }
+function xqCsvWht() { const X = XS(); const L = X.po.filter((p) => p.st === "지급 완료" || p.st === "지급 예정"); xqCsv([["지급(예정)일", "귀속 기간", "성명", "소득 구분", "세율", "지급액(세전)", "소득세", "지방소득세", "원천징수 합계", "실지급액", "지급번호"], ...L.map((p) => { const c = xqPoC(X, p); const k = (X.ex[p.eid] || {}).tax || "3.3"; const inc = Math.floor(c.tax / 1.1 / 10) * 10; return [p.paidAt || p.due, xqPerL(p.per), p.who, XQ_TAXS[k], k + "%", c.base, inc, c.tax - inc, c.tax, c.net, p.id]; })], `원천세신고자료_${XS_TODAY}.csv`); }
 
 // ── 화면 ──
 function xSettle(q) {
@@ -12196,9 +12217,9 @@ function xqAR(X) {
   const pers = [...new Set(X.inv.map((v) => xqPer(v.issuedAt || v.createdAt)))].sort().reverse();
   return `<div class="xqtl">${xqSearch("ar", "고객사 · 프로젝트 · 청구번호")}
   ${xqSel("xqArPer", XU.per.ar, [["", "전체 기간"], ...pers.map((p) => [p, xqPerL(p)])], "XU.per.ar=this.value;xqRows('ar')")}
-  ${xqSel("xqArSt", XU.st.ar, [["", "전체 상태"], ...XS_AR_ST.map((s) => [s, s])], "XU.st.ar=this.value;xqRows('ar')")}
+  ${xqSel("xqArSt", XU.st.ar, [["", "전체 상태"], ...XS_AR_ST.map((s) => [s, xqU(s)])], "XU.st.ar=this.value;xqRows('ar')")}
   <span class="sp"></span><button class="v9btn sm p" onclick="xqInvForm()">청구서 생성</button><button class="v9btn sm" onclick="xqCsvAR()">내역 다운로드</button></div>
-  <div class="xqbox"><table class="v10tbl"><thead><tr><th>청구번호</th><th>고객사</th><th class="l">프로젝트</th><th>청구일</th><th>수납기한</th><th>청구금액</th><th>미수금</th><th>상태</th></tr></thead><tbody id="xqB_ar">${xqArRows(X)}</tbody></table></div>`;
+  <div class="xqbox"><table class="v10tbl"><thead><tr><th>청구번호</th><th>고객사</th><th class="l">프로젝트</th><th>청구일</th><th>수납기한</th><th>청구금액</th><th>미수금</th><th>상태</th><th></th></tr></thead><tbody id="xqB_ar">${xqArRows(X)}</tbody></table></div>`;
 }
 function xqArList(X) {
   const s = XU.q.ar.trim().toLowerCase();
@@ -12208,7 +12229,7 @@ function xqArList(X) {
 const xqPrjL = (v) => { const P = [...new Set(v.lines.map((l) => l.prj))]; return esc(P[0] || "—") + (P.length > 1 ? ` 외 ${P.length - 1}건` : ""); };
 function xqArRows(X) {
   const L = xqArList(X);
-  return L.map(([v, c]) => `<tr class="click" onclick="xqOpen('ar','${v.id}')"><td>${v.id}</td><td>${esc(v.org)}</td><td class="l">${xqPrjL(v)}</td><td>${v.issuedAt ? xqD(v.issuedAt) : "—"}</td><td class="${c.over ? "od" : ""}">${v.issuedAt ? xqD(v.due) : "—"}</td><td>${xqW(c.total)}</td><td>${c.due ? xqW(c.due) : "—"}</td><td>${xqSt(c.st, xqArCls)}</td></tr>`).join("") || `<tr><td colspan="8" class="xqemp">조건에 맞는 청구서가 없어요</td></tr>`;
+  return L.map(([v, c]) => `<tr class="click" onclick="xqOpen('ar','${v.id}')"><td>${v.id}</td><td>${esc(v.org)}</td><td class="l">${xqPrjL(v)}</td><td>${v.issuedAt ? xqD(v.issuedAt) : "—"}</td><td class="${c.over ? "od" : ""}">${v.issuedAt ? xqD(v.due) : "—"}${c.over ? `<span class="xqod">연체 ${xqOverD(v)}일</span>` : ""}</td><td>${xqW(c.total)}</td><td>${c.due ? xqW(c.due) : "—"}</td><td>${xqSt(c.st, xqArCls)}</td><td onclick="event.stopPropagation()">${c.due > 0 && v.issuedAt ? `<button class="xqrb" onclick="xqRemind('${v.id}')">${(v.remind || []).length ? `다시 요청 · ${(v.remind || []).length}회` : "입금 요청"}</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="9" class="xqemp">조건에 맞는 청구서가 없어요</td></tr>`;
 }
 
 // 전문가 지급
@@ -12216,9 +12237,9 @@ function xqAP(X) {
   const pers = [...new Set(X.po.map((p) => p.per))].sort().reverse();
   return `<div class="xqtl">${xqSearch("ap", "전문가명 · 지급번호")}
   ${xqSel("xqApPer", XU.per.ap, [["", "전체 기간"], ...pers.map((p) => [p, xqPerL(p)])], "XU.per.ap=this.value;xqRows('ap')")}
-  ${xqSel("xqApSt", XU.st.ap, [["", "전체 상태"], ...XS_AP_ST.map((s) => [s, s])], "XU.st.ap=this.value;xqRows('ap')")}
-  <span class="sp"></span><button class="v9btn sm p" id="xqBulk" onclick="xqBulkForm()" ${XU.sel.length ? "" : "disabled"}>선택 건 일괄 처리</button><button class="v9btn sm" onclick="xqCsvAP()">내역 다운로드</button></div>
-  <div class="xqbox"><table class="v10tbl"><thead><tr><th class="ck"><input type="checkbox" id="xqAll" onclick="xqSelAll(this.checked)"></th><th>전문가명</th><th>정산 기간</th><th>활동 건수</th><th>세전 금액</th><th>실지급액</th><th>지급 예정일</th><th>상태</th></tr></thead><tbody id="xqB_ap">${xqApRows(X)}</tbody></table></div>`;
+  ${xqSel("xqApSt", XU.st.ap, [["", "전체 상태"], ...XS_AP_ST.map((s) => [s, xqU(s)])], "XU.st.ap=this.value;xqRows('ap')")}
+  <span class="sp"></span><button class="v9btn sm" id="xqApv" onclick="xqApprove(XU.sel)" ${XU.sel.length ? "" : "disabled"}>선택 건 승인</button><button class="v9btn sm p" id="xqBulk" onclick="xqBulkForm()" ${XU.sel.length ? "" : "disabled"}>선택 건 일괄 처리</button><button class="v9btn sm" onclick="xqCsvWht()">원천세 신고 자료</button><button class="v9btn sm" onclick="xqCsvAP()">내역 다운로드</button></div>
+  <div class="xqbox"><table class="v10tbl"><thead><tr><th class="ck"><input type="checkbox" id="xqAll" onclick="xqSelAll(this.checked)"></th><th>전문가명</th><th>정산 기간</th><th>활동 건수</th><th>소득 구분</th><th>세전 금액</th><th>원천징수</th><th>실지급액</th><th>지급 예정일</th><th>승인</th><th>상태</th></tr></thead><tbody id="xqB_ap">${xqApRows(X)}</tbody></table></div>`;
 }
 function xqApList(X) {
   const s = XU.q.ap.trim().toLowerCase();
@@ -12226,7 +12247,7 @@ function xqApList(X) {
     .sort((a, b) => b.per.localeCompare(a.per) || XS_AP_ST.indexOf(a.st) - XS_AP_ST.indexOf(b.st) || a.who.localeCompare(b.who, "ko"));
 }
 function xqApRows(X) {
-  return xqApList(X).map((p) => { const c = xqPoC(X, p); const on = XU.sel.includes(p.id); return `<tr class="click ${on ? "sel" : ""}" onclick="xqOpen('ap','${p.id}')"><td class="ck" onclick="event.stopPropagation()"><input type="checkbox" ${on ? "checked" : ""} onclick="xqSelOne('${p.id}',this.checked)"></td><td>${esc(p.who)}</td><td>${xqPerL(p.per)}${p.adjOf ? " 추가 조정" : ""}</td><td>${p.acts.length}</td><td>${xqWs(c.base)}</td><td>${xqWs(c.net)}</td><td>${p.st === "지급 완료" ? xqD(p.paidAt) : p.st === "정산 제외" ? "—" : xqD(p.due)}</td><td>${xqSt(p.st, xqApCls)}</td></tr>`; }).join("") || `<tr><td colspan="8" class="xqemp">조건에 맞는 지급 건이 없어요</td></tr>`;
+  return xqApList(X).map((p) => { const c = xqPoC(X, p); const on = XU.sel.includes(p.id); return `<tr class="click ${on ? "sel" : ""}" onclick="xqOpen('ap','${p.id}')"><td class="ck" onclick="event.stopPropagation()"><input type="checkbox" ${on ? "checked" : ""} onclick="xqSelOne('${p.id}',this.checked)"></td><td>${esc(p.who)}</td><td>${xqPerL(p.per)}${p.adjOf ? " 추가 조정" : ""}</td><td>${p.acts.length}</td><td>${XQ_TAXS[(X.ex[p.eid] || {}).tax || "3.3"]}</td><td>${xqWs(c.base)}</td><td>${c.tax ? xqW(c.tax) : "—"}</td><td>${xqWs(c.net)}</td><td>${p.st === "지급 완료" ? xqD(p.paidAt) : p.st === "정산 제외" ? "—" : xqD(p.due)}</td><td>${p.st === "정산 제외" ? "—" : p.apv || p.st === "지급 완료" ? `<span class="xqapv">✓ 승인</span>` : `<span class="xqapn">승인 필요</span>`}</td><td>${xqSt(p.st, xqApCls)}</td></tr>`; }).join("") || `<tr><td colspan="11" class="xqemp">조건에 맞는 지급 건이 없어요</td></tr>`;
 }
 function xqSelOne(id, on) { XU.sel = XU.sel.filter((x) => x !== id); if (on) XU.sel.push(id); xqRows("ap"); }
 function xqSelAll(on) { XU.sel = on ? xqApList(XS()).map((p) => p.id) : []; xqRows("ap"); }
@@ -12244,7 +12265,7 @@ function xqDepRows(X) {
 function xqRows(k) {
   const X = XS(); const b = document.getElementById("xqB_" + k); if (!b) return;
   b.innerHTML = k === "ar" ? xqArRows(X) : k === "ap" ? xqApRows(X) : xqDepRows(X);
-  if (k === "ap") { const bt = document.getElementById("xqBulk"); if (bt) bt.disabled = !XU.sel.length; const al = document.getElementById("xqAll"); const L = xqApList(X); if (al) al.checked = L.length > 0 && L.every((p) => XU.sel.includes(p.id)); }
+  if (k === "ap") { const bt = document.getElementById("xqBulk"); if (bt) bt.disabled = !XU.sel.length; const ab = document.getElementById("xqApv"); if (ab) ab.disabled = !XU.sel.length; const al = document.getElementById("xqAll"); const L = xqApList(X); if (al) al.checked = L.length > 0 && L.every((p) => XU.sel.includes(p.id)); }
 }
 
 // ── 상세 패널 ──
@@ -12414,6 +12435,7 @@ function xqPaidForm(id) {
 }
 function xqPaidSave(ids, at) {
   if (!at) return xqErr("지급일을 입력하세요"); const X = XS();
+  const na = ids.map((id) => X.po.find((x) => x.id === id)).filter((p) => p && p.st === "지급 예정" && !p.apv); if (na.length) return xqErr(`재무 승인이 안 된 건이 ${na.length}건 있어요 · 먼저 [선택 건 승인]을 해 주세요`);
   ids.forEach((id) => { const p = X.po.find((x) => x.id === id); if (p && p.st === "지급 예정" && (X.ex[p.eid] || {}).acct) { p.st = "지급 완료"; p.paidAt = at; xqH(p, "지급 완료"); } }); xqDone();
 }
 function xqDueForm(id) { const p = XS().po.find((x) => x.id === id); xqMod("지급 예정일", xqF("예정일", `<input type="date" id="xeDue" value="${p.due || ""}">`), `<button class="v9btn sm p" onclick="xqDueSave('${id}')">저장</button>`); }
@@ -12507,6 +12529,11 @@ shellAdmin = function (path, body) { if (!/^\/admin\/settle/.test(path) || path 
 document.addEventListener("keydown", (e) => { if (e.key === "Escape" && XU.open && !document.querySelector("#modal .modal")) xqClose(); });
 document.addEventListener("click", (e) => { document.querySelectorAll("#xqd .mn.on").forEach((m) => { if (!m.contains(e.target)) m.classList.remove("on"); }); });
 </script>
+<style>
+.xqod{display:inline-block;margin-left:6px;padding:1px 6px;background:#fff1f0;color:#b42318;font-size:11.5px;font-weight:700}
+.xqrb{height:26px;padding:0 10px;border:1px solid #1a7fcb;background:#fff;color:#1a7fcb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.xqrb:hover{background:#1a7fcb;color:#fff}
+.xqapv{color:#1a7fcb;font-weight:600;font-size:12.5px}.xqapn{color:#8b95a1;font-size:12.5px}
+</style>
 
 <script>// ═════════════ V23 공통 화면 전환 버튼 (관리자 · 고객 · 전문가 · Insight) — 모든 페이지 같은 사각형 ═════════════
 (() => {
