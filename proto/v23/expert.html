@@ -1055,4 +1055,24 @@ window.addEventListener("message", (e) => { if (e.data && e.data.v23nav) locatio
 `; document.head.appendChild(st); })();
 
 render();</script>
+<script>// ═════════════ V23 공통 화면 전환 버튼 (관리자 · 고객 · 전문가 · Insight) — 모든 페이지 같은 사각형 ═════════════
+(() => {
+  if (/[?&]embed=1/.test(location.search) || window.top !== window.self) return;
+  const f = location.pathname.split("/").pop() || "index.html";
+  const cur = f.startsWith("client") ? "client" : f.startsWith("expert") ? "expert" : f.startsWith("insight") ? "insight" : "admin";
+  const L = [["admin", "관리자", "index.html#/admin"], ["client", "고객", "client.html#/client"], ["expert", "전문가", "expert.html#/home"], ["insight", "Insight", "insight.html#/insight"]];
+  const d = document.createElement("div"); d.className = "xsw4";
+  d.innerHTML = `<span class="v">V23.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V23 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xproto_v23|^xproto_ex_shell/.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
+  const st = document.createElement("style"); st.textContent = `
+#roles,.v23rs{display:none!important}
+.xsw4{position:fixed;right:20px;bottom:20px;z-index:2147483000;display:flex;align-items:stretch;background:#fff;border:1px solid #d9dde2;box-shadow:0 6px 20px rgba(17,20,24,.12);font:600 13px/1 "Noto Sans KR",sans-serif;border-radius:0}
+.xsw4 .v{display:flex;align-items:center;padding:0 12px;color:#8b95a1;font-size:11.5px;font-weight:500;border-right:1px solid #eef0f3}
+.xsw4 a{display:flex;align-items:center;justify-content:center;min-width:72px;height:38px;padding:0 10px;color:#4e5968;text-decoration:none;cursor:pointer;border-right:1px solid #eef0f3;border-radius:0;box-sizing:border-box}
+.xsw4 a:hover{background:#f5f6f8}.xsw4 a.on{background:#1a7fcb;color:#fff}.xsw4 a.rs{min-width:38px;color:#8b95a1;border-right:0;font-size:15px}
+@media(max-width:760px){.xsw4{right:8px;left:8px;bottom:68px;justify-content:center}.xsw4 a{min-width:0;flex:1;height:34px;font-size:12px}.xsw4 .v{display:none}}
+`;
+  const add = () => { document.head.appendChild(st); document.body.appendChild(d); };
+  if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
+})();
+</script>
 </body></html>
