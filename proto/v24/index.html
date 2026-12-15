@@ -12743,9 +12743,13 @@ new MutationObserver(v24acBind).observe(document.body, { childList: true, subtre
   if (ref) V10_NAV.splice(ex + 1, 0, { k: "refn", ic: "🕸", ko: "추천 네트워크", en: "", subs: [["/admin/referrals", "추천 네트워크", []]] });
   const set = V10_NAV.findIndex((g) => g.k === "set");
   const subs = [ind && ["/admin/industries", "산업 분류", []], pol && ["/admin/settle-config", "서비스·과금 정책", []]].filter(Boolean);
-  if (subs.length) V10_NAV.splice(set >= 0 ? set : V10_NAV.length, 0, { k: "std", ic: "🗂", ko: "기준 정보", en: "Master Data", subs });
+  if (subs.length) V10_NAV.splice(set >= 0 ? set : V10_NAV.length, 0, { k: "std", ic: "🗂", ko: "기준 정보", en: "", subs });
   V10_EXTRA["/admin/settings"] = ["std", "/admin/settle-config"];
 })();
+
+// 14. 프로젝트 현황: '조치 필요' 숫자 칸 삭제
+function v24pjSum() { if (!/^#\/admin\/projects\/?(\?|$)/.test(location.hash)) return; document.querySelectorAll("main a").forEach((a) => { const s = a.querySelector("span"); if (s && /^\s*조치 필요\s*$/.test(s.textContent) && a.querySelector("b")) { const box = a.parentElement; a.remove(); if (box) box.style.gridTemplateColumns = `repeat(${box.children.length},minmax(0,1fr))`; } }); }
+new MutationObserver(v24pjSum).observe(document.body, { childList: true, subtree: true });
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
