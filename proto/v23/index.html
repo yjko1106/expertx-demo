@@ -11740,9 +11740,9 @@ function eContract() {
   const side = `<div class="xsc"><div class="xsl">서명</div>
   <label class="v23cck"><input type="checkbox" id="v23c1" onchange="v23ctrOk()"> 계약서 내용을 확인하고 이해했어요</label>
   <label class="v23cck"><input type="checkbox" id="v23c2" onchange="v23ctrOk()"> ${cur.tid === "t1" ? "이해상충 · 미공개 정보 금지 · 비밀유지 조항을 지킬게요" : "전자 서명으로 계약을 체결하는 데 동의해요"}</label>
-  <label class="f xsf">성명<input class="input" id="v23cn" value="${esc((S.xc2me && S.xc2me.name) || me.name)}" oninput="v23ctrOk()"></label>
-  <label class="f xsf">이메일<input class="input" id="v23ce" value="${esc((S.xc2me && S.xc2me.email) || cur.t.vals["이메일"] || "")}" oninput="v23ctrOk()"></label>
-  <div class="v23cpl"><span>서명</span><a onclick="v23padClear()">지우기</a></div><canvas id="v23pad" class="v23pad"></canvas>
+  <label class="xgf"><span class="xgl">성명</span><input id="v23cn" value="" placeholder="신분증과 같은 이름" autocomplete="name" oninput="v23ctrOk()"><span class="xgh">계약서 서명란에 그대로 들어가요</span></label>
+  <label class="xgf"><span class="xgl">이메일</span><input id="v23ce" type="email" value="" placeholder="name@example.com" autocomplete="email" oninput="v23ctrOk()"><span class="xgh">체결된 계약서 PDF를 이 주소로 보내요</span></label>
+  <div class="xgf xgp"><span class="xgl">서명 <a onclick="v23padClear()">지우기</a></span><div class="xpadw" id="xpadw"><canvas id="v23pad" class="v23pad"></canvas><span class="xpg">여기에 마우스나 손가락으로 서명해 주세요</span></div><span class="xgh">성명과 같은 서명을 그려 주세요</span></div>
   <button class="btn primary xpdf" id="v23cgo" disabled onclick="xc2Sign('${cur.q.id}','${cur.tid}')">${P.length > 1 ? "서명하고 다음 계약서로" : "서명하고 계약 체결"}</button></div>
   <div class="xsc">${xc2Row("요청", esc(cur.q.name))}${xc2Row("받은 날", esc(cur.t.sentAt || cur.q.at))}${xc2Row("버전", esc(cur.t.docs[cur.tid].ver))}</div>`;
   return xc2Viewer({ back: "go('/expert')", title: esc(tp.name), sub: `${esc(cur.q.name)}`, chip: `<span class="xcst wait">서명 요청 · ${cur.q.tpls.indexOf(cur.tid) + 1} / ${all}</span>`, pre: steps, md: tp.md, vals: cur.t.vals, hl: 0, side });
@@ -11781,7 +11781,23 @@ function eContract() {
 .xpdfbox .xctt{border-collapse:collapse;width:100%}.xpdfbox .xctt th,.xpdfbox .xctt td{border:1px solid #e3e6ea;padding:6px 9px;text-align:left}.xpdfbox .xc2sg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:2px solid #111418;margin-top:28px;padding-top:12px}.xpdfbox .xc2sg img{max-width:180px;height:60px;object-fit:contain;display:block}
 @media(max-width:1200px){.xvg{grid-template-columns:minmax(0,1fr) 280px}.xtoc{display:none}}
 @media(max-width:860px){.xvg{grid-template-columns:1fr}.xvs{position:static;order:-1}.xvp{padding:0;background:none}.xpp{padding:24px 18px}.xfoot{flex-wrap:wrap}}
+
+.xgf{display:flex;flex-direction:column;gap:5px}.xgl{font-size:12.5px;font-weight:600;color:#4e5968;display:flex;justify-content:space-between}.xgl a{color:#1a7fcb;font-weight:500;cursor:pointer}
+.xgf input{height:40px;border:1px solid #e5e7eb;background:#fafbfc;padding:0 12px;font-size:14px;color:#111418;font-family:inherit;outline:0;transition:border-color .15s,background .15s}
+.xgf input::placeholder{color:#b0b8c1}
+.xgf input:focus{border-color:#1a7fcb;background:#fff;box-shadow:inset 0 0 0 1px #1a7fcb}
+.xgf input:not(:placeholder-shown){background:#fff;border-color:#d1d6db;font-weight:600}
+.xgf input:focus:not(:placeholder-shown){border-color:#1a7fcb}
+.xgh{font-size:11.5px;color:#a0a8b3}.xgf:focus-within .xgh{color:#1a7fcb}
+.xpadw{position:relative;border:1px dashed #c9cfd6;background:#fafbfc}.xpadw .v23pad{border:0!important;background:transparent!important;height:120px;display:block;width:100%}
+.xpg{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#b0b8c1;font-size:13px;pointer-events:none}
+.xpadw.ink{border-style:solid;border-color:#1a7fcb;background:#fff}.xpadw.ink .xpg{display:none}.xgp:hover .xgh,.xpadw.ink+.xgh{color:#1a7fcb}
 `; document.head.appendChild(st); })();
+
+// 서명 칸: 그리기 시작하면 안내 문구 숨김 · 지우면 다시 표시
+document.addEventListener("pointerdown", (e) => { if (e.target && e.target.id === "v23pad") { const w = document.getElementById("xpadw"); if (w) w.classList.add("ink"); } });
+const _v23padClr = v23padClear;
+v23padClear = function () { _v23padClr(); const w = document.getElementById("xpadw"); if (w) w.classList.remove("ink"); };
 
 // ═════════════ V23-o · 전문가 Pool 다시 그리기: 설명 · 숫자 카드 · 필터 줄 삭제 → 한 줄 표 · 칸 머리글 필터 · '준비' 한 칸 ═════════════
 const v23pS = () => { S.v23pf = S.v23pf || { f: {}, sort: { k: "act", d: -1 }, hide: [] }; if (S.v23eduOnly) { S.v23pf.f.prep = ["미완료"]; S.v23eduOnly = 0; } if (S.xcPoolOnly) { S.v23pf.f.ctr = ["서명 대기", "재서명 필요", "미초청"]; S.xcPoolOnly = 0; } return S.v23pf; };
