@@ -12569,6 +12569,112 @@ document.addEventListener("click", (e) => { document.querySelectorAll("#xqd .mn.
 })();
 </script>
 <script>
+window.V24ROLE="a";
+// V24 미팅 초대 · 가능 시간 응답 (관리자 index · 고객 client · 전문가 expert 공용)
+// 저장 위치: 관리자 저장소 localStorage "xproto_v24" 의 v24sch (세 화면이 같이 읽고 씀)
+(() => {
+const ROLE = window.V24ROLE || "a"; const K = "xproto_v24";
+const DAYS = { "2026-12-07": "12/7 (월)", "2026-12-08": "12/8 (화)", "2026-12-09": "12/9 (수)", "2026-12-10": "12/10 (목)", "2026-12-11": "12/11 (금)" };
+const L = (k) => { if (!k) return ""; const [d, h] = k.split(" "); return `${DAYS[d] || d} ${String(h).padStart(2, "0")}:00–${String(Number(h) + 1).padStart(2, "0")}:00`; };
+const E = (t) => String(t ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const rd = () => { try { return JSON.parse(localStorage.getItem(K) || "{}"); } catch (e) { return {}; } };
+const wr = (fn) => { const A = rd(); A.v24sch = A.v24sch || {}; fn(A.v24sch); localStorage.setItem(K, JSON.stringify(A)); };
+const SEED = {
+  dm1: { st: "sent", slot: "2026-12-10 16", tool: "Zoom", link: "https://zoom.us/j/8412093371", inv: { m: "ok" }, at: "12/04 10:20",
+    meta: { pid: 1, pname: "2차전지 장비 경쟁 분석", org: "가상 PE", alias: "전문가 K", eid: 901, ename: "김도현", how: "화상 인터뷰", site: 0, etitle: "이차전지 장비 발주 구조 인터뷰", ecl: "국내 사모펀드", dur: "60분" } },
+  dm2: { reqAt: "12/04", mode: "prop", prop: ["2026-12-08 10", "2026-12-08 14", "2026-12-11 9"], av: { c: ["2026-12-07 9", "2026-12-09 13"], e: ["2026-12-10 10", "2026-12-11 15"] }, resp: {},
+    meta: { pid: 1, pname: "2차전지 장비 경쟁 분석", org: "가상 PE", alias: "전문가 K", eid: 901, ename: "김도현", how: "화상 인터뷰 (2차)", site: 0, etitle: "이차전지 장비 발주 구조 후속 인터뷰", ecl: "국내 사모펀드", dur: "60분" } },
+  dm3: { st: "sent", slot: "2026-12-09 10", tool: "현장", link: "", addr: "충북 오송 양극재 공장 (가상) · 정문 안내데스크", host: "공장 관리팀 박OO 과장", inv: { m: "ok" }, at: "12/04 11:05",
+    meta: { pid: 1, pname: "2차전지 장비 경쟁 분석", org: "가상 PE", alias: "전문가 K", eid: 901, ename: "김도현", how: "현장 자문", site: 1, etitle: "양극재 공장 설비 현장 자문 (실사 동행)", ecl: "국내 사모펀드", dur: "1일" } },
+};
+function seed(A) { A.v24sch = A.v24sch || {}; if (A.v24seed) return false; Object.entries(SEED).forEach(([k, v]) => { if (!A.v24sch[k]) A.v24sch[k] = JSON.parse(JSON.stringify(v)); }); A.v24seed = 1; return true; }
+function ics(id, s) {
+  const m = s.meta || {}; const [d, h] = s.slot.split(" "); const dt = (x) => d.replace(/-/g, "") + "T" + String(x).padStart(2, "0") + "0000"; const loc = s.tool === "현장" ? s.addr : s.link;
+  const title = ROLE === "e" ? m.etitle : ROLE === "c" ? `${m.pname} · ${m.alias}` : `${m.pname} · ${m.alias}`;
+  const t = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Expert X//KO", "BEGIN:VEVENT", `UID:${id}@expertx`, `DTSTART;TZID=Asia/Seoul:${dt(h)}`, `DTEND;TZID=Asia/Seoul:${dt(m.site ? Number(h) + 3 : Number(h) + 1)}`, `SUMMARY:[Expert X] ${title}`, `LOCATION:${loc || ""}`, `DESCRIPTION:${m.how || ""} ${loc || ""}`, "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([t], { type: "text/calendar" })); a.download = `ExpertX_${id}.ics`; document.body.appendChild(a); a.click(); a.remove();
+}
+window.V24INV = { L, rd, wr, seed, ics, SEED };
+if (ROLE === "a") return;
+
+// ── 고객 · 전문가 화면 ──
+const ME = ROLE === "c" ? "c0" : "e"; const RK = ROLE === "c" ? "c" : "e";
+(() => { const A = rd(); if (seed(A)) localStorage.setItem(K, JSON.stringify(A)); })();
+const mine = () => { const X = rd().v24sch || {}; return Object.entries(X).filter(([, s]) => s.meta && (ROLE === "c" ? s.meta.org === "가상 PE" : s.meta.eid === 901) && (s.st === "sent" || (s.reqAt && (s.prop || []).length))); };
+const title = (m) => (ROLE === "e" ? m.etitle : `${m.pname} · ${m.alias}`);
+const sub = (m) => (ROLE === "e" ? `${m.ecl} · ${m.how}` : `${m.how}`);
+function items() {
+  return mine().map(([id, s]) => { const m = s.meta;
+    if (s.st === "sent") { const v = (s.inv || {})[ME] || "sent"; return { id, s, m, k: v === "ok" ? "수락함" : v === "no" ? "거절함" : "초대", c: v === "ok" ? "ok" : v === "no" ? "no" : "new", t: title(m), d: `${L(s.slot)} · ${s.tool === "현장" ? "현장 · " + s.addr : s.tool}`, b: v === "sent" ? "확인 · 수락" : "보기" }; }
+    const done = (s.resp || {})[RK]; return { id, s, m, k: done ? "응답 보냄" : "가능 시간 요청", c: done ? "ok" : "new", t: title(m), d: done ? `${done.length}개 가능 · 운영팀이 확정하면 초대가 와요` : `후보 ${s.prop.length}개 중 가능한 시간을 골라 주세요`, b: done ? "보기" : "시간 고르기" }; })
+    .sort((a, b) => (a.c === "new" ? 0 : 1) - (b.c === "new" ? 0 : 1));
+}
+function card() {
+  const I = items(); if (!I.length) return ""; const n = I.filter((x) => x.c === "new").length;
+  return `<div class="v24iC" id="v24iC"><div class="h"><b>미팅 일정</b>${n ? `<span class="n">${n}</span>` : ""}</div>${I.map((x) => `<a class="r" onclick="v24iOpen('${x.id}')"><span class="k ${x.c}">${x.k}</span><span class="tx"><b>${E(x.t)}</b><span>${E(x.d)}</span></span><span class="go">${x.b} ›</span></a>`).join("")}</div>`;
+}
+function close() { const d = document.getElementById("v24iM"); if (d) d.remove(); }
+window.v24iClose = close;
+const _par = () => { try { return window.parent !== window && window.parent.v24iOpen ? window.parent : null; } catch (e) { return null; } };
+window.v24iOpen = function (id) {
+  const P = _par(); if (P) return P.v24iOpen(id);
+  const s = (rd().v24sch || {})[id]; if (!s) return; const m = s.meta; let body;
+  if (s.st === "sent") {
+    const v = (s.inv || {})[ME] || "sent"; const site = s.tool === "현장";
+    const who = ROLE === "c" ? [["고객", "김서연 외 팀원"], ["전문가", m.alias], ["주최", "Expert X 운영팀"]] : [["고객", m.ecl], ["전문가", `${m.ename} (본인)`], ["주최", "Expert X 운영팀"]];
+    body = `<div class="kv"><div>일시</div><div><b>${L(s.slot)}</b>${site ? ` · ${m.dur}` : ""}</div><div>방식</div><div>${E(m.how)}</div>
+      ${site ? `<div>장소</div><div>${E(s.addr)}</div><div>현장 담당</div><div>${E(s.host || "")}</div>` : `<div>${E(s.tool)}</div><div><a href="${s.link}" target="_blank">${s.link.replace("https://", "")}</a></div>`}
+      <div>참석</div><div>${who.map(([a, b]) => `${a} ${E(b)}`).join(" · ")}</div></div>
+      ${v === "sent" ? "" : `<div class="st ${v === "ok" ? "ok" : "no"}">${v === "ok" ? "✓ 수락했어요 · 캘린더에 추가해 두세요" : "거절했어요 · 운영팀이 다른 시간을 다시 조율해요"}</div>`}
+      <div class="ft"><button class="b" onclick="v24iIcs('${id}')">캘린더에 추가 (.ics)</button><span style="flex:1"></span>${v === "ok" ? `<button class="b" onclick="v24iAns('${id}','no')">참석 어려워요</button>` : v === "no" ? `<button class="b p" onclick="v24iAns('${id}','ok')">다시 수락</button>` : `<button class="b" onclick="v24iAns('${id}','no')">거절</button><button class="b p" onclick="v24iAns('${id}','ok')">수락</button>`}</div>`;
+  } else {
+    const done = (s.resp || {})[RK]; const sel = (window.__v24sel = window.__v24sel || {}); sel[id] = sel[id] || (done ? [...done] : []);
+    body = `<p class="ds">운영팀이 새 후보 시간을 보냈어요. 가능한 시간을 모두 골라 주세요.</p><div class="sl">${s.prop.map((k) => `<label class="${sel[id].includes(k) ? "on" : ""}"><input type="checkbox" ${sel[id].includes(k) ? "checked" : ""} onchange="v24iTog('${id}','${k}')">${L(k)}</label>`).join("")}</div>
+      ${done ? `<div class="st ok">✓ 보냈어요 · 바꾸면 다시 보내 주세요</div>` : ""}
+      <div class="ft"><button class="b" onclick="v24iAns('${id}','none')">모두 어려워요</button><span style="flex:1"></span><button class="b p" ${sel[id].length ? "" : "disabled"} onclick="v24iSend('${id}')">가능 시간 보내기</button></div>`;
+  }
+  let d = document.getElementById("v24iM"); if (!d) { d = document.createElement("div"); d.id = "v24iM"; document.body.appendChild(d); }
+  d.innerHTML = `<div class="bg" onclick="v24iClose()"></div><div class="bx"><div class="hd"><div><span class="tg">${s.st === "sent" ? "미팅 초대" : "가능 시간 요청"}</span><b>${E(title(m))}</b><span>${E(sub(m))}</span></div><button class="x" onclick="v24iClose()">✕</button></div>${body}</div>`;
+};
+window.v24iIcs = (id) => ics(id, (rd().v24sch || {})[id]);
+window.v24iTog = (id, k) => { const a = window.__v24sel[id]; const i = a.indexOf(k); i >= 0 ? a.splice(i, 1) : a.push(k); v24iOpen(id); };
+window.v24iSend = (id) => { const a = window.__v24sel[id]; wr((X) => { X[id].resp = X[id].resp || {}; X[id].resp[RK] = [...a]; }); toast2(`가능 시간 ${a.length}개를 보냈어요`); v24iOpen(id); refresh(); };
+window.v24iAns = (id, v) => {
+  if (v === "none") { wr((X) => { X[id].resp = X[id].resp || {}; X[id].resp[RK] = []; }); toast2("운영팀에 알렸어요 · 다른 시간을 다시 보내드려요"); close(); refresh(); return; }
+  if (v === "no" && !confirm("이 미팅에 참석하기 어렵다고 알릴까요? 운영팀이 다른 시간을 다시 조율해요")) return;
+  wr((X) => { X[id].inv = X[id].inv || {}; X[id].inv[ME] = v; }); toast2(v === "ok" ? "초대를 수락했어요" : "거절했어요 · 운영팀에 알렸어요"); v24iOpen(id); refresh();
+};
+function toast2(m) { if (typeof toast === "function") return toast(m); }
+function refresh() { try { const f = document.getElementById("v13dx"); if (f && f.contentWindow && f.contentWindow.v24iRefresh) f.contentWindow.v24iRefresh(); } catch (e) {} const c = document.getElementById("v24iC"); if (!c) return; const h = card(); if (!h) c.remove(); else c.outerHTML = h; }
+window.v24iCard = card; window.v24iRefresh = refresh;
+window.addEventListener("storage", (e) => { if (e.key === K) { refresh(); const d = document.getElementById("v24iM"); if (d) { const id = (d.innerHTML.match(/v24iIcs\('([^']+)'\)|v24iSend\('([^']+)'\)/) || [])[1]; if (id) v24iOpen(id); } } });
+const st = document.createElement("style"); st.textContent = `
+.v24iC{background:#fff;border:1px solid #e5e7eb;margin:0 0 20px}.v24iC .h{display:flex;align-items:center;gap:8px;padding:16px 20px 10px}.v24iC .h b{font-size:17px}.v24iC .n{min-width:20px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;background:#1a7fcb;color:#fff;font-size:12px;font-weight:700;border-radius:10px}
+.v24iC .r{display:flex;align-items:center;gap:14px;padding:13px 20px;border-top:1px solid #f2f3f5;cursor:pointer;text-decoration:none;color:inherit}.v24iC .r:hover{background:#f7f9fb}
+.v24iC .k{flex:none;width:96px;text-align:center;padding:5px 0;font-size:12px;font-weight:700;background:#eaf4fc;color:#1a7fcb}.v24iC .k.ok{background:#f2f3f5;color:#5f6670}.v24iC .k.no{background:#fff1f0;color:#b42318}
+.v24iC .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}.v24iC .tx b{font-size:15px;color:#111418;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v24iC .tx span{font-size:12.5px;color:#8b95a1}
+.v24iC .go{flex:none;font-size:13px;font-weight:600;color:#1a7fcb}
+#v24iM{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center}#v24iM .bg{position:absolute;inset:0;background:rgba(17,20,24,.35)}
+#v24iM .bx{position:relative;background:#fff;width:min(520px,94vw);padding:22px 24px;box-shadow:0 20px 60px rgba(17,20,24,.2);font-size:14px;color:#262b31}
+#v24iM .hd{display:flex;gap:10px;margin-bottom:14px}#v24iM .hd>div{flex:1;display:flex;flex-direction:column;gap:4px}#v24iM .tg{align-self:flex-start;font-size:11.5px;font-weight:700;color:#1a7fcb;background:#eaf4fc;padding:2px 8px}#v24iM .hd b{font-size:18px;line-height:1.35}#v24iM .hd span:last-child{font-size:12.5px;color:#8b95a1}#v24iM .x{border:0;background:none;font-size:17px;color:#8b95a1;cursor:pointer;align-self:flex-start}
+#v24iM .kv{display:grid;grid-template-columns:80px 1fr;gap:9px 12px;padding:14px 0;border-top:1px solid #eef0f3;border-bottom:1px solid #eef0f3}#v24iM .kv>div:nth-child(odd){color:#8b95a1;font-size:13px}#v24iM .kv a{color:#1a7fcb;word-break:break-all}
+#v24iM .st{margin-top:12px;padding:10px 12px;font-size:13px;font-weight:600}#v24iM .st.ok{background:#eaf4fc;color:#14659f}#v24iM .st.no{background:#fff6ec;color:#b25a0b}
+#v24iM .ds{margin:0 0 10px;color:#4e5968}#v24iM .sl{display:flex;flex-direction:column;gap:6px}#v24iM .sl label{display:flex;align-items:center;gap:10px;height:44px;padding:0 14px;border:1px solid #e5e7eb;cursor:pointer;font-weight:600}#v24iM .sl label.on{border-color:#1a7fcb;background:#f4f9fd;color:#14659f}#v24iM .sl input{width:16px;height:16px;accent-color:#1a7fcb}
+#v24iM .ft{display:flex;gap:6px;margin-top:16px}#v24iM .b{height:38px;padding:0 14px;border:1px solid #d7dbe0;background:#fff;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer;color:#262b31}#v24iM .b.p{background:#1a7fcb;border-color:#1a7fcb;color:#fff}#v24iM .b:disabled{opacity:.4;cursor:default}
+@media(max-width:760px){.v24iC .k{width:78px}.v24iC .go{display:none}}`; document.head.appendChild(st);
+
+if (ROLE === "e") {
+  const _ph = pHome; pHome = function () { const h = _ph.apply(this, arguments); const c = card(); const i = h.indexOf('<div class="g2">'); return c && i >= 0 ? h.slice(0, i) + c + h.slice(i) : h; };
+  render();
+} else {
+  // 고객 홈: '할 일' 제목 위에 넣기
+  const put = () => { if (document.getElementById("v24iC")) return; const c = card(); if (!c) return;
+    const hd = [...document.querySelectorAll("body *")].find((e) => e.children.length <= 2 && /^할 일\s*\d+건$/.test(e.textContent.trim())); if (!hd) return;
+    hd.insertAdjacentHTML("beforebegin", c); };
+  new MutationObserver(put).observe(document.body, { childList: true, subtree: true }); put();
+}
+})();
+
 // ═════════════ V24 · 전문가 기록 '추천' 표시 · 서비스 관리 메뉴 삭제 · 캘린더 선택일 패널을 위로 ═════════════
 // 1. 서비스 관리 메뉴 삭제 (X Q&A 화면은 주소로만 남음)
 (() => { const i = V10_NAV.findIndex((x) => x.k === "svc"); if (i >= 0) V10_NAV.splice(i, 1); delete V10_EXTRA["/admin/quickask/"]; })();
@@ -12764,6 +12870,10 @@ function v24avail(id) {
   return { c, e };
 }
 const v24slotL = (k) => { const [d, hh] = k.split(" "); const D = V24_DAYS.find((x) => x[0] === d); return `${D ? D[1] : d} ${String(hh).padStart(2, "0")}:00–${String(Number(hh) + 1).padStart(2, "0")}:00`; };
+if (window.V24INV && V24INV.seed(S)) save();
+function v24site(x) { return x && x.place && x.place !== "온라인"; }
+function v24sync(s) { const r = s.resp || {}; if (s.reqAt && r.c && r.e && s.av) { if (!r.c.length && !r.e.length) return; s.av = { c: [...new Set([...s.av.c, ...r.c])], e: [...new Set([...s.av.e, ...r.e])] }; const both = s.av.c.filter((k) => s.av.e.includes(k)); s.reqAt = ""; s.prop = []; s.resp = {}; s.mode = both.length ? "pick" : "prop"; if (both.length) s.pick = both[0]; return true; } }
+function v24meta(x) { const p = PRJ.find((q) => q.id === x.pid) || {}; const e = x.eid && exOf(x.eid); return { pid: x.pid, pname: p.name || "", org: p.org || "", alias: x.alias, eid: x.eid, ename: e ? e.name : x.alias, how: x.how, site: v24site(x) ? 1 : 0, etitle: p.topic || p.name || "", ecl: "국내 사모펀드", dur: v24site(x) ? "1일" : "60분" }; }
 function v24att(x) {
   const p = PRJ.find((q) => q.id === x.pid) || {}; const e = x.eid && exOf(x.eid);
   const cl = (typeof v24acRows === "function" ? v24acRows() : []).filter((r) => r.org === p.org && r.role !== "결제 담당");
@@ -12772,7 +12882,7 @@ function v24att(x) {
     { k: "m", who: v6mgr(x.pid), role: "운영 매니저 (주최)", mail: "ops@expertx.co.kr" }];
 }
 function v24schOpen(id) {
-  const x = v23MeetRows().find((r) => String(r.id) === String(id)); if (!x) return; const s = (v24sch()[id] = v24sch()[id] || {}); const av = (s.av = v24avail(id));
+  const x = v23MeetRows().find((r) => String(r.id) === String(id)); if (!x) return; const s = (v24sch()[id] = v24sch()[id] || {}); s.av = v24avail(id); if (v24sync(s)) save(); if (s.slot && !(s.av.c.includes(s.slot) && s.av.e.includes(s.slot))) { s.av = { c: [...new Set([...s.av.c, s.slot])], e: [...new Set([...s.av.e, s.slot])] }; } const av = s.av; const site = v24site(x);
   const p = PRJ.find((q) => q.id === x.pid) || {}; const both = av.c.filter((k) => av.e.includes(k)); const mode = s.st === "sent" ? "sent" : s.mode || (both.length ? "pick" : "prop");
   const cell = (k) => { const c = av.c.includes(k), e = av.e.includes(k), b = c && e; const sel = s.pick === k, pr = (s.prop || []).includes(k);
     return `<td class="${b ? "b" : c ? "c" : e ? "e" : ""} ${sel ? "sel" : ""} ${pr ? "pr" : ""}" ${mode === "sent" ? "" : `onclick="v24schCell('${id}','${k}')"`}>${b ? `<span class="tg">둘 다 가능</span>` : ""}${pr ? `<span class="pp">후보</span>` : ""}${sel ? `<span class="ck">✓</span>` : ""}</td>`; };
@@ -12781,20 +12891,20 @@ function v24schOpen(id) {
   let side;
   if (mode === "sent") {
     const st = s.inv || {}; const lab = { sent: ["보냄", ""], ok: ["수락", "ok"], no: ["거절", "no"] };
-    side = `<div class="v24ok"><b>${v24slotL(s.slot)}</b><span>${esc(s.tool)} · <a href="${s.link}" target="_blank">${s.link.replace("https://", "")}</a></span></div>
+    side = `<div class="v24ok"><b>${v24slotL(s.slot)}</b><span>${s.tool === "현장" ? `현장 · ${esc(s.addr || "")}${s.host ? `<br>현장 담당 ${esc(s.host)}` : ""}` : `${esc(s.tool)} · <a href="${s.link}" target="_blank">${s.link.replace("https://", "")}</a>`}</span></div>
     <h4>초대 현황</h4><div class="v24iv">${A.map((a) => { const v = st[a.k] || "sent"; return `<div><span class="tx"><b>${esc(a.who)}</b><em>${esc(a.role)}</em><em>${esc(a.mail)}</em></span><span class="is ${lab[v][1]}">${lab[v][0]}</span></div>`; }).join("")}</div>
     <div class="v24ch">보낸 곳: 메일 캘린더 초대(.ics) · 플랫폼 알림 · 메시지</div>
     <div class="v24sb"><button class="v9btn sm" onclick="v24ics('${id}')">.ics 내려받기</button><button class="v9btn sm" onclick="v24schResend('${id}')">초대 다시 보내기</button><button class="v9btn sm" onclick="v24schReset('${id}')">일정 다시 조율</button></div>`;
   } else if (mode === "pick") {
     side = `<h4>확정할 시간</h4>${s.pick ? `<div class="v24ok"><b>${v24slotL(s.pick)}</b><span>고객 · 전문가 모두 가능</span></div>` : `<div class="v24hint">달력에서 <b>둘 다 가능</b> 칸을 눌러 주세요 · ${both.length}개</div>`}
-    <h4>미팅 도구</h4><div class="v24tl">${["Zoom", "Teams"].map((t) => `<label class="${tool === t ? "on" : ""}"><input type="radio" name="v24tool" ${tool === t ? "checked" : ""} onchange="v24sch()['${id}'].tool='${t}';save();v24schOpen('${id}')">${t}</label>`).join("")}</div>
+    ${site ? `<h4>장소</h4><div class="v24pf"><label>주소</label><input value="${esc(s.addr || `${p.org || "고객사"} 현장 (가상) · 1층 안내데스크`)}" onchange="v24sch()['${id}'].addr=this.value;save()"><label>현장 담당</label><input value="${esc(s.host || "공장 관리팀 박OO 과장")}" onchange="v24sch()['${id}'].host=this.value;save()"><label>소요</label><select onchange="v24sch()['${id}'].dur=this.value;save()">${["반나절 (3시간)", "1일"].map((o) => `<option ${(s.dur || "1일") === o ? "selected" : ""}>${o}</option>`).join("")}</select></div>` : `<h4>미팅 도구</h4><div class="v24tl">${["Zoom", "Teams"].map((t) => `<label class="${tool === t ? "on" : ""}"><input type="radio" name="v24tool" ${tool === t ? "checked" : ""} onchange="v24sch()['${id}'].tool='${t}';save();v24schOpen('${id}')">${t}</label>`).join("")}</div>`}
     <h4>초대할 사람 <em>${A.length}명</em></h4><div class="v24iv">${A.map((a) => `<div><span class="tx"><b>${esc(a.who)}</b><em>${esc(a.role)}</em></span><span class="mu">${esc(a.mail)}</span></div>`).join("")}</div>
     <div class="v24sb"><button class="v9btn sm p" ${s.pick ? "" : "disabled"} onclick="v24schSend('${id}')">확정 · 초대 보내기</button><a class="v24lk" onclick="v24sch()['${id}'].mode='prop';save();v24schOpen('${id}')">맞는 시간이 없으면 새 후보 시간 요청 ›</a></div>`;
   } else {
     side = `${both.length ? "" : `<div class="v24warn">고객과 전문가가 둘 다 되는 시간이 없어요</div>`}<h4>새 후보 시간 <em>${(s.prop || []).length}개</em></h4><div class="v24hint">달력에서 후보로 보낼 칸을 눌러 주세요 (최대 5개)</div>
-    <div class="v24pl">${(s.prop || []).map((k) => `<span>${v24slotL(k)}<a onclick="v24schCell('${id}','${k}')">✕</a></span>`).join("")}</div>
+    <div class="v24pl">${(s.prop || []).map((k) => { const r = s.resp || {}; const mk = (a, l) => s.reqAt ? `<em class="${a ? (a.includes(k) ? "y" : "n") : ""}">${l} ${a ? (a.includes(k) ? "✓" : "✕") : "…"}</em>` : ""; return `<span>${v24slotL(k)}<i>${mk(r.c, "고객")}${mk(r.e, "전문가")}</i>${s.reqAt ? "" : `<a onclick="v24schCell('${id}','${k}')">✕</a>`}</span>`; }).join("")}</div>
     <div class="v24sb"><button class="v9btn sm p" ${(s.prop || []).length ? "" : "disabled"} onclick="v24schReq('${id}')">고객 · 전문가에게 다시 요청</button>${both.length ? `<a class="v24lk" onclick="v24sch()['${id}'].mode='pick';save();v24schOpen('${id}')">‹ 둘 다 가능한 시간에서 고르기</a>` : ""}</div>
-    ${s.reqAt ? `<div class="v24ch">12/04 다시 요청함 · 응답 대기 <a class="v24lk" onclick="v24schReply('${id}')">응답 도착 (데모)</a></div>` : ""}`;
+    ${s.reqAt ? `<div class="v24ch">12/04 다시 요청함 · ${(s.resp || {}).c ? "고객 응답 ✓" : "고객 응답 대기"} · ${(s.resp || {}).e ? "전문가 응답 ✓" : "전문가 응답 대기"} <a class="v24lk" onclick="v24schReply('${id}')">응답 도착 (데모)</a></div>` : ""}`;
   }
   let d = document.getElementById("v24sc"); if (!d) { d = document.createElement("div"); d.id = "v24sc"; document.body.appendChild(d); }
   d.innerHTML = `<div class="bg" onclick="v24schClose()"></div><div class="bx"><div class="hd"><div><b>일정 조율</b><span>${esc(p.name || "")} · ${esc(p.org || "")} · ${esc(x.how)} · 전문가 ${esc(x.alias)}</span></div><button class="x" onclick="v24schClose()">✕</button></div>
@@ -12807,24 +12917,28 @@ function v24schCell(id, k) { const s = v24sch()[id]; const av = s.av; const both
   else { s.prop = s.prop || []; const i = s.prop.indexOf(k); if (i >= 0) s.prop.splice(i, 1); else if (s.prop.length < 5) s.prop.push(k); else toast("후보는 최대 5개예요"); }
   save(); v24schOpen(id); }
 function v24schSend(id) {
-  const s = v24sch()[id]; const x = v23MeetRows().find((r) => String(r.id) === String(id)); s.slot = s.pick; s.tool = s.tool || "Zoom";
-  const n = String(8000000000 + v24h(id) * 7919).slice(0, 10); s.link = s.tool === "Zoom" ? `https://zoom.us/j/${n}` : `https://teams.microsoft.com/l/meetup-join/${n}`; s.st = "sent"; s.inv = {}; s.at = "12/04 " + new Date().toTimeString().slice(0, 5);
+  const s = v24sch()[id]; const x = v23MeetRows().find((r) => String(r.id) === String(id)); s.slot = s.pick; s.meta = s.meta || v24meta(x); const n = String(8000000000 + v24h(id) * 7919).slice(0, 10);
+  if (v24site(x)) { s.tool = "현장"; s.addr = s.addr || `${(PRJ.find((q) => q.id === x.pid) || {}).org || "고객사"} 현장 (가상) · 1층 안내데스크`; s.host = s.host || "공장 관리팀 박OO 과장"; s.link = ""; s.meta.dur = s.dur || "1일"; } else { s.tool = s.tool && s.tool !== "현장" ? s.tool : "Zoom"; s.link = s.tool === "Zoom" ? `https://zoom.us/j/${n}` : `https://teams.microsoft.com/l/meetup-join/${n}`; } s.st = "sent"; s.inv = {}; s.at = "12/04 " + new Date().toTimeString().slice(0, 5);
   if (x && x.k === "s") v17sm()[id] = { ...(v17sm()[id] || {}), ok: s.at }; else v16rm()[id] = { at: s.at, code: (s.tool === "Zoom" ? "ZM-" : "TM-") + n.slice(-4), link: s.link };
   save(); toast(`${v24slotL(s.slot)}로 확정했어요 · ${v24att(x).length}명에게 초대를 보냈어요`); v24schOpen(id);
-  setTimeout(() => { const t = v24sch()[id]; if (!t || t.st !== "sent") return; t.inv = { e: "ok", c0: "ok", m: "ok" }; save(); if (document.getElementById("v24sc")) v24schOpen(id); }, 2500);
+  setTimeout(() => { const t = v24sch()[id]; if (!t || t.st !== "sent") return; t.inv = { ...(t.inv || {}), m: "ok" }; save(); if (document.getElementById("v24sc")) v24schOpen(id); }, 2500);
 }
 function v24schResend(id) { toast("초대를 다시 보냈어요 (데모)"); }
 function v24schReset(id) { const s = v24sch()[id]; if (!confirm("확정을 취소하고 일정을 다시 조율할까요? 참석자에게 취소 안내가 가요")) return; delete v16rm()[id]; if (v17sm()[id]) delete v17sm()[id].ok; Object.assign(s, { st: "", pick: "", slot: "", inv: {}, mode: "" }); save(); v24schOpen(id); }
-function v24schReq(id) { const s = v24sch()[id]; s.reqAt = "12/04"; save(); toast(`새 후보 ${s.prop.length}개를 고객 · 전문가에게 보냈어요`); v24schOpen(id); }
+function v24schReq(id) { const s = v24sch()[id]; const x = v23MeetRows().find((r) => String(r.id) === String(id)); s.meta = s.meta || v24meta(x); s.resp = {}; s.reqAt = "12/04"; save(); toast(`새 후보 ${s.prop.length}개를 고객 · 전문가에게 보냈어요`); v24schOpen(id); }
 function v24schReply(id) { const s = v24sch()[id]; const k = s.prop[0]; s.av = { c: [...new Set([...s.av.c, ...s.prop])], e: [...new Set([...s.av.e, k])] }; s.mode = "pick"; s.pick = k; s.prop = []; s.reqAt = ""; save(); toast("고객 · 전문가가 응답했어요 · 둘 다 되는 시간이 생겼어요"); v24schOpen(id); }
 function v24ics(id) { const s = v24sch()[id]; const x = v23MeetRows().find((r) => String(r.id) === String(id)) || {}; const p = PRJ.find((q) => q.id === x.pid) || {}; const [d, hh] = s.slot.split(" "); const dt = (h) => d.replace(/-/g, "") + "T" + String(h).padStart(2, "0") + "0000";
-  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Expert X//KO", "BEGIN:VEVENT", `UID:${id}@expertx`, `DTSTART;TZID=Asia/Seoul:${dt(hh)}`, `DTEND;TZID=Asia/Seoul:${dt(Number(hh) + 1)}`, `SUMMARY:[Expert X] ${p.name || "미팅"} · ${x.alias || ""}`, `LOCATION:${s.link}`, `DESCRIPTION:${s.tool} ${s.link}`, ...v24att(x).map((a) => `ATTENDEE;CN=${a.who}:mailto:${a.mail}`), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//Expert X//KO", "BEGIN:VEVENT", `UID:${id}@expertx`, `DTSTART;TZID=Asia/Seoul:${dt(hh)}`, `DTEND;TZID=Asia/Seoul:${dt(Number(hh) + 1)}`, `SUMMARY:[Expert X] ${p.name || "미팅"} · ${x.alias || ""}`, `LOCATION:${s.tool === "현장" ? s.addr : s.link}`, `DESCRIPTION:${s.tool} ${s.tool === "현장" ? s.addr : s.link}`, ...v24att(x).map((a) => `ATTENDEE;CN=${a.who}:mailto:${a.mail}`), "END:VEVENT", "END:VCALENDAR"].join("\r\n");
   const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = `ExpertX_${id}.ics`; document.body.appendChild(a); a.click(); a.remove(); }
 const _v24RowsM = v23MeetRows;
-v23MeetRows = function () { return _v24RowsM.apply(this, arguments).map((x) => { const s = (S.v24sch || {})[x.id];
-  if (s && s.st === "sent" && s.slot) { x.at = v24slotL(s.slot).replace(/–\d\d:00$/, ""); x.cs = [1, "초대 받음"]; x.es = [1, "초대 받음"]; }
-  else if (x.k === "g" && (x.st === "pre" || (x.st === "wait" && v24h(x.id) % 2 === 0))) { x.need = 1; x.at = "조율 필요"; x.cs = [1, "가능 시간 제출"]; x.es = [1, "가능 시간 제출"]; }
+v23MeetRows = function () { const D = (S.v23mdel || []).map(String); const dm = Object.entries(S.v24sch || {}).filter(([k, s]) => k.startsWith("dm") && s.meta && !D.includes(k)).map(([k, s]) => ({ k: "g", id: k, pid: s.meta.pid, at: "", place: s.meta.site ? "현장 · 주소 확인 중" : "온라인", how: s.meta.site ? "현장 자문" : "인터뷰", eid: s.meta.eid, alias: s.meta.alias, st: s.st === "sent" ? "made" : "pre", cs: [0, ""], es: [0, ""], chk: [["사전 확인", 1]] }));
+  return [..._v24RowsM.apply(this, arguments), ...dm].map((x) => { const s = (S.v24sch || {})[x.id]; if (s && v24sync(s)) save();
+  if (s && s.reqAt) { x.need = 1; x.at = "응답 대기"; x.cs = [s.resp && s.resp.c ? 1 : 0, s.resp && s.resp.c ? "후보 응답" : "후보 응답 대기"]; x.es = [s.resp && s.resp.e ? 1 : 0, s.resp && s.resp.e ? "후보 응답" : "후보 응답 대기"]; return x; }
+  if (s && s.st === "sent" && s.slot) { const I = s.inv || {}; const lb = (v) => (v === "ok" ? [1, "수락"] : v === "no" ? [0, "거절"] : [0, "초대 받음 · 응답 대기"]); x.at = v24slotL(s.slot).replace(/–\d\d:00$/, ""); if (s.tool === "현장") x.place = s.addr; x.cs = lb(I.c0); x.es = lb(I.e); return x; }
+  if (x.id && String(x.id).startsWith("dm")) { x.need = 1; x.at = "조율 필요"; x.cs = [1, "가능 시간 제출"]; x.es = [1, "가능 시간 제출"]; return x; }
+  if (x.k === "g" && (x.st === "pre" || (x.st === "wait" && v24h(x.id) % 2 === 0))) { x.need = 1; x.at = "조율 필요"; x.cs = [1, "가능 시간 제출"]; x.es = [1, "가능 시간 제출"]; }
   return x; }); };
+window.addEventListener("storage", (e) => { if (e.key !== "xproto_v24" || !e.newValue) return; try { const A = JSON.parse(e.newValue); S.v24sch = A.v24sch || {}; } catch (er) { return; } const d = document.getElementById("v24sc"); const id = d && (d.innerHTML.match(/v24sch\(\)\['([^']+)'\]|v24schSend\('([^']+)'\)|v24ics\('([^']+)'\)|v24schReq\('([^']+)'\)/) || []).slice(1).find(Boolean); render(); if (id) v24schOpen(id); });
 const _v24Meet = v23Meet;
 v23Meet = function () {
   const R = v23MeetRows(); const T = document.createElement("template"); T.innerHTML = _v24Meet.apply(this, arguments);
@@ -12972,6 +13086,8 @@ body:has(#v24sc) .xsw4{display:none!important}#v24sc{position:fixed;inset:0;z-in
 .v24ch{font-size:12px;color:#8b95a1;margin-top:8px}
 .v24pl{display:flex;flex-direction:column;gap:4px;margin:6px 0}.v24pl span{display:flex;justify-content:space-between;font-size:13px;padding:6px 10px;border:1px dashed #e0761f;color:#b25a0b;font-weight:600}.v24pl a{cursor:pointer;color:#b25a0b}
 tr.v24need td:first-child b{color:#1a7fcb}
+.v24pf{display:grid;grid-template-columns:62px 1fr;gap:6px 8px;align-items:center;font-size:12.5px;color:#8b95a1}.v24pf input,.v24pf select{height:34px;border:1px solid #e5e7eb;padding:0 10px;font:inherit;font-size:13px;color:#111418;min-width:0}.v24pf input:focus{border-color:#1a7fcb;outline:0}
+.v24pl span i{font-style:normal;display:inline-flex;gap:6px;margin-left:auto;margin-right:8px}.v24pl em{font-style:normal;font-size:11px;font-weight:600;color:#8b95a1}.v24pl em.y{color:#1a7fcb}.v24pl em.n{color:#b42318}
 .v24sb{display:flex;flex-direction:column;gap:6px;margin-top:14px}.v24sb .v9btn{width:100%;justify-content:center;text-align:center;height:38px}.v24lk{font-size:12.5px;color:#1a7fcb;cursor:pointer;text-align:center}
 @media(max-width:900px){#v24sc .bd{grid-template-columns:1fr;overflow:auto}#v24sc .sd{border-left:0;border-top:1px solid #eef0f3}}
 a.v10g.v24sp{margin-top:9px;position:relative}a.v10g.v24sp::before{content:"";position:absolute;left:10px;right:10px;top:-5px;border-top:1px solid #e9ecef}
