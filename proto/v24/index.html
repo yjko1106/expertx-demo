@@ -12715,7 +12715,7 @@ function v24acOpen(id) {
   <h4>계정</h4>${kv([["2단계 인증", r.mfa ? "✓ 사용" : `<span style="color:#b42318">미사용</span>`], ["최근 접속", r.last], ["가입일", joined], ["초대한 사람", esc(inv)]])}
   <h4>권한</h4><div class="v24arl">${V24_ROLE[r.role]}</div>
   <h4>참여 프로젝트 <em>${P.length}</em></h4>${P.length ? `<div class="v24apj">${P.map((x) => `<a href="#/admin/projects/${x.id}" onclick="v24acClose()"><span class="cd">PRJ-${String(x.id).padStart(3, "0")}</span>${esc(x.name)}<i class="${x.status === "active" ? "on" : ""}">${x.status === "active" ? "진행 중" : "종료"}</i></a>`).join("")}</div>` : `<div class="v24ane">없음</div>`}
-  <h4>같은 팀 <em>${team.length}명</em></h4><div class="v24atm">${team.map((x) => `<a onclick="v24acOpen('${x.id}')"><span class="av s">${esc(x.n[0])}</span><span class="tx"><b>${esc(x.n)}</b><span>${esc(x.r)} · ${esc(v24mail(x))}</span></span><span class="v9pill ${x.role === "관리자" ? "b" : x.role === "결제 담당" ? "o" : ""}">${x.role}</span></a>`).join("")}</div>
+  <h4>같은 팀 <em>${team.length}명</em></h4><div class="v24atm">${team.map((x) => `<a onclick="v24acOpen('${x.id}')"><span class="av s">${esc(x.n[0])}</span><span class="tx"><b>${esc(x.n)}</b><span>${esc(x.r)}</span></span><span class="v9pill ${x.role === "관리자" ? "b" : x.role === "결제 담당" ? "o" : ""}">${x.role}</span></a>`).join("")}</div>
   <div class="ft"><button class="v9btn sm" onclick="toast('비밀번호 재설정 메일을 보냈어요 (데모)')">비밀번호 재설정</button><button class="v9btn sm" onclick="v10s().acct['${r.id}']=${off ? "''" : "'off'"};save();render();v24acOpen('${r.id}')">${off ? "다시 켜기" : "비활성"}</button><span style="flex:1"></span><a class="v9btn sm p" href="mailto:${v24mail(r)}">메일 보내기</a></div></aside>`;
 }
 function v24acClose() { const d = document.getElementById("v24ac"); if (d) d.remove(); }
@@ -12723,7 +12723,7 @@ window.addEventListener("hashchange", v24acClose);
 function v24acBind() {
   if (!/^#\/admin\/client-accounts/.test(location.hash)) return; const R = v24acRows(); const f = new URLSearchParams(location.hash.split("?")[1] || "").get("org") || ""; const L = R.filter((x) => !f || x.org === f);
   const tb = [...document.querySelectorAll("main table.v10tbl")].find((x) => /2단계 인증/.test(x.querySelector("thead") ? x.querySelector("thead").textContent : "")); if (!tb || tb.dataset.v24) return; tb.dataset.v24 = 1;
-  [...tb.querySelectorAll("tbody tr")].forEach((tr, i) => { const r = L[i]; if (!r) return; tr.classList.add("v24acr"); const td = tr.children[0]; if (td && !td.querySelector(".v24am")) td.insertAdjacentHTML("beforeend", `<div class="v24am">${v24mail(r)}</div>`); tr.addEventListener("click", (e) => { if (e.target.closest("button,a")) return; v24acOpen(r.id); }); });
+  [...tb.querySelectorAll("tbody tr")].forEach((tr, i) => { const r = L[i]; if (!r) return; tr.classList.add("v24acr"); tr.addEventListener("click", (e) => { if (e.target.closest("button,a")) return; v24acOpen(r.id); }); });
 }
 new MutationObserver(v24acBind).observe(document.body, { childList: true, subtree: true });
 
