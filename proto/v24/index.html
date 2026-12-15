@@ -12726,6 +12726,13 @@ function v24acBind() {
   [...tb.querySelectorAll("tbody tr")].forEach((tr, i) => { const r = L[i]; if (!r) return; tr.classList.add("v24acr"); const td = tr.children[0]; if (td && !td.querySelector(".v24am")) td.insertAdjacentHTML("beforeend", `<div class="v24am">${v24mail(r)}</div>`); tr.addEventListener("click", (e) => { if (e.target.closest("button,a")) return; v24acOpen(r.id); }); });
 }
 new MutationObserver(v24acBind).observe(document.body, { childList: true, subtree: true });
+
+// 12. 전문가 계약 → 컴플라이언스 하부 메뉴 (이해상충 관리 다음)
+(() => { const ex = V10_NAV.find((x) => x.k === "ex"); const co = V10_NAV.find((x) => /컴플라이언스/.test(x.ko || ""));
+  if (!co) return; let it = ["/admin/ex-contracts", "전문가 계약", []];
+  if (ex) { const i = ex.subs.findIndex((s) => s[0] === "/admin/ex-contracts"); if (i >= 0) it = ex.subs.splice(i, 1)[0]; }
+  if (!co.subs.some((s) => s[0] === "/admin/ex-contracts")) { const j = co.subs.findIndex((s) => s[0] === "/admin/compliance"); co.subs.splice(j + 1, 0, it); }
+  V10_EXTRA["/admin/ex-contracts"] = [co.k, "/admin/ex-contracts"]; })();
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
