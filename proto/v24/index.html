@@ -12835,6 +12835,10 @@ v23Meet = function () {
     del.insertAdjacentHTML("beforebegin", `<button class="v9btn sm p" onclick="v24schOpen('${id}')">일정 조율</button>`); });
   return T.innerHTML;
 };
+
+// 16. 프로젝트 상세(운영): '조치 필요' 표 삭제
+const _v24Ops = v23Ops;
+v23Ops = function () { const h = _v24Ops.apply(this, arguments); const a = h.indexOf('<div class="v23sec">'); const b = a >= 0 ? h.indexOf('<div class="v23sec"', a + 10) : -1; return b > 0 && /조치 필요/.test(h.slice(a, a + 80)) ? h.slice(b) : h; };
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
