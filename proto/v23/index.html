@@ -11813,7 +11813,8 @@ function v23pCar(e) { const hd = String(e.head || ""); const st = hd.startsWith(
 const V23_PC = [
   ["no", "#", () => 0, "x", 0],
   ["name", "이름", (e) => e.name, "t", 0],
-  ["car", "경력", (e) => (v23pCar(e).Y || {}).tot || 0, "y", 0],
+  ["ti", "직위", (e) => v23pCar(e).ti, "t", 1],
+  ["car", "경력", (e) => (v23pCar(e).Y || {}).tot || 0, "c", 0],
   ["ind", "산업", (e) => subOf(e), "t", 1],
   ["fn", "직무", (e) => e.fn || "—", "t", 1],
   ["tier", "등급", (e) => tierOf(tierFor(e)).ko, "t", 1],
@@ -11827,7 +11828,8 @@ const V23_PC = [
 function v23pCell(k, e) {
   const a = v12Act(e), s = v6exStat(e.id);
   if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14trB(e)}</span>`;
-  if (k === "car") { const c = v23pCar(e); return `<span title="${esc(e.head)}${c.Y ? ` · ${c.Y.sy}–${c.Y.ey}` : ""}"><b class="pti">${esc(c.ti)}</b>${c.Y ? `<span class="pyr"> · ${c.Y.tot}년</span>` : ""}</span>`; }
+  if (k === "ti") { const c = v23pCar(e); return `<span title="${esc(e.head)}">${esc(c.ti)}</span>`; }
+  if (k === "car") { const c = v23pCar(e); return c.Y ? `<span title="${c.Y.sy}–${c.Y.ey}">${c.Y.tot}년</span>` : ""; }
   if (k === "ind") return `<span title="${esc(majorOf(e))} › ${esc(subOf(e))}">${esc(subOf(e))}</span>`;
   if (k === "fn") return `<span title="${esc(e.fn || "")}">${esc(e.fn || "—")}</span>`;
   if (k === "tier") return esc(tierOf(tierFor(e)).ko);
@@ -11907,7 +11909,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pfm{position:absolute;top:40px;left:0;z-index:20;min-width:180px;max-height:320px;overflow:auto;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px;font-weight:400;color:#262b31;text-align:left}.pfm.r{left:auto;right:0}
 .pfm>a{display:block;padding:7px 10px;cursor:pointer;font-size:13px}.pfm>a:hover,.pfm label:hover{background:#f5f6f8}.pfs{height:1px;background:#f2f3f5;margin:4px 0}
 .pfm label{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}.pfm label span{flex:1}.pfm label em{font-style:normal;color:#8b95a1;font-size:12px}
-.w-no{width:44px}.w-name{width:178px}.w-car{width:112px}.w-ind{width:118px}.w-fn{width:100px}.w-tier{width:100px}.w-act{width:92px}.w-done{width:60px}.w-rating{width:60px}.w-prep{width:92px}.w-ctr{width:104px}.w-more{width:40px}
+.w-no{width:44px}.w-name{width:128px}.w-ti{width:84px}.w-car{width:60px}.w-ind{width:118px}.w-fn{width:100px}.w-tier{width:100px}.w-act{width:92px}.w-done{width:60px}.w-rating{width:60px}.w-prep{width:92px}.w-ctr{width:104px}.w-more{width:40px}
 @media(max-width:760px){.psrch{width:100%}.ptbl{min-width:0!important;table-layout:auto}.ptbl colgroup,.ptbl thead{display:none!important}.ptbl tbody{display:block}
 .ptbl tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid #f2f3f5!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
 .ptbl td{display:none!important;height:auto!important;padding:0!important;border:0!important;font-size:13px}.ptbl td::before{display:none!important;content:none!important}
@@ -11919,7 +11921,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pbg{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;border:1px solid transparent}
 .pbg.ok{background:#e7f5ec;color:#1c7a43}.pbg.wait{background:#fff;color:#1a7fcb;border-color:#1a7fcb}.pbg.warn{background:#fff6ec;color:#b25a0b}
 .v23pp ~ * .v21k,main:has(.v23pp) .v21k{display:none!important}
-.ptbl td.c-done,.ptbl td.c-rating{text-align:center}.ptbl th.c-done .pth,.ptbl th.c-rating .pth{justify-content:center}
+.ptbl td.c-done,.ptbl td.c-rating,.ptbl td.c-car{text-align:center}.ptbl th.c-done .pth,.ptbl th.c-rating .pth,.ptbl th.c-car .pth{justify-content:center}.ptbl td.c-ti{font-weight:600}
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-p · 전문가 화면 교체: #/expert → expert.html (새 전문가 페이지) · 데모 전문가 김도현(901) ═════════════
