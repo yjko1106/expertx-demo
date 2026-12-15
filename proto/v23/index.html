@@ -11794,43 +11794,44 @@ function v23pPrep(e) {
 }
 function v23pCar(e) { const hd = String(e.head || ""); const st = hd.startsWith("現") ? "現" : "前"; const sc = (hd.match(/^(?:前|現)?\s*(국내 대형|국내 중견|국내 중소|국내|글로벌|외국계|해외)/) || [])[1] || ""; const ti = hd.split("·").pop().trim().split(/\s+/).pop(); const Y = typeof v17yrs === "function" ? v17yrs(e) : null; return { st, sc, ti, Y }; }
 const V23_PC = [
+  ["no", "#", () => 0, "x", 0],
   ["name", "이름", (e) => e.name, "t", 0],
   ["car", "경력", (e) => (v23pCar(e).Y || {}).tot || 0, "y", 0],
   ["ind", "산업", (e) => subOf(e), "t", 1],
   ["fn", "직무", (e) => e.fn || "—", "t", 1],
   ["tier", "등급", (e) => tierOf(tierFor(e)).ko, "t", 1],
-  ["act", "활동", (e) => v12Act(e).lv, "t", 1, (e) => V23_ACTO[v12Act(e).lv]],
-  ["last", "최근 활동", (e) => v12Act(e).last, "n", 0, (e) => -v12Act(e).last],
-  ["n90", "90일 참여", (e) => v12Act(e).n90, "n", 0],
-  ["resp", "응답률", (e) => v12Act(e).resp, "n", 0],
+  ["act", "활동", (e) => v12Act(e).lv, "t", 1, (e) => V23_ACTO[v12Act(e).lv] * 1000 - v12Act(e).last],
   ["done", "자문", (e) => v6exStat(e.id).done, "n", 0],
   ["rating", "평점", (e) => Number(v6exStat(e.id).rating), "n", 0],
-  ["prep", "준비", (e) => v23pPrep(e).v, "t", 1, (e) => ({ 완료: 3, 미완료: 2, "소싱 중": 1 })[v23pPrep(e).v]],
+  ["prep", "준비", (e) => v23pPrep(e).v === "완료" ? "완료" : "미완료", "t", 1],
   ["ctr", "계약", (e) => XC_LB[xcSt(e.id).st][0], "t", 1, (e) => ({ signed: 4, sent: 3, resign: 2, none: 1 })[xcSt(e.id).st]],
+  ["more", "", () => 0, "x", 0],
 ];
 function v23pCell(k, e) {
   const a = v12Act(e), s = v6exStat(e.id);
-  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14trB(e)}</span>`;
-  if (k === "car") { const c = v23pCar(e); return `<span title="${esc(e.head)}${c.Y ? ` · ${c.Y.sy}–${c.Y.ey}` : ""}">${c.st} ${c.sc ? esc(c.sc) + " · " : ""}${esc(c.ti)}${c.Y ? ` <span class="pmu">${c.Y.tot}년</span>` : ""}</span>`; }
+  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14trB(e)}<span class="pcode">EX-${String(e.id).padStart(4, "0")}</span></span>`;
+  if (k === "car") { const c = v23pCar(e); return `<span title="${esc(e.head)}${c.Y ? ` · ${c.Y.sy}–${c.Y.ey}` : ""}"><b class="pti">${esc(c.ti)}</b>${c.Y ? `<span class="pyr"> · ${c.Y.tot}년</span>` : ""}</span>`; }
   if (k === "ind") return `<span title="${esc(majorOf(e))} › ${esc(subOf(e))}">${esc(subOf(e))}</span>`;
-  if (k === "fn") return esc(e.fn || "—");
+  if (k === "fn") return `<span title="${esc(e.fn || "")}">${esc(e.fn || "—")}</span>`;
   if (k === "tier") return esc(tierOf(tierFor(e)).ko);
-  if (k === "act") return `<span class="pact" title="${esc(a.why || a.lv)}"><i style="background:${V12_ACTL[a.lv][0]}"></i>${a.lv}</span>`;
+  if (k === "act") return `<span class="pact" title="90일 참여 ${a.n90}건 · 응답률 ${a.resp}%${a.why ? " · " + esc(a.why) : ""}"><i style="background:${V12_ACTL[a.lv][0]}"></i>${a.lv}<span class="pmu"> · ${a.last}일 전</span></span>`;
   if (k === "last") return `<span title="${a.date}">${a.last}일 전</span>`;
   if (k === "n90") return `${a.n90}건`;
   if (k === "resp") return `<span style="${a.resp < 50 ? "color:#b42318;font-weight:600" : ""}">${a.resp}%</span>`;
   if (k === "done") return `${s.done}건`;
   if (k === "rating") return s.done ? s.rating : `<span class="pmu">—</span>`;
-  if (k === "prep") { const p = v23pPrep(e); if (p.v === "완료") return `<span class="pok">✓</span>`; if (p.v === "소싱 중") return `<span class="pmu">소싱 중</span>`; if (!p.miss.length) return `<a class="plk" onclick="event.stopPropagation();v10VetOk(${e.id})">이수 확인</a>`; return `<a class="pwn" title="남은 확인 · 누르면 확인 창" onclick="event.stopPropagation();v10VetSheet(${e.id})">${p.miss.join("·")}</a>`; }
+  if (k === "prep") { const p = v23pPrep(e); if (p.v === "완료") return `<span class="pok">✓ 완료</span>`; const m = p.v === "소싱 중" ? "소싱 중 · 동의 · 교육 · 이해상충 확인 전" : p.miss.length ? `남은 확인: ${p.miss.join(" · ")}` : "확인 3개 완료 · 이수 확인만 남음"; return `<a class="pwn" title="${m}" onclick="event.stopPropagation();v10VetSheet(${e.id})"><i></i>미완료</a>`; }
+  if (k === "no") return "";
+  if (k === "more") return `<button class="pmore" onclick="event.stopPropagation();v23pMore(event,${e.id})">⋯</button>`;
   if (k === "ctr") { const r = xcSt(e.id); const [l, c] = XC_LB[r.st]; const d = r.st === "signed" ? r.signedAt : r.st === "sent" ? r.sentAt : ""; return `<span class="pct ${c}" title="${d ? esc(d) : ""}${r.sVer && r.st === "signed" ? " · " + esc(r.sVer) : ""}">${r.st === "signed" ? "✓ " : ""}${l}</span>${r.st === "none" || r.st === "resign" ? `<a class="plk" onclick="event.stopPropagation();xcInvite([${e.id}])">초청</a>` : ""}`; }
   return "";
 }
 function v23pList() {
   const P = v23pS(); const ids = new Set(); let T = [...v12Ten(), ...v23eduPend()].filter((e) => e && !ids.has(e.id) && ids.add(e.id));
-  if (S.v14trOnly) T = T.filter(v14tr);
+  if (S.v14trOnly) { P.tr = 1; S.v14trOnly = 0; } if (P.tr) T = T.filter(v14tr);
   const q = (P.q || "").toLowerCase();
   let L = T.filter((e) => (!q || (e.name + e.head + (e.fn || "") + (e.kw || "") + subOf(e)).toLowerCase().includes(q)) && V23_PC.every(([k, , f]) => !(P.f[k] && P.f[k].length) || P.f[k].includes(String(f(e)))));
-  const col = V23_PC.find((c) => c[0] === P.sort.k) || V23_PC[5]; const sv = col[5] || col[2];
+  const col = V23_PC.find((c) => c[0] === P.sort.k && c[3] !== "x") || V23_PC.find((c) => c[0] === "act"); const sv = col[5] || col[2];
   L = L.slice().sort((a, b) => { const x = sv(a), y = sv(b); return (typeof x === "number" ? x - y : String(x).localeCompare(String(y), "ko")) * P.sort.d; });
   return { T, L };
 }
@@ -11841,20 +11842,30 @@ v12Pool = function () {
   const P = v23pS(); const { T, L } = v23pList(); const hide = P.hide || [];
   const C = V23_PC.filter((c) => !hide.includes(c[0]));
   const th = ([k, l, f, ty, fil]) => {
-    const on = P.f[k] && P.f[k].length; const so = P.sort.k === k; const open = V23PF_OPEN === k;
+    if (ty === "x") return `<th class="c-${k}"></th>`;
+    const on = (P.f[k] && P.f[k].length) || (k === "name" && P.tr); const so = P.sort.k === k; const open = V23PF_OPEN === k;
     const vals = fil ? v7uniq(T.map((e) => String(f(e)))).sort((a, b) => a.localeCompare(b, "ko")) : [];
-    const pop = open ? `<div class="pfm" onclick="event.stopPropagation()"><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:1})">${so && P.sort.d > 0 ? "✓ " : ""}${ty !== "t" ? "낮은 순" : "가나다순"} ▲</a><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:-1})">${so && P.sort.d < 0 ? "✓ " : ""}${ty !== "t" ? "높은 순" : "역순"} ▼</a>${fil ? `<div class="pfs"></div>${vals.map((v) => `<label><input type="checkbox" ${(P.f[k] || []).includes(v) ? "checked" : ""} onchange="v23pPick('${k}','${v.replace(/'/g, "\\'")}',this.checked)"><span>${esc(v)}</span><em>${T.filter((e) => String(f(e)) === v).length}</em></label>`).join("")}${on ? `<a class="pclr" onclick="v23pSet(p=>p.f['${k}']=[])">선택 해제</a>` : ""}` : ""}</div>` : "";
-    return `<th class="c-${k} ${ty === "n" ? "n" : ""} ${on ? "fon" : ""} ${so ? "son" : ""}"><button class="pth" onclick="event.stopPropagation();v23pTog('${k}')">${l}${on ? `<b>${P.f[k].length}</b>` : ""}<span class="pi">${so ? (P.sort.d > 0 ? "▲" : "▼") : "▾"}</span></button>${pop}</th>`;
+    const pop = open ? `<div class="pfm" onclick="event.stopPropagation()"><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:1})">${so && P.sort.d > 0 ? "✓ " : ""}${ty !== "t" ? "낮은 순" : "가나다순"} ▲</a><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:-1})">${so && P.sort.d < 0 ? "✓ " : ""}${ty !== "t" ? "높은 순" : "역순"} ▼</a>${k === "name" ? `<div class="pfs"></div><label><input type="checkbox" ${P.tr ? "checked" : ""} onchange="v23pSet(p=>p.tr=this.checked?1:0)"><span>✔ Trusted만</span><em>${[...v12Ten(), ...v23eduPend()].filter(v14tr).length}</em></label>` : ""}${fil ? `<div class="pfs"></div>${vals.map((v) => `<label><input type="checkbox" ${(P.f[k] || []).includes(v) ? "checked" : ""} onchange="v23pPick('${k}','${v.replace(/'/g, "\\'")}',this.checked)"><span>${esc(v)}</span><em>${T.filter((e) => String(f(e)) === v).length}</em></label>`).join("")}${on ? `<a class="pclr" onclick="v23pSet(p=>p.f['${k}']=[])">선택 해제</a>` : ""}` : ""}</div>` : "";
+    return `<th class="c-${k} ${ty === "n" ? "n" : ""} ${on ? "fon" : ""} ${so ? "son" : ""}"><button class="pth" onclick="event.stopPropagation();v23pTog('${k}')">${l}${on ? `<b>${k === "name" ? "✔" : P.f[k].length}</b>` : ""}<span class="pi">${so ? (P.sort.d > 0 ? "▲" : "▼") : "▾"}</span></button>${pop}</th>`;
   };
-  const chips = Object.entries(P.f).flatMap(([k, a]) => (a || []).map((v) => `<span class="pchip">${(V23_PC.find((c) => c[0] === k) || [, k])[1]}: ${esc(v)}<a onclick="v23pPick('${k}','${String(v).replace(/'/g, "\\'")}',false)">✕</a></span>`)).join("");
-  const nTr = [...v12Ten(), ...v23eduPend()].filter(v14tr).length; const only = !!S.v14trOnly;
-  const right = `<a class="v9btn sm" style="${only ? "background:#1a7fcb;color:#fff" : ""}" onclick="S.v14trOnly=!S.v14trOnly;save();render()">✔ Trusted만 보기 ${nTr}</a> <a class="v9btn sm" href="#/admin/insight-req">Insight 요청</a> <a class="v9btn sm" href="#/admin/sourcing">+ 전문가 등록</a>`;
-  const colm = V23PF_OPEN === "_cols" ? `<div class="pfm r" onclick="event.stopPropagation()">${V23_PC.map(([k, l]) => `<label><input type="checkbox" ${hide.includes(k) ? "" : "checked"} ${k === "name" ? "disabled" : ""} onchange="v23pSet(p=>{p.hide=(p.hide||[]).filter(x=>x!=='${k}');if(!this.checked)p.hide.push('${k}')})"><span>${l}</span></label>`).join("")}</div>` : "";
-  const rows = L.map((e) => `<tr class="click" onclick="go('/admin/x/${e.id}')">${C.map(([k, l, , ty]) => `<td class="c-${k} ${ty === "n" ? "n" : ""}">${v23pCell(k, e)}</td>`).join("")}</tr>`).join("");
+  const chips = (P.tr ? `<span class="pchip">✔ Trusted만<a onclick="v23pSet(p=>p.tr=0)">✕</a></span>` : "") + Object.entries(P.f).flatMap(([k, a]) => (a || []).map((v) => `<span class="pchip">${(V23_PC.find((c) => c[0] === k) || [, k])[1]}: ${esc(v)}<a onclick="v23pPick('${k}','${String(v).replace(/'/g, "\\'")}',false)">✕</a></span>`)).join("");
+  const right = `<a class="v9btn sm p" href="#/admin/sourcing">+ 전문가 등록</a>`;
+  const colm = V23PF_OPEN === "_cols" ? `<div class="pfm r" onclick="event.stopPropagation()">${V23_PC.filter((c) => c[3] !== "x").map(([k, l]) => `<label><input type="checkbox" ${hide.includes(k) ? "" : "checked"} ${k === "name" ? "disabled" : ""} onchange="v23pSet(p=>{p.hide=(p.hide||[]).filter(x=>x!=='${k}');if(!this.checked)p.hide.push('${k}')})"><span>${l}</span></label>`).join("")}</div>` : "";
+  const rows = L.map((e, i) => `<tr class="click" onclick="go('/admin/x/${e.id}')">${C.map(([k, l, , ty]) => `<td class="c-${k} ${ty === "n" ? "n" : ""}">${k === "no" ? i + 1 : v23pCell(k, e)}</td>`).join("")}</tr>`).join("");
   return `<div class="v23pp">${v10h("전문가 Pool", "", right)}
-  <div class="ptool"><input class="psrch" placeholder="이름 · 경력 · 키워드" value="${esc(P.q || "")}" onchange="v23pSet(p=>p.q=this.value)">${chips}${chips || P.q ? `<a class="pclr" onclick="v23pSet(p=>{p.f={};p.q=''})">모두 지우기</a>` : ""}<span class="psp"></span><span class="pmu">${L.length} / ${T.length}명</span><span style="position:relative"><button class="v9btn sm" onclick="event.stopPropagation();v23pTog('_cols')">표시할 칸</button>${colm}</span></div>
+  <div class="ptool"><input class="psrch" placeholder="이름 · 경력 · 키워드" value="${esc(P.q || "")}" onchange="v23pSet(p=>p.q=this.value)">${chips}${chips || P.q ? `<a class="pclr" onclick="v23pSet(p=>{p.f={};p.q='';p.tr=0})">모두 지우기</a>` : ""}<span class="psp"></span><span class="pmu">${L.length} / ${T.length}명</span><span style="position:relative"><button class="v9btn sm" onclick="event.stopPropagation();v23pTog('_cols')">표시할 칸</button>${colm}</span></div>
   <div class="pbox"><table class="ptbl"><colgroup>${C.map(([k]) => `<col class="w-${k}">`).join("")}</colgroup><thead><tr>${C.map(th).join("")}</tr></thead><tbody>${rows || `<tr><td colspan="${C.length}" class="pemp">조건에 맞는 전문가가 없어요</td></tr>`}</tbody></table></div></div>`;
 };
+function v23pMore(ev, id) {
+  const old = document.getElementById("pmm"); if (old) { old.remove(); if (old.dataset.id == id) return; }
+  const e = exOf(id); const r = ev.currentTarget.getBoundingClientRect(); const tr = v14tr(e); const cs = xcSt(id).st;
+  const m = document.createElement("div"); m.id = "pmm"; m.dataset.id = id; m.className = "pfm"; m.style.cssText = `position:fixed;top:${r.bottom + 4}px;left:${Math.max(8, r.right - 180)}px;width:180px`;
+  m.innerHTML = [[`go('/admin/x/${id}')`, "전문가 기록 열기"], [`v14irNew(${id})`, "Insight 요청"], [tr ? `v14trOff(${id})` : `v14trSet(${id})`, tr ? "Trusted 해제" : "✔ Trusted 지정"], ...(cs !== "signed" ? [[`xcInvite([${id}])`, cs === "sent" ? "계약 다시 요청" : "계약 초청"]] : [])].map(([f, l]) => `<a onclick="document.getElementById('pmm').remove();${f}">${l}</a>`).join("");
+  m.addEventListener("click", (x) => x.stopPropagation()); document.body.appendChild(m);
+}
+window.addEventListener("hashchange", () => { const m = document.getElementById("pmm"); if (m) m.remove(); });
+window.addEventListener("scroll", () => { const m = document.getElementById("pmm"); if (m) m.remove(); }, true);
+document.addEventListener("click", () => { const m = document.getElementById("pmm"); if (m) m.remove(); });
 document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if (/#\/admin\/experts(\?|$)/.test(location.hash)) render(); } });
 (() => { const st = document.createElement("style"); st.textContent = `
 .v23pp .v9p:empty{display:none}
@@ -11863,7 +11874,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pchip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 6px 0 10px;background:#eaf4fc;color:#14659f;font-size:12.5px;font-weight:600}.pchip a{cursor:pointer;color:#5b8db8;padding:0 4px}
 .pclr{font-size:12.5px;color:#1a7fcb;cursor:pointer;padding:4px 6px}.psp{flex:1}.pmu{color:#8b95a1;font-size:12.5px}
 .pbox{border:1px solid #e5e7eb;background:#fff;overflow-x:auto}
-.ptbl{width:100%;min-width:1120px;table-layout:fixed;border-collapse:collapse;font-size:13px}
+.ptbl{width:100%;min-width:1080px;table-layout:fixed;border-collapse:collapse;font-size:13px}
 .ptbl th{position:relative;height:40px;padding:0;background:#fafbfc;border-bottom:1px solid #e5e7eb;text-align:left;font-weight:600;color:#5f6670}
 .ptbl th.n,.ptbl td.n{text-align:right}
 .pth{width:100%;height:40px;border:0;background:none;font:inherit;font-size:12.5px;color:inherit;display:flex;align-items:center;gap:3px;padding:0 8px;cursor:pointer;white-space:nowrap}
@@ -11873,20 +11884,20 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .ptbl tbody tr:hover td{background:#f8fafc}.ptbl tbody tr:last-child td{border-bottom:0}
 .pnm{display:flex;align-items:center;gap:8px;min-width:0}.pnm b{font-weight:600;overflow:hidden;text-overflow:ellipsis}.pnm>span:first-child{flex:none}.pnm .v14trb{flex:none}
 .pact{display:inline-flex;align-items:center;gap:6px}.pact i{width:7px;height:7px;border-radius:50%}
-.pok{color:#1c7a43;font-weight:700}.pwn{color:#b25a0b;font-weight:600;cursor:pointer;font-size:12.5px}.pwn:hover{text-decoration:underline}.plk{color:#1a7fcb;cursor:pointer;font-size:12.5px;margin-left:6px}
+.pok{color:#1c7a43;font-weight:600}.pwn{color:#b25a0b;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:6px}.pwn i{width:7px;height:7px;border-radius:50%;background:#E0761F}.ptbl td.c-no{color:#8b95a1;text-align:center;font-size:12.5px}.pcode{color:#a0a8b3;font-size:11.5px;font-weight:400;flex:none}.pti{font-weight:600}.pyr{color:#6b7684}.ptbl td.c-more{padding:0;text-align:center;overflow:visible}.pmore{border:0;background:none;width:32px;height:32px;cursor:pointer;color:#8b95a1;font-size:16px}.pmore:hover{background:#f2f3f5;color:#111418}.pwn:hover{text-decoration:underline}.plk{color:#1a7fcb;cursor:pointer;font-size:12.5px;margin-left:6px}
 .pct{font-size:12px;font-weight:700;color:#8b95a1}.pct.ok{color:#1c7a43}.pct.wait{color:#14659f}.pct.warn{color:#b25a0b}
 .pemp{text-align:center!important;color:#8b95a1;height:80px!important}
 .pfm{position:absolute;top:40px;left:0;z-index:20;min-width:180px;max-height:320px;overflow:auto;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px;font-weight:400;color:#262b31;text-align:left}.pfm.r{left:auto;right:0}
 .pfm>a{display:block;padding:7px 10px;cursor:pointer;font-size:13px}.pfm>a:hover,.pfm label:hover{background:#f5f6f8}.pfs{height:1px;background:#f2f3f5;margin:4px 0}
 .pfm label{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}.pfm label span{flex:1}.pfm label em{font-style:normal;color:#8b95a1;font-size:12px}
-.w-name{width:116px}.w-car{width:150px}.w-ind{width:104px}.w-fn{width:88px}.w-tier{width:96px}.w-act{width:90px}.w-last{width:76px}.w-n90{width:62px}.w-resp{width:58px}.w-done{width:48px}.w-rating{width:48px}.w-prep{width:104px}.w-ctr{width:92px}
+.w-no{width:44px}.w-name{width:178px}.w-car{width:112px}.w-ind{width:118px}.w-fn{width:100px}.w-tier{width:100px}.w-act{width:128px}.w-done{width:60px}.w-rating{width:60px}.w-prep{width:92px}.w-ctr{width:104px}.w-more{width:40px}
 @media(max-width:760px){.psrch{width:100%}.ptbl{min-width:0!important;table-layout:auto}.ptbl colgroup,.ptbl thead{display:none!important}.ptbl tbody{display:block}
 .ptbl tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid #f2f3f5!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
 .ptbl td{display:none!important;height:auto!important;padding:0!important;border:0!important;font-size:13px}.ptbl td::before{display:none!important;content:none!important}
 .ptbl td.c-name,.ptbl td.c-tier,.ptbl td.c-act,.ptbl td.c-ind,.ptbl td.c-fn,.ptbl td.c-prep,.ptbl td.c-ctr{display:block!important}
 .ptbl td.c-name{grid-row:1;grid-column:1}.ptbl td.c-tier{grid-row:1;grid-column:2;align-self:center;color:#5f6670;font-size:12.5px}.ptbl td.c-act{grid-row:1;grid-column:3;align-self:center}
 .ptbl td.c-ind{grid-row:2;grid-column:1;color:#5f6670;font-size:12.5px}.ptbl td.c-fn{grid-row:2;grid-column:2/4;text-align:right;color:#5f6670;font-size:12.5px}
-.ptbl td.c-prep{grid-row:3;grid-column:1}.ptbl td.c-ctr{grid-row:3;grid-column:2/4;text-align:right}.ptbl td.c-prep::before{display:inline!important;content:"준비  "!important;color:#8b95a1;font-size:12px}}
+.ptbl td.c-prep{grid-row:3;grid-column:1}.ptbl td.c-ctr{grid-row:3;grid-column:2/4;text-align:right}.ptbl td.c-prep::before{display:inline!important;content:"준비  "!important;color:#8b95a1;font-size:12px}.pcode{display:none}}
 `; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
