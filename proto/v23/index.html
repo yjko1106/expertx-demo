@@ -11332,7 +11332,7 @@ function xcVer() { return xc2T("t1").ver; }
 function xcMd() { return xc2T("t1").md; }
 function xc2Auto(eid) {
   const e = exOf(eid) || {}; const t = xcRec(eid).terms; const acct = (typeof XQ_SEED !== "undefined" && XQ_SEED.ex[eid] && XQ_SEED.ex[eid].acct) || "";
-  return { "전문가 이름": e.name || "", 이메일: eid === XC_ME ? "kim.dohyun@example.com" : `expert${eid}@mail.test`, "전문 분야": typeof majorOf === "function" && e.prim ? majorOf(e) : "", "시간당 자문료": String(t.hr), "서면 자문 단가": String(t.wr), "리서치 단가": String(t.rs), "세금 유형": XC_TAX[t.tax] || t.tax, "지급 계좌": acct, 회사명: "[운영 법인명]", 대표자: "[대표자]", 계약일: xcD(TODAY) };
+  return { "전문가 이름": e.name || "", 이메일: eid === XC_ME ? "kim.dohyun@example.com" : `expert${eid}@mail.test`, "전문 분야": typeof majorOf === "function" && e.prim ? majorOf(e) : "", "시간당 자문료": String(t.hr), "서면 자문 단가": String(t.wr), "리서치 단가": String(t.rs), "세금 유형": XC_TAX[t.tax] || t.tax, "지급 계좌": acct, 회사명: "[운영 법인명]", 대표자: "[대표자]", 계약일: xcD(TODAY), ...xc2PrjVals() };
 }
 const xc2Fields = (md) => [...new Set((md.match(/\{\{([^}]+)\}\}/g) || []).map((x) => x.slice(2, -2)))];
 const xc2Val = (k, v) => (v === undefined || v === null || v === "" ? "" : XC2_MONEY.includes(k) && /^\d+$/.test(String(v)) ? `${Number(v).toLocaleString()}원` : String(v));
@@ -11370,7 +11370,7 @@ function xcRec(eid) {
 function xcSt(eid) { const r = xcRec(eid); if (r.st === "signed" && S.xc2 && S.xc2.tpls && r.sVer !== xcVer()) return { ...r, st: "resign" }; return r; }
 const XC_LB = { signed: ["체결", "ok"], sent: ["서명 대기", "wait"], resign: ["재서명 필요", "warn"], none: ["미초청", "no"] };
 function xcChip(eid) { const r = xcSt(eid); const [l, c] = XC_LB[r.st]; const d = r.st === "signed" ? `${(r.signedAt || "").slice(6)} · ${r.sVer}` : r.st === "sent" ? (r.sentAt || "").slice(6) : ""; return `<span class="xcst ${c}">${r.st === "signed" ? "✓ " : ""}${l}</span>${d ? `<span class="xcd">${d}</span>` : ""}`; }
-function xcInvite(ids) { S.xc2w = { tg: ids.map(Number), tpls: ["t1"], vals: {}, name: "", memo: "", edit: null }; save(); go("/admin/ex-contracts?tab=req&new=1"); }
+function xcInvite(ids, pid) { S.xc2w = { tg: ids.map(Number), tpls: ["t1"], vals: {}, name: "", memo: "", edit: null, pid: pid || "" }; save(); go("/admin/ex-contracts?tab=req&new=1"); }
 // 받은 계약서 (전문가) : 대기 문서 목록
 function xc2Pend(eid) { const L = []; xc2().reqs.filter((q) => q.st === "sent").forEach((q) => q.tg.filter((t) => t.eid === eid).forEach((t) => q.tpls.forEach((tid) => { const d = t.docs[tid]; if (d && d.st === "sent") L.push({ q, t, tid }); }))); return L; }
 function xc2Signed(eid) { const L = []; xc2().reqs.forEach((q) => q.tg.filter((t) => t.eid === eid).forEach((t) => q.tpls.forEach((tid) => { const d = t.docs[tid]; if (d && d.st === "signed") L.push({ q, t, tid, d }); }))); return L; }
@@ -11466,16 +11466,21 @@ function xc2WVal(W, eid, k) { W.vals[eid] = W.vals[eid] || {}; if (W.vals[eid][k
 function xc2Wizard() {
   const W = xc2W(); const X = xc2(); const F = xc2WFields(W); const pool = allEx().filter((e) => (e.stage || 0) >= 4 || e.id === XC_ME);
   let miss = 0; W.tg.forEach((eid) => F.forEach((k) => { if (!String(xc2WVal(W, eid, k)).trim()) miss++; }));
-  const defName = W.tpls.map((id) => xc2T(id).name).join(", ");
+  const pj = xc2Prj(W.pid); const defName = (pj ? pj.name + " · " : "") + W.tpls.map((id) => xc2T(id).name).join(", ");
   const step = (n, t, body) => `<section class="xc2st"><div class="xc2sh"><span>${n}</span>${t}</div>${body}</section>`;
   const tgB = `<div class="xc2tg">${W.tg.map((eid) => `<span class="xc2chip">${esc((exOf(eid) || {}).name || "")} ${xcChip(eid)}<a onclick="xc2WDel(${eid})">✕</a></span>`).join("")}<input list="xc2dl" placeholder="+ 전문가 이름으로 추가" onchange="xc2WAdd(this.value);this.value=''"><datalist id="xc2dl">${pool.filter((e) => !W.tg.includes(e.id)).map((e) => `<option value="${esc(e.name)}">`).join("")}</datalist><a class="xc2q" onclick="xc2WAddNone()">미초청 · 재서명 필요 전원 추가</a></div>`;
   const tpB = `<div class="xc2tp">${X.tpls.filter((t) => !t.arch).map((t) => `<label class="${W.tpls.includes(t.id) ? "on" : ""}"><input type="checkbox" ${W.tpls.includes(t.id) ? "checked" : ""} onchange="xc2WTpl('${t.id}',this.checked)"><b>${esc(t.name)}</b><span class="mu">${esc(t.cat)} · ${esc(t.ver)}</span><a onclick="event.preventDefault();xc2Prev('${t.id}')">미리보기</a></label>`).join("")}</div>`;
   const fB = !W.tg.length || !W.tpls.length ? `<div class="xcemp">대상과 서식을 먼저 골라 주세요</div>` : `<div class="xcbox"><table class="v10tbl xct xc2ft"><thead><tr><th class="l">전문가</th>${F.map((k) => `<th><span class="xcf2 ${XC2_AUTO.includes(k) ? "fa" : "fc"}">${esc(k)}</span></th>`).join("")}</tr></thead><tbody>${W.tg.map((eid) => `<tr><td class="l"><b>${esc((exOf(eid) || {}).name || "")}</b></td>${F.map((k) => { const v = xc2WVal(W, eid, k); const m = XC2_MONEY.includes(k); return `<td><input class="xc2in ${String(v).trim() ? "" : "miss"}" value="${esc(m && /^\d+$/.test(v) ? Number(v).toLocaleString() : v)}" placeholder="미입력" ${m ? 'inputmode="numeric"' : ""} onchange="xc2WSet(${eid},'${k}',this.value)"></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>${miss ? `<div class="xc2miss">미입력 ${miss}칸</div>` : ""}`;
   const nB = `<div class="xc2meta"><label class="f">요청 이름<input class="input" value="${esc(W.name)}" placeholder="${esc(defName || "비워 두면 서식 이름으로 저장돼요")}" onchange="S.xc2w.name=this.value;save()"></label><label class="f" style="grid-column:span 2">메모<input class="input" value="${esc(W.memo)}" onchange="S.xc2w.memo=this.value;save()"></label></div>`;
+  const PL = (typeof PRJ !== "undefined" ? PRJ : []).slice().sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1) || a.id - b.id);
+  const pjB = `<div class="xc2pj"><select class="input" onchange="xc2WPrj(this.value)"><option value="">프로젝트 없음 · 기본 계약</option><optgroup label="진행 중">${PL.filter((p) => p.status === "active").map((p) => `<option value="${p.id}" ${String(W.pid) === String(p.id) ? "selected" : ""}>PRJ-${String(p.id).padStart(3, "0")} · ${esc(p.name)} · ${esc(p.org)}</option>`).join("")}</optgroup><optgroup label="종료 · 기타">${PL.filter((p) => p.status !== "active").map((p) => `<option value="${p.id}" ${String(W.pid) === String(p.id) ? "selected" : ""}>PRJ-${String(p.id).padStart(3, "0")} · ${esc(p.name)} · ${esc(p.org)}</option>`).join("")}</optgroup></select>${pj ? `<a class="xc2pjl" onclick="go('/admin/projects/${pj.id}')">프로젝트 보기 ›</a>` : ""}</div>`;
   const ok = W.tg.length && W.tpls.length && !miss;
   return `<div class="xcbar"><a class="v9btn sm" onclick="go('/admin/ex-contracts?tab=req')">‹ 계약 요청</a><b style="font-size:15px">${W.edit ? "임시저장한 요청" : "새 계약 요청"}</b><span class="sp"></span><button class="v9btn sm" ${W.tg.length && W.tpls.length ? "" : "disabled"} onclick="xc2WPrev()">미리보기</button><button class="v9btn sm" onclick="xc2WSave(0)">임시저장</button><button class="v9btn sm p" ${ok ? "" : "disabled"} onclick="xc2WSave(1)">계약 요청하기</button></div>
-  ${step(1, `계약 대상 <span class="mu">${W.tg.length}명</span>`, tgB)}${step(2, `계약서 서식 <span class="mu">${W.tpls.length}개</span>`, tpB)}${step(3, "빈 칸 채우기", fB)}${step(4, "요청 이름 · 메모", nB)}`;
+  ${step(1, "프로젝트", pjB)}${step(2, `계약 대상 <span class="mu">${W.tg.length}명</span>`, tgB)}${step(3, `계약서 서식 <span class="mu">${W.tpls.length}개</span>`, tpB)}${step(4, "빈 칸 채우기", fB)}${step(5, "요청 이름 · 메모", nB)}`;
 }
+function xc2Prj(pid) { return pid && typeof PRJ !== "undefined" ? PRJ.find((p) => String(p.id) === String(pid)) : null; }
+function xc2PrjVals() { const p = xc2Prj(S.xc2w && S.xc2w.pid); return p ? { 프로젝트명: p.name, ...(p.due ? { 마감일: xcD(p.due) } : {}) } : {}; }
+function xc2WPrj(pid) { const W = xc2W(); W.pid = pid; const p = xc2Prj(pid); W.tg.forEach((eid) => { W.vals[eid] = W.vals[eid] || {}; W.vals[eid]["프로젝트명"] = p ? p.name : ""; if (p && p.due) W.vals[eid]["마감일"] = xcD(p.due); }); if (p && W.tpls.length === 1 && W.tpls[0] === "t1" && xcSt(W.tg[0]).st === "signed") W.tpls = ["t3"]; save(); render(); }
 function xc2WAdd(n) { const e = allEx().find((x) => x.name === n.trim()); if (!e) return; const W = xc2W(); if (!W.tg.includes(e.id)) W.tg.push(e.id); save(); render(); }
 function xc2WAddNone() { const W = xc2W(); allEx().filter((e) => (e.stage || 0) >= 4 && ["none", "resign"].includes(xcSt(e.id).st)).forEach((e) => { if (!W.tg.includes(e.id)) W.tg.push(e.id); }); if (!W.tpls.length) W.tpls = ["t1"]; save(); render(); }
 function xc2WDel(eid) { const W = xc2W(); W.tg = W.tg.filter((x) => x !== eid); save(); render(); }
@@ -11489,7 +11494,7 @@ function xc2WSave(send) {
   const F = xc2WFields(W); const at = xcD(TODAY); const name = W.name.trim() || W.tpls.map((id) => xc2T(id).name).join(", ");
   let q = W.edit && X.reqs.find((x) => x.id === W.edit);
   if (!q) { q = { id: "R" + (X.reqs.length + 1) + Date.now().toString(36).slice(-3), who: V6_ME }; X.reqs.push(q); }
-  Object.assign(q, { name, memo: W.memo, tpls: W.tpls.slice(), at, st: send ? "sent" : "draft", tg: W.tg.map((eid) => { const vals = {}; F.forEach((k) => { vals[k] = xc2WVal(W, eid, k); }); const docs = {}; if (send) W.tpls.forEach((id) => { docs[id] = { st: "sent", ver: xc2T(id).ver }; }); return { eid, vals, docs, sentAt: send ? at : "" }; }) });
+  Object.assign(q, { name, memo: W.memo, pid: W.pid || "", tpls: W.tpls.slice(), at, st: send ? "sent" : "draft", tg: W.tg.map((eid) => { const vals = {}; F.forEach((k) => { vals[k] = xc2WVal(W, eid, k); }); const docs = {}; if (send) W.tpls.forEach((id) => { docs[id] = { st: "sent", ver: xc2T(id).ver }; }); return { eid, vals, docs, sentAt: send ? at : "" }; }) });
   if (send) { q.tg.forEach((t) => { if (q.tpls.includes("t1")) { const r = xcRec(t.eid); r.st = "sent"; r.sentAt = at; } });
     if (W.tg.includes(XC_ME)) { try { const c = v12ch("expert")[0]; if (c) { const m = v12s().msg; m[c.id] = m[c.id] || []; m[c.id].push({ by: V6_ME, r: "매니저", t: `📝 계약서 서명을 요청드려요 · ${name}. 커리어 › 계약서에서 확인하고 서명해 주세요.`, at: `${TODAY.slice(5).replace("-", "/")} 10:00` }); } } catch (e) {} } }
   S.xc2w = null; save(); toast(send ? `${q.tg.length}명에게 계약 요청을 보냈어요` : "임시저장했어요"); go(send ? `/admin/ex-contracts?tab=req&id=${q.id}` : "/admin/ex-contracts?tab=req");
@@ -11594,6 +11599,7 @@ function xc2DemoReset() { xc2().reqs.forEach((q) => q.tg.filter((t) => t.eid ===
 .v23xc{white-space:nowrap;padding-left:4px!important;padding-right:4px!important}.v23xc .xcd{display:block;margin:3px 0 0}.v23xc .v9btn{margin-top:4px;height:26px;padding:0 10px;font-size:12px}
 @media(min-width:761px){.v12sum{grid-template-columns:repeat(6,minmax(0,1fr))!important}.v12pool th,.v12pool td{padding-left:6px!important;padding-right:6px!important}.v12pool .v23cks{flex-wrap:wrap;width:118px;row-gap:3px}.v12pool .v23edc{white-space:normal}}
 @media(max-width:900px){.xc2l,.xc2ed{grid-template-columns:1fr}.xc2nav{flex-direction:row;overflow-x:auto}.xc2nav a{border-left:0;border-bottom:3px solid transparent;white-space:nowrap;gap:6px}.xc2nav a.on{border-bottom-color:#1a7fcb}.xc2meta{grid-template-columns:1fr}.xc2side{position:static}.xcbar input[type=search]{width:100%}.xc2sg{grid-template-columns:1fr}}
+.xc2pj{display:flex;align-items:center;gap:12px}.xc2pj select{max-width:520px}.xc2pjl{font-size:12.5px;color:#1a7fcb;cursor:pointer;white-space:nowrap}
 `; document.head.appendChild(st); })();
 // 메뉴 · 라우팅
 (() => { const g = V10_NAV.find((x) => x.k === "ex"); if (g && !g.subs.some((s) => s[0] === "/admin/ex-contracts")) { const i = g.subs.findIndex((s) => s[0] === "/admin/experts"); g.subs.splice(i + 1, 0, ["/admin/ex-contracts", "전문가 계약", []]); } V10_EXTRA["/admin/ex-contracts"] = ["ex", "/admin/ex-contracts"]; })();
@@ -11680,8 +11686,8 @@ function xcAdmin(q) {
   let h = xcAdmin0(q);
   if (q.get("tab") === "req" && q.get("new")) {
     const W = xc2W(); const F = xc2WFields(W); let miss = 0; W.tg.forEach((eid) => F.forEach((k) => { if (!String(xc2WVal(W, eid, k)).trim()) miss++; }));
-    const done = [W.tg.length > 0, W.tpls.length > 0, W.tg.length && W.tpls.length && !miss, true];
-    const stp = `<div class="xstp">${["계약 대상", "계약서 서식", "빈 칸 채우기", "요청 이름 · 메모"].map((l, i) => `<span class="${done[i] ? "ok" : ""}"><i>${done[i] && i < 3 ? "✓" : i + 1}</i>${l}</span>`).join("<em></em>")}</div>`;
+    const done = [!!W.pid, W.tg.length > 0, W.tpls.length > 0, W.tg.length && W.tpls.length && !miss, true];
+    const stp = `<div class="xstp">${["프로젝트", "계약 대상", "계약서 서식", "빈 칸 채우기", "요청 이름 · 메모"].map((l, i) => `<span class="${done[i] ? "ok" : ""}"><i>${done[i] && i < 4 ? "✓" : i + 1}</i>${l}</span>`).join("<em></em>")}</div>`;
     h = h.replace(/(<div class="xcbar"><a class="v9btn sm" onclick="go\('\/admin\/ex-contracts\?tab=req'\)">‹ 계약 요청<\/a><b[^>]*>[^<]*<\/b>)<span class="sp"><\/span>([\s\S]*?)<\/div>/, (m, a, btns) => `${a}</div>${stp}<!--FOOT${encodeURIComponent(btns)}FOOT-->`);
     h = h.replace(/<!--FOOT([\s\S]*?)FOOT-->([\s\S]*)<\/div>$/, (m, b, rest) => `${rest}<div class="xfoot">${miss ? `<span class="xc2miss">미입력 ${miss}칸</span>` : W.tg.length && W.tpls.length ? `<span class="mu">${W.tg.length}명 · 서식 ${W.tpls.length}개</span>` : ""}<span class="sp"></span>${decodeURIComponent(b)}</div></div>`);
   }
@@ -11842,7 +11848,7 @@ function v23pCell(k, e) {
   if (k === "prep") { const p = v23pPrep(e); if (p.v === "완료") return ""; const m = p.v === "소싱 중" ? "소싱 중 · 동의 · 교육 · 이해상충 확인 전" : p.miss.length ? `남은 확인: ${p.miss.join(" · ")}` : "확인 3개 완료 · 이수 확인만 남음"; return `<a class="pwn" title="${m}" onclick="event.stopPropagation();v10VetSheet(${e.id})"><i></i>미완료</a>`; }
   if (k === "no") return "";
   if (k === "ins") return `<button class="pico" title="Insight 요청" onclick="event.stopPropagation();v14irNew(${e.id})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>`;
-  if (k === "more") return `<button class="pmore" onclick="event.stopPropagation();v23pMore(event,${e.id})">⋯</button>`;
+  if (k === "more") return `<button class="pinvb" onclick="event.stopPropagation();xcInvite([${e.id}])">계약 초청</button>`;
   if (k === "ctr") { const r = xcSt(e.id); if (r.st === "none") return ""; const d = r.st === "signed" ? r.signedAt : r.st === "sent" ? r.sentAt : ""; const L = { signed: ["체결", "ok"], sent: ["서명 대기", "wait"], resign: ["재서명", "warn"] }[r.st]; return `<span class="pbg ${L[1]}" title="${d ? esc(d) : ""}${r.sVer && r.st === "signed" ? " · " + esc(r.sVer) : ""}">${L[0]}</span>`; }
   return "";
 }
@@ -11914,7 +11920,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pfm{position:absolute;top:40px;left:0;z-index:20;min-width:180px;max-height:320px;overflow:auto;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px;font-weight:400;color:#262b31;text-align:left}.pfm.r{left:auto;right:0}
 .pfm>a{display:block;padding:7px 10px;cursor:pointer;font-size:13px}.pfm>a:hover,.pfm label:hover{background:#f5f6f8}.pfs{height:1px;background:#f2f3f5;margin:4px 0}
 .pfm label{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}.pfm label span{flex:1}.pfm label em{font-style:normal;color:#8b95a1;font-size:12px}
-.w-no{width:44px}.w-name{width:132px}.w-ind{width:134px}.w-fn{width:120px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:88px}.w-ctr{width:92px}.w-more{width:40px}
+.w-no{width:44px}.w-name{width:132px}.w-ind{width:134px}.w-fn{width:120px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:88px}.w-ctr{width:92px}.w-more{width:92px}
 .ptbl th.c-ind,.ptbl td.c-ind,.ptbl th.c-tier,.ptbl td.c-tier,.ptbl th.c-prep,.ptbl td.c-prep{border-left:1px solid #eef0f3}.ptbl th.c-ind .pth,.ptbl th.c-tier .pth,.ptbl th.c-prep .pth{padding-left:12px}.ptbl td.c-ind,.ptbl td.c-tier,.ptbl td.c-prep{padding-left:12px}
 @media(max-width:760px){.psrch{width:100%}.ptbl{min-width:0!important;table-layout:auto}.ptbl colgroup,.ptbl thead{display:none!important}.ptbl tbody{display:block}
 .ptbl tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid #f2f3f5!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
@@ -11936,6 +11942,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pinv{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px dashed #93c5ec;background:#f5faff}.pinv:hover{text-decoration:none;background:#eaf4fc}
 .ptbl td.c-ins{padding:0;text-align:center}.pico{width:30px;height:30px;border:1px solid transparent;background:none;color:#a0a8b3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ptbl tbody tr:hover .pico{color:#4e5968;border-color:#e5e7eb;background:#fff}.pico:hover{color:#1a7fcb!important;border-color:#1a7fcb!important}
 .pbulk{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;margin-bottom:8px;background:#111418;color:#fff;font-size:13px}.pbulk b{margin-right:8px}.pbulk button{height:30px;padding:0 12px;border:1px solid #4e5968;background:#262b31;color:#fff;font:inherit;font-weight:600;cursor:pointer}.pbulk button:hover{background:#1a7fcb;border-color:#1a7fcb}.pbulk a{color:#b0b8c1;cursor:pointer;font-size:12.5px}
+.ptbl td.c-more{padding:0 8px;text-align:center}.pinvb{height:28px;padding:0 10px;border:1px solid #cfd5dc;background:#fff;color:#1a7fcb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.pinvb:hover{border-color:#1a7fcb;background:#eaf4fc}
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-p · 전문가 화면 교체: #/expert → expert.html (새 전문가 페이지) · 데모 전문가 김도현(901) ═════════════
