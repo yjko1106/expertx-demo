@@ -1059,7 +1059,7 @@ render();</script>
 (() => {
   if (/[?&]embed=1/.test(location.search) || window.top !== window.self) return;
   const f = location.pathname.split("/").pop() || "index.html";
-  const cur = f.startsWith("client") ? "client" : f.startsWith("expert") ? "expert" : f.startsWith("insight") ? "insight" : "admin";
+  const cur = f.startsWith("client") || f.startsWith("dc") ? "client" : f.startsWith("expert") ? "expert" : f.startsWith("insight") ? "insight" : "admin";
   const L = [["admin", "관리자", "index.html#/admin"], ["client", "고객", "client.html#/client"], ["expert", "전문가", "expert.html#/home"], ["insight", "Insight", "insight.html#/insight"]];
   const d = document.createElement("div"); d.className = "xsw4";
   d.innerHTML = `<span class="v">V23.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V23 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xproto_v23|^xproto_ex_shell/.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
@@ -1071,6 +1071,19 @@ render();</script>
 .xsw4 a:hover{background:#f5f6f8}.xsw4 a.on{background:#1a7fcb;color:#fff}.xsw4 a.rs{min-width:38px;color:#8b95a1;border-right:0;font-size:15px}
 @media(max-width:760px){.xsw4{right:8px;left:8px;bottom:68px;justify-content:center}.xsw4 a{min-width:0;flex:1;height:34px;font-size:12px}.xsw4 .v{display:none}}
 `;
+  // 페이지 안의 다른 화면 링크(#/admin · #/client · #/expert · #/insight · #/home)를 해당 페이지로 연결
+  const target = (h) => {
+    const p = h.split("?")[0];
+    if (/^#\/admin/.test(p)) return cur === "admin" ? "" : "index.html" + h;
+    if (/^#\/expert/.test(p)) return cur === "expert" ? "" : "index.html" + h;
+    if (/^#\/client\/insight/.test(p) && cur === "client") return "";
+    if (/^#\/client/.test(p)) return cur === "client" ? "" : "client.html" + h;
+    if (/^#\/insight/.test(p)) return cur === "insight" ? "" : "insight.html#/insight";
+    if (/^#\/home\/?$/.test(p) && (cur === "client" || cur === "insight")) return "../../";
+    return "";
+  };
+  document.addEventListener("click", (e) => { const a = e.target.closest && e.target.closest("a[href^='#/']"); if (!a || a.closest(".xsw4")) return; const to = target(a.getAttribute("href")); if (to) { e.preventDefault(); e.stopPropagation(); location.href = to; } }, true);
+  window.addEventListener("hashchange", () => { const to = target(location.hash); if (to && cur !== "admin") location.href = to; });
   const add = () => { document.head.appendChild(st); document.body.appendChild(d); };
   if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
 })();
