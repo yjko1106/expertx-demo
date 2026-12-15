@@ -11622,7 +11622,6 @@ v11Route = function (role, path) {
 };
 
 // ═════════════ V23-n · 전문가 계약: 전체 화면 계약서 보기 (A4 · 조항 목차 · 정보 패널) · PDF 다운로드 · 화면 다듬기 ═════════════
-const XC2_PDF_JS = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
 const xc2Ini = (n) => String(n || "?").slice(-2);
 const xc2Av = (eid) => { const e = exOf(eid) || {}; return `<span class="xav" title="${esc(e.name || "")}">${esc(xc2Ini(e.name))}</span>`; };
 // 본문 + 조항 목차
@@ -11688,19 +11687,41 @@ function xcAdmin(q) {
   return h;
 }
 // ── PDF ──
-function xc2PdfLib() { return window.html2pdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = XC2_PDF_JS; s.onload = ok; s.onerror = () => no(new Error("PDF 도구를 불러오지 못했어요")); document.head.appendChild(s); }); }
-function xc2PdfHtml(list) {
-  const X = xc2(); return list.map(([qid, eid, tid], i) => { const q = X.reqs.find((x) => x.id === qid); const t = q.tg.find((x) => x.eid === Number(eid)); return `${i ? '<div class="html2pdf__page-break"></div>' : ""}<div class="xpp">${xc2Render(xc2T(tid).md, t.vals, 0)}${xc2Sig(q, t, tid)}</div>`; }).join("");
+function xc2Load(src) { return new Promise((ok, no) => { const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => no(new Error("PDF 도구를 불러오지 못했어요")); document.head.appendChild(s); }); }
+async function xc2PdfLib() { if (!window.html2canvas) await xc2Load("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"); if (!(window.jspdf && window.jspdf.jsPDF)) await xc2Load("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"); }
+function xc2PdfDocs(list) {
+  const X = xc2(); return list.map(([qid, eid, tid]) => { const q = X.reqs.find((x) => x.id === qid); const t = q.tg.find((x) => x.eid === Number(eid)); return `${xc2Render(xc2T(tid).md, t.vals, 0)}${xc2Sig(q, t, tid)}`; });
+}
+const xc2PdfHtml = (list) => xc2PdfDocs(list).map((h) => `<div class="xpp">${h}</div>`).join("");
+// 문단 단위로 A4 페이지를 직접 나눠서 그림 → 줄이 페이지 사이에서 잘리지 않음
+async function xc2PdfBuild(list) {
+  await xc2PdfLib();
+  const PW = 664, PH = Math.floor((297 - 32) / (210 - 32) * PW) - 8;
+  const wrap = document.createElement("div"); wrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;z-index:-1"; document.body.appendChild(wrap);
+  const pdf = new window.jspdf.jsPDF({ unit: "mm", format: "a4", orientation: "portrait" }); let first = true;
+  try {
+    for (const html of xc2PdfDocs(list)) {
+      const m = document.createElement("div"); m.className = "xpdfbox"; m.innerHTML = `<div class="xpp">${html}</div>`; wrap.appendChild(m);
+      const blocks = [...m.firstChild.children]; const pages = []; let cur = [], h = 0;
+      blocks.forEach((b) => { const cs = getComputedStyle(b); const bh = b.getBoundingClientRect().height + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); const keep = /^H[13]$/.test(b.tagName);
+        if (h + bh > PH && cur.length) { const last = cur[cur.length - 1]; if (/^H[13]$/.test(last.tagName)) { cur.pop(); pages.push(cur); cur = [last]; h = last.getBoundingClientRect().height + 30; } else { pages.push(cur); cur = []; h = 0; } }
+        cur.push(b); h += bh; });
+      if (cur.length) pages.push(cur);
+      for (const pg of pages) {
+        const p = document.createElement("div"); p.className = "xpdfbox"; p.innerHTML = `<div class="xpp">${pg.map((b) => b.outerHTML).join("")}</div>`; wrap.appendChild(p);
+        const c = await window.html2canvas(p, { scale: 2, backgroundColor: "#ffffff", useCORS: true });
+        if (!first) pdf.addPage(); first = false;
+        pdf.addImage(c.toDataURL("image/jpeg", 0.92), "JPEG", 16, 16, 178, (c.height * 178) / c.width); p.remove();
+      }
+      m.remove();
+    }
+  } finally { wrap.remove(); }
+  return pdf;
 }
 async function xc2Dl(list) {
   const name = list.length === 1 ? `ExpertX_${xc2T(list[0][2]).name}_${(exOf(Number(list[0][1])) || {}).name || ""}.pdf` : `ExpertX_계약서_${list.length}건.pdf`;
   toast("PDF를 만들고 있어요");
-  try {
-    await xc2PdfLib();
-    const wrap = document.createElement("div"); wrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;z-index:-1"; const box = document.createElement("div"); box.className = "xpdfbox"; box.innerHTML = xc2PdfHtml(list); wrap.appendChild(box); document.body.appendChild(wrap);
-    await window.html2pdf().set({ margin: [16, 16, 16, 16], filename: name, image: { type: "jpeg", quality: 0.92 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["avoid-all", "css", "legacy"], avoid: ["p", "tr", "h3", "li", ".xc2sg"] } }).from(box).save();
-    wrap.remove(); toast(`${name} 저장했어요`);
-  } catch (e) { toast(e.message || "PDF를 만들지 못했어요"); }
+  try { const pdf = await xc2PdfBuild(list); pdf.save(name); toast(`${name} 저장했어요`); } catch (e) { toast(e.message || "PDF를 만들지 못했어요"); }
 }
 function xc2DlSel() { const L = (S.xc2dd || []).map((k) => k.split(":")); if (L.length) xc2Dl(L); }
 // ── 전문가: 계약서 (서명 · 체결본 보기) ──
