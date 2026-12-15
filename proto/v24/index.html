@@ -12690,6 +12690,42 @@ new MutationObserver(v24dBind).observe(document.body, { childList: true, subtree
 (() => { V10_NAV.forEach((g) => { if (!g.subs) return; const i = g.subs.findIndex((s) => s[0] === "/admin/sourcing"); if (i < 0) return; const kids = (g.subs[i][2] || []).map((c) => [c[0], c[1], []]); g.subs.splice(i, 1, ...kids); }); })();
 window.addEventListener("hashchange", () => { if (/^#\/admin\/sourcing/.test(location.hash)) location.replace("#/admin/experts"); });
 if (/^#\/admin\/sourcing/.test(location.hash)) location.replace("#/admin/experts");
+
+// 11. 고객 계정: 사람을 누르면 오른쪽 패널 (연락처 · 계정 · 권한 · 프로젝트 · 팀원)
+function v24acRows() { const O = v10orgs(); return O.flatMap((o) => [[o.contact, "PM · 프로젝트 관리자", "관리자"], [V10_CONTACT[(o.i + 2) % 6], "애널리스트", "구성원"], [V10_CONTACT[(o.i + 4) % 6] + "", "재무 담당", "결제 담당"]].map(([n, r, role], j) => ({ id: `${o.i}-${j}`, oi: o.i, j, org: o.org, n, r, role, last: ["오늘", "어제", "3일 전", "12일 전"][(o.i + j) % 4], mfa: (o.i + j) % 3 !== 2 }))); }
+function v24rom(name) { const I = ["g", "kk", "n", "d", "tt", "r", "m", "b", "pp", "s", "ss", "", "j", "jj", "ch", "k", "t", "p", "h"], V = ["a", "ae", "ya", "yae", "eo", "e", "yeo", "ye", "o", "wa", "wae", "oe", "yo", "u", "wo", "we", "wi", "yu", "eu", "ui", "i"], F = ["", "k", "k", "k", "n", "n", "n", "t", "l", "k", "m", "l", "l", "l", "p", "l", "m", "p", "p", "t", "t", "ng", "t", "t", "k", "t", "p", "t"];
+  const SN = { 김: "kim", 이: "lee", 박: "park", 최: "choi", 정: "jung", 한: "han", 조: "cho", 윤: "yoon", 장: "jang", 임: "lim", 오: "oh", 신: "shin", 고: "ko" };
+  const r = (s) => [...s].map((ch) => { const c = ch.charCodeAt(0) - 0xac00; if (c < 0 || c > 11171) return ""; return I[Math.floor(c / 588)] + V[Math.floor((c % 588) / 28)] + F[c % 28]; }).join("");
+  const n = String(name || "").trim(); return { first: r(n.slice(1)), last: SN[n[0]] || r(n[0]) }; }
+function v24dom(org) { const L = (org.match(/\s([A-Z])\s*$/) || [, ""])[1].toLowerCase(); const T = /PE/.test(org) ? "pe" : /자산운용/.test(org) ? "am" : /증권/.test(org) ? "sec" : /대기업/.test(org) ? "corp" : /중견/.test(org) ? "mid" : "co"; return `virtual-${T}${L ? "-" + L : ""}.co.kr`; }
+function v24mail(r) { const m = v24rom(r.n); const dup = v24acRows().filter((x) => x.org === r.org && x.n === r.n && x.j < r.j).length; return `${m.first}.${m.last}${dup ? dup + 1 : ""}@${v24dom(r.org)}`; }
+const V24_ROLE = { 관리자: "사용자 초대 · 권한 변경 · 프로젝트 요청 · 모든 프로젝트 보기", 구성원: "프로젝트 요청 · 참여 프로젝트 보기 · 노트 · 리포트 보기", "결제 담당": "청구서 · 결제 · 예치금 · 세금계산서 보기" };
+function v24acOpen(id) {
+  const R = v24acRows(); const r = R.find((x) => x.id === id); if (!r) return; const off = v10s().acct[r.id] === "off";
+  const team = R.filter((x) => x.org === r.org && x.id !== r.id); const P = (typeof PRJ !== "undefined" ? PRJ : []).filter((x) => x.org === r.org);
+  const ph = `010-${String(2100 + r.oi * 137 + r.j * 41).slice(-4).slice(0, 2)}**-${String(1000 + r.oi * 911 + r.j * 377).slice(-4)}`;
+  const joined = `2026.${String(((r.oi * 3 + r.j) % 9) + 1).padStart(2, "0")}.${String(((r.oi * 7 + r.j * 5) % 27) + 1).padStart(2, "0")}`;
+  const inv = r.j === 0 ? "고유진 (운영 매니저)" : (R.find((x) => x.org === r.org && x.j === 0) || {}).n + " (고객사 관리자)";
+  const kv = (rows) => `<div class="v24akv">${rows.map(([a, b]) => `<div>${a}</div><div>${b}</div>`).join("")}</div>`;
+  let d = document.getElementById("v24ac"); if (!d) { d = document.createElement("div"); d.id = "v24ac"; document.body.appendChild(d); }
+  d.innerHTML = `<div class="bg" onclick="v24acClose()"></div><aside>
+  <div class="hd"><span class="av">${esc(r.n[0])}</span><div class="nm"><b>${esc(r.n)}</b><span>${esc(r.r)} · ${esc(r.org)}</span></div><button class="x" onclick="v24acClose()">✕</button></div>
+  <div class="tg"><span class="v9pill ${r.role === "관리자" ? "b" : r.role === "결제 담당" ? "o" : ""}">${r.role}</span><span class="st ${off ? "off" : ""}">${off ? "비활성" : "활성"}</span></div>
+  <h4>연락처</h4>${kv([["이메일", `<a href="mailto:${v24mail(r)}">${v24mail(r)}</a>`], ["휴대폰", ph], ["소속", `${esc(r.org)} · ${esc(r.r.split(" · ")[0])}`]])}
+  <h4>계정</h4>${kv([["2단계 인증", r.mfa ? "✓ 사용" : `<span style="color:#b42318">미사용</span>`], ["최근 접속", r.last], ["가입일", joined], ["초대한 사람", esc(inv)]])}
+  <h4>권한</h4><div class="v24arl">${V24_ROLE[r.role]}</div>
+  <h4>참여 프로젝트 <em>${P.length}</em></h4>${P.length ? `<div class="v24apj">${P.map((x) => `<a href="#/admin/projects/${x.id}" onclick="v24acClose()"><span class="cd">PRJ-${String(x.id).padStart(3, "0")}</span>${esc(x.name)}<i class="${x.status === "active" ? "on" : ""}">${x.status === "active" ? "진행 중" : "종료"}</i></a>`).join("")}</div>` : `<div class="v24ane">없음</div>`}
+  <h4>같은 팀 <em>${team.length}명</em></h4><div class="v24atm">${team.map((x) => `<a onclick="v24acOpen('${x.id}')"><span class="av s">${esc(x.n[0])}</span><span class="tx"><b>${esc(x.n)}</b><span>${esc(x.r)} · ${esc(v24mail(x))}</span></span><span class="v9pill ${x.role === "관리자" ? "b" : x.role === "결제 담당" ? "o" : ""}">${x.role}</span></a>`).join("")}</div>
+  <div class="ft"><button class="v9btn sm" onclick="toast('비밀번호 재설정 메일을 보냈어요 (데모)')">비밀번호 재설정</button><button class="v9btn sm" onclick="v10s().acct['${r.id}']=${off ? "''" : "'off'"};save();render();v24acOpen('${r.id}')">${off ? "다시 켜기" : "비활성"}</button><span style="flex:1"></span><a class="v9btn sm p" href="mailto:${v24mail(r)}">메일 보내기</a></div></aside>`;
+}
+function v24acClose() { const d = document.getElementById("v24ac"); if (d) d.remove(); }
+window.addEventListener("hashchange", v24acClose);
+function v24acBind() {
+  if (!/^#\/admin\/client-accounts/.test(location.hash)) return; const R = v24acRows(); const f = new URLSearchParams(location.hash.split("?")[1] || "").get("org") || ""; const L = R.filter((x) => !f || x.org === f);
+  const tb = [...document.querySelectorAll("main table.v10tbl")].find((x) => /2단계 인증/.test(x.querySelector("thead") ? x.querySelector("thead").textContent : "")); if (!tb || tb.dataset.v24) return; tb.dataset.v24 = 1;
+  [...tb.querySelectorAll("tbody tr")].forEach((tr, i) => { const r = L[i]; if (!r) return; tr.classList.add("v24acr"); const td = tr.children[0]; if (td && !td.querySelector(".v24am")) td.insertAdjacentHTML("beforeend", `<div class="v24am">${v24mail(r)}</div>`); tr.addEventListener("click", (e) => { if (e.target.closest("button,a")) return; v24acOpen(r.id); }); });
+}
+new MutationObserver(v24acBind).observe(document.body, { childList: true, subtree: true });
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
@@ -12770,6 +12806,21 @@ if (/^#\/admin\/sourcing/.test(location.hash)) location.replace("#/admin/experts
 .v24dft{display:flex;gap:6px;padding-top:12px;border-top:1px solid #eef0f3}
 @media(max-width:760px){.v24dm{grid-template-columns:1fr 1fr}.v24db{grid-template-columns:110px 1fr 40px}}
 a[href="#/admin/sourcing"],a[href^="#/admin/sourcing?"]{display:none!important}
+
+.v24acr{cursor:pointer}.v24acr:hover td{background:#f7f9fb}.v24am{font-size:11.5px;color:#8b95a1;margin-top:1px}
+#v24ac{position:fixed;inset:0;z-index:95}body:has(#v24ac) .xsw4{display:none!important}#v24ac .bg{position:absolute;inset:0;background:rgba(17,20,24,.25)}
+#v24ac aside{position:absolute;top:0;right:0;bottom:0;width:min(440px,100vw);background:#fff;box-shadow:-12px 0 32px rgba(17,20,24,.12);overflow:auto;padding:22px 24px 90px}
+#v24ac .hd{display:flex;align-items:center;gap:12px}#v24ac .av{width:44px;height:44px;flex:none;display:flex;align-items:center;justify-content:center;background:#eaf4fc;color:#1a7fcb;font-weight:700;font-size:17px}#v24ac .av.s{width:30px;height:30px;font-size:13px}
+#v24ac .nm{flex:1;display:flex;flex-direction:column;gap:2px}#v24ac .nm b{font-size:18px}#v24ac .nm span{font-size:12.5px;color:#8b95a1}
+#v24ac .x{border:0;background:none;font-size:17px;color:#8b95a1;cursor:pointer}
+#v24ac .tg{display:flex;gap:6px;margin:12px 0 6px}#v24ac .st{padding:3px 9px;font-size:12px;font-weight:600;background:#eaf4fc;color:#1a7fcb}#v24ac .st.off{background:#f2f3f5;color:#8b95a1}
+#v24ac h4{margin:20px 0 8px;font-size:12.5px;color:#8b95a1;font-weight:600;display:flex;gap:6px}#v24ac h4 em{font-style:normal;color:#1a7fcb}
+.v24akv{display:grid;grid-template-columns:92px 1fr;gap:8px 12px;font-size:13.5px;color:#262b31}.v24akv>div:nth-child(odd){color:#8b95a1;font-size:12.5px}.v24akv a{color:#1a7fcb;word-break:break-all}
+.v24arl{font-size:13px;color:#4e5968;background:#fafbfc;border:1px solid #eef0f3;padding:10px 12px;line-height:1.6}
+.v24apj a{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f2f3f5;font-size:13.5px;color:#111418;text-decoration:none}.v24apj a:hover{color:#1a7fcb}.v24apj .cd{font-size:11.5px;color:#8b95a1;font-family:Montserrat,sans-serif;font-weight:600}.v24apj i{margin-left:auto;font-style:normal;font-size:11.5px;color:#8b95a1}.v24apj i.on{color:#1a7fcb;font-weight:600}
+.v24atm a{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid #f2f3f5;cursor:pointer}.v24atm a:hover b{color:#1a7fcb}.v24atm .tx{flex:1;min-width:0;display:flex;flex-direction:column}.v24atm .tx b{font-size:13.5px}.v24atm .tx span{font-size:11.5px;color:#8b95a1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.v24ane{font-size:13px;color:#8b95a1}
+#v24ac .ft{position:fixed;bottom:0;right:0;width:min(440px,100vw);display:flex;gap:6px;padding:12px 24px;background:#fff;border-top:1px solid #eef0f3;box-sizing:border-box}
 @media(max-width:760px){.v24ref{flex-direction:column;align-items:flex-start}.v24rm{margin-left:0;flex-wrap:wrap}}
 `; document.head.appendChild(st); })();
 try { render(); } catch (e) {}
