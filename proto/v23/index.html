@@ -11833,7 +11833,7 @@ const V23_PC = [
 ];
 function v23pCell(k, e) {
   const a = v12Act(e), s = v6exStat(e.id);
-  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14trB(e)}</span>`;
+  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14tr(e) ? (() => { const o = v14trs()[e.id] || {}; return `<span class="plx" title="${esc([o.by, o.rel].filter(Boolean).join(" · ") || "룩센트 전문가")}">Looxent</span>`; })() : ""}</span>`;
   if (k === "ti") { const c = v23pCar(e); return `<span title="${esc(e.head)}">${esc(c.ti)}</span>`; }
   if (k === "car") { const c = v23pCar(e); return c.Y ? `<span title="${c.Y.sy}–${c.Y.ey}">${c.Y.tot}년</span>` : ""; }
   if (k === "ind") return `<span title="${esc(majorOf(e))} › ${esc(subOf(e))}">${esc(subOf(e))}</span>`;
@@ -11871,10 +11871,10 @@ v12Pool = function () {
     if (ty === "x") return `<th class="c-${k}">${k === "more" ? `<span class="pthx">프로젝트 초청</span>` : ""}</th>`;
     const on = (P.f[k] && P.f[k].length) || (k === "name" && P.tr); const so = P.sort.k === k; const open = V23PF_OPEN === k;
     const vals = fil ? v7uniq(T.map((e) => String(f(e)))).sort((a, b) => a.localeCompare(b, "ko")) : [];
-    const pop = open ? `<div class="pfm" onclick="event.stopPropagation()"><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:1})">${so && P.sort.d > 0 ? "✓ " : ""}${ty !== "t" ? "낮은 순" : "가나다순"} ▲</a><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:-1})">${so && P.sort.d < 0 ? "✓ " : ""}${ty !== "t" ? "높은 순" : "역순"} ▼</a>${k === "name" ? `<div class="pfs"></div><label><input type="checkbox" ${P.tr ? "checked" : ""} onchange="v23pSet(p=>p.tr=this.checked?1:0)"><span>✔ Trusted만</span><em>${[...v12Ten(), ...v23eduPend()].filter(v14tr).length}</em></label>` : ""}${fil ? `<div class="pfs"></div>${vals.map((v) => `<label><input type="checkbox" ${(P.f[k] || []).includes(v) ? "checked" : ""} onchange="v23pPick('${k}','${v.replace(/'/g, "\\'")}',this.checked)"><span>${esc(v)}</span><em>${T.filter((e) => String(f(e)) === v).length}</em></label>`).join("")}${on ? `<a class="pclr" onclick="v23pSet(p=>p.f['${k}']=[])">선택 해제</a>` : ""}` : ""}</div>` : "";
-    return `<th class="c-${k} ${ty === "n" ? "n" : ""} ${on ? "fon" : ""} ${so ? "son" : ""}"><button class="pth" onclick="event.stopPropagation();v23pTog('${k}')">${l}${on ? `<b>${k === "name" ? "✔" : P.f[k].length}</b>` : ""}<span class="pi">${so ? (P.sort.d > 0 ? "▲" : "▼") : "▾"}</span></button>${pop}</th>`;
+    const pop = open ? `<div class="pfm" onclick="event.stopPropagation()"><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:1})">${so && P.sort.d > 0 ? "✓ " : ""}${ty !== "t" ? "낮은 순" : "가나다순"} ▲</a><a onclick="V23PF_OPEN='';v23pSet(p=>p.sort={k:'${k}',d:-1})">${so && P.sort.d < 0 ? "✓ " : ""}${ty !== "t" ? "높은 순" : "역순"} ▼</a>${k === "name" ? `<div class="pfs"></div><label><input type="checkbox" ${P.tr ? "checked" : ""} onchange="v23pSet(p=>p.tr=this.checked?1:0)"><span>Looxent만</span><em>${[...v12Ten(), ...v23eduPend()].filter(v14tr).length}</em></label>` : ""}${fil ? `<div class="pfs"></div>${vals.map((v) => `<label><input type="checkbox" ${(P.f[k] || []).includes(v) ? "checked" : ""} onchange="v23pPick('${k}','${v.replace(/'/g, "\\'")}',this.checked)"><span>${esc(v)}</span><em>${T.filter((e) => String(f(e)) === v).length}</em></label>`).join("")}${on ? `<a class="pclr" onclick="v23pSet(p=>p.f['${k}']=[])">선택 해제</a>` : ""}` : ""}</div>` : "";
+    return `<th class="c-${k} ${ty === "n" ? "n" : ""} ${on ? "fon" : ""} ${so ? "son" : ""}"><button class="pth" onclick="event.stopPropagation();v23pTog('${k}')">${l}${on ? `<b>${k === "name" ? "L" : P.f[k].length}</b>` : ""}<span class="pi">${so ? (P.sort.d > 0 ? "▲" : "▼") : "▾"}</span></button>${pop}</th>`;
   };
-  const chips = (P.tr ? `<span class="pchip">✔ Trusted만<a onclick="v23pSet(p=>p.tr=0)">✕</a></span>` : "") + Object.entries(P.f).flatMap(([k, a]) => (a || []).map((v) => `<span class="pchip">${(V23_PC.find((c) => c[0] === k) || [, k])[1]}: ${esc(v)}<a onclick="v23pPick('${k}','${String(v).replace(/'/g, "\\'")}',false)">✕</a></span>`)).join("");
+  const chips = (P.tr ? `<span class="pchip">Looxent만<a onclick="v23pSet(p=>p.tr=0)">✕</a></span>` : "") + Object.entries(P.f).flatMap(([k, a]) => (a || []).map((v) => `<span class="pchip">${(V23_PC.find((c) => c[0] === k) || [, k])[1]}: ${esc(v)}<a onclick="v23pPick('${k}','${String(v).replace(/'/g, "\\'")}',false)">✕</a></span>`)).join("");
   const right = `<a class="v9btn sm p" href="#/admin/sourcing">+ 전문가 등록</a>`;
   const colm = V23PF_OPEN === "_cols" ? `<div class="pfm r" onclick="event.stopPropagation()">${V23_PC.filter((c) => c[3] !== "x").map(([k, l]) => `<label><input type="checkbox" ${hide.includes(k) ? "" : "checked"} ${k === "name" ? "disabled" : ""} onchange="v23pSet(p=>{p.hide=(p.hide||[]).filter(x=>x!=='${k}');if(!this.checked)p.hide.push('${k}')})"><span>${l}</span></label>`).join("")}</div>` : "";
   const rows = L.map((e, i) => `<tr class="click" onclick="go('/admin/x/${e.id}')">${C.map(([k, l, , ty]) => `<td class="c-${k} ${ty === "n" ? "n" : ""}">${k === "no" ? i + 1 : v23pCell(k, e)}</td>`).join("")}</tr>`).join("");
@@ -11920,7 +11920,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pfm{position:absolute;top:40px;left:0;z-index:20;min-width:180px;max-height:320px;overflow:auto;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px;font-weight:400;color:#262b31;text-align:left}.pfm.r{left:auto;right:0}
 .pfm>a{display:block;padding:7px 10px;cursor:pointer;font-size:13px}.pfm>a:hover,.pfm label:hover{background:#f5f6f8}.pfs{height:1px;background:#f2f3f5;margin:4px 0}
 .pfm label{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}.pfm label span{flex:1}.pfm label em{font-style:normal;color:#8b95a1;font-size:12px}
-.w-no{width:44px}.w-name{width:140px}.w-ind{width:142px}.w-fn{width:132px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:76px}.w-ctr{width:76px}.w-more{width:100px}
+.w-no{width:44px}.w-name{width:152px}.w-ind{width:142px}.w-fn{width:120px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:76px}.w-ctr{width:76px}.w-more{width:100px}
 .ptbl th.c-ind,.ptbl td.c-ind,.ptbl th.c-tier,.ptbl td.c-tier,.ptbl th.c-prep,.ptbl td.c-prep{border-left:1px solid #eef0f3}.ptbl th.c-ind .pth,.ptbl th.c-tier .pth,.ptbl th.c-prep .pth{padding-left:12px}.ptbl td.c-ind,.ptbl td.c-tier,.ptbl td.c-prep{padding-left:12px}
 @media(max-width:760px){.psrch{width:100%}.ptbl{min-width:0!important;table-layout:auto}.ptbl colgroup,.ptbl thead{display:none!important}.ptbl tbody{display:block}
 .ptbl tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid #f2f3f5!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
@@ -11984,6 +11984,14 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .v23pp .pst.warn i,.v23pp .pwn .pst.warn i{background:#fff;box-shadow:inset 0 0 0 2px #E0761F}
 .v23pp .pst.no i{box-shadow:inset 0 0 0 1.5px #d1d6db}
 .v23pp .pwn{cursor:pointer}.v23pp .pwn:hover .pst.warn i{background:#fff6ec}
+
+/* 상태 아이콘: 하늘색 한 가지 */
+.v23pp .pst.ok i{background:#4DA6E8!important;color:#fff;box-shadow:none!important}
+.v23pp .pst.warn i,.v23pp .pwn .pst.warn i{background:#fff!important;box-shadow:inset 0 0 0 2px #4DA6E8!important}
+.v23pp .pst.no i{background:#fff!important;box-shadow:inset 0 0 0 1.5px #cfe4f5!important}
+.v23pp .pwn:hover .pst.warn i{background:#eaf4fc!important}
+/* 룩센트 전문가 배지 */
+.plx{display:inline-flex;align-items:center;height:18px;padding:0 6px;background:#4DA6E8;color:#fff;font-family:Montserrat,"Noto Sans KR",sans-serif;font-size:10px;font-weight:700;letter-spacing:.02em;flex:none;line-height:1}
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-p · 전문가 화면 교체: #/expert → expert.html (새 전문가 페이지) · 데모 전문가 김도현(901) ═════════════
