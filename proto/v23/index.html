@@ -11375,7 +11375,7 @@ function xc2Pend(eid) { const L = []; xc2().reqs.filter((q) => q.st === "sent").
 function xc2Signed(eid) { const L = []; xc2().reqs.forEach((q) => q.tg.filter((t) => t.eid === eid).forEach((t) => q.tpls.forEach((tid) => { const d = t.docs[tid]; if (d && d.st === "signed") L.push({ q, t, tid, d }); }))); return L; }
 
 // ═════════ 관리자 화면 ═════════
-function xcAdmin(q) {
+function xcAdmin0(q) {
   const tab = ["tpl", "req", "doc"].includes(q.get("tab")) ? q.get("tab") : "req"; const X = xc2(); const nd = X.reqs.filter((r) => r.st === "draft").length;
   const tabs = `<div class="v15tb"><a href="#/admin/ex-contracts?tab=tpl" class="${tab === "tpl" ? "on" : ""}">서식 관리</a><a href="#/admin/ex-contracts?tab=req" class="${tab === "req" ? "on" : ""}">계약 요청${nd ? ` <b class="xcbd">${nd}</b>` : ""}</a><a href="#/admin/ex-contracts?tab=doc" class="${tab === "doc" ? "on" : ""}">계약서 관리</a></div>`;
   let body;
@@ -11440,7 +11440,7 @@ function xc2ReqList() {
   const nav = V.map(([k, l]) => { const n = X.reqs.filter((q) => (k === "all" ? q.st !== "draft" : k === "draft" ? q.st === "draft" : xc2QSt(q) === k)).length; return `<a class="${v === k ? "on" : ""}" onclick="S.xc2v='${k}';save();render()">${l}<span class="${k === "draft" && n ? "bd" : ""}">${n}</span></a>`; }).join("");
   return `<div class="xc2l"><nav class="xc2nav">${nav}</nav><div style="min-width:0"><div class="xcbar"><span class="sp"></span><button class="v9btn sm p" onclick="S.xc2w=null;go('/admin/ex-contracts?tab=req&new=1')">+ 새 계약 요청</button></div>
   <div class="xcbox"><table class="v10tbl xct"><thead><tr><th class="l">요청 이름</th><th class="l">서식</th><th>대상</th><th>서명 진행</th><th>상태</th><th>요청일</th></tr></thead><tbody>
-  ${L.map((q) => { const [a, b] = xc2Prog(q); const st = xc2QSt(q); return `<tr class="click" onclick="${q.st === "draft" ? `xc2Resume('${q.id}')` : `go('/admin/ex-contracts?tab=req&id=${q.id}')`}"><td class="l" data-l="요청"><b>${esc(q.name)}</b>${q.memo ? `<div class="mu">${esc(q.memo)}</div>` : ""}</td><td class="l" data-l="서식">${q.tpls.map((id) => esc((xc2T(id) || {}).name || "")).join(", ")}</td><td data-l="대상">${q.tg.length}명</td><td data-l="진행">${q.st === "draft" ? "—" : `<div class="xcpg"><i style="width:${b ? (a / b) * 100 : 0}%"></i></div><span class="mu">${a} / ${b}</span>`}</td><td data-l="상태"><span class="xcst ${st === "완료" ? "ok" : st === "진행 중" ? "wait" : ""}">${st}</span></td><td data-l="요청일" class="mu">${esc(q.at)}</td></tr>`; }).join("") || `<tr><td colspan="6" class="xcemp">계약 요청이 없어요</td></tr>`}
+  ${L.map((q) => { const [a, b] = xc2Prog(q); const st = xc2QSt(q); return `<tr class="click" onclick="${q.st === "draft" ? `xc2Resume('${q.id}')` : `go('/admin/ex-contracts?tab=req&id=${q.id}')`}"><td class="l" data-l="요청"><b>${esc(q.name)}</b>${q.memo ? `<div class="mu">${esc(q.memo)}</div>` : ""}</td><td class="l" data-l="서식">${q.tpls.map((id) => `<span class="xctag">${esc((xc2T(id) || {}).name || "")}</span>`).join("")}</td><td data-l="대상"><span class="xavs">${q.tg.slice(0, 3).map((t) => xc2Av(t.eid)).join("")}</span>${q.tg.length > 3 ? `<span class="mu">+${q.tg.length - 3}</span>` : ""}</td><td data-l="진행">${q.st === "draft" ? "—" : `<div class="xcpg"><i style="width:${b ? (a / b) * 100 : 0}%"></i></div><span class="mu">${a} / ${b}</span>`}</td><td data-l="상태"><span class="xcst ${st === "완료" ? "ok" : st === "진행 중" ? "wait" : ""}">${st}</span></td><td data-l="요청일" class="mu">${esc(q.at)}</td></tr>`; }).join("") || `<tr><td colspan="6" class="xcemp">계약 요청이 없어요</td></tr>`}
   </tbody></table></div></div></div>`;
 }
 function xc2Resume(id) { const q = xc2().reqs.find((x) => x.id === id); const vals = {}; q.tg.forEach((t) => { vals[t.eid] = { ...t.vals }; }); S.xc2w = { tg: q.tg.map((t) => t.eid), tpls: q.tpls.slice(), vals, name: q.name, memo: q.memo, edit: id }; save(); go("/admin/ex-contracts?tab=req&new=1"); }
@@ -11620,6 +11620,146 @@ v11Route = function (role, path) {
   if (role === "expert" && path === "/expert" && typeof h === "string") { const P = xc2Pend(V11_EID); if (P.length) return `<a class="v14ban" href="#/expert/contract"><span><b>서명할 계약서 ${P.length}건</b> <span class="small muted">· ${P.map((x) => esc(xc2T(x.tid).name)).join(" · ")}</span></span><span class="small" style="color:#1a7fcb">서명하기 ›</span></a>` + h; }
   return h;
 };
+
+// ═════════════ V23-n · 전문가 계약: 전체 화면 계약서 보기 (A4 · 조항 목차 · 정보 패널) · PDF 다운로드 · 화면 다듬기 ═════════════
+const XC2_PDF_JS = "https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js";
+const xc2Ini = (n) => String(n || "?").slice(-2);
+const xc2Av = (eid) => { const e = exOf(eid) || {}; return `<span class="xav" title="${esc(e.name || "")}">${esc(xc2Ini(e.name))}</span>`; };
+// 본문 + 조항 목차
+function xc2Paper(md, vals, hl, sig) {
+  let n = 0; const toc = [];
+  const html = xc2Render(md, vals, hl).replace(/<h3>([\s\S]*?)<\/h3>/g, (m, t) => { n++; toc.push(t.replace(/<[^>]+>/g, "")); return `<h3 id="xh${n}">${t}</h3>`; });
+  return { toc, html: `<div class="xpp">${html}${sig || ""}</div>` };
+}
+const xc2Toc = (toc) => toc.length ? `<nav class="xtoc"><div class="xtl">목차</div>${toc.map((t, i) => `<a onclick="document.getElementById('xh${i + 1}').scrollIntoView({behavior:'smooth',block:'start'})">${esc(t)}</a>`).join("")}</nav>` : `<nav class="xtoc"></nav>`;
+function xc2Viewer(o) {
+  const P = xc2Paper(o.md, o.vals, o.hl, o.sig);
+  return `<div class="xvw"><div class="xvh"><a class="xvb" onclick="${o.back}">‹</a><div class="xvt"><b>${o.title}</b><div>${o.sub || ""}</div></div>${o.chip || ""}${o.top || ""}</div>
+  ${o.pre || ""}<div class="xvg">${xc2Toc(P.toc)}<div class="xvp" id="xvp">${P.html}</div><aside class="xvs">${o.side}</aside></div></div>`;
+}
+const xc2Sig = (q, t, tid) => { const d = t.docs[tid] || {}; const e = exOf(t.eid) || {}; return `<div class="xc2sg"><div><b>회사</b><div>${esc(t.vals["회사명"] || "[운영 법인명]")}</div><div class="mu">전자 서명 완료</div></div><div><b>전문가</b><div>${esc(d.name || e.name || "")}</div><div class="mu">${esc(d.email || t.vals["이메일"] || "")}</div>${d.sig ? `<img src="${d.sig}" alt="서명">` : d.st === "signed" ? `<div class="mu">전자 서명 완료</div>` : ""}</div><div><b>체결일</b><div>${esc(d.at || "—")}</div><div class="mu">${esc(d.ver || "")}</div></div></div>`; };
+const xc2Row = (k, v) => `<div class="xir"><span>${k}</span><div>${v}</div></div>`;
+// ── 관리자: 체결 계약서 보기 ──
+function xc2AdminDoc(key) {
+  const [qid, eid, tid] = key.split("."); const q = xc2().reqs.find((x) => x.id === qid); const t = q && q.tg.find((x) => x.eid === Number(eid)); if (!t || !t.docs[tid]) return `<div class="xcemp">계약서를 찾을 수 없어요</div>`;
+  const d = t.docs[tid]; const e = exOf(t.eid) || {}; const tp = xc2T(tid); const ok = d.st === "signed";
+  const side = `<div class="xsc">${ok ? `<span class="xcst ok">✓ 체결 완료</span>` : `<span class="xcst wait">서명 대기</span>`}
+    ${ok ? `<button class="v9btn p xpdf" onclick="xc2Dl([['${qid}',${t.eid},'${tid}']])">PDF 다운로드</button>` : ""}</div>
+    <div class="xsc">${xc2Row("전문가", `<a href="#/admin/x/${t.eid}">${esc(e.name || "")}</a>`)}${xc2Row("서식", esc(tp.name))}${xc2Row("버전", esc(d.ver || tp.ver))}${xc2Row("계약 요청", `<a onclick="go('/admin/ex-contracts?tab=req&id=${qid}')">${esc(q.name)}</a>`)}</div>
+    <div class="xsc"><div class="xsl">진행 이력</div><div class="xtl2"><div class="on"><i></i><b>계약 요청 발송</b><span>${esc(t.sentAt || q.at)} · ${esc(q.who)}</span></div><div class="${ok ? "on" : ""}"><i></i><b>${ok ? "전문가 서명 완료" : "전문가 서명 대기"}</b><span>${ok ? `${esc(d.at)} · ${esc(d.name || e.name || "")}` : "—"}</span></div></div></div>`;
+  return xc2Viewer({ back: `history.length>1?history.back():go('/admin/ex-contracts?tab=doc')`, title: `${esc(tp.name)}`, sub: `${esc(e.name || "")} · ${esc(d.ver || "")}`, md: tp.md, vals: t.vals, hl: 0, sig: xc2Sig(q, t, tid), side });
+}
+// ── 관리자: 서식 미리보기 ──
+const XC2_SAMPLE = { 프로젝트명: "2차전지 장비 경쟁 분석", "방문 장소": "충북 청주 공장", "현장 자문 일수": "2일", 일당: "1500000", "기고 제목": "셀 원가의 40%는 원료다", 마감일: "2026. 12. 20", 원고료: "500000" };
+function xc2TplView(id) {
+  const t = xc2T(id); if (!t) return `<div class="xcemp">서식을 찾을 수 없어요</div>`; const v = { ...xc2Auto(V11_EID), ...XC2_SAMPLE };
+  const F = xc2Fields(t.md);
+  const side = `<div class="xsc"><button class="v9btn p xpdf" onclick="go('/admin/ex-contracts?tab=tpl&ed=${t.id}')">서식 편집</button></div>
+  <div class="xsc">${xc2Row("카테고리", esc(t.cat))}${xc2Row("버전", esc(t.ver))}${xc2Row("마지막 편집", `${esc(t.who)} · ${esc(t.at)}`)}${xc2Row("태그", t.tags.map((g) => `<span class="xctag">${esc(g)}</span>`).join("") || "—")}</div>
+  <div class="xsc"><div class="xsl">사용한 필드</div><div class="xc2fs">${F.map((k) => `<span class="xcf2 ${XC2_AUTO.includes(k) ? "fa" : "fc"}">${esc(k)}</span>`).join("") || "—"}</div><div class="mu" style="margin-top:8px">예시 전문가 ${esc(v["전문가 이름"])}로 채운 미리보기예요</div></div>`;
+  return xc2Viewer({ back: `go('/admin/ex-contracts?tab=tpl')`, title: esc(t.name), sub: `${esc(t.cat)} · ${esc(t.ver)}`, md: t.md, vals: v, hl: 1, side });
+}
+// ── 관리자: 새 요청 미리보기 ──
+function xc2WizView(eid) {
+  const W = xc2W(); eid = Number(eid) || W.tg[0]; const F = xc2WFields(W); const vals = {}; F.forEach((k) => { vals[k] = xc2WVal(W, eid, k); });
+  const tid = S.xc2pt && W.tpls.includes(S.xc2pt) ? S.xc2pt : W.tpls[0]; const miss = F.filter((k) => !String(vals[k]).trim()).length;
+  const side = `<div class="xsc"><div class="xsl">전문가</div><div class="xpick">${W.tg.map((x) => `<a class="${x === eid ? "on" : ""}" onclick="go('/admin/ex-contracts?tab=req&new=1&pv=${x}')">${xc2Av(x)}${esc((exOf(x) || {}).name || "")}</a>`).join("")}</div></div>
+  ${W.tpls.length > 1 ? `<div class="xsc"><div class="xsl">서식</div><div class="xpick">${W.tpls.map((x) => `<a class="${x === tid ? "on" : ""}" onclick="S.xc2pt='${x}';save();render()">${esc(xc2T(x).name)}</a>`).join("")}</div></div>` : ""}
+  <div class="xsc">${miss ? `<div class="xc2miss">미입력 ${miss}칸</div>` : `<div class="mu">모든 칸이 채워졌어요</div>`}<button class="v9btn xpdf" onclick="go('/admin/ex-contracts?tab=req&new=1')">정보 입력으로</button></div>`;
+  return xc2Viewer({ back: `go('/admin/ex-contracts?tab=req&new=1')`, title: "미리보기", sub: `${esc(xc2T(tid).name)} · ${esc((exOf(eid) || {}).name || "")}`, md: xc2T(tid).md, vals, hl: 1, side });
+}
+function xc2WPrev() { go("/admin/ex-contracts?tab=req&new=1&pv=" + (xc2W().tg[0] || "")); }
+function xc2Prev(id) { go("/admin/ex-contracts?tab=tpl&pv=" + id); }
+function xc2DocView(qid, eid, tid) { if (location.hash.startsWith("#/expert")) go(`/expert/contract?v=${qid}.${tid}`); else go(`/admin/ex-contracts?tab=doc&v=${qid}.${eid}.${tid}`); }
+// ── 관리자 라우팅 (전체 화면 보기 + 새 요청 단계 표시 · 하단 고정 버튼) ──
+
+function xcAdmin(q) {
+  if (q.get("tab") === "doc" && q.get("v")) return `<div class="xcw">${xc2AdminDoc(q.get("v"))}</div>`;
+  if (q.get("tab") === "tpl" && q.get("pv")) return `<div class="xcw">${xc2TplView(q.get("pv"))}</div>`;
+  if (q.get("tab") === "req" && q.get("new") && q.get("pv")) return `<div class="xcw">${xc2WizView(q.get("pv"))}</div>`;
+  let h = xcAdmin0(q);
+  if (q.get("tab") === "req" && q.get("new")) {
+    const W = xc2W(); const F = xc2WFields(W); let miss = 0; W.tg.forEach((eid) => F.forEach((k) => { if (!String(xc2WVal(W, eid, k)).trim()) miss++; }));
+    const done = [W.tg.length > 0, W.tpls.length > 0, W.tg.length && W.tpls.length && !miss, true];
+    const stp = `<div class="xstp">${["계약 대상", "계약서 서식", "빈 칸 채우기", "요청 이름 · 메모"].map((l, i) => `<span class="${done[i] ? "ok" : ""}"><i>${done[i] && i < 3 ? "✓" : i + 1}</i>${l}</span>`).join("<em></em>")}</div>`;
+    h = h.replace(/(<div class="xcbar"><a class="v9btn sm" onclick="go\('\/admin\/ex-contracts\?tab=req'\)">‹ 계약 요청<\/a><b[^>]*>[^<]*<\/b>)<span class="sp"><\/span>([\s\S]*?)<\/div>/, (m, a, btns) => `${a}</div>${stp}<!--FOOT${encodeURIComponent(btns)}FOOT-->`);
+    h = h.replace(/<!--FOOT([\s\S]*?)FOOT-->([\s\S]*)<\/div>$/, (m, b, rest) => `${rest}<div class="xfoot">${miss ? `<span class="xc2miss">미입력 ${miss}칸</span>` : W.tg.length && W.tpls.length ? `<span class="mu">${W.tg.length}명 · 서식 ${W.tpls.length}개</span>` : ""}<span class="sp"></span>${decodeURIComponent(b)}</div></div>`);
+  }
+  return h;
+}
+// ── PDF ──
+function xc2PdfLib() { return window.html2pdf ? Promise.resolve() : new Promise((ok, no) => { const s = document.createElement("script"); s.src = XC2_PDF_JS; s.onload = ok; s.onerror = () => no(new Error("PDF 도구를 불러오지 못했어요")); document.head.appendChild(s); }); }
+function xc2PdfHtml(list) {
+  const X = xc2(); return list.map(([qid, eid, tid], i) => { const q = X.reqs.find((x) => x.id === qid); const t = q.tg.find((x) => x.eid === Number(eid)); return `${i ? '<div class="html2pdf__page-break"></div>' : ""}<div class="xpp">${xc2Render(xc2T(tid).md, t.vals, 0)}${xc2Sig(q, t, tid)}</div>`; }).join("");
+}
+async function xc2Dl(list) {
+  const name = list.length === 1 ? `ExpertX_${xc2T(list[0][2]).name}_${(exOf(Number(list[0][1])) || {}).name || ""}.pdf` : `ExpertX_계약서_${list.length}건.pdf`;
+  toast("PDF를 만들고 있어요");
+  try {
+    await xc2PdfLib();
+    const box = document.createElement("div"); box.className = "xpdfbox"; box.innerHTML = xc2PdfHtml(list); document.body.appendChild(box);
+    await window.html2pdf().set({ margin: [16, 16, 16, 16], filename: name, image: { type: "jpeg", quality: 0.96 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "h3", "li", ".xc2sg"] } }).from(box).save();
+    box.remove(); toast(`${name} 저장했어요`);
+  } catch (e) { toast(e.message || "PDF를 만들지 못했어요"); }
+}
+function xc2DlSel() { const L = (S.xc2dd || []).map((k) => k.split(":")); if (L.length) xc2Dl(L); }
+// ── 전문가: 계약서 (서명 · 체결본 보기) ──
+function eContract() {
+  const hq = new URLSearchParams((location.hash.split("?")[1] || "")); const P = xc2Pend(V11_EID); const Sg = xc2Signed(V11_EID); const me = ME_EXPERT;
+  if (hq.get("v")) { const [qid, tid] = hq.get("v").split("."); const q = xc2().reqs.find((x) => x.id === qid); const t = q && q.tg.find((x) => x.eid === V11_EID); if (t && t.docs[tid]) { const d = t.docs[tid];
+    const side = `<div class="xsc"><span class="xcst ok">✓ 체결 완료</span><button class="btn primary xpdf" onclick="xc2Dl([['${qid}',${V11_EID},'${tid}']])">PDF 다운로드</button></div><div class="xsc">${xc2Row("버전", esc(d.ver || ""))}${xc2Row("체결일", esc(d.at || ""))}${xc2Row("요청", esc(q.name))}</div>`;
+    return xc2Viewer({ back: "go('/expert/contract')", title: esc(xc2T(tid).name), sub: esc(d.ver || ""), md: xc2T(tid).md, vals: t.vals, hl: 0, sig: xc2Sig(q, t, tid), side }); } }
+  if (!P.length) {
+    return `<div class="xcw"><div class="xvh" style="margin-bottom:16px"><div class="xvt"><b style="font-size:22px">계약서</b></div>${Sg.length ? `<span class="xcst ok">✓ ${Sg.length}건 체결 완료</span>` : `<span class="xcst">서명 요청 없음</span>`}</div>
+    ${Sg.length ? `<div class="xcbox">${Sg.map((x) => `<div class="xdr" onclick="xc2DocView('${x.q.id}',${V11_EID},'${x.tid}')"><span class="xdi">📄</span><div><b>${esc(xc2T(x.tid).name)}</b><div class="mu">${esc(x.d.ver || "")} · 체결 ${esc(x.d.at || "")}</div></div><button class="btn sm" onclick="event.stopPropagation();xc2Dl([['${x.q.id}',${V11_EID},'${x.tid}']])">PDF</button><span class="mu">›</span></div>`).join("")}</div><div style="text-align:right;margin-top:10px"><a class="xs muted" style="cursor:pointer" onclick="if(confirm('데모용: 서명을 지우고 처음 상태로 돌릴까요?'))xc2DemoReset()">데모 초기화</a></div>` : `<div class="xcbox xcemp">받은 계약 요청이 없어요</div>`}</div>`;
+  }
+  const cur = P[0]; const all = cur.q.tpls.length; const tp = xc2T(cur.tid); setTimeout(v23padInit, 0);
+  const steps = all > 1 ? `<div class="xstp" style="margin:0 0 14px">${cur.q.tpls.map((tid, i) => { const d = cur.t.docs[tid]; const ok = d && d.st === "signed"; return `<span class="${ok ? "ok" : tid === cur.tid ? "cur" : ""}"><i>${ok ? "✓" : i + 1}</i>${esc(xc2T(tid).name)}</span>`; }).join("<em></em>")}</div>` : "";
+  const side = `<div class="xsc"><div class="xsl">서명</div>
+  <label class="v23cck"><input type="checkbox" id="v23c1" onchange="v23ctrOk()"> 계약서 내용을 확인하고 이해했어요</label>
+  <label class="v23cck"><input type="checkbox" id="v23c2" onchange="v23ctrOk()"> ${cur.tid === "t1" ? "이해상충 · 미공개 정보 금지 · 비밀유지 조항을 지킬게요" : "전자 서명으로 계약을 체결하는 데 동의해요"}</label>
+  <label class="f xsf">성명<input class="input" id="v23cn" value="${esc((S.xc2me && S.xc2me.name) || me.name)}" oninput="v23ctrOk()"></label>
+  <label class="f xsf">이메일<input class="input" id="v23ce" value="${esc((S.xc2me && S.xc2me.email) || cur.t.vals["이메일"] || "")}" oninput="v23ctrOk()"></label>
+  <div class="v23cpl"><span>서명</span><a onclick="v23padClear()">지우기</a></div><canvas id="v23pad" class="v23pad"></canvas>
+  <button class="btn primary xpdf" id="v23cgo" disabled onclick="xc2Sign('${cur.q.id}','${cur.tid}')">${P.length > 1 ? "서명하고 다음 계약서로" : "서명하고 계약 체결"}</button></div>
+  <div class="xsc">${xc2Row("요청", esc(cur.q.name))}${xc2Row("받은 날", esc(cur.t.sentAt || cur.q.at))}${xc2Row("버전", esc(cur.t.docs[cur.tid].ver))}</div>`;
+  return xc2Viewer({ back: "go('/expert')", title: esc(tp.name), sub: `${esc(cur.q.name)}`, chip: `<span class="xcst wait">서명 요청 · ${cur.q.tpls.indexOf(cur.tid) + 1} / ${all}</span>`, pre: steps, md: tp.md, vals: cur.t.vals, hl: 0, side });
+}
+// ── 스타일 (flex 느낌: 넓은 여백 · 얇은 선 · 차분한 회색 · 아바타 · 고정 하단 버튼) ──
+(() => { const st = document.createElement("style"); st.textContent = `
+.xcw{--xl:#e8eaed;--xm:#6b7684}
+.xcw .xcbox{border-color:var(--xl)}
+.xcw .xct thead th{background:#fafbfc;font-size:12px;font-weight:600;color:var(--xm);padding:10px 12px;border-bottom:1px solid var(--xl)}
+.xcw .xct td{padding:13px 12px;border-bottom:1px solid #f2f3f5;font-size:13.5px}
+.xcw .xct tbody tr:hover td{background:#f8fafc}
+.xcw .xc2nav{border-color:var(--xl);padding:6px 0}.xcw .xc2nav a{padding:9px 14px;font-size:13.5px}
+.xcw .xcbar input[type=search]{height:36px;border-color:var(--xl);background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238b95a1' stroke-width='2'><circle cx='6' cy='6' r='4.5'/><path d='M9.5 9.5l3 3'/></svg>") no-repeat 10px center;padding-left:30px}
+.xav{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e7eef7;color:#14659f;font-size:10.5px;font-weight:700;margin-right:6px;vertical-align:middle;flex:none}
+.xcst{border-radius:0}.xavs{display:inline-flex}.xavs .xav{margin-right:-6px;border:2px solid #fff;width:26px;height:26px}.xavs+.mu{margin-left:12px}
+.xstp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 14px}.xstp span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#8b95a1;font-weight:600}.xstp span i{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border:1px solid #d1d6db;font-style:normal;font-size:11px}.xstp span.ok{color:#111418}.xstp span.ok i{background:#1a7fcb;border-color:#1a7fcb;color:#fff}.xstp span.cur{color:#1a7fcb}.xstp span.cur i{border-color:#1a7fcb;color:#1a7fcb}.xstp em{flex:0 0 24px;height:1px;background:#d1d6db}
+.xfoot{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--xl,#e8eaed);padding:12px 16px;margin-top:12px;box-shadow:0 -6px 16px rgba(17,20,24,.04)}.xfoot .sp{flex:1}.xfoot .v9btn{height:38px;padding:0 16px}
+/* 전체 화면 보기 */
+.xvw{margin:-4px 0 0}
+.xvh{display:flex;align-items:center;gap:12px;margin-bottom:14px}.xvb{display:inline-flex;width:34px;height:34px;align-items:center;justify-content:center;border:1px solid #e8eaed;background:#fff;cursor:pointer;font-size:20px;color:#4e5968}.xvt{flex:1;min-width:0}.xvt b{font-size:19px;font-weight:700;color:#111418}.xvt div{font-size:12.5px;color:#6b7684;margin-top:2px}
+.xvg{display:grid;grid-template-columns:200px minmax(0,1fr) 280px;gap:18px;align-items:start}
+.xtoc{position:sticky;top:12px;max-height:calc(100vh - 40px);overflow:auto;font-size:12.5px}.xtl{font-weight:700;color:#111418;margin-bottom:6px;font-size:12px}.xtoc a{display:block;padding:5px 8px;color:#5f6670;cursor:pointer;border-left:2px solid #e8eaed;line-height:1.4}.xtoc a:hover{color:#1a7fcb;border-left-color:#1a7fcb;background:#f5f9ff}
+.xvp{background:#eef0f3;padding:24px;min-width:0}
+.xpp{background:#fff;max-width:794px;margin:0 auto;padding:64px 72px;border:1px solid #e3e6ea;font-size:13.5px;line-height:1.8;color:#262b31;box-sizing:border-box}
+.xpp h1{font-size:22px;text-align:center;margin:0 0 6px;color:#111418}.xpp h1+p{text-align:center;color:#6b7684}.xpp h3{font-size:14.5px;margin:26px 0 6px;color:#111418;scroll-margin-top:16px}.xpp p{margin:5px 0}.xpp ol{padding-left:22px;margin:4px 0}.xpp .xctt{max-width:none}
+.xpp .xc2sg{margin-top:36px}.xpp .xc2sg .mu{color:#8b95a1;font-size:12.5px}
+.xvs{position:sticky;top:12px;display:flex;flex-direction:column;gap:10px}
+.xsc{background:#fff;border:1px solid #e8eaed;padding:14px 16px;display:flex;flex-direction:column;gap:8px;font-size:13px}.xsl{font-size:12px;font-weight:700;color:#6b7684}
+.xsc .xcst{align-self:flex-start}.xpdf{width:100%;height:40px;justify-content:center}
+.xir{display:grid;grid-template-columns:72px minmax(0,1fr);gap:8px}.xir>span{color:#8b95a1}.xir a{color:#1a7fcb;cursor:pointer;text-decoration:none}
+.xtl2>div{position:relative;padding:0 0 12px 18px;border-left:1px solid #e3e6ea;margin-left:5px}.xtl2>div:last-child{border-left-color:transparent;padding-bottom:0}.xtl2 i{position:absolute;left:-6px;top:3px;width:11px;height:11px;border-radius:50%;background:#fff;border:2px solid #d1d6db;box-sizing:border-box}.xtl2 .on i{border-color:#1a7fcb;background:#1a7fcb}.xtl2 b{display:block;font-size:13px}.xtl2 span{font-size:12px;color:#8b95a1}
+.xpick{display:flex;flex-direction:column}.xpick a{display:flex;align-items:center;padding:7px 8px;cursor:pointer;font-size:13px;color:#333d4b}.xpick a.on{background:#f5f9ff;color:#1a7fcb;font-weight:700}
+.xsf{font-size:12.5px}.xvs .v23pad{height:120px}.xvs .v23cck{font-size:13px;align-items:flex-start}
+.xdr{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f2f3f5;cursor:pointer}.xdr:hover{background:#f8fafc}.xdr>div{flex:1}.xdi{font-size:20px}
+.xpdfbox{position:fixed;left:-10000px;top:0;width:680px;background:#fff}.xpdfbox .xpp{border:0;padding:0;max-width:none;font-size:12.5px;line-height:1.75}
+.xpdfbox .xctt{border-collapse:collapse;width:100%}.xpdfbox .xctt th,.xpdfbox .xctt td{border:1px solid #e3e6ea;padding:6px 9px;text-align:left}.xpdfbox .xc2sg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:2px solid #111418;margin-top:28px;padding-top:12px}.xpdfbox .xc2sg img{max-width:180px;height:60px;object-fit:contain;display:block}
+@media(max-width:1200px){.xvg{grid-template-columns:minmax(0,1fr) 280px}.xtoc{display:none}}
+@media(max-width:860px){.xvg{grid-template-columns:1fr}.xvs{position:static;order:-1}.xvp{padding:0;background:none}.xpp{padding:24px 18px}.xfoot{flex-wrap:wrap}}
+`; document.head.appendChild(st); })();
 
 window.addEventListener("hashchange", render);
 render();
