@@ -11920,7 +11920,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pfm{position:absolute;top:40px;left:0;z-index:20;min-width:180px;max-height:320px;overflow:auto;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px;font-weight:400;color:#262b31;text-align:left}.pfm.r{left:auto;right:0}
 .pfm>a{display:block;padding:7px 10px;cursor:pointer;font-size:13px}.pfm>a:hover,.pfm label:hover{background:#f5f6f8}.pfs{height:1px;background:#f2f3f5;margin:4px 0}
 .pfm label{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}.pfm label span{flex:1}.pfm label em{font-style:normal;color:#8b95a1;font-size:12px}
-.w-no{width:44px}.w-name{width:120px}.w-ind{width:134px}.w-fn{width:120px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:92px}.w-ctr{width:92px}.w-more{width:108px}
+.w-no{width:44px}.w-name{width:120px}.w-ind{width:142px}.w-fn{width:126px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:84px}.w-ctr{width:86px}.w-more{width:108px}
 .ptbl th.c-ind,.ptbl td.c-ind,.ptbl th.c-tier,.ptbl td.c-tier,.ptbl th.c-prep,.ptbl td.c-prep{border-left:1px solid #eef0f3}.ptbl th.c-ind .pth,.ptbl th.c-tier .pth,.ptbl th.c-prep .pth{padding-left:12px}.ptbl td.c-ind,.ptbl td.c-tier,.ptbl td.c-prep{padding-left:12px}
 @media(max-width:760px){.psrch{width:100%}.ptbl{min-width:0!important;table-layout:auto}.ptbl colgroup,.ptbl thead{display:none!important}.ptbl tbody{display:block}
 .ptbl tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid #f2f3f5!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
@@ -11943,6 +11943,29 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .ptbl td.c-ins{padding:0;text-align:center}.pico{width:30px;height:30px;border:1px solid transparent;background:none;color:#a0a8b3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ptbl tbody tr:hover .pico{color:#4e5968;border-color:#e5e7eb;background:#fff}.pico:hover{color:#1a7fcb!important;border-color:#1a7fcb!important}
 .pbulk{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;margin-bottom:8px;background:#111418;color:#fff;font-size:13px}.pbulk b{margin-right:8px}.pbulk button{height:30px;padding:0 12px;border:1px solid #4e5968;background:#262b31;color:#fff;font:inherit;font-weight:600;cursor:pointer}.pbulk button:hover{background:#1a7fcb;border-color:#1a7fcb}.pbulk a{color:#b0b8c1;cursor:pointer;font-size:12.5px}
 .ptbl td.c-more{padding:0 8px;text-align:center}.pinvb{height:28px;padding:0 8px;border:1px solid #cfd5dc;background:#fff;color:#1a7fcb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.pinvb:hover{border-color:#1a7fcb;background:#eaf4fc}
+
+/* ── 가독성 다듬기 ── */
+.v23pp .ptool{margin-bottom:12px}.v23pp .psrch{height:38px;width:280px;border-color:#e5e7eb}.v23pp .psrch:focus{outline:0;border-color:#1a7fcb}
+.v23pp .ptool .v9btn.sm{border:0;background:none;color:#5f6670;font-weight:500;padding:0 6px}.v23pp .ptool .v9btn.sm:hover{color:#1a7fcb}
+.v23pp .pbox{border-color:#e5e7eb}
+.v23pp .ptbl{font-size:13.5px;font-variant-numeric:tabular-nums}
+.v23pp .ptbl th{height:42px;background:#fff;border-bottom:1px solid #e5e7eb}
+.v23pp .pth{height:42px;font-size:12px;font-weight:600;color:#8b95a1;letter-spacing:-.01em}
+.v23pp .pth .pi{opacity:0;transition:opacity .12s}.v23pp .pth:hover .pi,.v23pp th.son .pi,.v23pp th.fon .pi{opacity:1}
+.v23pp th.son .pth,.v23pp th.fon .pth{color:#1a7fcb}
+.v23pp .ptbl td{height:54px;border-bottom:1px solid #f2f3f5;color:#4e5968}
+.v23pp .ptbl td.c-name,.v23pp .ptbl td.c-ti{color:#111418}.v23pp .ptbl td.c-ti{font-weight:400}.v23pp .pnm b{font-weight:600;font-size:14px}
+.v23pp .ptbl td.c-no{color:#b0b8c1;font-size:12px}
+.v23pp .ptbl td.c-tier{color:#5f6670;font-size:12.5px}
+.v23pp .ptbl td.c-car,.v23pp .ptbl td.c-done,.v23pp .ptbl td.c-rating{color:#262b31}
+.v23pp .ptbl th.c-ind,.v23pp .ptbl td.c-ind,.v23pp .ptbl th.c-tier,.v23pp .ptbl td.c-tier,.v23pp .ptbl th.c-prep,.v23pp .ptbl td.c-prep{border-left-color:#f2f3f5}
+.v23pp .ptbl tbody tr:hover td{background:#f7f9fb}
+.v23pp .pact{gap:7px;color:#262b31}.v23pp .pact i{width:6px;height:6px}
+.v23pp .pwn{font-size:12.5px;font-weight:600}.v23pp .pwn i{width:6px;height:6px}
+.v23pp .pbg{height:24px;padding:0 9px;font-size:12px;font-weight:600}
+.v23pp .pinvb{height:30px;border-color:transparent;background:none;color:#8b95a1;font-weight:500}
+.v23pp .ptbl tbody tr:hover .pinvb{border-color:#1a7fcb;color:#1a7fcb;background:#fff}.v23pp .pinvb:hover{background:#1a7fcb!important;color:#fff!important}
+.v23pp .pchip{height:28px}
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-p · 전문가 화면 교체: #/expert → expert.html (새 전문가 페이지) · 데모 전문가 김도현(901) ═════════════
