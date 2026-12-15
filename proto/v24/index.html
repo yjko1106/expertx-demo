@@ -12685,6 +12685,11 @@ function v24dBind() {
   document.querySelectorAll("main .card.col").forEach((c) => { if (c.dataset.v24) return; const b = c.querySelector("b"); if (!b) return; const m = M.find(([x]) => b.textContent.includes(x)); if (!m) return; c.dataset.v24 = m[1]; c.classList.add("v24dk"); c.addEventListener("click", (e) => { if (e.target.closest("button,a,input")) return; v24dOpen(m[1]); }); const h = c.querySelector(".between"); if (h && !c.querySelector(".v24dop")) { const s = document.createElement("span"); s.className = "v24dop"; s.textContent = "제출물 보기 ›"; h.lastElementChild.before(s); } });
 }
 new MutationObserver(v24dBind).observe(document.body, { childList: true, subtree: true });
+
+// 10. 전문가 등록(발굴·등록) 페이지 삭제: 메뉴에서 빼고(추천 네트워크는 독립 메뉴로), 등록 버튼 · 링크 숨김, 주소로 오면 전문가 Pool로
+(() => { V10_NAV.forEach((g) => { if (!g.subs) return; const i = g.subs.findIndex((s) => s[0] === "/admin/sourcing"); if (i < 0) return; const kids = (g.subs[i][2] || []).map((c) => [c[0], c[1], []]); g.subs.splice(i, 1, ...kids); }); })();
+window.addEventListener("hashchange", () => { if (/^#\/admin\/sourcing/.test(location.hash)) location.replace("#/admin/experts"); });
+if (/^#\/admin\/sourcing/.test(location.hash)) location.replace("#/admin/experts");
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
@@ -12764,6 +12769,7 @@ new MutationObserver(v24dBind).observe(document.body, { childList: true, subtree
 .v24dn{margin-top:12px!important;font-size:12px;color:#8b95a1}
 .v24dft{display:flex;gap:6px;padding-top:12px;border-top:1px solid #eef0f3}
 @media(max-width:760px){.v24dm{grid-template-columns:1fr 1fr}.v24db{grid-template-columns:110px 1fr 40px}}
+a[href="#/admin/sourcing"],a[href^="#/admin/sourcing?"]{display:none!important}
 @media(max-width:760px){.v24ref{flex-direction:column;align-items:flex-start}.v24rm{margin-left:0;flex-wrap:wrap}}
 `; document.head.appendChild(st); })();
 try { render(); } catch (e) {}
