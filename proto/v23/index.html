@@ -11297,152 +11297,327 @@ eProfile = function () {
   return h;
 };
 
-// ═════════════ V23-m · 전문가 계약 관리 (표준 계약서 · 전문가별 조건 · 계약 초청 · Pool 표시) ═════════════
+// ═════════════ V23-m · 전문가 계약 (flex 전자계약 방식: 서식 관리 · 계약 요청 · 계약서 관리) ═════════════
 const xcD = (iso) => (iso || TODAY).replace(/-/g, ". ");
-const xs_ = () => { S.xc = S.xc || {}; const x = S.xc; x.tpl = x.tpl || { ver: "Ver. 1.0", md: null, hist: [{ ver: "Ver. 1.0", at: "2026. 07. 01", who: "고유진", memo: "최초 작성" }] }; x.ex = x.ex || {}; return x; };
-function xcVer() { return xs_().tpl.ver; }
-function xcMd() { return xs_().tpl.md || V23_CTR_MD; }
-const XC_TERMS = [["hr", "인터뷰 자문료 (시간당)", "won"], ["wr", "서면 자문 (건당)", "won"], ["rs", "리서치 지원 (건당)", "won"], ["pay", "지급 기한 (자문 완료 후)", "day"], ["nc", "직접 거래 제한 기간", "mon"], ["nda", "비밀유지 기간 (계약 종료 후)", "yr"], ["per", "계약 기간", "txt"], ["tax", "세금 유형", "tax"]];
+const xs_ = () => { S.xc = S.xc || {}; S.xc.ex = S.xc.ex || {}; return S.xc; };
 const XC_TAX = { "3.3": "사업소득 3.3%", "8.8": "기타소득 8.8%", "0": "법인 · 세금계산서" };
-const xcFmt = (k, v) => { const t = (XC_TERMS.find((x) => x[0] === k) || [])[2]; return t === "won" ? `${Number(v || 0).toLocaleString()}원` : t === "day" ? `${v}일` : t === "mon" ? `${v}개월` : t === "yr" ? `${v}년` : t === "tax" ? XC_TAX[v] || v : esc(v); };
-function xcDefTerms(eid) {
-  const hr = eid === 3 ? 300000 : [300000, 400000, 500000][eid % 3];
-  const tx = (typeof XQ_SEED !== "undefined" && XQ_SEED.ex[eid] && XQ_SEED.ex[eid].tax) || "3.3";
-  return { hr, wr: 300000, rs: 600000, pay: 30, nc: 6, nda: 3, per: "체결일부터 1년 · 자동 연장", tax: tx };
+const XC2_AUTO = ["전문가 이름", "이메일", "전문 분야", "시간당 자문료", "서면 자문 단가", "리서치 단가", "세금 유형", "지급 계좌", "회사명", "대표자", "계약일"];
+const XC2_MONEY = ["시간당 자문료", "서면 자문 단가", "리서치 단가", "일당", "원고료"];
+const XC2_CATS = ["기본 계약", "서약서", "개별 계약", "콘텐츠"];
+function xc2SeedTpls() {
+  const t1 = V23_CTR_MD.replace("[운영 법인명]", "{{회사명}}").replace(/\n---\s*\n+## 계약 체결 확인/, "\n## 별첨 · 자문 조건\n\n| 항목 | 조건 |\n| --- | --- |\n| 인터뷰 자문료 (시간당) | {{시간당 자문료}} |\n| 서면 자문 (건당) | {{서면 자문 단가}} |\n| 리서치 지원 (건당) | {{리서치 단가}} |\n| 세금 유형 | {{세금 유형}} |\n| 지급 계좌 | {{지급 계좌}} |\n\n---\n\n## 계약 체결 확인");
+  const t2 = "# 비밀유지 서약서\n\n본인 {{전문가 이름}}은(는) {{회사명}}(이하 “회사”)가 운영하는 Expert X를 통해 수행하는 모든 자문과 관련하여 다음 사항을 서약합니다.\n\n## 제1조 (비밀유지)\n\n① 자문 과정에서 알게 된 고객의 신원, 프로젝트 참여 사실, 질문지 및 제공 자료를 외부에 공개하지 않습니다.\n\n② 자문 내용을 회사와 고객의 승인 없이 녹음, 복제하거나 외부 생성형 AI 서비스에 입력하지 않습니다.\n\n## 제2조 (미공개 정보)\n\n① 현직 또는 전직 소속 기관의 미공개 중요정보와 영업비밀을 제공하지 않습니다.\n\n② 이러한 정보를 요청받으면 답변을 거부하고 회사에 알립니다.\n\n## 제3조 (기간)\n\n본 서약은 서약일부터 효력이 있으며, 자문 활동 종료 후 3년간 유지됩니다.";
+  const t3 = "# 현장 자문 개별계약서\n\n본 계약은 {{회사명}}(이하 “회사”)과 {{전문가 이름}}(이하 “전문가”)이 자문 기본계약서에 따라 아래 현장 자문을 수행하기 위해 체결한다.\n\n## 제1조 (자문 내용)\n\n| 항목 | 내용 |\n| --- | --- |\n| 프로젝트 | {{프로젝트명}} |\n| 방문 장소 | {{방문 장소}} |\n| 자문 일수 | {{현장 자문 일수}} |\n| 일당 | {{일당}} |\n\n## 제2조 (비용)\n\n① 이동 · 숙박 등 실비는 사전에 합의한 범위에서 회사가 부담한다.\n\n② 자문료는 자문 완료일로부터 30일 이내에 지급한다.\n\n## 제3조 (기타)\n\n이 계약에 정하지 않은 사항은 자문 기본계약서에 따른다.";
+  const t4 = "# X Insight 기고 계약서\n\n{{회사명}}(이하 “회사”)과 {{전문가 이름}}(이하 “저자”)은 아래 원고의 작성과 게재에 관하여 다음과 같이 합의한다.\n\n## 제1조 (원고)\n\n| 항목 | 내용 |\n| --- | --- |\n| 기고 제목 | {{기고 제목}} |\n| 마감일 | {{마감일}} |\n| 원고료 | {{원고료}} |\n\n## 제2조 (권리)\n\n① 원고의 저작권은 저자에게 있으며, 회사는 Expert X 서비스 안에서 게재 · 편집할 수 있는 비독점적 이용권을 가진다.\n\n② 회사는 저자의 동의 없이 원고의 취지를 바꾸지 않는다.";
+  const T = (id, name, cat, tags, md, fields, at) => ({ id, name, cat, tags, md, fields, ver: "Ver. 1.0", at, who: "고유진", desc: "", arch: false, hist: [{ ver: "Ver. 1.0", at, who: "고유진", memo: "최초 작성" }] });
+  return [T("t1", "자문 기본계약서", "기본 계약", ["필수", "신규 전문가"], t1, [], "2026. 07. 01"), T("t2", "비밀유지 서약서", "서약서", ["필수"], t2, [], "2026. 07. 01"), T("t3", "현장 자문 개별계약서", "개별 계약", ["현장 자문"], t3, ["프로젝트명", "방문 장소", "현장 자문 일수", "일당"], "2026. 10. 12"), T("t4", "X Insight 기고 계약서", "콘텐츠", ["기고"], t4, ["기고 제목", "마감일", "원고료"], "2026. 11. 03")];
 }
+function xc2() {
+  S.xc2 = S.xc2 || {}; const X = S.xc2;
+  if (!X.tpls) X.tpls = xc2SeedTpls();
+  if (!X.reqs) {
+    const tg = allEx().filter((e) => e.id !== V11_EID && (e.stage || 0) >= 4).map((e) => [e, xcRec(e.id)]).filter(([, r]) => r.st !== "none");
+    const signedMe = !!S.v23ctr;
+    X.reqs = [
+      { id: "R1", name: "2026 전문가 기본계약 · 1차", memo: "기존 전문가 일괄", tpls: ["t1"], st: "sent", at: "2026. 07. 14", who: "고유진", tg: tg.map(([e, r]) => ({ eid: e.id, vals: xc2Auto(e.id), docs: { t1: r.st === "signed" ? { st: "signed", at: r.signedAt, ver: "Ver. 1.0" } : { st: "sent", ver: "Ver. 1.0" } }, sentAt: r.sentAt })) },
+      { id: "R2", name: "민연우 기본계약 · 비밀유지 서약", memo: "", tpls: ["t1", "t2"], st: "sent", at: "2026. 12. 03", who: "고유진", tg: [{ eid: V11_EID, vals: xc2Auto(V11_EID), sentAt: "2026. 12. 03", docs: { t1: signedMe ? { st: "signed", at: S.v23ctr.at.slice(0, 12), ver: "Ver. 1.0", sig: S.v23ctr.sig, name: S.v23ctr.name, email: S.v23ctr.email } : { st: "sent", ver: "Ver. 1.0" }, t2: { st: "sent", ver: "Ver. 1.0" } } }] },
+      { id: "R3", name: "현장 자문 · 2차전지 장비 실사 (12월)", memo: "12/16–12/17 방문", tpls: ["t3"], st: "draft", at: "2026. 12. 04", who: "고유진", tg: [14, 17].filter((id) => exOf(id)).map((id) => ({ eid: id, vals: { ...xc2Auto(id), 프로젝트명: "2차전지 장비 경쟁 분석", "방문 장소": "", "현장 자문 일수": "2일", 일당: "1500000" }, docs: {} })) },
+    ];
+  }
+  return X;
+}
+const xc2T = (id) => xc2().tpls.find((t) => t.id === id);
+function xcVer() { return xc2T("t1").ver; }
+function xcMd() { return xc2T("t1").md; }
+function xc2Auto(eid) {
+  const e = exOf(eid) || {}; const t = xcRec(eid).terms; const acct = (typeof XQ_SEED !== "undefined" && XQ_SEED.ex[eid] && XQ_SEED.ex[eid].acct) || "";
+  return { "전문가 이름": e.name || "", 이메일: eid === V11_EID ? "min.yeonwoo@example.com" : `expert${eid}@mail.test`, "전문 분야": typeof majorOf === "function" && e.prim ? majorOf(e) : "", "시간당 자문료": String(t.hr), "서면 자문 단가": String(t.wr), "리서치 단가": String(t.rs), "세금 유형": XC_TAX[t.tax] || t.tax, "지급 계좌": acct, 회사명: "[운영 법인명]", 대표자: "[대표자]", 계약일: xcD(TODAY) };
+}
+const xc2Fields = (md) => [...new Set((md.match(/\{\{([^}]+)\}\}/g) || []).map((x) => x.slice(2, -2)))];
+const xc2Val = (k, v) => (v === undefined || v === null || v === "" ? "" : XC2_MONEY.includes(k) && /^\d+$/.test(String(v)) ? `${Number(v).toLocaleString()}원` : String(v));
+// 본문 렌더: hl=1 → 필드 색 표시 (자동 파랑 · 직접 초록 · 미입력 빨강)
+function xc2Render(md, vals, hl) {
+  md = md.split(/\n## 계약 체결 확인/)[0].replace(/\n---\s*$/, "");
+  const fld = (s) => s.replace(/\{\{([^}]+)\}\}/g, (m, k) => { const v = xc2Val(k, vals ? vals[k] : ""); const c = XC2_AUTO.includes(k) ? "fa" : "fc"; if (!vals) return `<span class="xcf2 ${c}">${esc(k)}</span>`; if (!v) return hl ? `<span class="xcf2 miss">${esc(k)} 미입력</span>` : "________"; return hl ? `<span class="xcf2 ${c}">${esc(v)}</span>` : esc(v); });
+  const inl = (t) => fld(esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>"));
+  const out = []; let ol = false, tb = null;
+  const flush = () => { if (ol) { out.push("</ol>"); ol = false; } if (tb) { out.push(`<table class="xctt"><tbody>${tb.map((r, i) => `<tr>${r.map((c) => (i === 0 ? `<th>${inl(c)}</th>` : `<td>${inl(c)}</td>`)).join("")}</tr>`).join("")}</tbody></table>`); tb = null; } };
+  md.split("\n").forEach((ln) => {
+    const t = ln.trim(); const li = t.match(/^(\d+)\.\s+(.*)$/);
+    if (t.startsWith("|")) { if (ol) { out.push("</ol>"); ol = false; } if (/^\|[\s\-:|]+\|$/.test(t)) return; tb = tb || []; tb.push(t.replace(/^\||\|$/g, "").split("|").map((c) => c.trim())); return; }
+    if (tb) flush(); if (!li && ol) { out.push("</ol>"); ol = false; }
+    if (!t || t === "---") return;
+    if (t.startsWith("# ")) out.push(`<h1>${inl(t.slice(2))}</h1>`);
+    else if (t.startsWith("## ")) out.push(`<h3>${inl(t.slice(3))}</h3>`);
+    else if (li) { if (!ol) { out.push("<ol>"); ol = true; } out.push(`<li>${inl(li[2])}</li>`); }
+    else out.push(`<p>${inl(t)}</p>`);
+  });
+  flush(); return out.join("");
+}
+// ── 기본계약 상태 (Pool · 홈 · 알림) ──
+function xcDefTerms(eid) { const tx = (typeof XQ_SEED !== "undefined" && XQ_SEED.ex[eid] && XQ_SEED.ex[eid].tax) || "3.3"; return { hr: eid === 3 ? 300000 : [300000, 400000, 500000][eid % 3], wr: 300000, rs: 600000, tax: tx }; }
 function xcRec(eid) {
   const X = xs_(); if (X.ex[eid]) return X.ex[eid];
-  const t = xcDefTerms(eid); const e = exOf(eid) || {}; const h = (eid * 7) % 10; const D = ["2026. 07. 14", "2026. 08. 02", "2026. 09. 18", "2026. 10. 07", "2026. 11. 21"];
-  let r;
+  const e = exOf(eid) || {}; const h = (eid * 7) % 10; const D = ["2026. 07. 14", "2026. 08. 02", "2026. 09. 18", "2026. 10. 07", "2026. 11. 21"]; let r;
   if (eid === 3) r = S.v23ctr ? { st: "signed", signedAt: S.v23ctr.at.slice(0, 12), sentAt: "2026. 12. 03" } : { st: "sent", sentAt: "2026. 12. 03" };
   else if ((e.stage || 0) < 4) r = { st: "none" };
   else if (h < 6) r = { st: "signed", signedAt: D[eid % 5], sentAt: D[eid % 5] };
   else if (h < 8) r = { st: "sent", sentAt: ["2026. 12. 01", "2026. 12. 02"][eid % 2] };
   else r = { st: "none" };
-  r.terms = t; r.th = []; if (r.st === "signed") { r.sVer = "Ver. 1.0"; r.sTerms = JSON.stringify(t); }
-  X.ex[eid] = r; return r;
+  r.terms = xcDefTerms(eid); if (r.st === "signed") r.sVer = "Ver. 1.0"; X.ex[eid] = r; return r;
 }
-function xcSt(eid) {
-  const r = xcRec(eid);
-  if (r.st === "signed" && (r.sVer !== xcVer() || r.sTerms !== JSON.stringify(r.terms))) return { ...r, st: "resign" };
-  return r;
-}
-function xcSigned(eid, at) { const r = xcRec(eid); r.st = "signed"; r.signedAt = at; r.sVer = xcVer(); r.sTerms = JSON.stringify(r.terms); }
+function xcSt(eid) { const r = xcRec(eid); if (r.st === "signed" && S.xc2 && S.xc2.tpls && r.sVer !== xcVer()) return { ...r, st: "resign" }; return r; }
 const XC_LB = { signed: ["체결", "ok"], sent: ["서명 대기", "wait"], resign: ["재서명 필요", "warn"], none: ["미초청", "no"] };
-function xcChip(eid) { const r = xcSt(eid); const [l, c] = XC_LB[r.st]; const d = r.st === "signed" ? `${r.signedAt.slice(6)} · ${r.sVer}` : r.st === "sent" ? r.sentAt.slice(6) : ""; return `<span class="xcst ${c}">${r.st === "signed" ? "✓ " : ""}${l}</span>${d ? `<span class="xcd">${d}</span>` : ""}`; }
-function xcTermsHtml(eid, signedView) {
-  const r = xcRec(eid); const t = signedView && r.sTerms ? JSON.parse(r.sTerms) : r.terms;
-  return `<h3>별첨 · 자문 조건</h3><table class="xctt"><tbody>${XC_TERMS.map(([k, l]) => `<tr><th>${l}</th><td>${xcFmt(k, t[k])}</td></tr>`).join("")}</tbody></table>`;
-}
-// ── 초청 ──
-function xcInvite(ids) {
-  ids = ids.map(Number).filter((id) => xcSt(id).st !== "signed"); if (!ids.length) return toast("초청할 전문가가 없어요");
-  const at = xcD(TODAY);
-  ids.forEach((id) => { const r = xcRec(id); r.st = "sent"; r.sentAt = at; });
-  if (ids.includes(V11_EID)) { try { const c = v12ch("expert")[0]; if (c) { const m = v12s().msg; m[c.id] = m[c.id] || []; m[c.id].push({ by: V6_ME, r: "매니저", t: `📝 자문 기본계약서(${xcVer()}) 서명을 요청드려요. 커리어 › 계약서에서 내용과 자문 조건을 확인하고 서명해 주세요.`, at: `${TODAY.slice(5).replace("-", "/")} 10:00` }); } } catch (e) {} }
-  S.xcSel = []; save(); render(); toast(`${ids.length}명에게 계약 초청을 보냈어요`);
-}
-// ── 관리자 화면 ──
-function xcList() {
-  const q = (S.xcQ || "").trim(); const f = S.xcF || "";
-  return allEx().filter((e) => (e.stage || 0) >= 4 || (S.xc && S.xc.ex[e.id] && S.xc.ex[e.id].st !== "none")).filter((e) => (!q || e.name.includes(q)) && (!f || xcSt(e.id).st === f));
-}
+function xcChip(eid) { const r = xcSt(eid); const [l, c] = XC_LB[r.st]; const d = r.st === "signed" ? `${(r.signedAt || "").slice(6)} · ${r.sVer}` : r.st === "sent" ? (r.sentAt || "").slice(6) : ""; return `<span class="xcst ${c}">${r.st === "signed" ? "✓ " : ""}${l}</span>${d ? `<span class="xcd">${d}</span>` : ""}`; }
+function xcInvite(ids) { S.xc2w = { tg: ids.map(Number), tpls: ["t1"], vals: {}, name: "", memo: "", edit: null }; save(); go("/admin/ex-contracts?tab=req&new=1"); }
+// 받은 계약서 (전문가) : 대기 문서 목록
+function xc2Pend(eid) { const L = []; xc2().reqs.filter((q) => q.st === "sent").forEach((q) => q.tg.filter((t) => t.eid === eid).forEach((t) => q.tpls.forEach((tid) => { const d = t.docs[tid]; if (d && d.st === "sent") L.push({ q, t, tid }); }))); return L; }
+function xc2Signed(eid) { const L = []; xc2().reqs.forEach((q) => q.tg.filter((t) => t.eid === eid).forEach((t) => q.tpls.forEach((tid) => { const d = t.docs[tid]; if (d && d.st === "signed") L.push({ q, t, tid, d }); }))); return L; }
+
+// ═════════ 관리자 화면 ═════════
 function xcAdmin(q) {
-  const tab = q.get("tab") === "tpl" ? "tpl" : "ex";
-  const tabs = `<div class="v15tb"><a href="#/admin/ex-contracts" class="${tab === "ex" ? "on" : ""}">전문가별 계약</a><a href="#/admin/ex-contracts?tab=tpl" class="${tab === "tpl" ? "on" : ""}">표준 계약서</a></div>`;
-  return `<div class="xcw">${v10h("전문가 계약", "")}${tabs}${tab === "tpl" ? xcTpl() : xcExTab()}</div>`;
+  const tab = ["tpl", "req", "doc"].includes(q.get("tab")) ? q.get("tab") : "req"; const X = xc2(); const nd = X.reqs.filter((r) => r.st === "draft").length;
+  const tabs = `<div class="v15tb"><a href="#/admin/ex-contracts?tab=tpl" class="${tab === "tpl" ? "on" : ""}">서식 관리</a><a href="#/admin/ex-contracts?tab=req" class="${tab === "req" ? "on" : ""}">계약 요청${nd ? ` <b class="xcbd">${nd}</b>` : ""}</a><a href="#/admin/ex-contracts?tab=doc" class="${tab === "doc" ? "on" : ""}">계약서 관리</a></div>`;
+  let body;
+  if (tab === "tpl") body = q.get("ed") ? xc2Editor(q.get("ed")) : xc2TplList();
+  else if (tab === "req") body = q.get("new") ? xc2Wizard() : q.get("id") ? xc2ReqDet(q.get("id")) : xc2ReqList();
+  else body = xc2DocList();
+  return `<div class="xcw">${v10h("전문가 계약", "")}${tabs}${body}</div>`;
 }
-function xcExTab() {
-  const all = allEx().filter((e) => (e.stage || 0) >= 4 || (S.xc && S.xc.ex[e.id] && S.xc.ex[e.id].st !== "none"));
-  const cnt = (k) => all.filter((e) => xcSt(e.id).st === k).length; const f = S.xcF || "";
-  const L = xcList(); const lim = S.xcLim || 40; const sel = S.xcSel || [];
-  const chips = [["", "전체", all.length], ["signed", "체결", cnt("signed")], ["sent", "서명 대기", cnt("sent")], ["resign", "재서명 필요", cnt("resign")], ["none", "미초청", cnt("none")]];
-  return `<div class="xcbar">${chips.map(([k, l, n]) => `<a class="${f === k ? "on" : ""}" onclick="S.xcF='${k}';S.xcLim=40;save();render()">${l} <b>${n}</b></a>`).join("")}<input type="search" placeholder="전문가 이름" value="${esc(S.xcQ || "")}" onchange="S.xcQ=this.value;save();render()"><span class="sp"></span><button class="v9btn sm p" ${sel.length ? "" : "disabled"} onclick="xcInvite(S.xcSel||[])">선택 ${sel.length}명 계약 초청</button></div>
-  <div class="xcbox"><table class="v10tbl xct"><thead><tr><th class="ck"><input type="checkbox" onclick="S.xcSel=this.checked?${JSON.stringify(L.filter((e) => xcSt(e.id).st !== "signed").map((e) => e.id))}:[];save();render()"></th><th class="l">전문가</th><th class="l">분야</th><th>인터뷰 자문료</th><th>계약 상태</th><th></th></tr></thead><tbody>
-  ${L.slice(0, lim).map((e) => { const r = xcSt(e.id); const can = r.st !== "signed"; return `<tr class="click" onclick="xcEdit(${e.id})"><td class="ck" onclick="event.stopPropagation()">${can ? `<input type="checkbox" ${sel.includes(e.id) ? "checked" : ""} onclick="S.xcSel=(S.xcSel||[]).filter(x=>x!==${e.id});if(this.checked)S.xcSel.push(${e.id});save();render()">` : ""}</td><td class="l" data-l="전문가"><b>${esc(e.name)}</b></td><td class="l mu" data-l="분야">${esc(typeof majorOf === "function" ? majorOf(e) : "")}</td><td data-l="자문료">${Number(r.terms.hr).toLocaleString()}원</td><td data-l="상태">${xcChip(e.id)}</td><td onclick="event.stopPropagation()"><button class="v9btn sm" onclick="xcEdit(${e.id})">조건 수정</button>${can ? ` <button class="v9btn sm ${r.st === "sent" ? "" : "p"}" onclick="xcInvite([${e.id}])">${r.st === "sent" ? "다시 보내기" : "초청"}</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="6" class="xcemp">해당하는 전문가가 없어요</td></tr>`}
-  </tbody></table>${L.length > lim ? `<a class="xcmore" onclick="S.xcLim=${lim + 40};save();render()">더 보기 (${L.length - lim}명)</a>` : ""}</div>`;
+// ── 서식 관리 ──
+function xc2TplList() {
+  const X = xc2(); const c = S.xc2c || ""; const q = (S.xc2q || "").trim(); const sel = S.xc2ts || [];
+  const L = X.tpls.filter((t) => (c === "보관함" ? t.arch : !t.arch && (!c || t.cat === c)) && (!q || (t.name + t.tags.join(" ") + t.who).includes(q)));
+  const nav = [["", "전체"], ...XC2_CATS.map((x) => [x, x]), ["보관함", "보관함"]].map(([k, l]) => { const n = k === "보관함" ? X.tpls.filter((t) => t.arch).length : X.tpls.filter((t) => !t.arch && (!k || t.cat === k)).length; return `<a class="${c === k ? "on" : ""}" onclick="S.xc2c='${k}';S.xc2ts=[];save();render()">${l}<span>${n}</span></a>`; }).join("");
+  return `<div class="xc2l"><nav class="xc2nav">${nav}</nav><div style="min-width:0">
+  <div class="xcbar"><input type="search" placeholder="서식 이름 · 태그 · 편집자" value="${esc(S.xc2q || "")}" onchange="S.xc2q=this.value;save();render()">${sel.length ? `<span class="mu">${sel.length}개 선택</span><button class="v9btn sm" onclick="xc2Arch(${c === "보관함" ? 0 : 1})">${c === "보관함" ? "복원" : "보관"}</button>` : ""}<span class="sp"></span><button class="v9btn sm p" onclick="go('/admin/ex-contracts?tab=tpl&ed=new')">+ 서식 추가</button></div>
+  <div class="xcbox"><table class="v10tbl xct"><thead><tr><th class="ck"></th><th class="l">서식 이름</th><th>카테고리</th><th class="l">태그</th><th>버전</th><th>마지막 편집</th><th></th></tr></thead><tbody>
+  ${L.map((t) => `<tr class="click" onclick="go('/admin/ex-contracts?tab=tpl&ed=${t.id}')"><td class="ck" onclick="event.stopPropagation()"><input type="checkbox" ${sel.includes(t.id) ? "checked" : ""} onclick="S.xc2ts=(S.xc2ts||[]).filter(x=>x!=='${t.id}');if(this.checked)S.xc2ts.push('${t.id}');save();render()"></td><td class="l" data-l="서식"><b>${esc(t.name)}</b> <a class="xc2pv" onclick="event.stopPropagation();xc2Prev('${t.id}')">미리보기</a></td><td data-l="카테고리">${esc(t.cat)}</td><td class="l" data-l="태그">${t.tags.map((g) => `<span class="xctag">${esc(g)}</span>`).join("")}</td><td data-l="버전">${esc(t.ver)}</td><td data-l="편집" class="mu">${esc(t.who)} · ${esc(t.at)}</td><td>›</td></tr>`).join("") || `<tr><td colspan="7" class="xcemp">서식이 없어요</td></tr>`}
+  </tbody></table></div></div></div>`;
 }
-const xcMoney = (id, v) => `<input class="input" id="${id}" inputmode="numeric" value="${Number(v).toLocaleString()}" oninput="const n=this.value.replace(/[^\\d]/g,'');this.value=n?Number(n).toLocaleString():''">`;
-function xcEdit(eid) {
-  const e = exOf(eid); const r = xcRec(eid); const st = xcSt(eid); const t = r.terms;
-  const last = (k) => r.th.filter((h) => h.k === k).slice(-1)[0];
-  const inp = (k, ty) => ty === "won" ? xcMoney("xct_" + k, t[k]) : ty === "tax" ? `<select class="input" id="xct_${k}">${Object.entries(XC_TAX).map(([v, l]) => `<option value="${v}" ${t[k] === v ? "selected" : ""}>${l}</option>`).join("")}</select>` : `<input class="input" id="xct_${k}" value="${esc(t[k])}" ${ty === "txt" ? "" : 'inputmode="numeric"'}>`;
-  modal(`<div class="xcm"><div class="xcmh"><h2>${esc(e.name)} · 자문 조건</h2>${xcChip(eid)}</div>
-  ${XC_TERMS.map(([k, l, ty]) => { const h = last(k); return `<div class="xcf"><label>${l}</label><div>${inp(k, ty)}${h ? `<div class="xcprev">이전 ${xcFmt(k, h.old)} · ${h.at} <a onclick="xcUndo(${eid},'${k}')">↺ 되돌리기</a></div>` : ""}</div></div>`; }).join("")}
-  ${st.st === "signed" ? `<div class="xcwarn">저장하면 재서명이 필요해요</div>` : ""}
-  ${r.th.length ? `<details class="xch"><summary>변경 이력 ${r.th.length}건</summary>${r.th.slice().reverse().map((h) => `<div><span>${h.at} · ${esc(h.who)}</span>${(XC_TERMS.find((x) => x[0] === h.k) || [])[1]} ${xcFmt(h.k, h.old)} → ${xcFmt(h.k, h.nw)}</div>`).join("")}</details>` : ""}
-  <div class="xcbt"><a class="v9btn sm" href="#/admin/x/${eid}" onclick="modal('')">전문가 기록</a><span style="flex:1"></span><button class="v9btn sm" onclick="modal('')">취소</button><button class="v9btn sm" onclick="xcSave(${eid},0)">저장</button><button class="v9btn sm p" onclick="xcSave(${eid},1)">저장 후 초청</button></div></div>`);
+function xc2Arch(on) { const X = xc2(); (S.xc2ts || []).forEach((id) => { const t = X.tpls.find((x) => x.id === id); if (t) t.arch = !!on; }); toast(on ? `${(S.xc2ts || []).length}개 서식을 보관했어요` : "서식을 복원했어요"); S.xc2ts = []; save(); render(); }
+function xc2Prev(id, eid) { const t = xc2T(id); const v = eid ? xc2Auto(eid) : xc2Auto(V11_EID); Object.assign(v, { 프로젝트명: "2차전지 장비 경쟁 분석", "방문 장소": "충북 청주 공장", "현장 자문 일수": "2일", 일당: "1500000", "기고 제목": "셀 원가의 40%는 원료다", 마감일: "2026. 12. 20", 원고료: "500000" });
+  modal(`<div class="xcm" style="min-width:min(720px,90vw)"><div class="xcmh"><h2>${esc(t.name)}</h2><span class="xcst">${esc(t.ver)}</span></div><div class="xs mu">예시 전문가(${esc(v["전문가 이름"])})로 채운 미리보기 · <span class="xcf2 fa">자동 입력</span> <span class="xcf2 fc">직접 입력</span></div><div class="xcbox xcdoc">${xc2Render(t.md, v, 1)}</div><div class="xcbt"><span style="flex:1"></span><button class="v9btn sm" onclick="modal('')">닫기</button></div></div>`); }
+// 서식 편집기
+function xc2Editor(id) {
+  const X = xc2(); const isNew = id === "new";
+  if (!S.xc2e || S.xc2e.id !== id) { const t = isNew ? { name: "", cat: "개별 계약", tags: [], md: "# 새 계약서\n\n본 계약은 {{회사명}}과 {{전문가 이름}}이 체결한다.\n\n## 제1조 (목적)\n\n", fields: [], desc: "" } : xc2T(id); S.xc2e = { id, name: t.name, cat: t.cat, tags: t.tags.join(", "), md: t.md, fields: t.fields.slice(), desc: t.desc || "", pv: 0 }; }
+  const E = S.xc2e; const t = isNew ? null : xc2T(id);
+  const fbtn = (k, c) => `<a class="xcf2 ${c}" onclick="xc2Ins('${k}')">${esc(k)}</a>`;
+  return `<div class="xcbar"><a class="v9btn sm" onclick="S.xc2e=null;go('/admin/ex-contracts?tab=tpl')">‹ 서식 목록</a><b style="font-size:15px">${isNew ? "새 서식" : esc(t.name) + ` <span class="mu">${esc(t.ver)}</span>`}</b><span class="sp"></span><button class="v9btn sm" onclick="xc2ESync();S.xc2e.pv=${E.pv ? 0 : 1};save();render()">${E.pv ? "편집으로" : "미리보기"}</button><button class="v9btn sm p" onclick="xc2ESave()">저장</button></div>
+  <div class="xc2ed"><div style="min-width:0">
+    <div class="xc2meta"><label class="f">서식 이름<input class="input" id="xeN" value="${esc(E.name)}" placeholder="예: 현장 자문 개별계약서"></label><label class="f">카테고리<select class="input" id="xeC">${XC2_CATS.map((c) => `<option ${c === E.cat ? "selected" : ""}>${c}</option>`).join("")}</select></label><label class="f">태그<input class="input" id="xeT" value="${esc(E.tags)}" placeholder="쉼표로 구분"></label></div>
+    ${E.pv ? `<div class="xcbox xcdoc" style="max-height:none">${xc2Render(E.md, null, 1)}</div>` : `<div class="xc2tb"><button onclick="xc2Wrap()"><b>B</b> 굵게</button><button onclick="xc2Tbl()">▦ 표 추가</button><button onclick="xc2Line('## ')">제목</button><button onclick="xc2Line('1. ')">1. 목록</button><span class="mu">@ 를 입력하면 필드를 넣을 수 있어요</span></div>
+    <div style="position:relative"><textarea id="xeMd" class="xcta" oninput="xc2At(this)">${esc(E.md)}</textarea><div id="xc2at" class="xc2at"></div></div>`}
+  </div><aside class="xc2side"><h4>자동 입력 필드</h4><div class="xc2fs">${XC2_AUTO.map((k) => fbtn(k, "fa")).join("")}</div>
+    <h4>직접 입력 필드 <a onclick="xc2AddF()">+ 추가</a></h4><div class="xc2fs">${E.fields.map((k) => fbtn(k, "fc")).join("") || `<span class="mu">없음</span>`}</div>
+    <h4>이 서식에 쓴 필드</h4><div class="mu" style="font-size:12.5px;line-height:1.7">${xc2Fields(E.md).map(esc).join(" · ") || "—"}</div>
+    ${t ? `<h4>버전 이력</h4>${t.hist.slice().reverse().map((h) => `<div class="xc2h"><b>${esc(h.ver)}</b> ${esc(h.at)} · ${esc(h.who)}<div>${esc(h.memo)}</div></div>`).join("")}` : ""}</aside></div>`;
 }
-function xcSave(eid, inv) {
-  const r = xcRec(eid); let ch = 0;
-  XC_TERMS.forEach(([k, , ty]) => { const el = document.getElementById("xct_" + k); if (!el) return; let v = el.value.trim(); if (ty === "won" || ty === "day" || ty === "mon" || ty === "yr") v = Number(v.replace(/[^\d]/g, "")) || 0;
-    if (String(v) !== String(r.terms[k])) { r.th.push({ k, old: r.terms[k], nw: v, at: xcD(TODAY), who: V6_ME }); r.terms[k] = v; ch++; } });
-  modal(""); save(); if (inv) return xcInvite([eid]); render(); toast(ch ? `${ch}개 조건을 저장했어요` : "바뀐 조건이 없어요");
-}
-function xcUndo(eid, k) { const r = xcRec(eid); const h = r.th.filter((x) => x.k === k).slice(-1)[0]; if (!h) return; r.th.push({ k, old: r.terms[k], nw: h.old, at: xcD(TODAY), who: V6_ME }); r.terms[k] = h.old; save(); render(); xcEdit(eid); }
-function xcTpl() {
-  const T = xs_().tpl; const nS = allEx().filter((e) => S.xc.ex[e.id] && S.xc.ex[e.id].st === "signed").length;
-  if (S.xcTE) return `<div class="xcbox" style="padding:16px"><div class="xcf"><label>현재 버전</label><div>${esc(T.ver)} → <b>${xcNext(T.ver)}</b></div></div><textarea id="xcMd" class="xcta">${esc(xcMd())}</textarea><div class="xcf" style="margin-top:10px"><label>변경 내용</label><input class="input" id="xcMemo" placeholder="예: 제9조 지급 기한 30일 → 20일"></div><div class="xcbt"><span style="flex:1"></span><button class="v9btn sm" onclick="S.xcTE=0;save();render()">취소</button><button class="v9btn sm p" onclick="xcTplSave()">저장 · ${xcNext(T.ver)} 발행</button></div></div>`;
-  return `<div class="xcbar"><span><b>${esc(T.ver)}</b> <span class="mu">· ${esc(T.hist.slice(-1)[0].at)} 발행</span></span><span class="sp"></span><button class="v9btn sm p" onclick="S.xcTE=1;save();render()">계약서 수정</button></div>
-  <div class="xcbox xcdoc">${v23ctrBody()}<h3>별첨 · 자문 조건</h3><p class="mu">전문가별 계약에서 정한 금액 · 조건이 들어가요</p></div>
-  <h3 class="xch3">버전 이력</h3><div class="xcbox"><table class="v10tbl xct"><thead><tr><th>버전</th><th>발행일</th><th>작성</th><th class="l">변경 내용</th></tr></thead><tbody>${T.hist.slice().reverse().map((h) => `<tr><td><b>${esc(h.ver)}</b></td><td>${esc(h.at)}</td><td>${esc(h.who)}</td><td class="l">${esc(h.memo)}</td></tr>`).join("")}</tbody></table></div>`;
+function xc2ESync() { const E = S.xc2e; const v = (i) => document.getElementById(i); if (!E) return; if (v("xeN")) E.name = v("xeN").value; if (v("xeC")) E.cat = v("xeC").value; if (v("xeT")) E.tags = v("xeT").value; if (v("xeMd")) E.md = v("xeMd").value; }
+function xc2Ins(k) { xc2ESync(); const a = document.getElementById("xeMd"); if (!a) return toast("편집 화면에서 넣을 수 있어요"); const p = a.selectionStart; let s = a.value; let b = p; if (s[p - 1] === "@") b = p - 1; a.value = s.slice(0, b) + `{{${k}}}` + s.slice(p); a.focus(); const np = b + k.length + 4; a.setSelectionRange(np, np); S.xc2e.md = a.value; document.getElementById("xc2at").style.display = "none"; }
+function xc2At(a) { S.xc2e.md = a.value; const m = document.getElementById("xc2at"); if (a.value[a.selectionStart - 1] !== "@") { m.style.display = "none"; return; } m.innerHTML = [...XC2_AUTO.map((k) => [k, "fa"]), ...S.xc2e.fields.map((k) => [k, "fc"])].map(([k, c]) => `<a onmousedown="event.preventDefault();xc2Ins('${k}')"><span class="xcf2 ${c}">${esc(k)}</span></a>`).join(""); m.style.display = "block"; }
+function xc2Wrap() { const a = document.getElementById("xeMd"); const s = a.selectionStart, e = a.selectionEnd; a.value = a.value.slice(0, s) + "**" + (a.value.slice(s, e) || "굵은 글씨") + "**" + a.value.slice(e); S.xc2e.md = a.value; a.focus(); }
+function xc2Tbl() { const a = document.getElementById("xeMd"); const p = a.selectionStart; a.value = a.value.slice(0, p) + "\n| 항목 | 내용 |\n| --- | --- |\n| 프로젝트 | {{프로젝트명}} |\n" + a.value.slice(p); S.xc2e.md = a.value; a.focus(); }
+function xc2Line(pre) { const a = document.getElementById("xeMd"); const p = a.value.lastIndexOf("\n", a.selectionStart - 1) + 1; a.value = a.value.slice(0, p) + pre + a.value.slice(p); S.xc2e.md = a.value; a.focus(); }
+function xc2AddF() { xc2ESync(); const k = (prompt("직접 입력 필드 이름 (예: 프로젝트명, 특약)") || "").trim().replace(/[{}]/g, ""); if (!k) return; if (XC2_AUTO.includes(k) || S.xc2e.fields.includes(k)) return toast("이미 있는 필드예요"); S.xc2e.fields.push(k); save(); render(); }
+function xc2ESave() {
+  xc2ESync(); const E = S.xc2e; const X = xc2(); if (!E.name.trim()) return toast("서식 이름을 입력해 주세요");
+  const tags = E.tags.split(",").map((x) => x.trim()).filter(Boolean); const at = xcD(TODAY);
+  if (E.id === "new") { const id = "t" + (X.tpls.length + 1) + Date.now().toString(36).slice(-3); X.tpls.push({ id, name: E.name.trim(), cat: E.cat, tags, md: E.md, fields: E.fields, ver: "Ver. 1.0", at, who: V6_ME, desc: "", arch: false, hist: [{ ver: "Ver. 1.0", at, who: V6_ME, memo: "최초 작성" }] }); S.xc2e = null; save(); toast("서식을 추가했어요"); return go("/admin/ex-contracts?tab=tpl"); }
+  const t = xc2T(E.id); t.name = E.name.trim(); t.cat = E.cat; t.tags = tags; t.fields = E.fields;
+  if (E.md !== t.md) { const nv = xcNext(t.ver); const nS = t.id === "t1" ? allEx().filter((e) => S.xc.ex[e.id] && S.xc.ex[e.id].st === "signed").length : 0; const memo = prompt(`${nv}로 발행해요. 변경 내용을 적어 주세요${nS ? ` (체결한 ${nS}명은 재서명 필요로 바뀌어요)` : ""}`, ""); if (memo === null) return; t.md = E.md; t.ver = nv; t.hist.push({ ver: nv, at, who: V6_ME, memo: memo || "본문 수정" }); }
+  t.at = at; t.who = V6_ME; S.xc2e = null; save(); toast("저장했어요"); go("/admin/ex-contracts?tab=tpl");
 }
 const xcNext = (v) => { const m = v.match(/(\d+)\.(\d+)/); return m ? `Ver. ${m[1]}.${Number(m[2]) + 1}` : v; };
-function xcTplSave() {
-  const md = document.getElementById("xcMd").value; const memo = document.getElementById("xcMemo").value.trim();
-  if (!memo) return toast("변경 내용을 적어 주세요");
-  const T = xs_().tpl; const n = allEx().filter((e) => S.xc.ex[e.id] && S.xc.ex[e.id].st === "signed").length;
-  if (!confirm(`${xcNext(T.ver)}로 발행할까요? 체결한 ${n}명은 재서명 필요로 바뀌어요.`)) return;
-  T.md = md; T.ver = xcNext(T.ver); T.hist.push({ ver: T.ver, at: xcD(TODAY), who: V6_ME, memo }); S.xcTE = 0; save(); render(); toast(`${T.ver}를 발행했어요`);
+// ── 계약 요청 목록 · 상세 ──
+const xc2Prog = (q) => { let a = 0, b = 0; q.tg.forEach((t) => q.tpls.forEach((id) => { const d = t.docs[id]; if (!d || d.st === "cancel") return; b++; if (d.st === "signed") a++; })); return [a, b]; };
+const xc2QSt = (q) => { if (q.st === "draft") return "임시저장"; const [a, b] = xc2Prog(q); return !b ? "취소" : a === b ? "완료" : "진행 중"; };
+function xc2ReqList() {
+  const X = xc2(); const v = S.xc2v || "all";
+  const V = [["draft", "임시저장"], ["all", "모든 요청"], ["진행 중", "진행 중"], ["완료", "완료"], ["취소", "취소"]];
+  const L = X.reqs.filter((q) => (v === "all" ? q.st !== "draft" : v === "draft" ? q.st === "draft" : xc2QSt(q) === v)).slice().reverse();
+  const nav = V.map(([k, l]) => { const n = X.reqs.filter((q) => (k === "all" ? q.st !== "draft" : k === "draft" ? q.st === "draft" : xc2QSt(q) === k)).length; return `<a class="${v === k ? "on" : ""}" onclick="S.xc2v='${k}';save();render()">${l}<span class="${k === "draft" && n ? "bd" : ""}">${n}</span></a>`; }).join("");
+  return `<div class="xc2l"><nav class="xc2nav">${nav}</nav><div style="min-width:0"><div class="xcbar"><span class="sp"></span><button class="v9btn sm p" onclick="S.xc2w=null;go('/admin/ex-contracts?tab=req&new=1')">+ 새 계약 요청</button></div>
+  <div class="xcbox"><table class="v10tbl xct"><thead><tr><th class="l">요청 이름</th><th class="l">서식</th><th>대상</th><th>서명 진행</th><th>상태</th><th>요청일</th></tr></thead><tbody>
+  ${L.map((q) => { const [a, b] = xc2Prog(q); const st = xc2QSt(q); return `<tr class="click" onclick="${q.st === "draft" ? `xc2Resume('${q.id}')` : `go('/admin/ex-contracts?tab=req&id=${q.id}')`}"><td class="l" data-l="요청"><b>${esc(q.name)}</b>${q.memo ? `<div class="mu">${esc(q.memo)}</div>` : ""}</td><td class="l" data-l="서식">${q.tpls.map((id) => esc((xc2T(id) || {}).name || "")).join(", ")}</td><td data-l="대상">${q.tg.length}명</td><td data-l="진행">${q.st === "draft" ? "—" : `<div class="xcpg"><i style="width:${b ? (a / b) * 100 : 0}%"></i></div><span class="mu">${a} / ${b}</span>`}</td><td data-l="상태"><span class="xcst ${st === "완료" ? "ok" : st === "진행 중" ? "wait" : ""}">${st}</span></td><td data-l="요청일" class="mu">${esc(q.at)}</td></tr>`; }).join("") || `<tr><td colspan="6" class="xcemp">계약 요청이 없어요</td></tr>`}
+  </tbody></table></div></div></div>`;
 }
+function xc2Resume(id) { const q = xc2().reqs.find((x) => x.id === id); const vals = {}; q.tg.forEach((t) => { vals[t.eid] = { ...t.vals }; }); S.xc2w = { tg: q.tg.map((t) => t.eid), tpls: q.tpls.slice(), vals, name: q.name, memo: q.memo, edit: id }; save(); go("/admin/ex-contracts?tab=req&new=1"); }
+function xc2ReqDet(id) {
+  const q = xc2().reqs.find((x) => x.id === id); if (!q) return `<div class="xcemp">요청을 찾을 수 없어요</div>`;
+  const [a, b] = xc2Prog(q); const by = S.xc2by || "all"; const sel = S.xc2ds || [];
+  const rows = []; q.tg.forEach((t) => q.tpls.forEach((tid) => { const d = t.docs[tid]; if (d) rows.push({ t, tid, d, key: `${t.eid}:${tid}` }); }));
+  const R = by === "all" ? rows : rows.filter((r) => (by === "sent" ? r.d.st === "sent" : by === "signed" ? r.d.st === "signed" : r.d.st === "cancel"));
+  const lb = { sent: ["서명 대기", "wait"], signed: ["✓ 완료", "ok"], cancel: ["취소", ""] };
+  return `<div class="xcbar"><a class="v9btn sm" onclick="go('/admin/ex-contracts?tab=req')">‹ 계약 요청</a><b style="font-size:15px">${esc(q.name)}</b><span class="xcst ${xc2QSt(q) === "완료" ? "ok" : "wait"}">${xc2QSt(q)}</span><span class="sp"></span>${sel.length ? `<button class="v9btn sm" onclick="xc2Cancel('${id}')">선택 ${sel.length}건 취소</button>` : ""}</div>
+  <div class="xc2info"><div><span>서식</span>${q.tpls.map((t) => esc(xc2T(t).name)).join(", ")}</div><div><span>요청일</span>${esc(q.at)} · ${esc(q.who)}</div><div><span>진행</span>${a} / ${b}건 서명</div>${q.memo ? `<div><span>메모</span>${esc(q.memo)}</div>` : ""}</div>
+  <div class="xcbar">${[["all", "전체", rows.length], ["sent", "서명 대기", rows.filter((r) => r.d.st === "sent").length], ["signed", "완료", rows.filter((r) => r.d.st === "signed").length], ["cancel", "취소", rows.filter((r) => r.d.st === "cancel").length]].map(([k, l, n]) => `<a class="${by === k ? "on" : ""}" onclick="S.xc2by='${k}';save();render()">${l} <b>${n}</b></a>`).join("")}</div>
+  <div class="xcbox"><table class="v10tbl xct"><thead><tr><th class="ck"></th><th class="l">전문가</th><th class="l">서식</th><th>상태</th><th>발송일</th><th>서명일</th><th></th></tr></thead><tbody>
+  ${R.slice(0, S.xc2lim || 60).map((r) => { const e = exOf(r.t.eid) || {}; const [l, c] = lb[r.d.st]; return `<tr><td class="ck">${r.d.st === "sent" ? `<input type="checkbox" ${sel.includes(r.key) ? "checked" : ""} onclick="S.xc2ds=(S.xc2ds||[]).filter(x=>x!=='${r.key}');if(this.checked)S.xc2ds.push('${r.key}');save();render()">` : ""}</td><td class="l" data-l="전문가"><a href="#/admin/x/${r.t.eid}" style="color:inherit"><b>${esc(e.name || "")}</b></a></td><td class="l" data-l="서식">${esc(xc2T(r.tid).name)} <span class="mu">${esc(r.d.ver || "")}</span></td><td data-l="상태"><span class="xcst ${c}">${l}</span></td><td data-l="발송일" class="mu">${esc(r.t.sentAt || q.at)}</td><td data-l="서명일" class="mu">${esc(r.d.at || "—")}</td><td>${r.d.st === "sent" ? `<button class="v9btn sm" onclick="toast('${esc(e.name || "")}님에게 다시 알렸어요')">다시 알림</button>` : r.d.st === "signed" ? `<button class="v9btn sm" onclick="xc2DocView('${id}',${r.t.eid},'${r.tid}')">보기</button>` : ""}</td></tr>`; }).join("")}
+  </tbody></table>${R.length > (S.xc2lim || 60) ? `<a class="xcmore" onclick="S.xc2lim=${(S.xc2lim || 60) + 60};save();render()">더 보기 (${R.length - (S.xc2lim || 60)}건)</a>` : ""}</div>`;
+}
+function xc2Cancel(id) { const q = xc2().reqs.find((x) => x.id === id); const sel = S.xc2ds || []; if (!confirm(`${sel.length}건을 취소할까요?`)) return; sel.forEach((k) => { const [eid, tid] = k.split(":"); const t = q.tg.find((x) => x.eid === Number(eid)); if (t && t.docs[tid]) { t.docs[tid].st = "cancel"; if (tid === "t1") { const r = xcRec(t.eid); if (r.st === "sent") r.st = r.sVer ? "signed" : "none"; } } }); S.xc2ds = []; save(); render(); toast("취소했어요"); }
+// ── 새 계약 요청 (대상 → 서식 → 빈 칸 → 이름 · 메모 → 요청) ──
+function xc2W() { S.xc2w = S.xc2w || { tg: [], tpls: [], vals: {}, name: "", memo: "", edit: null }; return S.xc2w; }
+function xc2WFields(W) { const all = []; W.tpls.forEach((id) => xc2Fields(xc2T(id).md).forEach((k) => { if (!all.includes(k)) all.push(k); })); return all; }
+function xc2WVal(W, eid, k) { W.vals[eid] = W.vals[eid] || {}; if (W.vals[eid][k] === undefined) { const a = xc2Auto(eid); W.vals[eid][k] = a[k] !== undefined ? a[k] : ""; } return W.vals[eid][k]; }
+function xc2Wizard() {
+  const W = xc2W(); const X = xc2(); const F = xc2WFields(W); const pool = allEx().filter((e) => (e.stage || 0) >= 4 || e.id === V11_EID);
+  let miss = 0; W.tg.forEach((eid) => F.forEach((k) => { if (!String(xc2WVal(W, eid, k)).trim()) miss++; }));
+  const defName = W.tpls.map((id) => xc2T(id).name).join(", ");
+  const step = (n, t, body) => `<section class="xc2st"><div class="xc2sh"><span>${n}</span>${t}</div>${body}</section>`;
+  const tgB = `<div class="xc2tg">${W.tg.map((eid) => `<span class="xc2chip">${esc((exOf(eid) || {}).name || "")} ${xcChip(eid)}<a onclick="xc2WDel(${eid})">✕</a></span>`).join("")}<input list="xc2dl" placeholder="+ 전문가 이름으로 추가" onchange="xc2WAdd(this.value);this.value=''"><datalist id="xc2dl">${pool.filter((e) => !W.tg.includes(e.id)).map((e) => `<option value="${esc(e.name)}">`).join("")}</datalist><a class="xc2q" onclick="xc2WAddNone()">미초청 · 재서명 필요 전원 추가</a></div>`;
+  const tpB = `<div class="xc2tp">${X.tpls.filter((t) => !t.arch).map((t) => `<label class="${W.tpls.includes(t.id) ? "on" : ""}"><input type="checkbox" ${W.tpls.includes(t.id) ? "checked" : ""} onchange="xc2WTpl('${t.id}',this.checked)"><b>${esc(t.name)}</b><span class="mu">${esc(t.cat)} · ${esc(t.ver)}</span><a onclick="event.preventDefault();xc2Prev('${t.id}')">미리보기</a></label>`).join("")}</div>`;
+  const fB = !W.tg.length || !W.tpls.length ? `<div class="xcemp">대상과 서식을 먼저 골라 주세요</div>` : `<div class="xcbox"><table class="v10tbl xct xc2ft"><thead><tr><th class="l">전문가</th>${F.map((k) => `<th><span class="xcf2 ${XC2_AUTO.includes(k) ? "fa" : "fc"}">${esc(k)}</span></th>`).join("")}</tr></thead><tbody>${W.tg.map((eid) => `<tr><td class="l"><b>${esc((exOf(eid) || {}).name || "")}</b></td>${F.map((k) => { const v = xc2WVal(W, eid, k); const m = XC2_MONEY.includes(k); return `<td><input class="xc2in ${String(v).trim() ? "" : "miss"}" value="${esc(m && /^\d+$/.test(v) ? Number(v).toLocaleString() : v)}" placeholder="미입력" ${m ? 'inputmode="numeric"' : ""} onchange="xc2WSet(${eid},'${k}',this.value)"></td>`; }).join("")}</tr>`).join("")}</tbody></table></div>${miss ? `<div class="xc2miss">미입력 ${miss}칸</div>` : ""}`;
+  const nB = `<div class="xc2meta"><label class="f">요청 이름<input class="input" value="${esc(W.name)}" placeholder="${esc(defName || "비워 두면 서식 이름으로 저장돼요")}" onchange="S.xc2w.name=this.value;save()"></label><label class="f" style="grid-column:span 2">메모<input class="input" value="${esc(W.memo)}" onchange="S.xc2w.memo=this.value;save()"></label></div>`;
+  const ok = W.tg.length && W.tpls.length && !miss;
+  return `<div class="xcbar"><a class="v9btn sm" onclick="go('/admin/ex-contracts?tab=req')">‹ 계약 요청</a><b style="font-size:15px">${W.edit ? "임시저장한 요청" : "새 계약 요청"}</b><span class="sp"></span><button class="v9btn sm" ${W.tg.length && W.tpls.length ? "" : "disabled"} onclick="xc2WPrev()">미리보기</button><button class="v9btn sm" onclick="xc2WSave(0)">임시저장</button><button class="v9btn sm p" ${ok ? "" : "disabled"} onclick="xc2WSave(1)">계약 요청하기</button></div>
+  ${step(1, `계약 대상 <span class="mu">${W.tg.length}명</span>`, tgB)}${step(2, `계약서 서식 <span class="mu">${W.tpls.length}개</span>`, tpB)}${step(3, "빈 칸 채우기", fB)}${step(4, "요청 이름 · 메모", nB)}`;
+}
+function xc2WAdd(n) { const e = allEx().find((x) => x.name === n.trim()); if (!e) return; const W = xc2W(); if (!W.tg.includes(e.id)) W.tg.push(e.id); save(); render(); }
+function xc2WAddNone() { const W = xc2W(); allEx().filter((e) => (e.stage || 0) >= 4 && ["none", "resign"].includes(xcSt(e.id).st)).forEach((e) => { if (!W.tg.includes(e.id)) W.tg.push(e.id); }); if (!W.tpls.length) W.tpls = ["t1"]; save(); render(); }
+function xc2WDel(eid) { const W = xc2W(); W.tg = W.tg.filter((x) => x !== eid); save(); render(); }
+function xc2WTpl(id, on) { const W = xc2W(); W.tpls = W.tpls.filter((x) => x !== id); if (on) W.tpls.push(id); save(); render(); }
+function xc2WSet(eid, k, v) { const W = xc2W(); W.vals[eid] = W.vals[eid] || {}; W.vals[eid][k] = XC2_MONEY.includes(k) ? v.replace(/[^\d]/g, "") || (v.trim() ? v : "") : v.trim(); save(); render(); }
+function xc2WPrev() { const W = xc2W(); const eid = W.tg[0]; const vals = {}; xc2WFields(W).forEach((k) => { vals[k] = xc2WVal(W, eid, k); });
+  modal(`<div class="xcm" style="min-width:min(760px,90vw)"><div class="xcmh"><h2>미리보기 · ${esc((exOf(eid) || {}).name || "")}</h2><select class="input" style="width:auto" onchange="xc2WPrevE(this.value)">${W.tg.map((x) => `<option value="${x}" ${x === eid ? "selected" : ""}>${esc((exOf(x) || {}).name || "")}</option>`).join("")}</select></div><div class="xcbox xcdoc" id="xc2pv">${W.tpls.map((id) => xc2Render(xc2T(id).md, vals, 1)).join("<hr>")}</div><div class="xcbt"><span style="flex:1"></span><button class="v9btn sm" onclick="modal('')">닫기</button></div></div>`); }
+function xc2WPrevE(eid) { const W = xc2W(); eid = Number(eid); const vals = {}; xc2WFields(W).forEach((k) => { vals[k] = xc2WVal(W, eid, k); }); document.getElementById("xc2pv").innerHTML = W.tpls.map((id) => xc2Render(xc2T(id).md, vals, 1)).join("<hr>"); }
+function xc2WSave(send) {
+  const W = xc2W(); const X = xc2(); if (!W.tg.length || !W.tpls.length) return toast("대상과 서식을 골라 주세요");
+  const F = xc2WFields(W); const at = xcD(TODAY); const name = W.name.trim() || W.tpls.map((id) => xc2T(id).name).join(", ");
+  let q = W.edit && X.reqs.find((x) => x.id === W.edit);
+  if (!q) { q = { id: "R" + (X.reqs.length + 1) + Date.now().toString(36).slice(-3), who: V6_ME }; X.reqs.push(q); }
+  Object.assign(q, { name, memo: W.memo, tpls: W.tpls.slice(), at, st: send ? "sent" : "draft", tg: W.tg.map((eid) => { const vals = {}; F.forEach((k) => { vals[k] = xc2WVal(W, eid, k); }); const docs = {}; if (send) W.tpls.forEach((id) => { docs[id] = { st: "sent", ver: xc2T(id).ver }; }); return { eid, vals, docs, sentAt: send ? at : "" }; }) });
+  if (send) { q.tg.forEach((t) => { if (q.tpls.includes("t1")) { const r = xcRec(t.eid); r.st = "sent"; r.sentAt = at; } });
+    if (W.tg.includes(V11_EID)) { try { const c = v12ch("expert")[0]; if (c) { const m = v12s().msg; m[c.id] = m[c.id] || []; m[c.id].push({ by: V6_ME, r: "매니저", t: `📝 계약서 서명을 요청드려요 · ${name}. 커리어 › 계약서에서 확인하고 서명해 주세요.`, at: `${TODAY.slice(5).replace("-", "/")} 10:00` }); } } catch (e) {} } }
+  S.xc2w = null; save(); toast(send ? `${q.tg.length}명에게 계약 요청을 보냈어요` : "임시저장했어요"); go(send ? `/admin/ex-contracts?tab=req&id=${q.id}` : "/admin/ex-contracts?tab=req");
+  if (!send) { S.xc2v = "draft"; save(); }
+}
+// ── 계약서 관리 ──
+function xc2AllDocs() { const L = []; xc2().reqs.forEach((q) => q.tg.forEach((t) => q.tpls.forEach((tid) => { const d = t.docs[tid]; if (d && d.st === "signed") L.push({ q, t, tid, d, key: `${q.id}:${t.eid}:${tid}` }); }))); return L; }
+function xc2DocList() {
+  const by = S.xc2g || "all"; const q = (S.xc2dq || "").trim(); const sel = S.xc2dd || [];
+  const L = xc2AllDocs().filter((x) => !q || ((exOf(x.t.eid) || {}).name || "").includes(q) || xc2T(x.tid).name.includes(q)).sort((a, b) => (b.d.at || "").localeCompare(a.d.at || ""));
+  const grp = by === "ex" ? (x) => (exOf(x.t.eid) || {}).name || "" : by === "req" ? (x) => x.q.name : by === "yr" ? (x) => `${(x.d.at || "").slice(0, 4)}년` : null;
+  const row = (x) => `<tr class="click" onclick="xc2DocView('${x.q.id}',${x.t.eid},'${x.tid}')"><td class="ck" onclick="event.stopPropagation()"><input type="checkbox" ${sel.includes(x.key) ? "checked" : ""} onclick="S.xc2dd=(S.xc2dd||[]).filter(k=>k!=='${x.key}');if(this.checked)S.xc2dd.push('${x.key}');save();render()"></td><td class="l" data-l="전문가"><b>${esc((exOf(x.t.eid) || {}).name || "")}</b></td><td class="l" data-l="서식">${esc(xc2T(x.tid).name)}</td><td data-l="버전">${esc(x.d.ver || "")}</td><td data-l="체결일">${esc(x.d.at || "")}</td><td class="l mu" data-l="요청">${esc(x.q.name)}</td></tr>`;
+  let body; const lim = S.xc2dl || 60;
+  if (grp) { const G = {}; L.forEach((x) => { (G[grp(x)] = G[grp(x)] || []).push(x); }); body = Object.entries(G).slice(0, 40).map(([g, xs]) => `<tr class="xc2gr"><td colspan="6">${esc(g)} <span class="mu">${xs.length}건</span></td></tr>${xs.map(row).join("")}`).join(""); }
+  else body = L.slice(0, lim).map(row).join("");
+  return `<div class="xc2l"><nav class="xc2nav">${[["all", "모든 계약서"], ["ex", "전문가별"], ["req", "요청별"], ["yr", "연도별"]].map(([k, l]) => `<a class="${by === k ? "on" : ""}" onclick="S.xc2g='${k}';save();render()">${l}</a>`).join("")}</nav><div style="min-width:0">
+  <div class="xcbar"><input type="search" placeholder="전문가 · 서식" value="${esc(S.xc2dq || "")}" onchange="S.xc2dq=this.value;save();render()"><span class="mu">체결 ${L.length}건</span><span class="sp"></span><button class="v9btn sm p" ${sel.length ? "" : "disabled"} onclick="xc2DlSel()">선택 ${sel.length}건 다운로드</button></div>
+  <div class="xcbox"><table class="v10tbl xct"><thead><tr><th class="ck"><input type="checkbox" onclick="S.xc2dd=this.checked?${JSON.stringify(L.slice(0, lim).map((x) => x.key)).replace(/"/g, "'")}:[];save();render()"></th><th class="l">전문가</th><th class="l">서식</th><th>버전</th><th>체결일</th><th class="l">요청</th></tr></thead><tbody>${body || `<tr><td colspan="6" class="xcemp">체결된 계약서가 없어요</td></tr>`}</tbody></table>${!grp && L.length > lim ? `<a class="xcmore" onclick="S.xc2dl=${lim + 60};save();render()">더 보기 (${L.length - lim}건)</a>` : ""}</div></div></div>`;
+}
+function xc2DocHtml(q, t, tid) {
+  const d = t.docs[tid]; const tp = xc2T(tid); const e = exOf(t.eid) || {};
+  return `${xc2Render(tp.md, t.vals, 0)}<div class="xc2sg"><div><b>회사</b><div>${esc(t.vals["회사명"] || "[운영 법인명]")}</div><div>전자 서명 완료</div></div><div><b>전문가</b><div>${esc(d.name || e.name || "")}</div><div>${esc(d.email || t.vals["이메일"] || "")}</div>${d.sig ? `<img src="${d.sig}" alt="서명">` : `<div class="mu">전자 서명 완료</div>`}</div><div><b>체결일</b><div>${esc(d.at || "")}</div><div>${esc(d.ver || "")}</div></div></div>`;
+}
+function xc2DocView(qid, eid, tid) { const q = xc2().reqs.find((x) => x.id === qid); const t = q.tg.find((x) => x.eid === eid);
+  modal(`<div class="xcm" style="min-width:min(760px,90vw)"><div class="xcmh"><h2>${esc(xc2T(tid).name)} · ${esc((exOf(eid) || {}).name || "")}</h2><span class="xcst ok">✓ 체결</span></div><div class="xcbox xcdoc">${xc2DocHtml(q, t, tid)}</div><div class="xcbt"><span style="flex:1"></span><button class="v9btn sm" onclick="xc2Dl([['${qid}',${eid},'${tid}']])">다운로드</button><button class="v9btn sm" onclick="modal('')">닫기</button></div></div>`); }
+function xc2Dl(list) {
+  const X = xc2(); const css = `body{font-family:"Noto Sans KR",sans-serif;max-width:760px;margin:40px auto;padding:0 24px;color:#111418;font-size:14px;line-height:1.7}h1{font-size:22px}h3{font-size:15px;margin:22px 0 6px}ol{padding-left:22px}table{border-collapse:collapse;width:100%;margin:6px 0}th,td{border:1px solid #e5e7eb;padding:6px 10px;text-align:left}.xc2sg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;border-top:2px solid #111418;margin-top:28px;padding-top:14px}.xc2sg img{max-width:200px;height:70px;object-fit:contain;display:block}.pg{page-break-after:always}`;
+  const body = list.map(([qid, eid, tid]) => { const q = X.reqs.find((x) => x.id === qid); const t = q.tg.find((x) => x.eid === Number(eid)); return `<div class="pg">${xc2DocHtml(q, t, tid)}</div>`; }).join("");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([`<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>Expert X 계약서</title><style>${css}</style></head><body>${body}</body></html>`], { type: "text/html" }));
+  a.download = list.length === 1 ? `ExpertX_${xc2T(list[0][2]).name}_${(exOf(Number(list[0][1])) || {}).name || ""}.html` : `ExpertX_계약서_${list.length}건.html`; document.body.appendChild(a); a.click(); a.remove();
+}
+function xc2DlSel() { const L = (S.xc2dd || []).map((k) => k.split(":")); if (!L.length) return; xc2Dl(L); toast(`${L.length}건을 한 파일로 내려받았어요`); }
+
+// ═════════ 전문가 화면: 받은 계약서를 한 장씩 서명 ═════════
+function eContract() {
+  const P = xc2Pend(V11_EID); const Sg = xc2Signed(V11_EID);
+  if (!P.length) {
+    const r = xcSt(V11_EID);
+    return `<div class="v23ct"><div class="v23ch"><div><div class="h1">계약서</div></div>${Sg.length ? `<span class="chip c-ok">✓ ${Sg.length}건 체결 완료</span>` : `<span class="chip c-gray">서명 요청 없음</span>`}</div>
+    ${Sg.length ? `<div class="v23cbox" style="margin-top:0">${Sg.map((x) => `<div class="xc2er"><div><b>${esc(xc2T(x.tid).name)}</b><div class="xs muted">${esc(x.d.ver || "")} · 체결 ${esc(x.d.at || "")} · ${esc(x.q.name)}</div></div><button class="btn sm" onclick="xc2DocView('${x.q.id}',${V11_EID},'${x.tid}')">보기</button><button class="btn sm" onclick="xc2Dl([['${x.q.id}',${V11_EID},'${x.tid}']])">다운로드</button></div>`).join("")}<div class="v23cbt"><a class="xs muted" style="margin-left:auto;cursor:pointer" onclick="if(confirm('데모용: 서명을 지우고 처음 상태로 돌릴까요?'))xc2DemoReset()">데모 초기화</a></div></div>` : `<div class="v23cdoc">${xc2Render(xcMd(), xc2Auto(V11_EID), 0)}</div>`}</div>`;
+  }
+  const cur = P[0]; const all = P.length + Sg.filter((x) => x.q === cur.q).length; const idx = all - P.length + 1; const tp = xc2T(cur.tid);
+  setTimeout(v23padInit, 0); const me = ME_EXPERT;
+  return `<div class="v23ct"><div class="v23ch"><div><div class="h1">${esc(tp.name)}</div><div class="xs muted" style="margin-top:4px">${esc(cur.t.docs[cur.tid].ver)} · ${esc(cur.q.name)}</div></div><span class="chip c-warn">서명 요청 · ${idx} / ${all}</span></div>
+  ${all > 1 ? `<div class="xc2steps">${cur.q.tpls.map((tid, i) => { const d = cur.t.docs[tid]; return `<span class="${d && d.st === "signed" ? "ok" : tid === cur.tid ? "on" : ""}">${d && d.st === "signed" ? "✓" : i + 1} ${esc(xc2T(tid).name)}</span>`; }).join("<i>›</i>")}</div>` : ""}
+  <div class="v23cdoc">${xc2Render(tp.md, cur.t.vals, 0)}</div>
+  <div class="v23cbox"><div class="h2" style="margin-bottom:10px">서명</div>
+  <label class="v23cck"><input type="checkbox" id="v23c1" onchange="v23ctrOk()"> 계약서 내용을 확인하고 이해했어요 <span class="xs muted">(필수)</span></label>
+  <label class="v23cck"><input type="checkbox" id="v23c2" onchange="v23ctrOk()"> ${cur.tid === "t1" ? "이해상충(제5조) · 미공개 정보 금지(제6조) · 비밀유지(제7조)를 지킬게요" : "전자 서명으로 계약을 체결하는 데 동의해요"} <span class="xs muted">(필수)</span></label>
+  <div class="v23cf"><label class="f">성명<input class="input" id="v23cn" value="${esc(S.xc2me?.name || me.name)}" oninput="v23ctrOk()"></label><label class="f">이메일<input class="input" id="v23ce" value="${esc(S.xc2me?.email || cur.t.vals["이메일"] || "")}" oninput="v23ctrOk()"></label><label class="f">서명일<input class="input" value="${xcD(TODAY)}" disabled></label></div>
+  <div class="v23cpl"><span>서명</span><a onclick="v23padClear()">지우기</a></div><canvas id="v23pad" class="v23pad"></canvas>
+  <div class="v23cbt"><button class="btn primary" id="v23cgo" disabled onclick="xc2Sign('${cur.q.id}','${cur.tid}')">${P.length > 1 ? "서명하고 다음 계약서로" : "서명하고 계약 체결"}</button></div></div></div>`;
+}
+function xc2Sign(qid, tid) {
+  const v = (id) => document.getElementById(id); const d0 = new Date(); const at = xcD(TODAY); const tm = `${at} ${String(d0.getHours()).padStart(2, "0")}:${String(d0.getMinutes()).padStart(2, "0")}`;
+  const q = xc2().reqs.find((x) => x.id === qid); const t = q.tg.find((x) => x.eid === V11_EID); const d = t.docs[tid];
+  const name = v("v23cn").value.trim(), email = v("v23ce").value.trim(), sig = v("v23pad").toDataURL("image/png");
+  Object.assign(d, { st: "signed", at, name, email, sig }); S.xc2me = { name, email };
+  if (tid === "t1") { const r = xcRec(V11_EID); r.st = "signed"; r.signedAt = at; r.sVer = d.ver; const n = (k) => Number(String(t.vals[k] || "").replace(/[^\d]/g, "")) || 0; if (n("시간당 자문료")) r.terms.hr = n("시간당 자문료"); if (n("서면 자문 단가")) r.terms.wr = n("서면 자문 단가"); if (n("리서치 단가")) r.terms.rs = n("리서치 단가"); S.v23ctr = { name, email, sig, at: tm, ver: d.ver }; const vs = v10s(); vs.vet[V11_EID] = { ...(vs.vet[V11_EID] || {}), pledge: true }; }
+  save(); render(); window.scrollTo(0, 0); toast(xc2Pend(V11_EID).length ? "서명했어요 · 다음 계약서를 확인해 주세요" : "모든 계약서를 체결했어요");
+}
+function xc2DemoReset() { xc2().reqs.forEach((q) => q.tg.filter((t) => t.eid === V11_EID).forEach((t) => Object.values(t.docs).forEach((d) => { if (d.st === "signed") { d.st = "sent"; delete d.sig; delete d.at; } }))); const r = xcRec(V11_EID); r.st = "sent"; delete S.v23ctr; save(); render(); }
+
+// ── 스타일 ──
 (() => { const st = document.createElement("style"); st.textContent = `
-.xcw .v15tb{margin-bottom:14px}
+.xcw .v15tb{margin-bottom:14px}.xcw .v9btn[disabled]{opacity:.45;cursor:default}.xcbd{display:inline-block;min-width:16px;padding:0 5px;background:#b42318;color:#fff;font-size:11px;line-height:16px;text-align:center;margin-left:3px}
 .xcbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:10px}
-.xcbar>a{font-size:13px;padding:6px 12px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;color:#4e5968}.xcbar>a b{margin-left:3px}.xcbar>a.on{border-color:#1a7fcb;color:#1a7fcb;font-weight:700}
-.xcbar input[type=search]{height:34px;border:1px solid #e5e7eb;padding:0 10px;font-size:13px;width:180px}.xcbar .sp{flex:1}.xcbar .mu,.xcw .mu{color:#6b7684;font-size:12.5px}
+.xcbar>a:not(.v9btn){font-size:13px;padding:6px 12px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;color:#4e5968}.xcbar>a b{margin-left:3px}.xcbar>a.on{border-color:#1a7fcb;color:#1a7fcb;font-weight:700}
+.xcbar input[type=search]{height:34px;border:1px solid #e5e7eb;padding:0 10px;font-size:13px;width:220px}.xcbar .sp{flex:1}.xcw .mu{color:#6b7684;font-size:12.5px}
 .xcbox{border:1px solid #e5e7eb;background:#fff;overflow-x:auto}
-.xct th,.xct td{text-align:center;white-space:nowrap}.xct th.l,.xct td.l{text-align:left}.xct td.ck,.xct th.ck{width:34px}
+.xct th,.xct td{text-align:center;white-space:nowrap}.xct th.l,.xct td.l{text-align:left}.xct td.ck,.xct th.ck{width:34px}.xct td.l{white-space:normal}
 .xcemp{padding:30px;text-align:center;color:#8b95a1}.xcmore{display:block;text-align:center;padding:10px;color:#1a7fcb;cursor:pointer;font-size:13px;border-top:1px solid #f2f3f5}
 .xcst{display:inline-block;font-size:11px;font-weight:700;padding:3px 9px;background:#f2f3f5;color:#5f6670}.xcst.ok{background:#e8f5ee;color:#1c7a43}.xcst.wait{background:#eaf4fc;color:#14659f}.xcst.warn{background:#fff4e5;color:#b25a0b}
 .xcd{font-size:11.5px;color:#8b95a1;margin-left:5px}
-.xcdoc{padding:18px 22px;max-height:60vh;overflow:auto;font-size:13.5px;line-height:1.7}.xcdoc h1{font-size:19px;margin:0 0 4px}.xcdoc h3{font-size:14px;margin:18px 0 4px}.xcdoc p{margin:3px 0}.xcdoc ol{padding-left:20px;margin:3px 0}
-.xch3{font-size:15px;font-weight:700;margin:20px 0 8px}
-.xcta{width:100%;box-sizing:border-box;height:52vh;border:1px solid #e5e7eb;padding:12px;font-family:inherit;font-size:13px;line-height:1.6;margin-top:8px}
-.xctt{border-collapse:collapse;width:100%;max-width:520px;margin-top:4px;font-size:13px}.xctt th{text-align:left;font-weight:500;color:#5f6670;padding:7px 10px;border-bottom:1px solid #f2f3f5;width:46%}.xctt td{padding:7px 10px;border-bottom:1px solid #f2f3f5;font-weight:600}
-.xcm{display:flex;flex-direction:column;gap:10px;min-width:min(520px,88vw)}.xcmh{display:flex;align-items:center;gap:10px}.xcmh h2{font-size:18px;margin:0;flex:1}
-.xcf{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;align-items:start}.xcf>label{font-size:13px;color:#4e5968;font-weight:600;padding-top:9px}
-.xcprev{font-size:12px;color:#8b95a1;margin-top:3px}.xcprev a{color:#1a7fcb;cursor:pointer;margin-left:4px}
-.xcwarn{font-size:12.5px;color:#b25a0b;background:#fff4e5;padding:8px 10px}
-.xch{font-size:12.5px;color:#4e5968}.xch summary{cursor:pointer;color:#1a7fcb}.xch div{padding:4px 0;border-bottom:1px solid #f2f3f5}.xch span{color:#8b95a1;margin-right:8px}
-.xcbt{display:flex;gap:6px;align-items:center;margin-top:6px}
+.xctag{display:inline-block;font-size:11px;padding:2px 7px;background:#f2f3f5;color:#4e5968;margin:1px 3px 1px 0}
+.xc2pv{font-size:12px;color:#1a7fcb;cursor:pointer;margin-left:6px;font-weight:400}
+.xc2l{display:grid;grid-template-columns:170px minmax(0,1fr);gap:16px;align-items:start}
+.xc2nav{display:flex;flex-direction:column;border:1px solid #e5e7eb;background:#fff}.xc2nav a{display:flex;justify-content:space-between;padding:10px 12px;font-size:13.5px;cursor:pointer;color:#333d4b;border-left:3px solid transparent}.xc2nav a.on{border-left-color:#1a7fcb;background:#f5f9ff;color:#1a7fcb;font-weight:700}.xc2nav a span{color:#8b95a1;font-weight:500}.xc2nav a span.bd{background:#b42318;color:#fff;padding:0 6px;font-size:11px;line-height:18px}
+.xcdoc{padding:18px 22px;max-height:62vh;overflow:auto;font-size:13.5px;line-height:1.7}.xcdoc h1{font-size:19px;margin:0 0 4px}.xcdoc h3{font-size:14px;margin:18px 0 4px}.xcdoc p{margin:3px 0}.xcdoc ol{padding-left:20px;margin:3px 0}.xcdoc hr{border:0;border-top:2px dashed #e5e7eb;margin:24px 0}
+.xctt{border-collapse:collapse;width:100%;max-width:560px;margin:6px 0;font-size:13px}.xctt th,.xctt td{text-align:left;padding:7px 10px;border:1px solid #eef0f3}.xctt tr:first-child th{background:#f7f8fa;font-weight:600;color:#4e5968}
+.xcf2{display:inline-block;padding:0 5px;font-size:.95em;font-weight:600;cursor:default}.xcf2.fa{background:#e7f1fb;color:#14659f}.xcf2.fc{background:#e8f5ee;color:#1c7a43}.xcf2.miss{background:#fdecec;color:#b42318}
+.xc2ed{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:16px;align-items:start}
+.xc2meta{display:grid;grid-template-columns:2fr 1fr 1.4fr;gap:10px;margin-bottom:10px}
+.xc2tb{display:flex;gap:4px;align-items:center;border:1px solid #e5e7eb;border-bottom:0;background:#fafbfc;padding:6px}.xc2tb button{border:1px solid #e5e7eb;background:#fff;height:28px;padding:0 10px;font-size:12.5px;cursor:pointer}.xc2tb .mu{margin-left:auto}
+.xcta{width:100%;box-sizing:border-box;height:60vh;border:1px solid #e5e7eb;padding:12px;font-family:inherit;font-size:13px;line-height:1.65;display:block}
+.xc2at{display:none;position:absolute;left:12px;top:40px;z-index:5;background:#fff;border:1px solid #e5e7eb;box-shadow:0 6px 18px rgba(0,0,0,.08);max-height:240px;overflow:auto;width:220px}.xc2at a{display:block;padding:6px 10px;cursor:pointer}.xc2at a:hover{background:#f5f6f8}
+.xc2side{border:1px solid #e5e7eb;background:#fff;padding:12px 14px;position:sticky;top:12px}.xc2side h4{font-size:13px;margin:12px 0 6px;display:flex;justify-content:space-between}.xc2side h4:first-child{margin-top:0}.xc2side h4 a{color:#1a7fcb;cursor:pointer;font-weight:500}
+.xc2fs{display:flex;flex-wrap:wrap;gap:4px}.xc2fs .xcf2{cursor:pointer;font-size:12px;padding:3px 7px}
+.xc2h{font-size:12px;color:#4e5968;padding:5px 0;border-bottom:1px solid #f2f3f5}.xc2h div{color:#8b95a1}
+.xc2info{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;margin:0 0 12px;padding:12px 14px;border:1px solid #e5e7eb;background:#fff}.xc2info span{color:#8b95a1;margin-right:8px}
+.xcpg{display:inline-block;width:70px;height:6px;background:#eef0f3;vertical-align:middle;margin-right:6px}.xcpg i{display:block;height:100%;background:#1a7fcb}
+.xc2gr td{background:#f7f8fa;font-weight:700;text-align:left!important}
+.xc2st{border:1px solid #e5e7eb;background:#fff;padding:14px 16px;margin-bottom:10px}.xc2sh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:700;margin-bottom:10px}.xc2sh>span:first-child{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;background:#1a7fcb;color:#fff;font-size:12px}.xc2sh .mu{font-weight:500}
+.xc2tg{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.xc2chip{display:inline-flex;align-items:center;gap:5px;border:1px solid #e5e7eb;padding:4px 8px;font-size:13px}.xc2chip a{cursor:pointer;color:#8b95a1;margin-left:2px}.xc2tg input{height:32px;border:1px solid #e5e7eb;padding:0 10px;font-size:13px;width:200px}.xc2q{font-size:12.5px;color:#1a7fcb;cursor:pointer;margin-left:4px}
+.xc2tp{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}.xc2tp label{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;border:1px solid #e5e7eb;padding:10px 12px;cursor:pointer;font-size:13.5px}.xc2tp label.on{border-color:#1a7fcb;background:#f5f9ff}.xc2tp label input{grid-row:span 3}.xc2tp label a{font-size:12px;color:#1a7fcb}
+.xc2ft td{padding:4px 6px!important}.xc2in{height:30px;border:1px solid #e5e7eb;padding:0 8px;font-size:13px;width:140px}.xc2in.miss{border-color:#f3b8b4;background:#fdf3f2}
+.xc2miss{color:#b42318;font-size:12.5px;margin-top:6px;font-weight:600}
+.xc2sg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;border-top:2px solid #111418;margin-top:24px;padding-top:12px;font-size:13px}.xc2sg b{display:block;margin-bottom:4px}.xc2sg img{max-width:200px;height:64px;object-fit:contain;display:block}
+.xc2steps{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;font-size:13px}.xc2steps span{padding:5px 10px;border:1px solid #e5e7eb;background:#fff;color:#8b95a1}.xc2steps span.on{border-color:#1a7fcb;color:#1a7fcb;font-weight:700}.xc2steps span.ok{color:#1c7a43}.xc2steps i{color:#b0b8c1;font-style:normal}
+.xc2er{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid #f2f3f5}.xc2er>div{flex:1}
+.xcm{display:flex;flex-direction:column;gap:10px;min-width:min(520px,88vw)}.xcmh{display:flex;align-items:center;gap:10px}.xcmh h2{font-size:18px;margin:0;flex:1}.xcbt{display:flex;gap:6px;align-items:center;margin-top:6px}
 .v23xc{white-space:nowrap;padding-left:4px!important;padding-right:4px!important}.v23xc .xcd{display:block;margin:3px 0 0}.v23xc .v9btn{margin-top:4px;height:26px;padding:0 10px;font-size:12px}
 @media(min-width:761px){.v12sum{grid-template-columns:repeat(6,minmax(0,1fr))!important}.v12pool th,.v12pool td{padding-left:6px!important;padding-right:6px!important}.v12pool .v23cks{flex-wrap:wrap;width:118px;row-gap:3px}.v12pool .v23edc{white-space:normal}}
-@media(max-width:760px){.xcf{grid-template-columns:1fr;gap:3px}.xcf>label{padding-top:0}.xcbar input[type=search]{width:100%}}
+@media(max-width:900px){.xc2l,.xc2ed{grid-template-columns:1fr}.xc2nav{flex-direction:row;overflow-x:auto}.xc2nav a{border-left:0;border-bottom:3px solid transparent;white-space:nowrap;gap:6px}.xc2nav a.on{border-bottom-color:#1a7fcb}.xc2meta{grid-template-columns:1fr}.xc2side{position:static}.xcbar input[type=search]{width:100%}.xc2sg{grid-template-columns:1fr}}
 `; document.head.appendChild(st); })();
 // 메뉴 · 라우팅
 (() => { const g = V10_NAV.find((x) => x.k === "ex"); if (g && !g.subs.some((s) => s[0] === "/admin/ex-contracts")) { const i = g.subs.findIndex((s) => s[0] === "/admin/experts"); g.subs.splice(i + 1, 0, ["/admin/ex-contracts", "전문가 계약", []]); } V10_EXTRA["/admin/ex-contracts"] = ["ex", "/admin/ex-contracts"]; })();
 const _xcRoute = v10Route;
 v10Route = function (path, seg, q) { if (path === "/admin/ex-contracts") return xcAdmin(q || new URLSearchParams()); return _xcRoute.apply(this, arguments); };
-// 전문가 Pool: '계약' 칸 + 계약 미체결 필터
+// 전문가 Pool: '계약' 칸 + 계약 미체결 카드
 const _xcPool = v12Pool;
 v12Pool = function () {
   const o = v12Ten; const only = !!S.xcPoolOnly; if (only) v12Ten = () => o().filter((e) => xcSt(e.id).st !== "signed");
   let h; try { h = _xcPool.apply(this, arguments); } finally { v12Ten = o; }
   h = h.replace("<th>이해상충 · 교육</th>", "<th>이해상충 · 교육</th><th>계약</th>");
   h = h.replace(/(<td data-l="이해상충 · 교육" class="v23edc">[\s\S]*?<\/td>)(<td)/g, (m, a, b) => a + "\u0000" + b);
-  h = h.replace(/<tr class="click" onclick="go\('\/admin\/x\/(\d+)'\)">([\s\S]*?)<\/tr>/g, (m, id, inner) => m.replace("\u0000", () => { const r = xcSt(Number(id)); return `<td data-l="계약" class="v23xc">${xcChip(Number(id))}${r.st === "none" || r.st === "resign" ? `<br><button class="v9btn sm" onclick="event.stopPropagation();xcInvite([${id}])">초청</button>` : ""}</td>`; }));
+  h = h.replace(/<tr class="click" onclick="go\('\/admin\/x\/(\d+)'\)">([\s\S]*?)<\/tr>/g, (m, id) => m.replace("\u0000", () => { const r = xcSt(Number(id)); return `<td data-l="계약" class="v23xc">${xcChip(Number(id))}${r.st === "none" || r.st === "resign" ? `<br><button class="v9btn sm" onclick="event.stopPropagation();xcInvite([${id}])">초청</button>` : ""}</td>`; }));
   h = h.replace(/\u0000/g, "");
   const n = o().filter((e) => xcSt(e.id).st !== "signed").length;
   h = h.replace(/(<div class="v12sum">[\s\S]*?)(<\/div>\s*<div class="v12tool">)/, (m, a, b) => a + `<a class="${only ? "on" : ""}" onclick="S.xcPoolOnly=${only ? 0 : 1};save();render()"><div class="xs muted"><i style="display:inline-block;width:8px;height:8px;border-radius:50%;background:#b25a0b;margin-right:5px"></i>계약 미체결</div><b style="font-size:22px;color:${n ? "#b25a0b" : "#111418"}">${n}</b> <span class="xs muted">명</span></a>` + b);
   return h;
 };
-// 전문가 쪽: 알림 · 홈 배너
+// 전문가: 알림 · 홈 배너
 const _xcNoti = v12notis;
-v12notis = function (role) { const out = _xcNoti.apply(this, arguments); if (role === "expert") { const r = xcSt(V11_EID); if (r.st === "sent" || r.st === "resign") out.unshift({ id: "ctr:" + r.sentAt + xcVer(), pri: "긴급", ic: "📝", title: r.st === "resign" ? "계약서가 바뀌어 다시 서명이 필요해요" : "자문 기본계약서 서명 요청", sub: `${xcVer()} · 커리어 › 계약서`, at: r.sentAt ? r.sentAt.slice(6) : "오늘", go: "/expert/contract" }); } return out; };
+v12notis = function (role) { const out = _xcNoti.apply(this, arguments); if (role === "expert") { const P = xc2Pend(V11_EID); if (P.length) out.unshift({ id: "ctr:" + P.map((x) => x.q.id + x.tid).join(), pri: "긴급", ic: "📝", title: `서명할 계약서 ${P.length}건`, sub: P.map((x) => xc2T(x.tid).name).join(" · "), at: (P[0].t.sentAt || "").slice(6) || "오늘", go: "/expert/contract" }); } return out; };
 const _xcERt = v11Route;
 v11Route = function (role, path) {
   const h = _xcERt.apply(this, arguments);
-  if (role === "expert" && path === "/expert" && typeof h === "string") { const r = xcSt(V11_EID); if (r.st === "sent" || r.st === "resign") return `<a class="v14ban" href="#/expert/contract"><span><b>${r.st === "resign" ? "계약서 재서명 필요" : "자문 기본계약서 서명 요청"}</b> <span class="small muted">· ${xcVer()} · 인터뷰 자문료 시간당 ${Number(r.terms.hr).toLocaleString()}원</span></span><span class="small" style="color:#1a7fcb">서명하기 ›</span></a>` + h; }
+  if (role === "expert" && path === "/expert" && typeof h === "string") { const P = xc2Pend(V11_EID); if (P.length) return `<a class="v14ban" href="#/expert/contract"><span><b>서명할 계약서 ${P.length}건</b> <span class="small muted">· ${P.map((x) => esc(xc2T(x.tid).name)).join(" · ")}</span></span><span class="small" style="color:#1a7fcb">서명하기 ›</span></a>` + h; }
   return h;
 };
 
