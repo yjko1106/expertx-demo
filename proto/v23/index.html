@@ -11347,7 +11347,7 @@ function xc2Render(md, vals, hl) {
     if (t.startsWith("|")) { if (ol) { out.push("</ol>"); ol = false; } if (/^\|[\s\-:|]+\|$/.test(t)) return; tb = tb || []; tb.push(t.replace(/^\||\|$/g, "").split("|").map((c) => c.trim())); return; }
     if (tb) flush(); if (!li && ol) { out.push("</ol>"); ol = false; }
     if (!t || t === "---") return;
-    if (t.startsWith("# ")) out.push(`<h1>${inl(t.slice(2))}</h1>`);
+    if (t.startsWith("# ")) out.push(`<h1 class="xh1">${inl(t.slice(2))}</h1>`);
     else if (t.startsWith("## ")) out.push(`<h3>${inl(t.slice(3))}</h3>`);
     else if (li) { if (!ol) { out.push("<ol>"); ol = true; } out.push(`<li>${inl(li[2])}</li>`); }
     else out.push(`<p>${inl(t)}</p>`);
