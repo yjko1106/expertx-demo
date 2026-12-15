@@ -1035,7 +1035,12 @@ function doExport() {
     dl(base + ".doc", `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>${EX_CSS}</style></head><body>${exportHTML()}</body></html>`, "application/msword");
     S.lastExport = { name: base + ".doc" };
   } else {
-    const w = window.open("", "_blank"); if (w) { w.document.write(`<html><head><meta charset="utf-8"><title>${base}</title><style>${EX_CSS}@page{margin:18mm}</style></head><body>${exportHTML()}<script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); }
+    const w = window.open("", "_blank"); if (w) { w.document.write(`<html><head><meta charset="utf-8"><title>${base}</title><style>${EX_CSS}@page{margin:18mm}</style><style id="v23cs">/* V23 고객 화면 스타일 통일 (관리자 · 전문가와 같은 각진 · 평면 스타일) */
+*,*::before,*::after{border-radius:0!important}
+.badge,.badge-n,.cnt,.mdot,.dot,.cav,.av,.vid .av,.spin,.es li:before,.steps .s i,.tl .it:before,.cal .hd.today b,.rung .you,.v7ph,img.av,[class*="avatar"],.avatar{border-radius:50%!important}
+.card,.dh-k,.dh-act,.dh-hero,.hp-card,.opt,.rung,.notice,.act,.empty,.cal,.tch,.hero,.box,.rp .box,section,.panel{box-shadow:none!important}
+:root{--navy:#1A7FCB;--navy2:#14659F;--brand:#1A7FCB;--brand-d:#14659F}
+</style></head><body>${exportHTML()}<script>setTimeout(()=>print(),300)<\/script></body></html>`); w.document.close(); }
     S.lastExport = { name: base + " (인쇄)" };
   }
   save(); modal(""); toast(`${S.lastExport.name} 파일을 만들었습니다`);
@@ -6076,7 +6081,7 @@ const v13s = () => { S.v13 = S.v13 || {}; S.v13.plan = S.v13.plan || "pro"; retu
 const v13pro = () => v13s().plan === "pro";
 v12freeLeft = () => (v13pro() ? Math.max(0, V12_FREE_N - v12kb().kb.used) : 0);
 let V13_H = 900;
-let v13Dx = () => `<iframe id="v13dx" class="v13dx" src="d.html?plan=${v13s().plan}" scrolling="no" style="height:${V13_H}px" title="Expert X 인터뷰 화면 (D안)"></iframe>`;
+let v13Dx = () => `<iframe id="v13dx" class="v13dx" src="dc.html?plan=${v13s().plan}" scrolling="no" style="height:${V13_H}px" title="Expert X 인터뷰 화면 (D안)"></iframe>`;
 function v13Plan(p) { v13s().plan = p; save(); const f = document.getElementById("v13dx"); if (f) { f.contentWindow.postMessage({ dx: "plan", plan: p }, "*"); v13PlanBar(); } else render(); toast(p === "pro" ? "프로 패키지로 보기" : "기본 패키지로 보기 · 리포트 · 무료 열람권이 잠겨요"); }
 function v13PlanBar() { document.querySelectorAll("#roles .v13plan a").forEach((a) => a.classList.toggle("on", a.dataset.p === v13s().plan)); }
 addEventListener("message", (e) => { const d = e.data || {}; const f = document.getElementById("v13dx"); if (!d.dx) return;
@@ -6261,7 +6266,7 @@ const _v13toast = toast; toast = function (m, ...a) { return _v13toast(String(m)
 
 // ═════════════ V13 · D안 전체를 메뉴에 배치 ═════════════
 const V13_DMAP = { "/client": "home", "/client/projects": "projects", "/client/search": "search", "/client/room": "meet", "/client/design": "build", "/client/interviews": "list", "/client/d-report": "report", "/client/notes": "done" };
-v13Dx = (to) => `<iframe id="v13dx" class="v13dx" src="d.html?plan=${v13s().plan}&to=${to || "home"}" scrolling="no" style="height:${V13_H}px" title="Expert X 인터뷰 화면 (D안)"></iframe>`;
+v13Dx = (to) => `<iframe id="v13dx" class="v13dx" src="dc.html?plan=${v13s().plan}&to=${to || "home"}" scrolling="no" style="height:${V13_H}px" title="Expert X 인터뷰 화면 (D안)"></iframe>`;
 (() => { const g = V11_NAV.client.find((x) => x.k === "prj");
   g.subs = [["/client/projects", "프로젝트", []], ["/client/room", "인터뷰 룸 · 미팅 입장", []], ["/client/design", "질문지 만들기", []], ["/client/interviews", "인터뷰 리스트", []], ["/client/d-report", "리포트", []], ["/client/search", "검색", []]];
   g.more = [["/client/notes", "완료 인터뷰 · 요약문"], ["/client/schedule", "일정"], ["/client/sheets", "데이터 시트"], ["/client/exclude", "제외 기업"]]; })();
