@@ -11800,7 +11800,7 @@ const _v23padClr = v23padClear;
 v23padClear = function () { _v23padClr(); const w = document.getElementById("xpadw"); if (w) w.classList.remove("ink"); };
 
 // ═════════════ V23-o · 전문가 Pool 다시 그리기: 설명 · 숫자 카드 · 필터 줄 삭제 → 한 줄 표 · 칸 머리글 필터 · '준비' 한 칸 ═════════════
-const v23pS = () => { S.v23pf = S.v23pf || { f: {}, sort: { k: "act", d: -1 }, hide: [] }; if (S.v23eduOnly) { S.v23pf.f.prep = ["미완료"]; S.v23eduOnly = 0; } if (S.xcPoolOnly) { S.v23pf.f.ctr = ["서명 대기", "재서명 필요", "미초청"]; S.xcPoolOnly = 0; } return S.v23pf; };
+const v23pS = () => { S.v23pf = S.v23pf || { f: {}, sort: { k: "act", d: -1 }, hide: [] }; if (S.v23eduOnly) { S.v23pf.f.prep = ["미완료"]; S.v23eduOnly = 0; } if (S.xcPoolOnly) { S.v23pf.f.ctr = ["서명 대기", "재서명", "계약 없음"]; S.xcPoolOnly = 0; } return S.v23pf; };
 let V23PF_OPEN = "";
 const V23_ACTO = { 활발: 4, 보통: 3, "활동 저조": 2, 휴면: 1 };
 function v23pPrep(e) {
@@ -11821,26 +11821,26 @@ const V23_PC = [
   ["done", "자문", (e) => v6exStat(e.id).done, "n", 0],
   ["rating", "평점", (e) => Number(v6exStat(e.id).rating), "n", 0],
   ["prep", "준비", (e) => v23pPrep(e).v === "완료" ? "완료" : "미완료", "t", 1],
-  ["ctr", "계약", (e) => XC_LB[xcSt(e.id).st][0], "t", 1, (e) => ({ signed: 4, sent: 3, resign: 2, none: 1 })[xcSt(e.id).st]],
+  ["ctr", "계약", (e) => ({ signed: "체결", sent: "서명 대기", resign: "재서명", none: "계약 없음" })[xcSt(e.id).st], "t", 1, (e) => ({ signed: 4, sent: 3, resign: 2, none: 1 })[xcSt(e.id).st]],
   ["more", "", () => 0, "x", 0],
 ];
 function v23pCell(k, e) {
   const a = v12Act(e), s = v6exStat(e.id);
-  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14trB(e)}<span class="pcode">EX-${String(e.id).padStart(4, "0")}</span></span>`;
+  if (k === "name") return `<span class="pnm">${v7photo(e, 24)}<b title="${esc(e.name)}">${esc(e.name)}</b>${v14trB(e)}</span>`;
   if (k === "car") { const c = v23pCar(e); return `<span title="${esc(e.head)}${c.Y ? ` · ${c.Y.sy}–${c.Y.ey}` : ""}"><b class="pti">${esc(c.ti)}</b>${c.Y ? `<span class="pyr"> · ${c.Y.tot}년</span>` : ""}</span>`; }
   if (k === "ind") return `<span title="${esc(majorOf(e))} › ${esc(subOf(e))}">${esc(subOf(e))}</span>`;
   if (k === "fn") return `<span title="${esc(e.fn || "")}">${esc(e.fn || "—")}</span>`;
   if (k === "tier") return esc(tierOf(tierFor(e)).ko);
-  if (k === "act") return `<span class="pact" title="90일 참여 ${a.n90}건 · 응답률 ${a.resp}%${a.why ? " · " + esc(a.why) : ""}"><i style="background:${V12_ACTL[a.lv][0]}"></i>${a.lv}<span class="pmu"> · ${a.last}일 전</span></span>`;
+  if (k === "act") return `<span class="pact" title="최근 활동 ${a.last}일 전 · 90일 참여 ${a.n90}건 · 응답률 ${a.resp}%${a.why ? " · " + esc(a.why) : ""}"><i style="background:${V12_ACTL[a.lv][0]}"></i>${a.lv}</span>`;
   if (k === "last") return `<span title="${a.date}">${a.last}일 전</span>`;
   if (k === "n90") return `${a.n90}건`;
   if (k === "resp") return `<span style="${a.resp < 50 ? "color:#b42318;font-weight:600" : ""}">${a.resp}%</span>`;
-  if (k === "done") return `${s.done}건`;
-  if (k === "rating") return s.done ? s.rating : `<span class="pmu">—</span>`;
-  if (k === "prep") { const p = v23pPrep(e); if (p.v === "완료") return `<span class="pok">✓ 완료</span>`; const m = p.v === "소싱 중" ? "소싱 중 · 동의 · 교육 · 이해상충 확인 전" : p.miss.length ? `남은 확인: ${p.miss.join(" · ")}` : "확인 3개 완료 · 이수 확인만 남음"; return `<a class="pwn" title="${m}" onclick="event.stopPropagation();v10VetSheet(${e.id})"><i></i>미완료</a>`; }
+  if (k === "done") return s.done ? `${s.done}건` : "";
+  if (k === "rating") return s.done ? s.rating : "";
+  if (k === "prep") { const p = v23pPrep(e); if (p.v === "완료") return ""; const m = p.v === "소싱 중" ? "소싱 중 · 동의 · 교육 · 이해상충 확인 전" : p.miss.length ? `남은 확인: ${p.miss.join(" · ")}` : "확인 3개 완료 · 이수 확인만 남음"; return `<a class="pwn" title="${m}" onclick="event.stopPropagation();v10VetSheet(${e.id})"><i></i>미완료</a>`; }
   if (k === "no") return "";
   if (k === "more") return `<button class="pmore" onclick="event.stopPropagation();v23pMore(event,${e.id})">⋯</button>`;
-  if (k === "ctr") { const r = xcSt(e.id); const [l, c] = XC_LB[r.st]; const d = r.st === "signed" ? r.signedAt : r.st === "sent" ? r.sentAt : ""; return `<span class="pct ${c}" title="${d ? esc(d) : ""}${r.sVer && r.st === "signed" ? " · " + esc(r.sVer) : ""}">${r.st === "signed" ? "✓ " : ""}${l}</span>${r.st === "none" || r.st === "resign" ? `<a class="plk" onclick="event.stopPropagation();xcInvite([${e.id}])">초청</a>` : ""}`; }
+  if (k === "ctr") { const r = xcSt(e.id); if (r.st === "none") return ""; const d = r.st === "signed" ? r.signedAt : r.st === "sent" ? r.sentAt : ""; const L = { signed: ["체결", "ok"], sent: ["서명 대기", "wait"], resign: ["재서명", "warn"] }[r.st]; return `<span class="pbg ${L[1]}" title="${d ? esc(d) : ""}${r.sVer && r.st === "signed" ? " · " + esc(r.sVer) : ""}">${L[0]}</span>`; }
   return "";
 }
 function v23pList() {
@@ -11915,6 +11915,10 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .ptbl td.c-name{grid-row:1;grid-column:1}.ptbl td.c-tier{grid-row:1;grid-column:2;align-self:center;color:#5f6670;font-size:12.5px}.ptbl td.c-act{grid-row:1;grid-column:3;align-self:center}
 .ptbl td.c-ind{grid-row:2;grid-column:1;color:#5f6670;font-size:12.5px}.ptbl td.c-fn{grid-row:2;grid-column:2/4;text-align:right;color:#5f6670;font-size:12.5px}
 .ptbl td.c-prep{grid-row:3;grid-column:1}.ptbl td.c-ctr{grid-row:3;grid-column:2/4;text-align:right}.ptbl td.c-prep::before{display:inline!important;content:"준비  "!important;color:#8b95a1;font-size:12px}.pcode{display:none}}
+
+.pbg{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;border:1px solid transparent}
+.pbg.ok{background:#e7f5ec;color:#1c7a43}.pbg.wait{background:#fff;color:#1a7fcb;border-color:#1a7fcb}.pbg.warn{background:#fff6ec;color:#b25a0b}
+.v23pp ~ * .v21k,main:has(.v23pp) .v21k{display:none!important}
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-p · 전문가 화면 교체: #/expert → expert.html (새 전문가 페이지) · 데모 전문가 김도현(901) ═════════════
