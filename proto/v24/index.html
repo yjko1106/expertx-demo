@@ -12586,6 +12586,26 @@ v12ExRec = function (id) {
   const k = h.indexOf('<div class="v9c" style="margin-bottom:14px"><div class="v9row v9sp"><b>기본 정보');
   return k > 0 ? h.slice(0, k) + box + h.slice(k) : h;
 };
+
+// 5. 지식·데이터 관리: 판매·열람 현황 · 노트 검수·공개 · 인사이트 라이브러리 메뉴 삭제
+(() => { const DEL = ["/admin/kb-sales", "/admin/meetings", "/admin/insight"];
+  V10_NAV.forEach((g) => { if (!g.subs) return; g.subs = g.subs.filter((s) => !DEL.includes(s[0])); g.subs.forEach((s) => { if (Array.isArray(s[2])) s[2] = s[2].filter((c) => !DEL.includes(c[0])); }); }); })();
+// 6. 인터뷰 Transcript: 제목 · '요약'→'노트' · 전사/노트 다운로드 형식 선택
+const V24_FMT = [["DOCX", "docx"], ["TXT", "txt"], ["PDF", "pdf"]];
+function v24dd(base, label) { return `<div class="v24dd"><button class="v20dl" data-b="${base}" data-l="${label}" onclick="event.stopPropagation();v24ddT(this)">⬇ 다운로드 ▾</button></div>`; }
+function v24ddT(b) { let m = document.getElementById("v24m"); if (m && m.dataset.k === b.dataset.b + b.dataset.l) { m.remove(); return; } if (m) m.remove(); m = document.createElement("div"); m.id = "v24m"; m.className = "v24ddm"; m.dataset.k = b.dataset.b + b.dataset.l; const r = b.getBoundingClientRect(); m.style.top = r.bottom + 4 + "px"; m.style.left = r.left + "px"; m.innerHTML = V24_FMT.map(([l, x]) => `<a onclick="document.getElementById('v24m').remove();toast('${b.dataset.b}_${b.dataset.l}.${x} 내려받기 (데모)')">${l}</a>`).join(""); m.addEventListener("click", (e) => e.stopPropagation()); document.body.appendChild(m); }
+document.addEventListener("click", () => { const m = document.getElementById("v24m"); if (m) m.remove(); });
+window.addEventListener("hashchange", () => { const m = document.getElementById("v24m"); if (m) m.remove(); });
+const _v24Trs = v5TrsPanel;
+v5TrsPanel = function () {
+  let h = _v24Trs.apply(this, arguments);
+  h = h.replace("<th>전사</th><th>요약</th>", "<th>전사</th><th>노트</th>").replace(/인터뷰별 녹음 → 전사 → 요약/g, "인터뷰별 녹음 → 전사 → 노트");
+  h = h.replace(/<button class="v20dl [^"]*" onclick="toast\('([^']*)_전사\.txt 내려받기 \(데모\)'\)"[^>]*>[^<]*<\/button>/g, (m, b) => v24dd(b, "전사"));
+  h = h.replace(/<button class="v20dl [^"]*" onclick="toast\('([^']*)_요약\.docx 내려받기 \(데모\)'\)"[^>]*>[^<]*<\/button>/g, (m, b) => v24dd(b, "노트"));
+  return h;
+};
+function v24TrT() { if (!/^#\/admin\/transcribe\/?(\?|$)/.test(location.hash)) return; document.querySelectorAll("main h1, main .h1, main .v9h").forEach((el) => { if (/^\s*녹음\s*·?\s*전사\s*$/.test(el.textContent)) el.textContent = "인터뷰 Transcript"; }); }
+new MutationObserver(v24TrT).observe(document.body, { childList: true, subtree: true });
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
@@ -12625,6 +12645,7 @@ v12ExRec = function (id) {
 .v23pp .ptbl td.c-prep .pst,.v23pp .ptbl td.c-ctr .pst,.v23pp .ptbl td.c-prep .pwn{vertical-align:middle}
 .v23pp .ptbl td.c-more{order:10;margin-left:auto}.v23pp .pinvb{height:30px!important;padding:0 12px!important}
 }
+.v24dd{position:relative;display:inline-block}.v24ddm{position:fixed;z-index:200;min-width:110px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px}.v24ddm a{display:block;padding:7px 12px;font-size:12.5px;font-weight:600;color:#262b31;cursor:pointer}.v24ddm a:hover{background:#eaf4fc;color:#1a7fcb}
 @media(max-width:760px){.v24ref{flex-direction:column;align-items:flex-start}.v24rm{margin-left:0;flex-wrap:wrap}}
 `; document.head.appendChild(st); })();
 try { render(); } catch (e) {}
