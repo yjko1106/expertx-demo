@@ -11827,8 +11827,8 @@ const V23_PC = [
   ["act", "활동", (e) => v12Act(e).lv, "t", 1, (e) => V23_ACTO[v12Act(e).lv] * 1000 - v12Act(e).last],
   ["done", "자문", (e) => v6exStat(e.id).done, "c", 0],
   ["rating", "평점", (e) => Number(v6exStat(e.id).rating), "c", 0],
-  ["prep", "준비", (e) => v23pPrep(e).v === "완료" ? "완료" : "미완료", "t", 1],
-  ["ctr", "계약", (e) => ({ signed: "체결", sent: "서명 대기", resign: "재서명", none: "계약 없음" })[xcSt(e.id).st], "t", 1, (e) => ({ signed: 4, sent: 3, resign: 2, none: 1 })[xcSt(e.id).st]],
+  ["prep", "사전 확인", (e) => v23pPrep(e).v === "완료" ? "완료" : "미완료", "t", 1],
+  ["ctr", "기본계약", (e) => ({ signed: "체결", sent: "서명 대기", resign: "재서명", none: "계약 없음" })[xcSt(e.id).st], "t", 1, (e) => ({ signed: 4, sent: 3, resign: 2, none: 1 })[xcSt(e.id).st]],
   ["more", "", () => 0, "x", 0],
 ];
 function v23pCell(k, e) {
@@ -11848,7 +11848,7 @@ function v23pCell(k, e) {
   if (k === "prep") { const p = v23pPrep(e); if (p.v === "완료") return ""; const m = p.v === "소싱 중" ? "소싱 중 · 동의 · 교육 · 이해상충 확인 전" : p.miss.length ? `남은 확인: ${p.miss.join(" · ")}` : "확인 3개 완료 · 이수 확인만 남음"; return `<a class="pwn" title="${m}" onclick="event.stopPropagation();v10VetSheet(${e.id})"><i></i>미완료</a>`; }
   if (k === "no") return "";
   if (k === "ins") return `<button class="pico" title="Insight 요청" onclick="event.stopPropagation();v14irNew(${e.id})"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg></button>`;
-  if (k === "more") return `<button class="pinvb" onclick="event.stopPropagation();xcInvite([${e.id}])">계약 초청</button>`;
+  if (k === "more") return `<button class="pinvb" onclick="event.stopPropagation();xcInvite([${e.id}])" title="프로젝트를 골라 계약 요청을 보내요">프로젝트 초청</button>`;
   if (k === "ctr") { const r = xcSt(e.id); if (r.st === "none") return ""; const d = r.st === "signed" ? r.signedAt : r.st === "sent" ? r.sentAt : ""; const L = { signed: ["체결", "ok"], sent: ["서명 대기", "wait"], resign: ["재서명", "warn"] }[r.st]; return `<span class="pbg ${L[1]}" title="${d ? esc(d) : ""}${r.sVer && r.st === "signed" ? " · " + esc(r.sVer) : ""}">${L[0]}</span>`; }
   return "";
 }
@@ -11920,7 +11920,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pfm{position:absolute;top:40px;left:0;z-index:20;min-width:180px;max-height:320px;overflow:auto;background:#fff;border:1px solid #e5e7eb;box-shadow:0 8px 24px rgba(17,20,24,.1);padding:4px;font-weight:400;color:#262b31;text-align:left}.pfm.r{left:auto;right:0}
 .pfm>a{display:block;padding:7px 10px;cursor:pointer;font-size:13px}.pfm>a:hover,.pfm label:hover{background:#f5f6f8}.pfs{height:1px;background:#f2f3f5;margin:4px 0}
 .pfm label{display:flex;align-items:center;gap:8px;padding:6px 10px;cursor:pointer;font-size:13px;white-space:nowrap}.pfm label span{flex:1}.pfm label em{font-style:normal;color:#8b95a1;font-size:12px}
-.w-no{width:44px}.w-name{width:132px}.w-ind{width:134px}.w-fn{width:120px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:88px}.w-ctr{width:92px}.w-more{width:92px}
+.w-no{width:44px}.w-name{width:120px}.w-ind{width:134px}.w-fn{width:120px}.w-ti{width:70px}.w-car{width:52px}.w-tier{width:98px}.w-act{width:84px}.w-done{width:52px}.w-rating{width:52px}.w-prep{width:92px}.w-ctr{width:92px}.w-more{width:108px}
 .ptbl th.c-ind,.ptbl td.c-ind,.ptbl th.c-tier,.ptbl td.c-tier,.ptbl th.c-prep,.ptbl td.c-prep{border-left:1px solid #eef0f3}.ptbl th.c-ind .pth,.ptbl th.c-tier .pth,.ptbl th.c-prep .pth{padding-left:12px}.ptbl td.c-ind,.ptbl td.c-tier,.ptbl td.c-prep{padding-left:12px}
 @media(max-width:760px){.psrch{width:100%}.ptbl{min-width:0!important;table-layout:auto}.ptbl colgroup,.ptbl thead{display:none!important}.ptbl tbody{display:block}
 .ptbl tbody tr{display:grid!important;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 10px;padding:12px 14px!important;margin:0!important;border:0!important;border-bottom:1px solid #f2f3f5!important;background:#fff!important;border-radius:0!important;box-shadow:none!important}
@@ -11928,7 +11928,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .ptbl td.c-name,.ptbl td.c-tier,.ptbl td.c-act,.ptbl td.c-ind,.ptbl td.c-fn,.ptbl td.c-prep,.ptbl td.c-ctr{display:block!important}
 .ptbl td.c-name{grid-row:1;grid-column:1}.ptbl td.c-tier{grid-row:1;grid-column:2;align-self:center;color:#5f6670;font-size:12.5px}.ptbl td.c-act{grid-row:1;grid-column:3;align-self:center}
 .ptbl td.c-ind{grid-row:2;grid-column:1;color:#5f6670;font-size:12.5px}.ptbl td.c-fn{grid-row:2;grid-column:2/4;text-align:right;color:#5f6670;font-size:12.5px}
-.ptbl td.c-prep{grid-row:3;grid-column:1}.ptbl td.c-ctr{grid-row:3;grid-column:2/4;text-align:right}.ptbl td.c-prep::before{display:inline!important;content:"준비  "!important;color:#8b95a1;font-size:12px}.pcode{display:none}}
+.ptbl td.c-prep{grid-row:3;grid-column:1}.ptbl td.c-ctr{grid-row:3;grid-column:2/4;text-align:right}.ptbl td.c-prep::before{display:inline!important;content:"사전 확인  "!important;color:#8b95a1;font-size:12px}.pcode{display:none}}
 
 .pbg{display:inline-flex;align-items:center;height:22px;padding:0 8px;font-size:12px;font-weight:700;border:1px solid transparent}
 .pbg.ok{background:#e7f5ec;color:#1c7a43}.pbg.wait{background:#fff;color:#1a7fcb;border-color:#1a7fcb}.pbg.warn{background:#fff6ec;color:#b25a0b}
@@ -11942,7 +11942,7 @@ document.addEventListener("click", () => { if (V23PF_OPEN) { V23PF_OPEN = ""; if
 .pinv{display:inline-flex;align-items:center;height:22px;padding:0 8px;border:1px dashed #93c5ec;background:#f5faff}.pinv:hover{text-decoration:none;background:#eaf4fc}
 .ptbl td.c-ins{padding:0;text-align:center}.pico{width:30px;height:30px;border:1px solid transparent;background:none;color:#a0a8b3;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}.ptbl tbody tr:hover .pico{color:#4e5968;border-color:#e5e7eb;background:#fff}.pico:hover{color:#1a7fcb!important;border-color:#1a7fcb!important}
 .pbulk{display:flex;align-items:center;gap:8px;height:44px;padding:0 12px;margin-bottom:8px;background:#111418;color:#fff;font-size:13px}.pbulk b{margin-right:8px}.pbulk button{height:30px;padding:0 12px;border:1px solid #4e5968;background:#262b31;color:#fff;font:inherit;font-weight:600;cursor:pointer}.pbulk button:hover{background:#1a7fcb;border-color:#1a7fcb}.pbulk a{color:#b0b8c1;cursor:pointer;font-size:12.5px}
-.ptbl td.c-more{padding:0 8px;text-align:center}.pinvb{height:28px;padding:0 10px;border:1px solid #cfd5dc;background:#fff;color:#1a7fcb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.pinvb:hover{border-color:#1a7fcb;background:#eaf4fc}
+.ptbl td.c-more{padding:0 8px;text-align:center}.pinvb{height:28px;padding:0 8px;border:1px solid #cfd5dc;background:#fff;color:#1a7fcb;font:inherit;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap}.pinvb:hover{border-color:#1a7fcb;background:#eaf4fc}
 `; document.head.appendChild(st); })();
 
 // ═════════════ V23-p · 전문가 화면 교체: #/expert → expert.html (새 전문가 페이지) · 데모 전문가 김도현(901) ═════════════
