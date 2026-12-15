@@ -11349,7 +11349,7 @@ function xc2Render(md, vals, hl) {
     if (!t || t === "---") return;
     if (t.startsWith("# ")) out.push(`<h1 class="xh1">${inl(t.slice(2))}</h1>`);
     else if (t.startsWith("## ")) out.push(`<h3>${inl(t.slice(3))}</h3>`);
-    else if (li) { if (!ol) { out.push("<ol>"); ol = true; } out.push(`<li>${inl(li[2])}</li>`); }
+    else if (li) { if (!ol) { out.push("<ol>"); ol = true; } out.push(`<li><span class="xln">${li[1]}.</span>${inl(li[2])}</li>`); }
     else out.push(`<p>${inl(t)}</p>`);
   });
   flush(); return out.join("");
@@ -11697,9 +11697,9 @@ async function xc2Dl(list) {
   toast("PDF를 만들고 있어요");
   try {
     await xc2PdfLib();
-    const box = document.createElement("div"); box.className = "xpdfbox"; box.innerHTML = xc2PdfHtml(list); document.body.appendChild(box);
-    await window.html2pdf().set({ margin: [16, 16, 16, 16], filename: name, image: { type: "jpeg", quality: 0.96 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "h3", "li", ".xc2sg"] } }).from(box).save();
-    box.remove(); toast(`${name} 저장했어요`);
+    const wrap = document.createElement("div"); wrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;z-index:-1"; const box = document.createElement("div"); box.className = "xpdfbox"; box.innerHTML = xc2PdfHtml(list); wrap.appendChild(box); document.body.appendChild(wrap);
+    await window.html2pdf().set({ margin: [16, 16, 16, 16], filename: name, image: { type: "jpeg", quality: 0.92 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "h3", "li", ".xc2sg"] } }).from(box).save();
+    wrap.remove(); toast(`${name} 저장했어요`);
   } catch (e) { toast(e.message || "PDF를 만들지 못했어요"); }
 }
 function xc2DlSel() { const L = (S.xc2dd || []).map((k) => k.split(":")); if (L.length) xc2Dl(L); }
@@ -11735,7 +11735,7 @@ function eContract() {
 .xcw .xc2nav{border-color:var(--xl);padding:6px 0}.xcw .xc2nav a{padding:9px 14px;font-size:13.5px}
 .xcw .xcbar input[type=search]{height:36px;border-color:var(--xl);background:#fff url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' stroke='%238b95a1' stroke-width='2'><circle cx='6' cy='6' r='4.5'/><path d='M9.5 9.5l3 3'/></svg>") no-repeat 10px center;padding-left:30px}
 .xav{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:#e7eef7;color:#14659f;font-size:10.5px;font-weight:700;margin-right:6px;vertical-align:middle;flex:none}
-.xcst{border-radius:0}.xavs{display:inline-flex}.xavs .xav{margin-right:-6px;border:2px solid #fff;width:26px;height:26px}.xavs+.mu{margin-left:12px}
+.xcst{border-radius:0}.xpp ol,.xcdoc ol{list-style:none;padding-left:4px}.xpp li,.xcdoc li{display:flex;gap:6px}.xln{flex:none;min-width:16px;color:#4e5968}.xavs{display:inline-flex}.xavs .xav{margin-right:-6px;border:2px solid #fff;width:26px;height:26px}.xavs+.mu{margin-left:12px}
 .xstp{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0 14px}.xstp span{display:inline-flex;align-items:center;gap:6px;font-size:13px;color:#8b95a1;font-weight:600}.xstp span i{display:inline-flex;width:20px;height:20px;align-items:center;justify-content:center;border:1px solid #d1d6db;font-style:normal;font-size:11px}.xstp span.ok{color:#111418}.xstp span.ok i{background:#1a7fcb;border-color:#1a7fcb;color:#fff}.xstp span.cur{color:#1a7fcb}.xstp span.cur i{border-color:#1a7fcb;color:#1a7fcb}.xstp em{flex:0 0 24px;height:1px;background:#d1d6db}
 .xfoot{position:sticky;bottom:0;z-index:4;display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--xl,#e8eaed);padding:12px 16px;margin-top:12px;box-shadow:0 -6px 16px rgba(17,20,24,.04)}.xfoot .sp{flex:1}.xfoot .v9btn{height:38px;padding:0 16px}
 /* 전체 화면 보기 */
@@ -11755,7 +11755,7 @@ function eContract() {
 .xpick{display:flex;flex-direction:column}.xpick a{display:flex;align-items:center;padding:7px 8px;cursor:pointer;font-size:13px;color:#333d4b}.xpick a.on{background:#f5f9ff;color:#1a7fcb;font-weight:700}
 .xsf{font-size:12.5px}.xvs .v23pad{height:120px}.xvs .v23cck{font-size:13px;align-items:flex-start}
 .xdr{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid #f2f3f5;cursor:pointer}.xdr:hover{background:#f8fafc}.xdr>div{flex:1}.xdi{font-size:20px}
-.xpdfbox{position:fixed;left:-10000px;top:0;width:680px;background:#fff}.xpdfbox .xpp{border:0;padding:0;max-width:none;font-size:12.5px;line-height:1.75}
+.xpdfbox{width:664px;background:#fff}.xpdfbox .xpp{border:0;padding:0;max-width:none;font-size:12.5px;line-height:1.75}
 .xpdfbox .xctt{border-collapse:collapse;width:100%}.xpdfbox .xctt th,.xpdfbox .xctt td{border:1px solid #e3e6ea;padding:6px 9px;text-align:left}.xpdfbox .xc2sg{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-top:2px solid #111418;margin-top:28px;padding-top:12px}.xpdfbox .xc2sg img{max-width:180px;height:60px;object-fit:contain;display:block}
 @media(max-width:1200px){.xvg{grid-template-columns:minmax(0,1fr) 280px}.xtoc{display:none}}
 @media(max-width:860px){.xvg{grid-template-columns:1fr}.xvs{position:static;order:-1}.xvp{padding:0;background:none}.xpp{padding:24px 18px}.xfoot{flex-wrap:wrap}}
