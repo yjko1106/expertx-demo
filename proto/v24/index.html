@@ -12733,6 +12733,19 @@ new MutationObserver(v24acBind).observe(document.body, { childList: true, subtre
   if (ex) { const i = ex.subs.findIndex((s) => s[0] === "/admin/ex-contracts"); if (i >= 0) it = ex.subs.splice(i, 1)[0]; }
   if (!co.subs.some((s) => s[0] === "/admin/ex-contracts")) { const j = co.subs.findIndex((s) => s[0] === "/admin/compliance"); co.subs.splice(j + 1, 0, it); }
   V10_EXTRA["/admin/ex-contracts"] = [co.k, "/admin/ex-contracts"]; })();
+
+// 13. 추천 네트워크 → 독립 메뉴 · 산업 분류 + 서비스·과금 정책 → '기준 정보' 메뉴
+(() => {
+  const pull = (path) => { for (const g of V10_NAV) { if (!g.subs) continue; const i = g.subs.findIndex((x) => x[0] === path); if (i >= 0) return g.subs.splice(i, 1)[0]; for (const x of g.subs) { const j = (x[2] || []).findIndex((c) => c[0] === path); if (j >= 0) return x[2].splice(j, 1)[0]; } } return null; };
+  const ref = pull("/admin/referrals"); const ind = pull("/admin/industries"); const pol = pull("/admin/settle-config");
+  if (typeof V12_ICP !== "undefined") { V12_ICP["🕸"] = '<circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="7" r="2.4"/><circle cx="12" cy="18" r="2.4"/><path d="M8.2 7l7.5.3M7.3 8.2l3.6 7.6M16.8 9.2l-3.7 6.9"/>'; V12_ICP["🗂"] = '<path d="M3 7h7l2 2h9v10H3z"/><path d="M3 7V5h6l2 2"/>'; }
+  const ex = V10_NAV.findIndex((g) => g.k === "ex");
+  if (ref) V10_NAV.splice(ex + 1, 0, { k: "refn", ic: "🕸", ko: "추천 네트워크", en: "Referral Network", subs: [["/admin/referrals", "추천 네트워크", []]] });
+  const set = V10_NAV.findIndex((g) => g.k === "set");
+  const subs = [ind && ["/admin/industries", "산업 분류", []], pol && ["/admin/settle-config", "서비스·과금 정책", []]].filter(Boolean);
+  if (subs.length) V10_NAV.splice(set >= 0 ? set : V10_NAV.length, 0, { k: "std", ic: "🗂", ko: "기준 정보", en: "Master Data", subs });
+  V10_EXTRA["/admin/settings"] = ["std", "/admin/settle-config"];
+})();
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
