@@ -11698,7 +11698,7 @@ async function xc2Dl(list) {
   try {
     await xc2PdfLib();
     const wrap = document.createElement("div"); wrap.style.cssText = "position:fixed;left:0;top:0;width:0;height:0;overflow:hidden;z-index:-1"; const box = document.createElement("div"); box.className = "xpdfbox"; box.innerHTML = xc2PdfHtml(list); wrap.appendChild(box); document.body.appendChild(wrap);
-    await window.html2pdf().set({ margin: [16, 16, 16, 16], filename: name, image: { type: "jpeg", quality: 0.92 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["css", "legacy"], avoid: ["tr", "h3", "li", ".xc2sg"] } }).from(box).save();
+    await window.html2pdf().set({ margin: [16, 16, 16, 16], filename: name, image: { type: "jpeg", quality: 0.92 }, html2canvas: { scale: 2, useCORS: true, backgroundColor: "#ffffff" }, jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }, pagebreak: { mode: ["avoid-all", "css", "legacy"], avoid: ["p", "tr", "h3", "li", ".xc2sg"] } }).from(box).save();
     wrap.remove(); toast(`${name} 저장했어요`);
   } catch (e) { toast(e.message || "PDF를 만들지 못했어요"); }
 }
