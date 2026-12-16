@@ -265,7 +265,7 @@ class Component extends DCLogic {
   constructor(p) { super(p); this.state = { view: 'form', vals: {}, ck: {}, sent: '', verified: false, tried: false }; }
   errs() {
     const v = this.state.vals, E = {}, req = { name: '이름', company: '회사명', dept: '부서', title: '직책', email: '회사 이메일', phone: '연락처', pw: '비밀번호', pw2: '비밀번호 확인' };
-    Object.keys(req).forEach(k => { if (!(v[k] || '').trim()) E[k] = req[k] + '을(를) 입력해 주십시오.'; });
+    const josa = w => ((w.charCodeAt(w.length - 1) - 0xAC00) % 28 ? '을' : '를'); Object.keys(req).forEach(k => { if (!(v[k] || '').trim()) E[k] = req[k] + josa(req[k]) + ' 입력해 주십시오.'; });
     if (!E.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) E.email = '이메일 형식이 올바르지 않습니다.';
     else if (!E.email && !this.state.verified) E.email = '이메일 인증이 필요합니다.';
     if (!E.phone && !/^[0-9\-+ ]{9,}$/.test(v.phone)) E.phone = '연락처 형식이 올바르지 않습니다.';
