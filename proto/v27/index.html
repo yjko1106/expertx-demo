@@ -13986,6 +13986,82 @@ const _v27PrjB = v9Projects;
 v9Projects = function (q) { if (q.get("t") === "done") return _v27PrjB.apply(this, arguments); return v27PrjB(q); };
 if (location.hash.startsWith("#/admin/projects") && typeof render === "function") setTimeout(() => render(), 0);
 
+
+// ═════ V27-t · 인터뷰 Transcript: 파일 올리기 · 내 전사 기록 · 전사문 보기 삭제 / 여러 개 골라 받기 · 전체 받기 · 건수 ═════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27trb{display:flex;align-items:center;gap:14px;padding:12px 4px 12px;flex-wrap:wrap;font-size:14px;color:#5f6670}
+.v27trb b{color:#111418;font-size:15px;margin-left:2px}.v27trb b.bl{color:#1a7fcb}.v27trb i{width:1px;height:12px;background:#d5d8dc}
+.v27trb .sp{flex:1}
+.v20tr table.t th.v27ck,.v20tr table.t td.v27ck{width:36px;text-align:center;padding-left:6px;padding-right:0}
+.v20tr table.t td.v27ck input,.v20tr table.t th.v27ck input{width:16px;height:16px;accent-color:#1a7fcb;cursor:pointer}
+.v20tr table.t tr.v27on td{background:#f5fafe}
+`; document.head.appendChild(st); })();
+window.V27T = window.V27T || new Set();
+function v27trRows() { return [...document.querySelectorAll(".v20tr table.t tbody tr")].map((tr) => { const b = tr.querySelector('button[data-l="전사"]'); return { tr, key: b ? b.dataset.b : "", ok: !!b }; }); }
+function v27trSync() {
+  const R = v27trRows(), ok = R.filter((r) => r.ok); [...V27T].forEach((k) => { if (!ok.some((r) => r.key === k)) V27T.delete(k); });
+  R.forEach((r) => { const c = r.tr.querySelector("td.v27ck input"); if (c && c.checked !== V27T.has(r.key)) c.checked = V27T.has(r.key); if (r.tr.classList.contains("v27on") !== V27T.has(r.key)) r.tr.classList.toggle("v27on"); });
+  const n = V27T.size, bar = document.getElementById("v27trb"); if (!bar) return;
+  const tx = (el, v) => { v = String(v); if (el && el.textContent !== v) el.textContent = v; };
+  tx(bar.querySelector(".nA"), R.length); tx(bar.querySelector(".nO"), ok.length); tx(bar.querySelector(".nS"), n);
+  const bs = bar.querySelector(".bS"); if (bs.disabled !== !n) bs.disabled = !n; tx(bs, `선택 다운로드${n ? ` (${n})` : ""}`);
+  tx(bar.querySelector(".bA"), `전체 다운로드 (${ok.length})`);
+  const all = document.getElementById("v27trAll"); if (all) { all.checked = ok.length > 0 && n === ok.length; all.indeterminate = n > 0 && n < ok.length; }
+}
+function v27trFix() {
+  if (!location.hash.startsWith("#/admin/transcribe")) return;
+  const wrap = document.querySelector("main .wrap"); if (!wrap) return;
+  // 파일 올리기 · 내 전사 기록 · 전사문 보기 + 관련 안내 삭제
+  [...wrap.querySelectorAll(":scope > .grid")].forEach((g) => { if (/새 파일 올리기|내 전사 기록/.test(g.textContent)) g.remove(); });
+  wrap.querySelectorAll('p[data-v25t="1"]').forEach((p) => { if (/녹음 파일/.test(p.textContent)) p.remove(); });
+  wrap.querySelectorAll(".v20tr .notice").forEach((n) => { if (/수동 업로드/.test(n.textContent)) n.remove(); });
+  const tb = wrap.querySelector(".v20tr table.t"); if (!tb || tb.dataset.v27) { if (tb) v27trSync(); return; }
+  tb.dataset.v27 = 1;
+  const hr = tb.querySelector("thead tr"); const th = document.createElement("th"); th.className = "v27ck"; th.innerHTML = `<input type="checkbox" id="v27trAll" title="전사 완료 전체 선택" onclick="v27trAllT(this.checked)">`; hr.prepend(th);
+  v27trRows().forEach((r) => { const td = document.createElement("td"); td.className = "v27ck"; td.setAttribute("data-l", "선택");
+    td.innerHTML = r.ok ? `<input type="checkbox" onclick="event.stopPropagation();v27trOne('${r.key}',this.checked)">` : ""; r.tr.prepend(td); });
+  const bar = document.createElement("div"); bar.id = "v27trb"; bar.className = "v27trb";
+  bar.innerHTML = `<span>전체<b class="nA"></b>건</span><i></i><span>전사 완료<b class="nO bl"></b>건</span><i></i><span>선택<b class="nS"></b>건</span><span class="sp"></span>
+    <button class="v9btn sm bS" onclick="v27trDl('sel')"></button><button class="v9btn sm p bA" onclick="v27trDl('all')"></button>`;
+  tb.before(bar); v27trSync();
+}
+function v27trOne(k, on) { if (on) V27T.add(k); else V27T.delete(k); v27trSync(); }
+function v27trAllT(on) { V27T.clear(); if (on) v27trRows().filter((r) => r.ok).forEach((r) => V27T.add(r.key)); v27trSync(); }
+function v27trTxt(r) {
+  const td = (l) => { const c = r.tr.querySelector(`td[data-l="${l}"]`); return c ? c.innerText.trim() : ""; };
+  const [pj, org] = td("프로젝트").split("\n"), ex = td("전문가").split("\n"), iv = td("인터뷰 내용").split("\n");
+  return [`[인터뷰 Transcript] ${pj}`, `고객사: ${org || ""}`, `전문가: ${ex[0] || ""}${ex[1] ? " (" + ex[1] + ")" : ""}`, `앵글 · 관점: ${td("앵글 · 관점")}`, `인터뷰: ${iv[1] || ""}`, `주제: ${iv[0] || ""}`, "",
+    "[00:00] 진행자: 오늘 인터뷰 주제에 대해 여쭙겠습니다. 시작 전에 현 소속사의 미공개 정보는 말씀하지 않으셔도 됩니다.",
+    "[00:21] 전문가: 네, 일반적인 업계 구조 위주로 말씀드리겠습니다.", "…", "(데모 전사문 · 실제 서비스에서는 인터뷰 전사 결과가 들어갑니다)"].join("\r\n");
+}
+// ZIP (무압축) 만들기
+const V27CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function v27crc(b) { let c = 0xffffffff; for (let i = 0; i < b.length; i++) c = V27CRC[(c ^ b[i]) & 0xff] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0; }
+function v27zip(files) {
+  const enc = new TextEncoder(), parts = [], cen = []; let off = 0;
+  const u16 = (v) => [v & 255, (v >>> 8) & 255], u32 = (v) => [v & 255, (v >>> 8) & 255, (v >>> 16) & 255, (v >>> 24) & 255];
+  files.forEach(([name, text]) => { const nb = enc.encode(name), db = enc.encode("\ufeff" + text), crc = v27crc(db);
+    const lh = new Uint8Array([...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0)]);
+    parts.push(lh, nb, db);
+    cen.push(new Uint8Array([...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0), ...u16(0), ...u16(0x21), ...u32(crc), ...u32(db.length), ...u32(db.length), ...u16(nb.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(off)]), nb);
+    off += lh.length + nb.length + db.length; });
+  const cs = cen.reduce((s, x) => s + x.length, 0);
+  const end = new Uint8Array([...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(files.length), ...u16(files.length), ...u32(cs), ...u32(off), ...u16(0)]);
+  return new Blob([...parts, ...cen, end], { type: "application/zip" });
+}
+function v27save(blob, name) { const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+function v27trDl(mode) {
+  const ok = v27trRows().filter((r) => r.ok), L = mode === "all" ? ok : ok.filter((r) => V27T.has(r.key));
+  if (!L.length) return toast("내려받을 인터뷰를 골라 주세요");
+  const used = {}; const files = L.map((r) => { let n = `${r.key}_전사.txt`; if (used[n]) n = n.replace(".txt", `_${++used[n]}.txt`); else used[n] = 1; return [n, v27trTxt(r)]; });
+  const d = new Date(), ymd = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}`;
+  if (files.length === 1) v27save(new Blob(["\ufeff" + files[0][1]], { type: "text/plain;charset=utf-8" }), files[0][0]);
+  else v27save(v27zip(files), `인터뷰_Transcript_${mode === "all" ? "전체" : "선택"}_${files.length}건_${ymd}.zip`);
+  toast(`${files.length}건을 내려받았어요`);
+}
+let v27trBusy = 0;
+new MutationObserver(() => { if (v27trBusy || !location.hash.startsWith("#/admin/transcribe")) return; v27trBusy = 1; try { v27trFix(); } finally { Promise.resolve().then(() => { v27trBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
+
 // ═════════════ V27-w · 관리자 화면 용어를 고객 · 전문가 화면과 같게 ═════════════
 // 화면에 보이는 글자만 바꿔요(데이터 · 상태 값 · 버튼 동작은 그대로). 관리자 화면(#/admin)에서만.
 const V27_WORDS = [
