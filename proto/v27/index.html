@@ -13788,11 +13788,12 @@ v9Projects = function (q) {
     return `<a class="${L.length ? "c" : ""} ${sel === i + 1 ? "on" : ""}" onclick="go('${lnk(i + 1)}')"><i></i><div class="no">STEP ${i + 1}</div><div class="nm">${V23_STS[i]}</div><div class="ct">${L.length}<small>건</small></div><div class="sm">${todo ? `<span class="r">할 일 ${todo}</span>` : "&nbsp;"}</div></a>`; };
   const bar = `<div class="v27f" style="grid-template-columns:0.8fr repeat(6,1fr) 0.8fr"><a class="all nar ${!sel ? "on" : ""}" onclick="go('${lnk(0)}')"><div class="no">ALL</div><div class="nm">진행 중</div><div class="ct">${act.length}<small>건</small></div><div class="sm">&nbsp;</div></a>${V23_STS.map((_, i) => cell(i)).join("")}<a class="end" onclick="go('/admin/projects?t=done')"><div class="no">END</div><div class="nm">끝난 프로젝트</div><div class="ct">${rest.length}<small>건</small></div><div class="sm">보기 ›</div></a></div>`;
   const a = h.indexOf('<div class="sum">'), b = h.indexOf('<div class="tool">');
-  if (a > 0 && b > a) h = h.slice(0, a) + bar + h.slice(b); else return h;
+  if (a > 0 && b > a) h = h.slice(0, a) + h.slice(b); else return h; // 단계 바 · 숫자 카드 없이 목록만
+  h = h.replace('<div class="tool">', `<div class="tool" style="display:flex;align-items:center">`).replace(/(<div class="tool"[^>]*>[\s\S]*?)(<\/div>)/, `$1<a href="#/admin/projects?t=done" style="margin-left:auto;font-size:14px;font-weight:600;color:#5f6670">종료 프로젝트 ${rest.length} ›</a>$2`);
   if (!sel) return h;
   // 단계 필터: 줄 단위로 잘라 해당 단계만 남기고 고객사 묶음 숫자를 다시 셈
   const keep = new Set(I.filter((x) => x.ph === sel).map((x) => x.p.id));
-  const t0 = h.indexOf("</div>", h.indexOf('<div class="tool">')) + 6; const end = h.lastIndexOf("</div>");
+  const t0 = h.indexOf("</div>", h.indexOf('<div class="tool"')) + 6; const end = h.lastIndexOf("</div>");
   const body = h.slice(t0, end); const re = /<div class="(?:ra[^"]*|grp org)"/g; const pos = []; let m;
   while ((m = re.exec(body))) pos.push(m.index);
   if (!pos.length) return h;
@@ -13917,6 +13918,9 @@ function v27Paid(ids) {
   if (no.length) { toast(`계좌 정보가 없는 전문가가 있어요 · ${no.map((p) => p.who).join(", ")}`); return; }
   xqPaidSave(ids, XS_TODAY); toast(`${ids.length}건을 지급 완료로 바꿨어요`); if (!v27AP(XS()).sched.length) go('/admin/settle?ln=ap&st=3');
 }
+
+// 첫 화면이 V27 코드보다 먼저 그려진 경우 다시 그리기
+if (location.hash.startsWith("#/admin") && typeof render === "function") setTimeout(() => render(), 0);
 
 // ═════════════ V27-w · 관리자 화면 용어를 고객 · 전문가 화면과 같게 ═════════════
 // 화면에 보이는 글자만 바꿔요(데이터 · 상태 값 · 버튼 동작은 그대로). 관리자 화면(#/admin)에서만.
