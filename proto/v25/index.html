@@ -13250,11 +13250,11 @@ function v25roleUI() {
 v25on(v25roleUI);
 
 // ═════ P1-1. 서비스 운영 화면을 '프로젝트' 아래로 · 중복 주소 정리 ═════
-(() => { const g = V10_NAV.find((x) => x.k === "prj"); if (!g) return; [["/admin/quickask", "X Q&A"], ["/admin/surveys", "서베이"], ["/admin/research", "리서치"]].forEach(([h, l]) => { if (!g.subs.some((s) => s[0] === h)) g.subs.push([h, l, []]); });
-  ["/admin/quickask/", "/admin/surveys/", "/admin/research/"].forEach((h) => { V10_EXTRA[h] = ["prj", h.slice(0, -1)]; }); })();
+(() => { const g = V10_NAV.find((x) => x.k === "prj"); if (!g) return; [["/admin/surveys", "서베이"], ["/admin/research", "리서치"]].forEach(([h, l]) => { if (!g.subs.some((s) => s[0] === h)) g.subs.push([h, l, []]); });
+  ["/admin/surveys/", "/admin/research/"].forEach((h) => { V10_EXTRA[h] = ["prj", h.slice(0, -1)]; }); })();
 const V25_REDIR = { "/admin/payouts": ["/admin/settle", "ap"], "/admin/runs": ["/admin/settle", "ap"], "/admin/payees": ["/admin/settle", "ap"], "/admin/by-expert": ["/admin/settle", "ap"], "/admin/approvals": ["/admin/settle", "ap"], "/admin/ap": ["/admin/settle", "ap"],
   "/admin/billing": ["/admin/settle", "ar"], "/admin/ar": ["/admin/settle", "ar"], "/admin/recon": ["/admin/settle", "ar"], "/admin/adjust": ["/admin/settle", "ar"], "/admin/close": ["/admin/settle"], "/admin/settle-issues": ["/admin/settle"],
-  "/admin/settings": ["/admin/settle-config"], "/admin/conflicts": ["/admin/compliance"], "/admin/vetting": ["/admin/experts"], "/admin/pool": ["/admin/experts"], "/admin/interviews": ["/admin/projects"] };
+  "/admin/settings": ["/admin/settle-config"], "/admin/conflicts": ["/admin/compliance"], "/admin/vetting": ["/admin/experts"], "/admin/pool": ["/admin/experts"], "/admin/interviews": ["/admin/projects"], "/admin/quickask": ["/admin/projects"] };
 function v25redir() { const p = v25path(); const r = V25_REDIR[p]; if (!r) return; if (r[1] && typeof XU !== "undefined") XU.tab = r[1]; location.replace("#" + r[0]); }
 window.addEventListener("hashchange", v25redir); v25redir();
 
@@ -13436,6 +13436,12 @@ button.v25rq{font-weight:700!important;background:#f2f3f5!important;border-color
 .v25tb{margin-bottom:14px}
 @media(max-width:760px){.v25rl{grid-template-columns:1fr 1fr}.v25f.g2{grid-template-columns:1fr}}
 `; document.head.appendChild(st); })();
+
+// ═════ X Q&A 서비스 삭제 (운영하지 않기로 함): 메뉴 · 주소 · 관리자 할 일에서 빼기 ═════
+(() => { V10_NAV.forEach((g) => { if (g.subs) g.subs = g.subs.filter((s) => s[0] !== "/admin/quickask"); }); delete V10_EXTRA["/admin/quickask/"]; })();
+{ const _ib = v7ibAll; v7ibAll = function () { return _ib.apply(this, arguments).filter((x) => x.cat !== "X Q&A" && !/quickask/.test(x.go || "")); }; }
+{ const _qs = v14qaSt; v14qaSt = function () { const r = _qs.apply(this, arguments); return r === "review" ? "off" : r; }; }
+v25on(() => { if (v25path() !== "/admin/todo") return; document.querySelectorAll("#app main a, #app main button, #app main div").forEach((el) => { if (el.children.length <= 3 && /^X Q&A\s*\d*$/.test(el.innerText.replace(/\n/g, " ").trim()) && el.style.display !== "none") el.style.display = "none"; }); });
 
 </script>
 </body>
