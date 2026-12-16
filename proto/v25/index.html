@@ -228,7 +228,17 @@ body.caldrag,body.caldrag *{cursor:grabbing!important;user-select:none!important
 body.calrz,body.calrz *{cursor:ns-resize!important;user-select:none!important}
 #calpop{position:fixed;z-index:95;width:240px;background:#fff;border:1px solid var(--line2);border-radius:12px;padding:12px 14px;box-shadow:0 12px 32px rgba(0,0,0,.18);display:flex;flex-direction:column;gap:3px}
 </style>
-</head>
+<style id="v25nohide">
+/* V25: 마우스를 올려야 보이는 버튼 없애기 (항상 보이게) */
+.phv{opacity:1!important}
+.ptbl .psel input{display:block!important}
+.v23pp .pth .pi{opacity:1!important}
+.v16tbl tbody tr td:last-child button{opacity:1!important}
+.xsg .hd{display:flex!important}
+.ev.av .rz:after{opacity:1!important}
+.tb.ed .gc .dx,.tb.ed .gr .dx{display:block!important}
+.tb.ed .gc .gx,.tb.ed .gr .gx{display:flex!important;position:static!important;background:none!important;margin-top:2px}
+</style></head>
 <body>
 <div id="app"></div>
 <div id="roles"></div>
@@ -13420,7 +13430,6 @@ shellAdmin = function (path, body) {
 // 미팅 승인: 줄마다 주 버튼 하나만 · 보류 · 삭제는 마우스를 올리면
 (() => { const st = document.createElement("style"); st.textContent = `
 .v21k{display:none!important}
-.v16tbl tbody tr td:last-child button:not(.p){opacity:0;transition:opacity .12s}.v16tbl tbody tr:hover td:last-child button:not(.p){opacity:1}
 .v25hd{display:flex;align-items:center;gap:10px;margin-bottom:16px}.v25hd .sp{flex:1}
 .v25rl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}.v25rl>div{background:#fff;border:1px solid #e5e7eb;padding:12px 14px;display:flex;flex-direction:column;gap:3px}.v25rl b{font-size:14px}.v25rl span{font-size:12px;color:#8b95a1}.v25rl em{font-style:normal;font-size:12.5px;font-weight:700;color:#1a7fcb}
 .v25role{font-size:12px;font-weight:700;padding:2px 8px;background:#f2f3f5;color:#4e5968}.v25role.r0{background:#111418;color:#fff}.v25role.r1{background:#eaf4fc;color:#1a7fcb}.v25role.r2{background:#e9f6ee;color:#1c7a43}
