@@ -12956,13 +12956,13 @@ v23Ops = function () { const h = _v24Ops.apply(this, arguments); const a = h.ind
 
 // 17. 메뉴 MECE 정리: 순서(고객사 → 전문가) · '관리' 삭제 · 묶음 구분선
 (() => {
-  const ORD = ["dash", "cal", "msg", "prj", "cl", "ex", "refn", "kb", "st", "an", "cp", "std", "set"];
+  const ORD = ["dash", "cal", "msg", "prj", "cl", "ex", "refn", "kb", "st", "an", "cp", "std", "set"]; // 추천 네트워크 → 지식·데이터 묶음
   const rest = V10_NAV.filter((g) => !ORD.includes(g.k)); const sorted = ORD.map((k) => V10_NAV.find((g) => g.k === k)).filter(Boolean);
   V10_NAV.splice(0, V10_NAV.length, ...sorted, ...rest);
   const strip = (s) => String(s).replace(/\s*관리$/, "");
   V10_NAV.forEach((g) => { g.ko = strip(g.ko); (g.subs || []).forEach((s) => { if (s[1] !== "관리자 및 권한") s[1] = strip(s[1]); }); });
 })();
-const V24_SEP = ["프로젝트", "지식·데이터", "컴플라이언스"];
+const V24_SEP = ["프로젝트", "추천 네트워크", "컴플라이언스"];
 function v24sep() { document.querySelectorAll("a.v10g").forEach((a) => { const b = a.querySelector("b"); const on = b && V24_SEP.includes(b.textContent.trim()); if (on !== a.classList.contains("v24sp")) a.classList.toggle("v24sp", on); }); }
 new MutationObserver(v24sep).observe(document.body, { childList: true, subtree: true });
 
