@@ -12984,6 +12984,36 @@ v17Side = function (key) {
   return `<div class="v17sd v24cd"><div class="hdr"><div class="dt"><b>${d.getDate()}</b><span>${d.getMonth() + 1}월 · ${V6_WD[d.getDay()]}요일${key === v6ymd(V6_TD) ? ` <span class="v9pill b" style="font-size:11px">오늘</span>` : ""}</span></div><div class="sm">일정 ${es.length}건</div></div>
   ${es.length ? `<div class="ls">${es.map(row).join("")}</div>` : `<div class="no">일정이 없어요</div>`}</div>`;
 };
+
+// 19. 운영 캘린더 예시 일정 추가 (12월)
+const V24_EV = [
+  [1, "09:30", "int", 2, "전문가 C 인터뷰", "sched"], [1, "15:00", "int", 6, "전문가 A 인터뷰", "done"], [2, "11:00", "adv", 3, "전문가 D 팹 현장 자문", "done"], [2, "", "res", 4, "R-12 펫푸드 유통 채널 납품", "done"],
+  [3, "10:00", "int", 1, "전문가 H 인터뷰", "done"], [3, "14:00", "int", 4, "전문가 C 인터뷰", "done"], [3, "17:00", "int", 2, "전문가 A 후속 인터뷰", "done"],
+  [4, "09:00", "int", 3, "전문가 B 인터뷰", "sched"], [4, "13:30", "int", 6, "전문가 D 인터뷰", "sched"], [4, "16:00", "int", 1, "전문가 I 인터뷰", "sched"], [4, "", "sheet", 4, "시트 마감 · 펫푸드 가격 조사", "plan"],
+  [7, "10:00", "int", 2, "전문가 D 인터뷰", "sched"], [7, "16:30", "adv", 1, "전문가 G 장비사 미팅 동행", "sched"],
+  [8, "09:00", "int", 3, "전문가 E 인터뷰", "sched"], [8, "11:00", "int", 4, "전문가 F 인터뷰", "sched"], [8, "15:00", "int", 6, "전문가 B 인터뷰", "plan"],
+  [9, "13:00", "int", 2, "전문가 E 인터뷰", "plan"],
+  [10, "11:00", "int", 4, "전문가 G 인터뷰", "plan"], [10, "14:00", "int", 3, "전문가 F 인터뷰", "plan"], [10, "", "res", 1, "R-14 하이니켈 양극재 리포트 초안", "plan"],
+  [11, "09:00", "int", 6, "전문가 C 인터뷰", "plan"], [11, "15:00", "adv", 2, "전문가 H 현지 유통사 화상 실사", "plan"], [11, "", "sheet", 3, "시트 마감 · 소재 공급사 교체 조건", "plan"],
+  [14, "10:00", "int", 1, "전문가 J 인터뷰", "plan"], [14, "14:00", "int", 4, "전문가 H 인터뷰", "plan"], [14, "", "res", 3, "R-16 셀사 공급사 선정 기준 서베이", "plan"],
+  [15, "09:30", "int", 2, "전문가 F 인터뷰", "plan"], [15, "13:00", "adv", 6, "전문가 E 물류센터 현장 자문", "plan"],
+  [16, "11:00", "int", 3, "전문가 G 인터뷰", "plan"], [16, "16:00", "int", 1, "전문가 K 후속 인터뷰", "plan"],
+  [17, "10:00", "int", 6, "전문가 F 인터뷰", "plan"], [17, "14:00", "int", 4, "전문가 I 인터뷰", "plan"],
+  [18, "09:00", "adv", 1, "전문가 G 양극재 공장 실사 동행", "plan"], [18, "", "res", 2, "R-15 동남아 진출 국가 비교 납품", "plan"],
+  [21, "10:00", "int", 3, "전문가 H 인터뷰", "plan"], [21, "15:00", "int", 6, "전문가 G 인터뷰", "plan"],
+  [22, "13:30", "int", 4, "전문가 J 인터뷰", "plan"], [22, "", "sheet", 6, "시트 마감 · 자동화 설비 투자 회수 기간", "plan"],
+  [23, "10:00", "int", 2, "전문가 I 인터뷰", "plan"], [23, "", "res", 1, "R-14 최종 리포트 납품", "plan"],
+  [28, "14:00", "int", 6, "전문가 H 인터뷰", "plan"], [29, "10:00", "int", 3, "전문가 I 인터뷰", "plan"], [30, "", "res", 3, "R-17 소재 수요 전망 리포트 납품", "plan"],
+];
+const _v24Ev = v6Events;
+v6Events = function () {
+  const ev = _v24Ev.apply(this, arguments); const nm = (pid) => (v6prj(pid)?.name || "").replace("Project ", "");
+  const W = ["", "오현정", "민시윤", "", "박준호", "이서진", "", "정다은", "", "최민수", "한유나", ""];
+  V24_EV.forEach(([d, tm, ty, pid, ti, st], i) => { if (ev.some((e) => v6ymd(e.d) === v6ymd(new Date(2026, 11, d)) && e.t === tm && e.pid === pid)) return;
+    const go = ty === "res" ? "/admin/deliverables" : ty === "sheet" ? "/admin/deliverables" : `/admin/projects/${pid}?tab=iv`;
+    ev.push({ d: new Date(2026, 11, d), t: tm, ty, title: ty === "sheet" ? ti : `${nm(pid)} · ${ti}`, who: ty === "int" || ty === "adv" ? W[i % W.length] : "", pid, st, go }); });
+  return ev;
+};
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
