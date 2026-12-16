@@ -14126,10 +14126,52 @@ function v27tabs() {
     const W = "일월화수목금토";
     tb.querySelectorAll('td[data-l="일시"] b').forEach((b) => { const m = b.textContent.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\s*\(.\))?\s+(\d{1,2}:\d{2})$/); if (!m) return;
       const mo = +m[1], d = +m[2], y = mo >= 6 ? 2026 : 2027, wd = W[new Date(y, mo - 1, d).getDay()]; b.textContent = `${mo}/${d} (${wd}) ${m[3]}`; });
-    tb.querySelectorAll("tbody tr").forEach((tr) => { const td = tr.lastElementChild; if (td) td.classList.add("v27act"); }); }
+    v27rmA(tb); }
 }
 function v27dropDesc() { const w = document.querySelector("main .wrap"); if (!w) return;
   w.querySelectorAll("p").forEach((e) => { const t = e.textContent.trim(); if (/^수정하고, 관리자는 추천|^전문가에게 기고를 요청하고 초안 검수/.test(t)) e.remove(); }); }
+// 미팅 승인 A안: 칸 합치기 · '다음 단계' 칸 · 모든 줄 같은 버튼 [진행] [삭제]
+const V27_NX = [[/승인 · (룸 생성|확정)/, "승인", "b", "승인 · 룸 만들기"], [/일정 조율/, "일정 조율", "y", "시간 정하기"], [/(확인|승인) 요청/, "확인 요청", "r", "남은 확인 요청"],
+  [/룸 입장/, "완료", "g", "룸 기록 보기"], [/관리자로 입장/, "초대 응답 대기", "n", "관리자로 입장"]];
+function v27rmA(tb) {
+  const hr = tb.querySelector("thead tr"); if (!hr || hr.children.length < 9) return;
+  const H = [...hr.children]; H[1].textContent = "방식 · 장소"; H[2].remove(); H[5].textContent = "응답"; H[6].remove(); H[8].textContent = "";
+  const th = document.createElement("th"); th.textContent = "다음 단계"; H[8].before(th);
+  tb.querySelectorAll("tbody tr").forEach((tr) => {
+    const C = [...tr.children]; if (C.length < 9) return;
+    C[1].innerHTML = `${C[1].innerHTML}<div class="mu">${C[2].innerText.trim()}</div>`; C[2].remove();
+    C[5].innerHTML = `<div class="v27rs">고객 ${C[5].innerHTML}</div><div class="v27rs">전문가 ${C[6].innerHTML}</div>`; C[6].remove();
+    const no = [...C[7].querySelectorAll(".no")]; if (no.length > 1) { no.slice(1).forEach((x) => x.remove()); no[0].insertAdjacentHTML("afterend", ` <span class="mu" style="display:inline">외 ${no.length - 1}</span>`); }
+    const act = C[8]; const els = [...act.querySelectorAll("a,button")];
+    const del = els.find((e) => e.textContent.trim() === "삭제");
+    const pri = els.find((e) => e !== del && !/^(보류|초대 현황)$/.test(e.textContent.trim()));
+    const st = tr.innerText;
+    let nx = pri ? V27_NX.find(([re]) => re.test(pri.textContent)) : null;
+    if (nx && nx[1] === "일정 조율" && /후보 응답 대기/.test(st)) nx = [null, "응답 대기", "n", "일정 조율 가능"];
+    nx = nx || [null, "—", "n", ""];
+    const tdN = document.createElement("td"); tdN.setAttribute("data-l", "다음 단계");
+    tdN.innerHTML = `<span class="v27np v27np-${nx[2]}">${nx[1]}</span>${nx[3] ? `<div class="mu">${nx[3]}</div>` : ""}`; act.before(tdN);
+    const keep = document.createElement("div"); keep.className = "v27keep"; els.forEach((e) => keep.appendChild(e));
+    act.innerHTML = ""; act.className = "v27act";
+    const bp = document.createElement("button"); bp.className = "v9btn sm p"; bp.textContent = "진행"; bp.onclick = (e) => { e.stopPropagation(); if (pri) pri.click(); }; if (!pri) bp.disabled = true;
+    const bd = document.createElement("button"); bd.className = "v9btn sm v27del"; bd.textContent = "삭제"; bd.onclick = (e) => { e.stopPropagation(); if (del) del.click(); }; if (!del) bd.disabled = true;
+    act.append(bp, bd, keep);
+  });
+}
+(() => { const st = document.createElement("style"); st.textContent = `
+.adm main .wrap table.v27rm th:nth-child(1){width:132px!important}.adm main .wrap table.v27rm td[data-l="일시"]{white-space:nowrap!important}.adm main .wrap table.v27rm th:nth-child(2){width:104px!important}.adm main .wrap table.v27rm th:nth-child(3){width:auto!important}
+.adm main .wrap table.v27rm th:nth-child(4){width:128px!important}.adm main .wrap table.v27rm th:nth-child(5){width:192px!important}.adm main .wrap table.v27rm th:nth-child(6){width:160px!important}
+.adm main .wrap table.v27rm th:nth-child(7){width:124px!important}.adm main .wrap table.v27rm th:nth-child(8){width:118px!important}
+.adm main .wrap table.v27rm .v27rs{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.adm main .wrap table.v27rm td.v27act{white-space:nowrap!important}
+.adm main .wrap table.v27rm td.v27act>button{display:inline-flex!important;width:auto!important;margin:0 0 0 6px!important}
+.adm main .wrap table.v27rm td.v27act>button:first-child{margin-left:0!important}
+.adm main .wrap table.v27rm td.v27act>.v27keep{display:none!important}
+.adm main .wrap table.v27rm .v27del{color:#e5484d!important}
+.adm main .wrap table.v27rm .v27rs{font-size:12.5px;line-height:1.5;color:#5f6670}.adm main .wrap table.v27rm .v27rs .v17ap{font-size:12.5px;padding:0;background:none}
+.adm main .wrap .v27np{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
+.v27np-b{background:#eaf4fc;color:#1a7fcb}.v27np-y{background:#fff4e5;color:#d9480f}.v27np-r{background:#fdecec;color:#e5484d}.v27np-g{background:#e8f5ee;color:#1e8e5a}.v27np-n{background:#f2f3f5;color:#5f6670}
+`; document.head.appendChild(st); })();
 const _v27fmt0 = v27fmt; v27fmt = function () { _v27fmt0(); try { v27dropDesc(); v27tabs(); } catch (e) {} };
 (() => { const st = document.createElement("style"); st.textContent = `
 .adm main .wrap .v27tab1{display:flex!important;gap:24px!important;flex-wrap:wrap;border:0!important;border-bottom:1px solid #e5e7eb!important;background:none!important;padding:0!important;margin:16px 0 20px!important;box-shadow:none!important;border-radius:0!important;width:auto!important}
