@@ -13922,6 +13922,61 @@ function v27Paid(ids) {
 // 첫 화면이 V27 코드보다 먼저 그려진 경우 다시 그리기
 if (location.hash.startsWith("#/admin") && typeof render === "function") setTimeout(() => render(), 0);
 
+
+// ═════ V27-b · 프로젝트 현황 = 할 일 순서로 묶기 (승인 필요 → 검토 필요 → 그 밖의 할 일 → 할 일 없음) · 위에 진행 요약 한 줄 ═════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27b{font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;color:#111418;font-size:14px}
+.v27b .top{display:flex;align-items:center;gap:8px;margin-bottom:16px}.v27b .top h1{font-size:24px;font-weight:700;margin:0}.v27b .top .sp{flex:1}
+.v27b .srch{width:260px;height:38px;border:1px solid #e5e7eb;background:#fff;padding:0 12px;font:inherit;font-size:14px}
+.v27b .sline{display:flex;align-items:center;gap:14px;padding:14px 18px;background:#2a2e35;color:#fff;margin-bottom:6px;font-size:15px;flex-wrap:wrap}
+.v27b .sline b{font-size:17px;margin-left:4px}.v27b .sline i{width:1px;height:14px;background:rgba(255,255,255,.3)}.v27b .sline .k{font-size:12px;font-weight:700;letter-spacing:.08em;color:#4da6e8}
+.v27b .sline b.r{color:#ff8a8f}.v27b .sline a{margin-left:auto;font-size:13px;color:rgba(255,255,255,.8);cursor:pointer}
+.v27b .sec{display:flex;align-items:center;gap:8px;margin:20px 0 8px}.v27b .sec .n{font-size:14px;font-weight:700}
+.v27b .tag{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
+.v27b .tag.k{background:#111418;color:#fff}.v27b .tag.b{background:#eaf4fc;color:#1a7fcb}.v27b .tag.y{background:#fff4e5;color:#d9480f}.v27b .tag.n{background:#f2f3f5;color:#5f6670}
+.v27b .box{background:#fff;border:1px solid #e5e7eb}
+.v27b .row{display:flex;align-items:center;gap:18px;padding:16px 20px;border-bottom:1px solid #f2f3f5;cursor:pointer}
+.v27b .row:last-child{border-bottom:0}.v27b .row:hover{background:#fafbfc}
+.v27b .row .c1{flex:1;min-width:0}.v27b .row .nm{font-size:15.5px;font-weight:700}.v27b .row .code{font-size:11.5px;font-weight:700;color:#8b929b;margin-left:6px}
+.v27b .row .sub{font-size:12.5px;color:#5f6670;margin-top:4px}
+.v27b .row .what{width:300px}.v27b .row .what b{font-size:14px;display:block}.v27b .row .what span{font-size:12.5px;color:#8b929b}
+.v27b .row .bt{width:64px;display:flex;justify-content:flex-end}
+.v27b .row .dd{width:110px;text-align:right;font-size:13.5px;font-weight:700}.v27b .row .dd span{display:block;font-size:12px;color:#8b929b;font-weight:500}.v27b .row .dd span.r{color:#e5484d;font-weight:700}
+.v27b .row .ar{color:#c4c8ce;font-size:18px}
+.v27b .emp{padding:18px 20px;color:#8b929b}
+`; document.head.appendChild(st); })();
+function v27PrjB(q) {
+  const sq = (q.get("s") || "").trim();
+  const act = PRJ.filter((p) => p.status === "active"), rest = PRJ.filter((p) => p.status !== "active");
+  const I = act.map(v17prjInfo).filter((x) => !sq || (x.p.name + x.p.org + (x.p.topic || "")).includes(sq));
+  const ev = typeof v6Events === "function" ? v6Events().filter((e) => e.ty === "int" || e.ty === "adv") : [];
+  const today = ev.filter((e) => v6days(e.d) === 0).length, week = ev.filter((e) => v6days(e.d) >= 0 && v6days(e.d) <= 7).length;
+  const kind = (x) => !x.nx || /밀린 일 없음|프로젝트 종료/.test(x.nx.t) ? "none" : x.nx.b === "승인" ? "apv" : x.nx.b === "검토" ? "rev" : "etc";
+  const G = [["apv", "k", "승인 필요"], ["rev", "b", "검토 필요"], ["etc", "y", "그 밖의 할 일"], ["none", "n", "할 일 없음"]];
+  const W = "일월화수목금토";
+  const nIv = (p) => ENGS().filter((g) => g.pid === p.id && g.resp !== "declined").length;
+  const cc = (p) => (typeof v20cc === "function" ? v20cc(p) : v6mgr(p.id));
+  const row = (x) => { const p = x.p, d = p.due ? new Date(p.due + "T00:00:00") : null, k = kind(x);
+    const stp = `STEP ${x.ph} ${V23_STS[x.ph - 1]}${String(x.phl || "").includes(" · ") ? " · " + String(x.phl).split(" · ").slice(1).join(" · ") : ""}`;
+    return `<div class="row" onclick="go('/admin/projects/${p.id}')"><div class="c1"><div class="nm">${esc(p.name)}<span class="code">PRJ-${String(p.id).padStart(3, "0")}</span></div>
+      <div class="sub">${esc(p.org)} · ${cc(p)} · ${esc(stp)} · 인터뷰 ${x.done}/${nIv(p)}</div></div>
+      <div class="what"><b>${esc(k === "none" ? "—" : x.nx.t)}</b><span>${esc(k === "none" ? "" : x.nx.s || "")}</span></div>
+      <div class="bt" onclick="event.stopPropagation()">${k === "none" ? "" : `<button class="v9btn sm ${k === "etc" ? "" : "p"}" onclick="go('${x.nx.go}')">${x.nx.b}</button>`}</div>
+      <div class="dd">${d ? `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} (${W[d.getDay()]})<span class="${x.dd <= 21 ? "r" : ""}">D-${x.dd}</span>` : `미정<span></span>`}</div><span class="ar">›</span></div>`; };
+  const todo = I.filter((x) => kind(x) !== "none").length, soon = I.filter((x) => x.dd !== null && x.dd <= 21).length;
+  const secs = G.map(([k, c, l]) => { const L = I.filter((x) => kind(x) === k).sort((a, b) => (a.dd ?? 999) - (b.dd ?? 999));
+    if (!L.length && k === "etc") return "";
+    return `<div class="sec"><span class="tag ${c}">${l}</span><span class="n">${L.length}</span></div><div class="box">${L.map(row).join("") || `<div class="emp">없음</div>`}</div>`; }).join("");
+  return `<div class="v27b"><div class="top"><h1>프로젝트 현황</h1><span class="sp"></span>
+    <input class="srch" placeholder="프로젝트 · 고객사 검색" value="${esc(sq)}" onchange="go('/admin/projects'+(this.value?'?s='+encodeURIComponent(this.value):''))">
+    <button class="v9btn p" onclick="v14newPrj()">+ 새 프로젝트</button></div>
+    <div class="sline"><span class="k">TODAY</span><span>처리할 일<b class="r">${todo}</b></span><i></i><span>오늘 미팅<b>${today}</b></span><i></i><span>이번 주 미팅<b>${week}</b></span><i></i><span>진행 중<b>${act.length}</b></span><i></i><span>마감 3주 이내<b>${soon}</b></span><a onclick="go('/admin/projects?t=done')">종료 ${rest.length} ›</a></div>
+    ${secs}</div>`;
+}
+const _v27PrjB = v9Projects;
+v9Projects = function (q) { if (q.get("t") === "done") return _v27PrjB.apply(this, arguments); return v27PrjB(q); };
+if (location.hash.startsWith("#/admin/projects") && typeof render === "function") setTimeout(() => render(), 0);
+
 // ═════════════ V27-w · 관리자 화면 용어를 고객 · 전문가 화면과 같게 ═════════════
 // 화면에 보이는 글자만 바꿔요(데이터 · 상태 값 · 버튼 동작은 그대로). 관리자 화면(#/admin)에서만.
 const V27_WORDS = [
