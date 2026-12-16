@@ -13443,6 +13443,49 @@ button.v25rq{font-weight:700!important;background:#f2f3f5!important;border-color
 { const _qs = v14qaSt; v14qaSt = function () { const r = _qs.apply(this, arguments); return r === "review" ? "off" : r; }; }
 v25on(() => { if (v25path() !== "/admin/todo") return; document.querySelectorAll("#app main a, #app main button, #app main div").forEach((el) => { if (el.children.length <= 3 && /^X Q&A\s*\d*$/.test(el.innerText.replace(/\n/g, " ").trim()) && el.style.display !== "none") el.style.display = "none"; }); });
 
+// ═════ 프로젝트 상세 › 산출물: 왼쪽 목록 + 오른쪽 상세 (안쪽 탭 · 미팅 줄 · 중복 표 · 판매 설정 정리) ═════
+const v25out = () => (S.v25out = S.v25out || {});
+const V25_DOCPRJ = { 1: ["adv", "r1", "r2", "s1"] };
+function v25piece(p, v, sel, cls) {
+  const s = v16s(); const o = [s.v[p.id], s.sel[p.id]]; s.v[p.id] = v; if (sel) s.sel[p.id] = sel;
+  let h; try { h = v16Block(p); } finally { s.v[p.id] = o[0]; s.sel[p.id] = o[1]; }
+  const T = document.createElement("template"); T.innerHTML = h; const el = T.content.querySelector(cls); return el ? el.outerHTML : "";
+}
+function v25Out(p) {
+  const pid = p.id; const T = v17Stat(p); const D = T.D; if (!D) return v16Block(p);
+  const N = D.notes; const s = v16s(); const b = T.b; const docs = (V25_DOCPRJ[pid] || []).filter((k) => typeof V24_DLV !== "undefined" && V24_DLV[k]);
+  const name = (n) => { const g = ENGS().find((x) => x.pid === pid && x.alias === n.alias); const e = g && exOf(g.eid); return e ? e.name : n.alias; };
+  const stL = (v) => v === "ok" ? ["승인", "ok"] : v === "hd" ? ["보류", "hd"] : v === "proc" ? ["AI 정리 중", "dr"] : ["검토 전", "dr"];
+  const items = [...N.map((n) => { const ns = v17nst(pid, n); return { k: "n:" + n.id, ty: "노트", t: `${n.id} ${n.pv} · ${name(n)}`, sub: `${n.at.split(" · ")[0]}`, st: stL(ns) }; }),
+    ...(D.rep ? [{ k: "rep", ty: "리포트", t: b ? D.rep.title : "리포트 만들기", sub: b ? `노트 ${b.length}건 묶음` : "승인한 노트를 골라 묶어요", st: b ? (T.rs === "ok" ? ["공개됨", "ok"] : stL(T.rs)) : ["준비", "dr"] }] : []),
+    ...docs.map((k) => { const d = V24_DLV[k](); const v = (S.v25dlv || {})[k]; return { k: "d:" + k, ty: d.chip.replace(/ ?(보고|결과|초안)$/, ""), t: d.t.replace(/^R-\d+ · /, (m) => m), sub: (d.meta.find(([a]) => a === "마감" || a === "일시") || ["", ""])[1].split(" · ")[0], st: v === "ok" ? ["승인", "ok"] : v === "rev" ? ["수정 요청", "hd"] : ["검토 전", "dr"] }; })];
+  let cur = v25out()[pid]; if (!items.some((x) => x.k === cur)) cur = (items.find((x) => x.st[1] === "dr" && x.st[0] === "검토 전") || items[0]).k;
+  const flow = v25piece(p, "note", null, ".v16flow");
+  let det = "";
+  if (cur.startsWith("n:")) det = v25piece(p, "note", cur.slice(2), ".v16card, .v17proc");
+  else if (cur === "rep") { const cv = (S.v25cv || {})[pid]; det = (b ? `<div class="v25cvb"><a class="${cv ? "" : "on"}" onclick="v25cvSet(${pid},0)">관리자 검토</a><a class="${cv ? "on" : ""}" onclick="v25cvSet(${pid},1)">고객 화면 미리보기</a></div>` : "") + v25piece(p, cv && b ? "client" : "rep", null, cv && b ? ".v16cv" : ".v16card"); }
+  else { const k = cur.slice(2); const d = V24_DLV[k](); const v = (S.v25dlv || {})[k];
+    det = `<div class="v16card v25doc"><div class="v24dhd"><span class="v24dc">${d.chip}</span><h3 style="flex:1;margin:0">${d.t}</h3>${v ? `<span class="v16st ${v === "ok" ? "ok" : "hd"}">${v === "ok" ? "승인 · 고객 전달" : "수정 요청"}</span>` : `<span class="v16st dr">검토 전</span>`}</div><div class="v24dm">${d.meta.map(([a, c]) => `<div><i>${a}</i>${c}</div>`).join("")}</div><div class="v24dbd" style="overflow:visible">${d.body}</div>
+    <div class="v16act"><button onclick="toast('${esc(d.t)}.pdf 내려받기 (데모)')">PDF</button><button onclick="v25dSet('${k}','rev')">수정 요청</button><button class="p" onclick="v25dSet('${k}','ok')">승인 · 고객 전달</button></div></div>`; }
+  return `<div class="v16 v25o">${flow}<div class="v25ob"><div class="v25ol"><div class="hd">산출물 ${items.length}</div>${items.map((x) => `<a class="${x.k === cur ? "on" : ""}" onclick="v25oSel(${pid},'${x.k}')"><span class="ty">${x.ty}</span><span class="tx"><b>${esc(x.t)}</b><span>${esc(x.sub)}</span></span><span class="v16st ${x.st[1]}">${x.st[0]}</span></a>`).join("")}</div><div class="v25od">${det}</div></div></div>`;
+}
+function v25oSel(pid, k) { v25out()[pid] = k; save(); render(); }
+function v25cvSet(pid, v) { (S.v25cv = S.v25cv || {})[pid] = v; save(); render(); }
+{ const _set = v16Set; v16Set = function (pid, k, v) { if (k === "v" && (v === "rep" || v === "client")) v25out()[pid] = "rep"; if (k === "sel") v25out()[pid] = "n:" + v; return _set.apply(this, arguments); }; }
+{ const _go = v16Go; v16Go = function (pid, nid) { v25out()[pid] = "n:" + nid; return _go.apply(this, arguments); }; }
+{ const _pt = aProjectTabs; aProjectTabs = function (id, q) { const h = _pt.apply(this, arguments); if ((q.get("tab") || "ov") !== "note") return h; const p = v6prj(id); if (!p) return h; const i = h.indexOf('<div class="v16">'); if (i < 0) return h; return h.slice(0, i) + v25Out(p); }; }
+(() => { const st = document.createElement("style"); st.textContent = `
+.v25o .v16flow{margin-bottom:14px}
+.v25ob{display:grid;grid-template-columns:300px minmax(0,1fr);gap:14px;align-items:start}
+.v25ol{background:#fff;border:1px solid #e5e7eb;position:sticky;top:12px}.v25ol .hd{padding:12px 14px 8px;font-size:12.5px;font-weight:600;color:#8b95a1}
+.v25ol a{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;padding:11px 14px;border-top:1px solid #f2f3f5;border-left:3px solid transparent;cursor:pointer}.v25ol a:hover{background:#f7f9fb}.v25ol a.on{background:#eaf4fc;border-left-color:#1a7fcb}
+.v25ol .ty{font-size:11px;font-weight:700;color:#5f6670}.v25ol .tx{display:flex;flex-direction:column;gap:2px;min-width:0}.v25ol .tx b{font-size:13.5px;color:#111418;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.v25ol .tx span{font-size:11.5px;color:#8b95a1}
+.v25ol .v16st{white-space:nowrap}
+.v25od{min-width:0}.v25od .v16card{margin:0}.v25doc .v24dm{grid-template-columns:repeat(3,minmax(0,1fr))}
+.v25cvb{display:flex;gap:4px;margin-bottom:8px}.v25cvb a{font-size:12.5px;font-weight:600;padding:6px 12px;border:1px solid #e5e7eb;background:#fff;color:#5f6670;cursor:pointer}.v25cvb a.on{border-color:#1a7fcb;color:#1a7fcb;background:#f4f9fd}
+@media(max-width:900px){.v25ob{grid-template-columns:1fr}.v25ol{position:static}}
+`; document.head.appendChild(st); })();
+
 </script>
 </body>
 </html>
