@@ -13868,7 +13868,7 @@ function v27Settle(q) {
     ${cell("ar", 2, "02", "입금 대기", A.open.length, "건", A.open.length ? `${xqW(v27sum(A.open, ([, c]) => c.due))}${nOver ? ` · <span class="r">연체 ${nOver}</span>` : ""}` : "")}
     ${cell("ar", 3, "03", "수납 완료", A.paid.length, "건", "", 1)}</div>`;
   const apBar = `<div class="v27f" style="grid-template-columns:repeat(3,1fr)">
-    ${cell("ap", 1, "01", "지급 승인", P.wait.length, "명", P.wait.length || P.hold.length ? `${P.wait.length ? xqW(v27sum(P.wait, ([, c]) => c.net)) : ""}${P.hold.length ? ` · <span class="r">보류 ${P.hold.length}</span>` : ""}` : "")}
+    ${cell("ap", 1, "01", "정산 확인 중", P.wait.length, "명", [P.wait.length ? xqW(v27sum(P.wait, ([, c]) => c.net)) : "", P.hold.length ? `<span class="r">보류 ${P.hold.length}</span>` : ""].filter(Boolean).join(" · "))}
     ${cell("ap", 2, "02", "지급 예정", P.sched.length, "명", P.sched.length ? `${xqW(v27sum(P.sched, ([, c]) => c.net))} · ${xqD(P.sched[0][0].due)}` : "")}
     ${cell("ap", 3, "03", "지급 완료", P.done.length, "건", "", 1)}</div>`;
   const kDep = xqOrgs().reduce((s, o) => s + xqBal(X, o), 0);
@@ -13900,7 +13900,7 @@ function v27SetBody(X, A, P, ln, st) {
     const ids = P.wait.map(([p]) => p.id);
     const R = P.wait.map(([p, c]) => poRow(p, c, `<button class="v9btn sm" onclick="xqHoldForm('${p.id}')">보류</button> <button class="v9btn sm p" onclick="v27Apv(['${p.id}'])">승인</button>`))
       .concat(P.hold.map(([p, c]) => poRow(p, c, `<button class="v9btn sm" onclick="xqUnhold('${p.id}')">보류 풀기</button>`)));
-    return hd("01", "지급 승인", `${P.wait.length}명 · ${xqW(v27sum(P.wait, ([, c]) => c.net))}${P.hold.length ? ` · 보류 ${P.hold.length}명` : ""}`, ids.length ? `<button class="v9btn sm p" onclick='v27Apv(${JSON.stringify(ids)})'>${ids.length}명 모두 승인 → 지급 예정으로</button>` : "") + v27tbl(TH, R, "승인할 지급 건이 없어요");
+    return hd("01", "정산 확인 중", `${P.wait.length}명 · ${xqW(v27sum(P.wait, ([, c]) => c.net))}${P.hold.length ? ` · 보류 ${P.hold.length}명` : ""}`, ids.length ? `<button class="v9btn sm p" onclick='v27Apv(${JSON.stringify(ids)})'>${ids.length}명 모두 승인</button>` : "") + v27tbl(TH, R, "승인할 지급 건이 없어요");
   }
   if (st === 2) {
     const ids = P.sched.map(([p]) => p.id);
@@ -13917,6 +13917,44 @@ function v27Paid(ids) {
   if (no.length) { toast(`계좌 정보가 없는 전문가가 있어요 · ${no.map((p) => p.who).join(", ")}`); return; }
   xqPaidSave(ids, XS_TODAY); toast(`${ids.length}건을 지급 완료로 바꿨어요`); if (!v27AP(XS()).sched.length) go('/admin/settle?ln=ap&st=3');
 }
+
+// ═════════════ V27-w · 관리자 화면 용어를 고객 · 전문가 화면과 같게 ═════════════
+// 화면에 보이는 글자만 바꿔요(데이터 · 상태 값 · 버튼 동작은 그대로). 관리자 화면(#/admin)에서만.
+const V27_WORDS = [
+  // 서비스 이름 (고객: 전문가 인터뷰 · 현장 자문 · 리서치 지원 · 서면 자문 / 전문가: 같은 활동 유형)
+  ["X Q&A (서면 자문)", "서면 자문"], ["X Q&A", "서면 자문"], ["1:1 전문가 자문", "전문가 인터뷰"],
+  ["X Interview", "전문가 인터뷰"], ["X Advisory", "현장 자문"], ["X DeepResearch", "리서치 지원"], ["DeepResearch", "리서치 지원"],
+  // 고객 결제 (고객: 이용료 · 미결제 금액 · 결제 완료 · 청구 · 결제 내역)
+  ["고객 청구 · 수납", "고객 청구 · 결제"], ["고객사 청구 · 수납", "고객사 청구 · 결제"], ["청구 · 수납", "청구 · 결제"],
+  ["당월 고객 청구액", "당월 이용료"], ["연체 미수금", "연체 미결제 금액"], ["미수금", "미결제 금액"],
+  ["미수납", "미결제"], ["부분 수납", "부분 결제"], ["수납 완료", "결제 완료"], ["수납기한", "결제 기한"], ["수납 기한", "결제 기한"],
+  ["수납 등록", "결제 등록"], ["수납", "결제"],
+  ["입금 요청", "결제 요청"], ["입금 확인", "결제 확인"], ["입금 완료", "결제 완료"], ["입금 대기", "결제 대기"],
+  // 전문가 지급 (전문가: 자문료 · 정산 확인 중 · 지급 예정 · 지급 완료 · 지급 예정 금액)
+  ["전문가 지급 예정액", "전문가 지급 예정 금액"], ["사례비", "자문료"], ["확정 대기", "정산 확인 중"], ["지급 전", "정산 확인 중"],
+  // 프로젝트 (고객: 진행 중 · 종료)
+  ["끝난 프로젝트", "종료 프로젝트"],
+];
+const V27_EXACT = { "미수": "미결제" };
+function v27word(s) {
+  if (!s || !/[A-Za-z가-힣]/.test(s)) return s;
+  const t = s.trim(); if (V27_EXACT[t]) return s.replace(t, V27_EXACT[t]);
+  let o = s; for (const [a, b] of V27_WORDS) if (o.includes(a)) o = o.split(a).join(b);
+  return o;
+}
+function v27wordsIn(root) {
+  if (!location.hash.startsWith("#/admin")) return;
+  const W = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => { const p = n.parentNode; return p && /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.nodeName) || (p && p.isContentEditable) ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT; } });
+  const L = []; let n; while ((n = W.nextNode())) L.push(n);
+  L.forEach((x) => { const v = v27word(x.nodeValue); if (v !== x.nodeValue) { const p = x.parentNode; if (p && p.nodeName === "OPTION" && !p.hasAttribute("value")) p.setAttribute("value", p.textContent); x.nodeValue = v; } });
+  (root.querySelectorAll ? root.querySelectorAll("[placeholder],[title]") : []).forEach((el) => { ["placeholder", "title"].forEach((k) => { const a = el.getAttribute(k); if (a) { const v = v27word(a); if (v !== a) el.setAttribute(k, v); } }); });
+}
+new MutationObserver((M) => { if (!location.hash.startsWith("#/admin")) return; M.forEach((m) => { if (m.type === "characterData") { const v = v27word(m.target.nodeValue); if (v !== m.target.nodeValue) m.target.nodeValue = v; } else m.addedNodes.forEach((a) => { if (a.nodeType === 1) v27wordsIn(a); else if (a.nodeType === 3) { const v = v27word(a.nodeValue); if (v !== a.nodeValue) a.nodeValue = v; } }); }); })
+  .observe(document.body, { childList: true, subtree: true, characterData: true });
+window.addEventListener("hashchange", () => setTimeout(() => v27wordsIn(document.body), 0));
+setTimeout(() => v27wordsIn(document.body), 0);
+const _v27toast = typeof toast === "function" ? toast : null;
+if (_v27toast) toast = function (m) { return _v27toast.call(this, location.hash.startsWith("#/admin") ? v27word(String(m)) : m); };
 
 </script>
 </body>
