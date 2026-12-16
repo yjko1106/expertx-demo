@@ -13505,22 +13505,34 @@ function v25pSet(id, st) {
   else if (!confirm(L[0])) return;
   p.status = st; v25pst()[id] = st; (S.v25plog = S.v25plog || []).push({ id, st, at: v25now() }); save(); render(); toast(L[1]);
 }
-{ const _ph = v6ProjHead; v6ProjHead = function (p) {
-  const h = _ph.apply(this, arguments); const T = document.createElement("template"); T.innerHTML = h; const d = T.content.querySelector("details.v23mo"); if (!d) return h;
-  const pid = p.id; const st = p.status;
-  const nav = [["요청 · 범위", `go('/admin/projects/${pid}?tab=ov')`], ["설계서 · 시트", `go('/admin/projects/${pid}?tab=design')`], ["일정 · 인터뷰", `go('/admin/projects/${pid}?tab=iv')`], ["변경 이력", `go('/admin/audit')`]];
-  const sts = st === "active" ? [["보류", `v25pSet(${pid},'hold')`], ["종료", `v25pSet(${pid},'closed')`]] : [["다시 진행", `v25pSet(${pid},'active')`]];
-  const box = document.createElement("div"); box.className = "v25pa";
-  box.innerHTML = nav.map(([l, f]) => `<button class="v9btn sm" onclick="${f}">${l}</button>`).join("") + `<span class="sep"></span>` + sts.map(([l, f]) => `<button class="v9btn sm ${l === "종료" ? "dg" : ""}" onclick="${f}">${l}</button>`).join("");
-  const ac = d.parentElement; d.replaceWith(...box.childNodes); if (ac) ac.classList.add("v25ac");
-  return T.innerHTML; }; }
+{ const _ph = v6ProjHead; v6ProjHead = function (p, pp, tab) {
+  const h = _ph.apply(this, arguments); const T = document.createElement("template"); T.innerHTML = h;
+  const pid = p.id; const st = p.status; const cur = !tab || tab === "ops" ? "ops" : tab;
+  const ac = T.content.querySelector(".v23ph2 .ac"); if (ac) ac.remove();
+  const sub = T.content.querySelector(".v23sub"); if (sub) sub.remove();
+  const tb = T.content.querySelector(".tabs"); if (!tb) return T.innerHTML;
+  const TB = [["ops", "운영"], ["note", "산출물"], ["bill", "정산"], ["ov", "요청 · 범위"], ["design", "설계서 · 시트"], ["iv", "일정 · 인터뷰"]];
+  const sts = st === "active" ? [["보류", `v25pSet(${pid},'hold')`, ""], ["종료", `v25pSet(${pid},'closed')`, "dg"]] : [["다시 진행", `v25pSet(${pid},'active')`, ""]];
+  const row = document.createElement("div"); row.className = "v25tr";
+  row.innerHTML = `<div class="tabs">${TB.map(([k, l]) => `<button class="${cur === k ? "on" : ""}" onclick="go('/admin/projects/${pid}?tab=${k}')">${l}</button>`).join("")}</div><span class="sp"></span>${sts.map(([l, f, c]) => `<button class="v9btn sm v25sa ${c}" onclick="${f}">${l}</button>`).join("")}`;
+  tb.replaceWith(row); const mk = document.createElement("div"); mk.className = "tabs"; mk.setAttribute("style", "margin-bottom:14px;flex-wrap:wrap"); row.after(mk); return T.innerHTML; }; }
 (() => { const st = document.createElement("style"); st.textContent = `
-.v23ph2 .tt{flex-wrap:wrap;row-gap:10px}
-.v23ph2 .ac.v25ac{display:flex;flex-wrap:wrap;align-items:center;gap:6px;justify-content:flex-end}
-.v25ac .sep{width:1px;height:20px;background:#e5e7eb;margin:0 4px}
-.v23ph2 .ac.v25ac .v9btn,.v23ph2 .ac.v25ac button{outline:none!important;font-weight:600!important;font-size:13px!important;background:#f2f4f6!important;border:1px solid #f2f4f6!important;color:#262b31!important;box-shadow:none!important}.v23ph2 .ac.v25ac .v9btn:hover{border-color:#1a7fcb!important;color:#1a7fcb!important}.v23ph2 .ac.v25ac .v9btn.dg{color:#b42318!important}
-@media(max-width:900px){.v23ph2 .ac.v25ac{justify-content:flex-start;max-width:none}}
+.v25tr{display:flex;align-items:center;gap:6px;margin-bottom:14px;flex-wrap:wrap}.v25tr .tabs{margin:0!important;flex-wrap:wrap}.v25tr .sp{flex:1}
+.v25tr .v25sa{outline:none!important;background:#f2f4f6!important;border:1px solid #f2f4f6!important;color:#262b31!important;font-weight:600!important;box-shadow:none!important}.v25tr .v25sa.dg{color:#b42318!important}
 `; document.head.appendChild(st); })();
+
+// ═════ 프로젝트 상세 하위 화면: 중복 정리 ═════
+// 요청 · 범위: '크레딧 · 서비스 현황'(운영 탭과 같음) 삭제 · 섹션 바로가기 칩 · '운영으로 돌아가기' 삭제 · 일정 · 인터뷰: 캘린더 · 인터뷰 카드 목록(일정 관리 표와 같음) 삭제
+(() => { const g = V23_PT.find((x) => x[0] === "ov"); if (g) g[2] = g[2].filter(([k]) => k !== "ov"); })();
+function v25hideFrom(el) { let x = el; while (x) { if (x !== el && x.classList && (x.classList.contains("v14sec") || x.classList.contains("v23pts"))) break; if (x.style && x.style.display !== "none") x.style.display = "none"; x = x.nextElementSibling; } }
+function v25pdTidy() {
+  if (!/^\/admin\/projects\/\d+$/.test(v25path())) return; const tab = new URLSearchParams(location.hash.split("?")[1] || "").get("tab") || "ops";
+  const main = document.querySelector("#app main") || document.querySelector("#app"); if (!main || tab !== "iv") return;
+  main.querySelectorAll(".v14sec").forEach((h) => { if (h.innerText.trim().split("\n")[0] === "캘린더") v25hideFrom(h); });
+  main.querySelectorAll(".v9row.v9sp").forEach((h) => { if (h.innerText.trim().split("\n")[0].trim() === "인터뷰" && h.style.display !== "none") v25hideFrom(h); });
+}
+v25on(v25pdTidy);
+(() => { const st = document.createElement("style"); st.textContent = `.v23ptn,.v23sub,.tabs:empty{display:none!important}`; document.head.appendChild(st); })();
 
 </script>
 </body>
