@@ -13576,6 +13576,9 @@ v25on(() => {
   if (!/^\/admin\/projects\/\d+$/.test(v25path())) return; const A = document.querySelector(".v25ang"); if (!A) return;
   const C = [...A.querySelectorAll(".v20an")]; if (!C.length) return;
   const hd = A.querySelector(":scope > .v9row"); if (hd && !hd.dataset.v25) { hd.dataset.v25 = 1; let a = 0, b = 0; C.forEach((c) => { const m = (c.querySelector(".top .small") || {}).textContent?.match(/(\d+)\s*\/\s*(\d+)/); if (m) { a += +m[1]; b += +m[2]; } }); hd.innerHTML = `<h3>섭외 앵글 <span class="n">${C.length}</span></h3><span class="tot">섭외 ${a} / ${b}명</span>`; hd.className = "hd"; }
+  const pid0 = +location.hash.match(/projects\/(\d+)/)[1]; const pp0 = v6pp(pid0); const AG = pp0 && typeof angOf === "function" ? angOf(pp0.id) : [];
+  const sq = String((v14e().scope[pid0] || v14scopeBase(v6prj(pid0))).qs || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  C.forEach((c, i) => { if (!c.querySelector(".v25vq")) { const a = AG[i]; const Q = a && a.vq && a.vq.length ? a.vq : sq.slice(0, 3); const top = c.querySelector(".top"); if (top && Q.length) top.insertAdjacentHTML("afterend", `<ol class="v25vq">${Q.map((q) => `<li>${esc(q)}</li>`).join("")}</ol>`); } });
   C.forEach((c, i) => { if (c.dataset.k) return; const k = location.hash.match(/projects\/(\d+)/)[1] + ":" + i; c.dataset.k = k; c.classList.toggle("v25op", !!v25ao()[k]); const top = c.querySelector(".top"); if (top) { top.setAttribute("onclick", `v25aoTog('${k}')`); top.insertAdjacentHTML("beforeend", `<span class="cv">›</span>`); } });
 });
 (() => { const st = document.createElement("style"); st.textContent = `
@@ -13593,7 +13596,8 @@ v25on(() => {
 .v25ang .v20an .top{cursor:pointer;padding:12px 4px;display:flex;align-items:center;gap:12px}.v25ang .v20an .top:hover{background:#f7f9fb}
 .v25ang .v20an .top .nm{min-width:220px}.v25ang .v20an .top .stg{margin-left:auto}.v25ang .v20an .cv{color:#8b95a1;font-size:16px;transition:transform .15s;margin-left:6px}
 .v25ang .v20an.v25op .cv{transform:rotate(90deg)}
-.v25ang .v20an:not(.v25op)>:not(.top){display:none!important}.v25ang .v20an.v25op{padding-bottom:12px!important}
+.v25ang .v20an:not(.v25op)>:not(.top):not(.v25vq){display:none!important}
+.v25ang .v25vq{margin:0 0 12px;padding:0 0 0 26px;font-size:13.5px;line-height:1.6;color:#333d4b}.v25ang .v25vq li{margin-bottom:2px}.v25ang .v25vq li::marker{color:#1a7fcb;font-weight:700}.v25ang .v20an.v25op{padding-bottom:12px!important}
 `; document.head.appendChild(st); })();
 
 // ═════ 설계서 · 시트: 고객 화면에서 고친 내용 가져오기 (xproto_v25c → 관리자) ═════
