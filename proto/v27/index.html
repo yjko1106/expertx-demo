@@ -13810,15 +13810,24 @@ const v27pInfo = (id) => { const p = PRJ.find((x) => String(x.id) === String(id)
 function v27stepOf(q, ph) { const s = Number(q.get("st")); if (s) return s; const t = q.get("tab"); if (!t) return ph; const i = V27_STEP_TAB.indexOf(t); return i >= 0 ? (t === "iv" && ph === 6 ? 6 : i + 1) : 0; }
 function v27PBar(id, q) {
   const x = v27pInfo(id); if (!x) return "";
-  const ph = x.ph, end = x.p.status !== "active", sel = v27stepOf(q, ph);
-  const SM = [`요청 · 범위`, `전문가 ${x.nEx}명`, `설계서 · 시트`, `인터뷰 ${x.done}건 완료`, `노트 · 리포트`, `후속 자문`];
-  const cell = (i) => { const k = i + 1; const c = end || k < ph ? "d" : k === ph ? "c" : "";
-    return `<a class="${c} ${sel === k ? "on" : ""}" onclick="go('/admin/projects/${id}?tab=${V27_STEP_TAB[i]}&st=${k}')"><i></i><div class="no">STEP ${k}</div><div class="nm">${V23_STS[i]}</div><div class="sm">${SM[i]}</div></a>`; };
-  const bill = q.get("tab") === "bill";
-  let h = `<div class="v27f" style="grid-template-columns:repeat(6,1fr) 0.75fr">${V23_STS.map((_, i) => cell(i)).join("")}<a class="end ${bill ? "on" : ""}" onclick="go('/admin/projects/${id}?tab=bill')"><div class="no">BILL</div><div class="nm">정산</div><div class="sm">청구 · 지급</div></a></div>`;
-  if (!end && sel === ph && !bill && x.nx) h += `<div class="v27now"><em>STEP ${ph} · 지금 할 일</em><b>${v27esc(x.nx.t)}</b>${x.nx.s ? `<span>${v27esc(x.nx.s)}</span>` : ""}<button class="v9btn sm p" onclick="go('${x.nx.go}')">${x.nx.b}</button></div>`;
+  const ph = x.ph, end = x.p.status !== "active", sel = v27stepOf(q, ph), bill = q.get("tab") === "bill";
+  const nIv = ENGS().filter((g) => g.pid === x.p.id && g.resp !== "declined").length;
+  const nr = ((typeof v23nr === "function" ? v23nr(x.p) : "").match(/<b>(\d+\/\d+)<\/b>/) || [])[1] || "";
+  const C = ["", `${x.nEx}명`, "", `${x.done}/${nIv}`, nr, "", ""];
+  const L = ["요청 · 범위", "전문가 매칭", "설계서 · 시트", "일정 · 인터뷰", "노트 · 리포트", "후속 자문"];
+  const tab = (k, l, c, on, dot, go) => `<a class="${on ? "on" : ""}" onclick="go('${go}')">${l}${c ? ` <span class="c">${c}</span>` : ""}${dot ? ` <span class="dot"></span>` : ""}</a>`;
+  let h = `<div class="v27ut">${L.map((l, i) => tab(i + 1, l, C[i], !bill && sel === i + 1, !end && ph === i + 1, `/admin/projects/${id}?tab=${V27_STEP_TAB[i]}&st=${i + 1}`)).join("")}${tab(7, "정산", "", bill, false, `/admin/projects/${id}?tab=bill`)}</div>`;
+  if (!end && x.nx && !/밀린 일 없음|프로젝트 종료/.test(x.nx.t)) h += `<div class="v27now"><em>지금 할 일</em><b>${v27esc(x.nx.t)}</b>${x.nx.s ? `<span>${v27esc(x.nx.s)}</span>` : ""}<button class="v9btn sm p" onclick="go('${x.nx.go}')">${x.nx.b}</button></div>`;
   return h;
 }
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27ut{display:flex;gap:28px;border-bottom:1px solid #e5e7eb;flex-wrap:wrap}
+.v27ut a{position:relative;padding:12px 0 13px;font-size:15.5px;font-weight:600;color:#5f6670;display:flex;align-items:center;gap:6px;white-space:nowrap;cursor:pointer;text-decoration:none}
+.v27ut a.on{color:#111418;font-weight:700;box-shadow:inset 0 -3px 0 #111418}
+.v27ut a .c{font-size:12.5px;font-weight:700;color:#8b929b}
+.v27ut a .dot{width:7px;height:7px;border-radius:50%;background:#e5484d;display:inline-block}
+.v27pw .v27now{margin:14px 0 0}
+`; document.head.appendChild(st); })();
 const _v27Route = v10Route;
 v10Route = function (path, seg, q) {
   const m = /^\/admin\/projects\/(\d+)$/.exec(path);
