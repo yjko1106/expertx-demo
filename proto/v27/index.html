@@ -14084,12 +14084,13 @@ function v27fmt() {
   let H = T; while (H.parentElement && H.parentElement !== wrap) H = H.parentElement;
   // 제목 위에 있는 것 정리
   const skip = (el) => !el.offsetHeight || el.classList.contains("v10top") || el.classList.contains("v21k") || el.tagName === "STYLE" || el.tagName === "SCRIPT";
-  let after = H;
+  let R = T; while (R.parentElement && R.parentElement !== wrap && R.parentElement.getBoundingClientRect().height < 140) R = R.parentElement;
+  let after = R.parentElement === wrap ? H : R;
   for (let A = T; A && A !== wrap; A = A.parentElement) {
     const prev = []; let s = A.previousElementSibling; while (s) { prev.unshift(s); s = s.previousElementSibling; }
     prev.forEach((el) => { if (skip(el)) return;
       if (el.classList.contains("bc")) { el.remove(); return; } // 이동 경로 삭제
-      if (A === H) { after.after(el); el.classList.add("v27moved"); after = el; } // 탭 · 뒤로 가기 → 제목 블록 아래로
+      if (A === H || A === R) { after.after(el); el.classList.add("v27moved"); after = el; } // 탭 · 뒤로 가기 → 제목 줄 바로 아래로
       else if (A.parentElement && getComputedStyle(A.parentElement).display !== "flex") { el.remove(); A.parentElement.insertBefore(el, A.nextSibling); el.classList.add("v27moved"); } });
     // 제목을 품은 가로 줄은 위쪽 맞춤 (오른쪽 버튼 높이 때문에 제목이 내려가지 않게)
     const p = A.parentElement; if (p && p !== wrap.parentElement) { const cs = getComputedStyle(p); if (cs.display.includes("flex") && cs.flexDirection.startsWith("row") && cs.alignItems !== "flex-start") p.style.setProperty("align-items", "flex-start", "important");
@@ -14102,6 +14103,56 @@ let v27fBusy = 0;
 new MutationObserver(() => { if (v27fBusy || !location.hash.startsWith("#/admin")) return; v27fBusy = 1; try { v27fmt(); } catch (e) {} finally { Promise.resolve().then(() => { v27fBusy = 0; }); } })
   .observe(document.body, { childList: true, subtree: true });
 setTimeout(v27fmt, 0);
+
+// ── 탭 통일: 화면을 바꾸는 탭(맨 위) = 밑줄 탭 / 화면 안의 보기 · 기간 · 분류 = 같은 모양의 버튼 묶음 ──
+const V27_TABSEL = ".v16tabs,.v15tb,.tabs,.v27ut,.seg,.v12views";
+function v27tabs() {
+  const wrap = document.querySelector("main .wrap"); if (!wrap) return;
+  const T = wrap.querySelector(".v27title"); if (!T) return;
+  let R = T; while (R.parentElement && R.parentElement !== wrap && R.parentElement.getBoundingClientRect().height < 140) R = R.parentElement;
+  const bars = [...wrap.querySelectorAll(V27_TABSEL)].filter((b) => b.children.length > 1 && !b.closest("#xqd") && !b.dataset.v27t);
+  bars.forEach((b) => { b.dataset.v27t = 1;
+    const primary = b.matches(".v16tabs,.v15tb,.v27ut") || (b.matches(".tabs") && b.getBoundingClientRect().top - R.getBoundingClientRect().bottom < 60 && !b.closest("table,.card,.v9c"));
+    b.classList.add(primary ? "v27tab1" : "v27seg");
+    if (primary && !b.matches(".v27ut")) { // 제목 줄 바로 아래로
+      const host = b.closest(".v25tr") || b; if (host.previousElementSibling !== R && R.parentElement) { R.after(host); }
+    }
+    if (primary && !b.matches(".v27ut")) { const host = b.closest(".v25tr") || b; const want = T.getBoundingClientRect().top + 44; const prev = host.previousElementSibling;
+      if (prev && !(prev.contains(T) && prev.querySelector(".mt,.v9s"))) { host.style.setProperty("margin-top", "0px", "important"); const d = Math.round(want - host.getBoundingClientRect().top); if (d > -24 && d < 40 && d !== 0) host.style.setProperty("margin-top", d + "px", "important"); } }
+    [...b.children].forEach((it) => { if (it.matches(".on,.active,[aria-selected=true],[aria-current=page],[aria-current=true]")) it.classList.add("v27on"); });
+  });
+  // 미팅 승인 표: 두 탭의 칸 너비 · 날짜 형식 · 버튼 줄 통일
+  const tb = wrap.querySelector(".v16tbl table"); if (tb && !tb.dataset.v27t) { tb.dataset.v27t = 1; tb.classList.add("v27rm");
+    const W = "일월화수목금토";
+    tb.querySelectorAll('td[data-l="일시"] b').forEach((b) => { const m = b.textContent.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\s*\(.\))?\s+(\d{1,2}:\d{2})$/); if (!m) return;
+      const mo = +m[1], d = +m[2], y = mo >= 6 ? 2026 : 2027, wd = W[new Date(y, mo - 1, d).getDay()]; b.textContent = `${mo}/${d} (${wd}) ${m[3]}`; });
+    tb.querySelectorAll("tbody tr").forEach((tr) => { const td = tr.lastElementChild; if (td) td.classList.add("v27act"); }); }
+}
+function v27dropDesc() { const w = document.querySelector("main .wrap"); if (!w) return;
+  w.querySelectorAll("p").forEach((e) => { const t = e.textContent.trim(); if (/^수정하고, 관리자는 추천|^전문가에게 기고를 요청하고 초안 검수/.test(t)) e.remove(); }); }
+const _v27fmt0 = v27fmt; v27fmt = function () { _v27fmt0(); try { v27dropDesc(); v27tabs(); } catch (e) {} };
+(() => { const st = document.createElement("style"); st.textContent = `
+.adm main .wrap .v27tab1{display:flex!important;gap:24px!important;flex-wrap:wrap;border:0!important;border-bottom:1px solid #e5e7eb!important;background:none!important;padding:0!important;margin:16px 0 20px!important;box-shadow:none!important;border-radius:0!important;width:auto!important}
+.adm main .wrap .v27tab1>*{display:inline-flex!important;align-items:center;gap:6px;height:auto!important;padding:10px 0 11px!important;margin:0!important;font-size:15px!important;font-weight:600!important;color:#5f6670!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;cursor:pointer;white-space:nowrap;text-decoration:none!important}
+.adm main .wrap .v27tab1>.v27on{color:#111418!important;font-weight:700!important;box-shadow:inset 0 -2px 0 #111418!important}
+.adm main .wrap .v27tab1>* b,.adm main .wrap .v27tab1>* span:not(.dot){font-size:12.5px!important;font-weight:700!important;color:#8b929b!important;background:none!important;padding:0!important;min-width:0!important;border-radius:0!important}
+.adm main .wrap .v25tr:has(.v27tab1){margin:16px 0 20px!important;align-items:flex-start}.adm main .wrap .v25tr .v27tab1{margin:0!important;flex:1}
+.adm main .wrap .v27seg{display:inline-flex!important;gap:0!important;flex-wrap:wrap;border:1px solid #d9dce1!important;background:#fff!important;padding:0!important;border-radius:0!important;box-shadow:none!important;width:auto!important}
+.adm main .wrap .v27seg>*{display:inline-flex!important;align-items:center;gap:4px;height:32px!important;padding:0 12px!important;margin:0!important;font-size:13px!important;font-weight:600!important;color:#5f6670!important;background:#fff!important;border:0!important;border-right:1px solid #e5e7eb!important;border-radius:0!important;box-shadow:none!important;cursor:pointer;white-space:nowrap;text-decoration:none!important}
+.adm main .wrap .v27seg>*:last-child{border-right:0!important}
+.adm main .wrap .v27seg>.v27on{background:#111418!important;color:#fff!important}
+.adm main .wrap .v27seg>.v27on *{color:#fff!important}
+.adm main .wrap table.v27rm{table-layout:fixed;width:100%}
+.adm main .wrap table.v27rm th:nth-child(1){width:130px}.adm main .wrap table.v27rm th:nth-child(2){width:84px}.adm main .wrap table.v27rm th:nth-child(3){width:110px}
+.adm main .wrap table.v27rm th:nth-child(4){width:auto}.adm main .wrap table.v27rm th:nth-child(5){width:140px}.adm main .wrap table.v27rm th:nth-child(6),.adm main .wrap table.v27rm th:nth-child(7){width:128px}
+.adm main .wrap table.v27rm th:nth-child(8){width:160px}.adm main .wrap table.v27rm th:nth-child(9){width:118px}
+.adm main .wrap table.v27rm td.v27act{white-space:normal!important}
+.adm main .wrap table.v27rm td{white-space:normal!important;overflow-wrap:anywhere}.adm main .wrap table.v27rm .v17ap{white-space:normal!important;display:inline-block;line-height:1.35}
+.adm aside,.adm .side,.adm nav.v10nav{scrollbar-width:none}.adm aside::-webkit-scrollbar{display:none}
+.adm main .wrap table.v27rm td.v27act{display:table-cell}
+.adm main .wrap table.v27rm td.v27act>*{display:flex!important;width:100%;justify-content:center;margin:0 0 6px!important;box-sizing:border-box}
+.adm main .wrap table.v27rm td.v27act>*:last-child{margin-bottom:0!important}
+`; document.head.appendChild(st); })();
 
 // ═════════════ V27-w · 관리자 화면 용어를 고객 · 전문가 화면과 같게 ═════════════
 // 화면에 보이는 글자만 바꿔요(데이터 · 상태 값 · 버튼 동작은 그대로). 관리자 화면(#/admin)에서만.
