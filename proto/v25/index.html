@@ -13639,13 +13639,13 @@ v14bSet = function (pid, k, v) { const b = v14bill(v6prj(pid)); const [t] = k.sp
   if (v === (org || def)) delete d.st[k]; else d.st[k] = v; v25bdUI(); };
 v14bAmt = function (pid, k, v, def) { const b = v14bill(v6prj(pid)); const nv = Number(String(v).replace(/[^0-9-]/g, "")) || 0; const ov = b.amt[k] ?? def; const d = v25bdOf(pid); if (nv === ov) delete d.amt[k]; else d.amt[k] = [nv, def]; v25bdUI(); };
 function v25bdCancel(pid) { delete v25bd[pid]; render(); toast("바꾼 내용을 취소했어요"); }
-function v25bdSave(pid) {
+function v25bdSave(pid, quiet) {
   const d = v25bd[pid]; if (!d) return; const b = v14bill(v6prj(pid));
   const fx = Object.entries(d.st).filter(([k, v]) => v14fixed(k.split(":")[0], v) && !v14fixed(k.split(":")[0], b.st[k] || ""));
-  if (fx.length && !confirm(`${fx.length}건이 확정 상태(${[...new Set(fx.map(([, v]) => v))].join(" · ")})가 돼요.\n확정된 금액은 이후 [조정]으로만 바꿀 수 있어요. 저장할까요?`)) return;
+  if (!quiet && fx.length && !confirm(`${fx.length}건이 확정 상태(${[...new Set(fx.map(([, v]) => v))].join(" · ")})가 돼요.\n확정된 금액은 이후 [조정]으로만 바꿀 수 있어요. 저장할까요?`)) return;
   const n = v25bdN(pid); const _t = toast; toast = () => {}; const _r = render; render = () => {};
   try { Object.entries(d.amt).forEach(([k, [v, def]]) => _v25bAmt(pid, k, v, def)); Object.entries(d.st).forEach(([k, v]) => _v25bSet(pid, k, v)); } finally { toast = _t; render = _r; }
-  b.v25log = b.v25log || []; b.v25log.unshift({ at: v14now(), by: V6_ME, n }); delete v25bd[pid]; save(); render(); toast(`${n}건을 저장했어요`);
+  b.v25log = b.v25log || []; b.v25log.unshift({ at: v14now(), by: V6_ME, n }); S.v25bLast = { at: v14now(), by: V6_ME }; delete v25bd[pid]; save(); if (quiet) return n; render(); toast(`${n}건을 저장했어요`); return n;
 }
 function v25bdUI() {
   const m = v25path().match(/^\/admin\/projects\/(\d+)$/); const tab = new URLSearchParams(location.hash.split("?")[1] || "").get("tab");
@@ -13666,6 +13666,56 @@ window.addEventListener("hashchange", (e) => { const pm = (e.oldURL.split("#")[1
 #v25bdb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e5e7eb;padding:10px 16px;margin-bottom:12px;font-size:13.5px}
 #v25bdb.on{border-color:#1a7fcb;background:#f4f9fd}#v25bdb.on b{color:#1a7fcb}#v25bdb .sp{flex:1}#v25bdb .ok{color:#5f6670}
 .v14tb tr.v25chr td{background:#f4f9fd}.v14tb select.v25ch,.v14tb input.v25ch{border-color:#1a7fcb!important;box-shadow:0 0 0 1px #1a7fcb inset;font-weight:700;color:#1a7fcb}
+`; document.head.appendChild(st); })();
+
+// ═════ 정산 메뉴: 청구서별 / 인터뷰별 보기 · 인터뷰 건마다 상태 · 금액 고르고 [저장] ═════
+const v25sv = () => (S.v25sv = S.v25sv || { ar: "inv", ap: "po" });
+const v25sf = { q: "", st: "", sel: [] };
+function v25svSet(t, v) { v25sv()[t] = v; v25sf.sel = []; save(); render(); }
+function v25engRows(t) {
+  const L = []; PRJ.forEach((p) => { const b = v14bill(p); ENGS().filter((g) => g.pid === p.id && g.resp !== "declined").forEach((g) => {
+    const k = `${t === "ar" ? "c" : "e"}:${g.id}`; const def = t === "ar" ? Math.round(costCr(g) * KRW_PER_CR) : feeKrw(g);
+    const st0 = t === "ar" ? (isDone(g) ? "청구서 발행" : "청구 전") : (g.pay === "paid" ? "지급 완료" : isDone(g) ? "지급 예정" : "지급 전");
+    const d = (v25bd[p.id] || { st: {}, amt: {} }); const st = d.st[k] || b.st[k] || st0; const amt = d.amt[k] ? d.amt[k][0] : (b.amt[k] ?? def);
+    L.push({ p, g, b, k, def, st0, st, amt, ch: !!(d.st[k] || d.amt[k]), fixed: v14fixed(t === "ar" ? "c" : "e", b.st[k] || st0) }); }); });
+  const q = v25sf.q.trim().toLowerCase();
+  return L.filter((r) => (!q || [r.p.name, r.p.org, r.g.alias, exOf(r.g.eid)?.name || ""].join(" ").toLowerCase().includes(q)) && (!v25sf.st || r.st === v25sf.st));
+}
+function v25engTbl(t) {
+  const ty = t === "ar" ? "c" : "e"; const R = v25engRows(t); const ST = V14_BST[ty]; const allN = Object.keys(v25bd).reduce((s, k) => s + v25bdN(k), 0);
+  const cnt = (x) => v25engRows(t).length; const sel = v25sf.sel.filter((k) => R.some((r) => r.p.id + "|" + r.k === k));
+  return `<div class="xqtl"><input type="search" placeholder="프로젝트 · 고객사 · 전문가" value="${esc(v25sf.q)}" oninput="v25sf.q=this.value;v25engRe('${t}')">
+  <select onchange="v25sf.st=this.value;v25engRe('${t}')"><option value="">전체 상태</option>${ST.map((x) => `<option ${v25sf.st === x ? "selected" : ""}>${x}</option>`).join("")}</select><span class="sp"></span></div>
+  <div id="v25sbar" class="${allN ? "on" : ""}">${sel.length ? `<b>${sel.length}건 선택</b><select id="v25bulk"><option value="">상태 일괄 변경</option>${ST.map((x) => `<option>${x}</option>`).join("")}</select><button class="v9btn sm" onclick="v25bulk('${t}')">적용</button>` : `<span class="m">${R.length}건</span>`}<span class="sp"></span>
+  ${allN ? `<b>저장하지 않은 변경 ${allN}건</b><button class="v9btn sm" onclick="v25engCancel()">취소</button><button class="v9btn sm p" onclick="v25engSave()">저장</button>` : `<span class="m">${S.v25bLast ? `✓ 저장됨 · ${esc(S.v25bLast.at)} ${esc(S.v25bLast.by)}` : ""}</span><button class="v9btn sm" disabled>저장</button>`}</div>
+  <div class="xqbox"><table class="v10tbl v25et"><thead><tr><th class="ck"><input type="checkbox" onchange="v25selAll('${t}',this.checked)" ${sel.length && sel.length === R.length ? "checked" : ""}></th><th class="l">프로젝트</th><th>고객사</th><th class="l">${t === "ar" ? "인터뷰" : "전문가"}</th><th>일시</th><th>금액</th><th>상태</th><th></th></tr></thead><tbody>
+  ${R.map((r) => { const id = r.p.id + "|" + r.k; return `<tr class="${r.ch ? "v25chr" : ""}"><td class="ck"><input type="checkbox" ${sel.includes(id) ? "checked" : ""} onchange="v25selOne('${t}','${id}',this.checked)"></td>
+  <td class="l"><a onclick="go('/admin/projects/${r.p.id}?tab=bill')"><b>${esc(r.p.name)}</b></a></td><td>${esc(r.p.org)}</td>
+  <td class="l">${t === "ar" ? `${esc(r.g.alias)} · ${SVC[r.g.svc]?.ko || ""}` : `<b>${esc(exOf(r.g.eid)?.name || r.g.alias)}</b> <span class="xs muted">${esc(r.g.alias)}</span>`}</td>
+  <td>${esc(String(r.g.at || "미정").replace(/^2026-/, "").replace(/\s*\([^)]*\)/, ""))}</td>
+  <td style="text-align:right">${r.fixed ? `<b>${won(r.amt)}</b>` : `<input type="text" inputmode="numeric" class="${r.ch && (v25bd[r.p.id] || {}).amt?.[r.k] ? "v25ch" : ""}" value="${Number(r.amt).toLocaleString("ko-KR")}" style="width:110px;text-align:right" oninput="const d=this.value.replace(/[^0-9]/g,'');this.value=d?Number(d).toLocaleString('ko-KR'):''" onchange="v14bAmt(${r.p.id},'${r.k}',this.value,${r.def});v25engRe('${t}')">`}</td>
+  <td><select class="${(v25bd[r.p.id] || {}).st?.[r.k] ? "v25ch" : ""}" data-v25o="${esc(r.b.st[r.k] || r.st0)}" onchange="v14bSet(${r.p.id},'${r.k}',this.value);v25engRe('${t}')">${ST.map((x) => `<option ${x === r.st ? "selected" : ""}>${x}</option>`).join("")}</select></td>
+  <td>${r.fixed ? `<button class="v14lk" onclick="v14bAdj(${r.p.id},'${r.k}','${esc(r.g.alias)}')">조정</button>` : ""}</td></tr>`; }).join("") || `<tr><td colspan="8" class="xqemp">조건에 맞는 건이 없어요</td></tr>`}</tbody></table></div>`;
+}
+function v25engRe(t) { const el = document.getElementById("v25eng"); if (el) { const f = document.activeElement && document.activeElement.type === "search"; el.innerHTML = v25engTbl(t); if (f) { const i = el.querySelector("input[type=search]"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); } } }
+function v25selOne(t, id, on) { v25sf.sel = v25sf.sel.filter((x) => x !== id); if (on) v25sf.sel.push(id); v25engRe(t); }
+function v25selAll(t, on) { v25sf.sel = on ? v25engRows(t).map((r) => r.p.id + "|" + r.k) : []; v25engRe(t); }
+function v25bulk(t) { const v = document.getElementById("v25bulk").value; if (!v) return toast("바꿀 상태를 골라 주세요"); const R = v25engRows(t); v25sf.sel.forEach((id) => { const [pid, k] = id.split("|"); const r = R.find((x) => String(x.p.id) === pid && x.k === k); if (!r || r.fixed && V14_BST[k[0] === "c" ? "c" : "e"].indexOf(v) < V14_BST[k[0] === "c" ? "c" : "e"].indexOf(r.b.st[k] || r.st0)) return; const d = v25bdOf(+pid); if (v === (r.b.st[k] || r.st0)) delete d.st[k]; else d.st[k] = v; }); const n = v25sf.sel.length; v25sf.sel = []; v25engRe(t); toast(`${n}건을 '${v}'로 바꿨어요 · [저장]을 눌러야 반영돼요`); }
+function v25engCancel() { Object.keys(v25bd).forEach((k) => delete v25bd[k]); render(); toast("바꾼 내용을 취소했어요"); }
+function v25engSave() {
+  const P = Object.keys(v25bd).filter((k) => v25bdN(k)); let fx = 0; P.forEach((pid) => { const b = v14bill(v6prj(+pid)); Object.entries(v25bd[pid].st).forEach(([k, v]) => { const ty = k.split(":")[0]; if (v14fixed(ty, v) && !v14fixed(ty, b.st[k] || "")) fx++; }); });
+  if (fx && !confirm(`${fx}건이 확정 상태가 돼요.\n확정된 금액은 이후 [조정]으로만 바꿀 수 있어요. 저장할까요?`)) return;
+  let n = 0; P.forEach((pid) => { n += v25bdSave(+pid, 1) || 0; }); render(); toast(`${n}건을 저장했어요 · 프로젝트 정산에도 반영돼요`);
+}
+["AR", "AP"].forEach((T) => { const fn = "xq" + T; const t = T.toLowerCase(); const _o = window[fn]; if (typeof _o !== "function") return;
+  window[fn] = function () { const vw = v25sv()[t]; const tg = `<div class="v25vt"><a class="${vw !== "eng" ? "on" : ""}" onclick="v25svSet('${t}','${t === "ar" ? "inv" : "po"}')">${t === "ar" ? "청구서별" : "지급 건별"}</a><a class="${vw === "eng" ? "on" : ""}" onclick="v25svSet('${t}','eng')">인터뷰별</a></div>`;
+    return tg + (vw === "eng" ? `<div id="v25eng">${v25engTbl(t)}</div>` : _o.apply(this, arguments)); }; });
+xqAR = window.xqAR; xqAP = window.xqAP;
+window.addEventListener("hashchange", (e) => { if (/\/admin\/settle/.test(e.oldURL) && !/\/admin\/settle/.test(location.hash) && Object.keys(v25bd).some((k) => v25bdN(k))) { if (!confirm("저장하지 않은 정산 변경이 있어요. 저장하지 않고 나갈까요?")) { history.back(); return; } Object.keys(v25bd).forEach((k) => delete v25bd[k]); } });
+(() => { const st = document.createElement("style"); st.textContent = `
+.v25vt{display:inline-flex;border:1px solid #e5e7eb;background:#fff;margin-bottom:12px}.v25vt a{padding:7px 16px;font-size:13px;font-weight:600;color:#5f6670;cursor:pointer}.v25vt a.on{background:#111418;color:#fff}
+#v25sbar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e5e7eb;padding:9px 14px;margin:0 0 10px;font-size:13.5px;position:sticky;top:0;z-index:20}#v25sbar.on{border-color:#1a7fcb;background:#f4f9fd}#v25sbar.on>b{color:#1a7fcb}#v25sbar .sp{flex:1}#v25sbar .m{color:#5f6670}
+.v25et tr.v25chr td{background:#f4f9fd}.v25et select.v25ch,.v25et input.v25ch{border-color:#1a7fcb!important;box-shadow:0 0 0 1px #1a7fcb inset;font-weight:700;color:#1a7fcb}.v25et td a{cursor:pointer}.v25et select{min-width:104px}
 `; document.head.appendChild(st); })();
 
 </script>
