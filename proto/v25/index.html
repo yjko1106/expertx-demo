@@ -13538,6 +13538,98 @@ v25on(v25pdTidy);
 v25on(() => { const r = document.querySelector(".v25tr .tabs"); if (!r) return; const ht = new URLSearchParams(location.hash.split("?")[1] || "").get("tab") || "ops"; const cur = ({ req: "ov", sheet: "design", hyp: "design", sched: "iv", cbrief: "iv", site: "iv" })[ht] || ht;
   r.querySelectorAll("button").forEach((b) => { const k = (b.getAttribute("onclick").match(/tab=(\w+)/) || [])[1]; const on = k === cur; if (b.classList.contains("on") !== on) b.classList.toggle("on", on); }); });
 
+// ═════ 요청 · 범위: 3단 읽기 화면 (요청 · 범위 → 제외 기업 → 섭외 앵글) ═════
+const v25re = () => (S.v25re = S.v25re || {});
+const v25ao = () => (S.v25ao = S.v25ao || {});
+function v25reSet(pid, v) { v25re()[pid] = v; save(); render(); }
+{ const _ss = v14scopeSave; v14scopeSave = function (pid) { _ss.apply(this, arguments); v25re()[pid] = 0; save(); render(); }; }
+function v25aoTog(k) { v25ao()[k] = !v25ao()[k]; save(); const el = document.querySelector(`.v20an[data-k="${k}"]`); if (el) el.classList.toggle("v25op", !!v25ao()[k]); }
+v14ReqTab = function (p) {
+  const pid = p.id; const base = v14scopeBase(p); const cur = v14e().scope[pid] || { ...base, log: [] }; const ed = !!v25re()[pid];
+  const reqs = DB.R.filter((r) => Number(r[1]) === pid); const pp = v6pp(pid);
+  const org = v14orgSv(p.org), o = v14prjSv(p); const SV = V14_SV.filter(([k]) => org[k] && k !== "qa");
+  const mod = (k) => (cur[k] !== base[k] ? `<span class="v14mod">수정됨</span>` : "");
+  const qs = String(cur.qs || "").split("\n").map((x) => x.trim()).filter(Boolean);
+  let sec1;
+  if (!ed) {
+    sec1 = `<div class="v25rq"><div class="hd"><h3>요청 · 범위</h3><button class="v9btn sm" onclick="v25reSet(${pid},1)">수정</button></div>
+    <dl><dt>목적${mod("purpose")}</dt><dd>${esc(cur.purpose)}</dd>
+    <dt>검증 질문${mod("qs")}</dt><dd><ol>${qs.map((q) => `<li>${esc(q)}</li>`).join("")}</ol></dd>
+    <dt>범위${mod("ind")}${cur.ind === base.ind ? mod("region") : ""}</dt><dd>${esc(cur.ind)} · ${esc(cur.region)}</dd>
+    ${p.needs ? `<dt>원하는 전문가</dt><dd>${esc(p.needs)}</dd>` : ""}
+    <dt>서비스</dt><dd>${SV.filter(([k]) => o[k]).map(([, l]) => `<span class="v25sv">${l}</span>`).join("") || "—"}</dd></dl>
+    <details class="v25raw"><summary>고객 원문${reqs.length ? ` · 추가 요청 ${reqs.length}` : ""}${(cur.log || []).length ? ` · 변경 이력 ${cur.log.length}` : ""}</summary>
+    <dl><dt>요청 내용</dt><dd>${esc(p.topic)}</dd>${reqs.map((r) => `<dt>추가 요청 · ${esc(String(r[4]).slice(5, 16))}</dt><dd>${esc(r[2])}</dd>`).join("")}<dt>희망 마감</dt><dd>${esc(p.due || "미정")}</dd></dl>
+    ${(cur.log || []).length ? `<div class="lg">${cur.log.map((x) => `<div>${x.at} · ${esc(x.by)} · <b>${x.f}</b> ${esc(x.from)} → ${esc(x.to)}</div>`).join("")}</div>` : ""}</details></div>`;
+  } else {
+    const inp = (k) => k === "qs" ? `<textarea id="v14s-qs" class="input" rows="6">${esc(cur.qs)}</textarea>` : k === "owner" ? `<select id="v14s-owner" class="input">${V6_MGRS.map((m) => `<option ${m === cur.owner ? "selected" : ""}>${m}</option>`).join("")}</select>` : k === "due" ? `<input id="v14s-due" class="input" type="date" value="${esc(cur.due)}">` : `<input id="v14s-${k}" class="input" value="${esc(cur[k])}">`;
+    sec1 = `<div class="v25rq ed"><div class="hd"><h3>요청 · 범위 수정</h3><span class="v9row" style="gap:6px"><button class="v9btn sm" onclick="v25reSet(${pid},0)">취소</button><button class="v9btn sm p" onclick="v14scopeSave(${pid})">저장</button></span></div>
+    <div class="v25ef">${V14_SF.map(([k, l]) => `<label>${l}</label>${inp(k)}`).join("")}<label>서비스</label><div>${SV.map(([k, l]) => `<span class="v14sv ${o[k] ? "on" : ""}" onclick="v14prjTog(${pid},'${k}')">${o[k] ? "✓ " : ""}${l}</span>`).join("")}</div></div></div>`;
+  }
+  const rules = pp ? exclRules(pp.id) : [];
+  const sec2 = `<div class="v25rq"><div class="hd"><h3>제외 기업 <span class="n">${rules.length}</span></h3><a class="v9btn sm" href="#/admin/compliance">이해상충</a></div>
+  <div class="v25xl">${rules.map((r) => `<span><b>${esc(r.co)}</b>${EXCL_TYPES[r.type][0]} · ${(EXCL_SCOPES.find((x) => x[0] === r.scope) || [, ""])[1]}${r.proj === "all" ? " · 모든 프로젝트" : ""}</span>`).join("") || `<em>없음</em>`}</div></div>`;
+  let ang = ""; try { ang = _v23Ang(p, pp); } catch (e) {}
+  return `<div class="v25req">${sec1}${sec2}<div class="v23ang v25ang">${ang}</div></div>`;
+};
+v25on(() => {
+  if (!/^\/admin\/projects\/\d+$/.test(v25path())) return; const A = document.querySelector(".v25ang"); if (!A) return;
+  const C = [...A.querySelectorAll(".v20an")]; if (!C.length) return;
+  const hd = A.querySelector(":scope > .v9row"); if (hd && !hd.dataset.v25) { hd.dataset.v25 = 1; let a = 0, b = 0; C.forEach((c) => { const m = (c.querySelector(".top .small") || {}).textContent?.match(/(\d+)\s*\/\s*(\d+)/); if (m) { a += +m[1]; b += +m[2]; } }); hd.innerHTML = `<h3>섭외 앵글 <span class="n">${C.length}</span></h3><span class="tot">섭외 ${a} / ${b}명</span>`; hd.className = "hd"; }
+  C.forEach((c, i) => { if (c.dataset.k) return; const k = location.hash.match(/projects\/(\d+)/)[1] + ":" + i; c.dataset.k = k; c.classList.toggle("v25op", !!v25ao()[k]); const top = c.querySelector(".top"); if (top) { top.setAttribute("onclick", `v25aoTog('${k}')`); top.insertAdjacentHTML("beforeend", `<span class="cv">›</span>`); } });
+});
+(() => { const st = document.createElement("style"); st.textContent = `
+.v25req{display:flex;flex-direction:column;gap:14px;max-width:1100px}
+.v25rq,.v25ang{background:#fff;border:1px solid #e5e7eb;padding:18px 22px}
+.v25rq .hd,.v25ang .hd{display:flex;align-items:center;gap:10px;margin-bottom:12px}.v25rq h3,.v25ang h3{margin:0;font-size:16px;flex:1}.v25rq h3 .n,.v25ang h3 .n{color:#1a7fcb;margin-left:4px}
+.v25ang .hd .tot{font-size:13px;font-weight:600;color:#4e5968}
+.v25rq dl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:12px 16px;margin:0;font-size:14px;line-height:1.6}.v25rq dt{color:#8b95a1;font-size:13px;font-weight:600;padding-top:1px}.v25rq dd{margin:0;color:#191f28}
+.v25rq ol{margin:0;padding-left:18px}.v25rq ol li{margin-bottom:3px}
+.v25sv{display:inline-block;font-size:12.5px;font-weight:600;background:#eaf4fc;color:#1a7fcb;padding:3px 10px;margin:0 6px 4px 0}
+.v25raw{margin-top:14px;border-top:1px solid #f2f3f5;padding-top:10px}.v25raw summary{cursor:pointer;font-size:13px;font-weight:600;color:#4e5968}.v25raw dl{margin-top:12px}.v25raw .lg{margin-top:10px;font-size:12.5px;color:#5f6670;display:flex;flex-direction:column;gap:4px}
+.v25ef{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 16px;align-items:start}.v25ef label{font-size:13px;color:#5f6670;font-weight:600;padding-top:8px}.v25ef .input{width:100%;font-size:14px}
+.v25xl{display:flex;flex-wrap:wrap;gap:8px}.v25xl span{font-size:13px;color:#5f6670;background:#f7f8fa;border:1px solid #eef0f3;padding:6px 12px}.v25xl b{color:#191f28;margin-right:8px}.v25xl em{color:#8b95a1;font-style:normal;font-size:13px}
+.v25ang .v20an{border:0;border-top:1px solid #f2f3f5;margin:0!important;padding:0!important;box-shadow:none!important}
+.v25ang .v20an .top{cursor:pointer;padding:12px 4px;display:flex;align-items:center;gap:12px}.v25ang .v20an .top:hover{background:#f7f9fb}
+.v25ang .v20an .top .nm{min-width:220px}.v25ang .v20an .top .stg{margin-left:auto}.v25ang .v20an .cv{color:#8b95a1;font-size:16px;transition:transform .15s;margin-left:6px}
+.v25ang .v20an.v25op .cv{transform:rotate(90deg)}
+.v25ang .v20an:not(.v25op)>:not(.top){display:none!important}.v25ang .v20an.v25op{padding-bottom:12px!important}
+`; document.head.appendChild(st); })();
+
+// ═════ 설계서 · 시트: 고객 화면에서 고친 내용 가져오기 (xproto_v25c → 관리자) ═════
+const V25_CK = { briefs: "인터뷰 설계서 추가", bst: "설계서 상태 변경", bq: "질문지 수정", bChoice: "답변 선택 입력", bLive: "답변 입력", bCustom: "맞춤 설계 요청", bLang: "언어 변경", sheet: "데이터 시트 입력", sheetSent: "데이터 시트 발송", sheets: "데이터 시트 추가", shEd: "데이터 시트 수정", shResp: "데이터 시트 응답", hypTxt: "가설 문구 수정", hypEvAdd: "가설 근거 추가", hyp: "가설 상태 변경" };
+const v25clog = () => (S.v25clog = S.v25clog || []);
+function v25pull() {
+  let C; try { C = JSON.parse(localStorage.getItem("xproto_v25c") || "{}"); } catch (e) { return 0; }
+  S.v25cs = S.v25cs || {}; let n = 0; const J = (x) => JSON.stringify(x === undefined ? null : x);
+  Object.keys(V25_CK).forEach((k) => {
+    const cv = C[k]; if (cv === undefined) return; const lj = S.v25cs[k]; if (lj === J(cv)) return; const last = lj ? JSON.parse(lj) : null; const ids = [];
+    if (Array.isArray(cv)) { S[k] = Array.isArray(S[k]) ? S[k] : []; cv.forEach((it) => { const prev = Array.isArray(last) ? last.find((x) => x.id === it.id) : null; if (J(prev) === J(it)) return; const i = S[k].findIndex((x) => x.id === it.id); if (i >= 0) S[k][i] = it; else S[k].push(it); ids.push(it.id); }); }
+    else if (cv && typeof cv === "object") { S[k] = S[k] && typeof S[k] === "object" ? S[k] : {}; Object.keys(cv).forEach((id) => { if (J((last || {})[id]) === J(cv[id])) return; S[k][id] = cv[id]; ids.push(id); }); }
+    S.v25cs[k] = J(cv); ids.forEach((id) => { v25clog().unshift({ k, id, at: v25now(), rd: 0 }); n++; });
+  });
+  if (n) { S.v25clog = v25clog().slice(0, 40); save(); } return n;
+}
+function v25clogPid(x) { const b = /^b|briefs/.test(x.k) && typeof briefOf === "function" ? briefOf(x.id) : null; if (b) return b.p; const sh = /^sh|sheet/.test(x.k) && typeof sheetOf === "function" ? sheetOf(x.id) : null; if (sh) return sh.p; return x.id; }
+function v25clogName(x) { const b = /^b|briefs/.test(x.k) && typeof briefOf === "function" ? briefOf(x.id) : null; if (b) return `${b.who} 설계서`; const sh = /^sh|sheet/.test(x.k) && typeof sheetOf === "function" ? sheetOf(x.id) : null; if (sh) return sh.t || sh.title || "데이터 시트"; return "가설 메모"; }
+function v25clogRead(pk) { v25clog().forEach((x) => { if (v25clogPid(x) === pk) x.rd = 1; }); save(); render(); }
+v25pull();
+window.addEventListener("storage", (e) => { if (e.key === "xproto_v25c" && v25pull()) { render(); toast("고객이 설계서 · 시트를 고쳤어요"); } });
+window.addEventListener("focus", () => { if (v25pull()) render(); });
+// 고객사 인터뷰 설계서를 '설계서 · 시트' 탭으로 옮기기
+(() => { const d = V23_PT.find((x) => x[0] === "design"), v = V23_PT.find((x) => x[0] === "iv"); if (!d || !v) return; const cb = v[2].find((x) => x[0] === "cbrief"); if (cb) { v[2] = v[2].filter((x) => x[0] !== "cbrief"); d[2].splice(1, 0, cb); } })();
+{ const _cb = v23cBrief; v23cBrief = function () { const h = _cb.apply(this, arguments); return typeof h === "string" ? h.replace(/\?tab=iv&(amp;)?b=/g, "?tab=design&b=") : h; }; }
+{ const _pt = aProjectTabs; aProjectTabs = function (id, q) { const h = _pt.apply(this, arguments); const tab = q.get("tab"); if (!["design", "sheet", "hyp", "cbrief"].includes(tab) || typeof h !== "string") return h;
+  const pp = v6pp(id); const pk = pp ? pp.id : String(id); const L = v25clog().filter((x) => v25clogPid(x) === pk); const un = L.filter((x) => !x.rd).length;
+  const box = `<div class="v25cu ${un ? "new" : ""}"><div class="hd"><b>고객 업데이트</b>${un ? `<span class="n">${un}</span>` : ""}<span class="sp"></span>${un ? `<button class="v9btn sm" onclick="v25clogRead('${pk}')">모두 확인</button>` : ""}</div>${L.length ? `<div class="ls">${L.slice(0, 6).map((x) => `<div class="${x.rd ? "" : "u"}"><span class="t">${esc(x.at)}</span><b>${esc(v25clogName(x))}</b><span>${V25_CK[x.k]}</span></div>`).join("")}</div>` : `<div class="em">고객 화면에서 바뀐 내용이 없어요</div>`}</div>`;
+  const mk = '<div class="tabs" style="margin-bottom:14px;flex-wrap:wrap"></div>'; const i = h.indexOf(mk); return i < 0 ? box + h : h.slice(0, i + mk.length) + box + h.slice(i + mk.length); }; }
+(() => { const st = document.createElement("style"); st.textContent = `
+.v25cu{background:#fff;border:1px solid #e5e7eb;padding:14px 18px;margin-bottom:16px}.v25cu.new{border-color:#1a7fcb}
+.v25cu .hd{display:flex;align-items:center;gap:8px}.v25cu .hd b{font-size:14.5px}.v25cu .hd .n{background:#1a7fcb;color:#fff;font-size:11.5px;font-weight:700;padding:1px 7px}.v25cu .hd .sp{flex:1}
+.v25cu .ls{margin-top:10px;display:flex;flex-direction:column}.v25cu .ls>div{display:grid;grid-template-columns:110px minmax(0,1fr) auto;gap:12px;padding:7px 0;border-top:1px solid #f2f3f5;font-size:13.5px}.v25cu .ls>div.u b{color:#1a7fcb}.v25cu .ls .t{color:#8b95a1;font-size:12.5px}.v25cu .ls>div>span:last-child{color:#5f6670;font-size:12.5px}
+.v25cu .em{margin-top:6px;font-size:13px;color:#8b95a1}
+`; document.head.appendChild(st); })();
+
 </script>
 </body>
 </html>
