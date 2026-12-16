@@ -14062,6 +14062,47 @@ function v27trDl(mode) {
 let v27trBusy = 0;
 new MutationObserver(() => { if (v27trBusy || !location.hash.startsWith("#/admin/transcribe")) return; v27trBusy = 1; try { v27trFix(); } finally { Promise.resolve().then(() => { v27trBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
 
+
+// ═════ V27-f · 관리자 화면 형식 통일: 모든 페이지 제목 = 같은 위치 · 같은 크기 ═════
+// 기준: 본문 맨 위(왼쪽 24px · 위 30px) · 21px / 600. 제목 위에 있던 탭 · 뒤로 가기 링크는 제목 아래로, 이동 경로(프로젝트 관리 › …)는 삭제.
+(() => { const st = document.createElement("style"); st.textContent = `
+.adm main .wrap .v27title{font-size:21px!important;font-weight:600!important;letter-spacing:-0.01em!important;line-height:28px!important;margin:0!important;padding:0!important}
+.adm main .wrap .v27title .v23sb,.adm main .wrap .v27title .pill{font-size:12px;vertical-align:middle}
+html{scrollbar-gutter:stable}.adm main{scrollbar-gutter:stable}
+.adm main .wrap .v27moved{margin-top:12px}
+.adm main .wrap .v23hm .h-hi{background:none!important;color:#111418!important;padding:0!important;margin:0 0 16px!important;box-shadow:none!important}
+.adm main .wrap .v23hm .h-hi *{color:inherit}.adm main .wrap .v23hm .h-hi h1{color:#111418!important;-webkit-text-fill-color:#111418!important}.adm main .wrap .v23hm .h-hi b{color:#1a7fcb!important}
+.adm main .wrap .v23hm .h-hi::after,.adm main .wrap .v23hm .h-hi::before{display:none!important}
+.adm main .wrap .v23hm .h-hi .h-d,.adm main .wrap .v23hm .h-hi p{color:#5f6670!important;font-size:14px}
+`; document.head.appendChild(st); })();
+function v27fmt() {
+  if (!location.hash.startsWith("#/admin")) return;
+  const wrap = document.querySelector("main .wrap"); if (!wrap) return;
+  const T = [...wrap.querySelectorAll("h1, .h1, .v9h")].find((e) => e.offsetParent && e.innerText.trim() && !e.closest(".v10top") && !e.closest("#xqd"));
+  if (!T || T.dataset.v27f) return; T.dataset.v27f = 1; T.classList.add("v27title");
+  // 제목이 들어 있는 맨 위 블록(H)
+  let H = T; while (H.parentElement && H.parentElement !== wrap) H = H.parentElement;
+  // 제목 위에 있는 것 정리
+  const skip = (el) => !el.offsetHeight || el.classList.contains("v10top") || el.classList.contains("v21k") || el.tagName === "STYLE" || el.tagName === "SCRIPT";
+  let after = H;
+  for (let A = T; A && A !== wrap; A = A.parentElement) {
+    const prev = []; let s = A.previousElementSibling; while (s) { prev.unshift(s); s = s.previousElementSibling; }
+    prev.forEach((el) => { if (skip(el)) return;
+      if (el.classList.contains("bc")) { el.remove(); return; } // 이동 경로 삭제
+      if (A === H) { after.after(el); el.classList.add("v27moved"); after = el; } // 탭 · 뒤로 가기 → 제목 블록 아래로
+      else if (A.parentElement && getComputedStyle(A.parentElement).display !== "flex") { el.remove(); A.parentElement.insertBefore(el, A.nextSibling); el.classList.add("v27moved"); } });
+    // 제목을 품은 가로 줄은 위쪽 맞춤 (오른쪽 버튼 높이 때문에 제목이 내려가지 않게)
+    const p = A.parentElement; if (p && p !== wrap.parentElement) { const cs = getComputedStyle(p); if (cs.display.includes("flex") && cs.flexDirection.startsWith("row") && cs.alignItems !== "flex-start") p.style.setProperty("align-items", "flex-start", "important");
+      if (cs.display.includes("flex") && p.firstElementChild && p.firstElementChild !== A && p.firstElementChild.classList.contains("v9av")) p.firstElementChild.style.display = "none"; }
+  }
+  // 제목 블록 위 여백 없애기
+  for (let A = T; A && A !== wrap; A = A.parentElement) { const cs = getComputedStyle(A); if (parseFloat(cs.marginTop) > 0 && A !== T) A.style.marginTop = "0"; if (parseFloat(cs.paddingTop) > 0 && A !== T && !A.classList.contains("box")) A.style.paddingTop = "0"; }
+}
+let v27fBusy = 0;
+new MutationObserver(() => { if (v27fBusy || !location.hash.startsWith("#/admin")) return; v27fBusy = 1; try { v27fmt(); } catch (e) {} finally { Promise.resolve().then(() => { v27fBusy = 0; }); } })
+  .observe(document.body, { childList: true, subtree: true });
+setTimeout(v27fmt, 0);
+
 // ═════════════ V27-w · 관리자 화면 용어를 고객 · 전문가 화면과 같게 ═════════════
 // 화면에 보이는 글자만 바꿔요(데이터 · 상태 값 · 버튼 동작은 그대로). 관리자 화면(#/admin)에서만.
 const V27_WORDS = [
