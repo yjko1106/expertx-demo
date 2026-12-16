@@ -13630,6 +13630,44 @@ window.addEventListener("focus", () => { if (v25pull()) render(); });
 .v25cu .em{margin-top:6px;font-size:13px;color:#8b95a1}
 `; document.head.appendChild(st); })();
 
+// ═════ 프로젝트 정산: 상태 · 금액을 바꾸면 바로 저장하지 않고 [저장]으로 한꺼번에 반영 ═════
+const v25bd = {}; // pid → { st: {k: v}, amt: {k: [v, def]} }
+const _v25bSet = v14bSet, _v25bAmt = v14bAmt;
+const v25bdOf = (pid) => (v25bd[pid] = v25bd[pid] || { st: {}, amt: {} });
+const v25bdN = (pid) => { const d = v25bd[pid]; return d ? Object.keys(d.st).length + Object.keys(d.amt).length : 0; };
+v14bSet = function (pid, k, v) { const b = v14bill(v6prj(pid)); const [t] = k.split(":"); const d = v25bdOf(pid); const org = b.st[k]; const sel = document.querySelector(`select[onchange*="v14bSet(${pid},'${k}'"]`); const def = sel && sel.dataset.v25o !== undefined ? sel.dataset.v25o : org;
+  if (v === (org || def)) delete d.st[k]; else d.st[k] = v; v25bdUI(); };
+v14bAmt = function (pid, k, v, def) { const b = v14bill(v6prj(pid)); const nv = Number(String(v).replace(/[^0-9-]/g, "")) || 0; const ov = b.amt[k] ?? def; const d = v25bdOf(pid); if (nv === ov) delete d.amt[k]; else d.amt[k] = [nv, def]; v25bdUI(); };
+function v25bdCancel(pid) { delete v25bd[pid]; render(); toast("바꾼 내용을 취소했어요"); }
+function v25bdSave(pid) {
+  const d = v25bd[pid]; if (!d) return; const b = v14bill(v6prj(pid));
+  const fx = Object.entries(d.st).filter(([k, v]) => v14fixed(k.split(":")[0], v) && !v14fixed(k.split(":")[0], b.st[k] || ""));
+  if (fx.length && !confirm(`${fx.length}건이 확정 상태(${[...new Set(fx.map(([, v]) => v))].join(" · ")})가 돼요.\n확정된 금액은 이후 [조정]으로만 바꿀 수 있어요. 저장할까요?`)) return;
+  const n = v25bdN(pid); const _t = toast; toast = () => {}; const _r = render; render = () => {};
+  try { Object.entries(d.amt).forEach(([k, [v, def]]) => _v25bAmt(pid, k, v, def)); Object.entries(d.st).forEach(([k, v]) => _v25bSet(pid, k, v)); } finally { toast = _t; render = _r; }
+  b.v25log = b.v25log || []; b.v25log.unshift({ at: v14now(), by: V6_ME, n }); delete v25bd[pid]; save(); render(); toast(`${n}건을 저장했어요`);
+}
+function v25bdUI() {
+  const m = v25path().match(/^\/admin\/projects\/(\d+)$/); const tab = new URLSearchParams(location.hash.split("?")[1] || "").get("tab");
+  let bar = document.getElementById("v25bdb");
+  if (!m || tab !== "bill") { if (bar) bar.remove(); return; }
+  const pid = +m[1]; const d = v25bd[pid] || { st: {}, amt: {} }; const n = v25bdN(pid);
+  document.querySelectorAll(`select[onchange*="v14bSet(${pid},"]`).forEach((s) => { const k = s.getAttribute("onchange").match(/v14bSet\(\d+,'([^']+)'/)[1]; if (s.dataset.v25o === undefined) s.dataset.v25o = s.value; if (d.st[k] && s.value !== d.st[k]) s.value = d.st[k]; const on = !!d.st[k]; s.classList.toggle("v25ch", on); const tr = s.closest("tr"); if (tr) tr.classList.toggle("v25chr", on || tr.querySelector("input.v25ch") !== null); });
+  document.querySelectorAll(`input[onchange*="v14bAmt(${pid},"]`).forEach((i) => { const k = i.getAttribute("onchange").match(/v14bAmt\(\d+,'([^']+)'/)[1]; const on = !!d.amt[k]; if (on && document.activeElement !== i) { const v = d.amt[k][0].toLocaleString("ko-KR"); if (i.value !== v) i.value = v; } i.classList.toggle("v25ch", on); const tr = i.closest("tr"); if (tr) tr.classList.toggle("v25chr", on || !!tr.querySelector("select.v25ch")); });
+  const b = v14bill(v6prj(pid)); const last = (b.v25log || [])[0];
+  if (!bar) { bar = document.createElement("div"); bar.id = "v25bdb"; const host = [...document.querySelectorAll("#app .v9c")].find((x) => /고객에게 받을 금액/.test(x.textContent) && x.textContent.length < 400) || null; if (!host) return; host.parentElement.insertBefore(bar, host); }
+  const html = n ? `<b>저장하지 않은 변경 ${n}건</b><span class="sp"></span><button class="v9btn sm" onclick="v25bdCancel(${pid})">취소</button><button class="v9btn sm p" onclick="v25bdSave(${pid})">저장</button>` : `<span class="ok">${last ? `✓ 저장됨 · ${esc(last.at)} ${esc(last.by)}` : "변경 사항 없음"}</span><span class="sp"></span><button class="v9btn sm" disabled>저장</button>`;
+  if (bar.dataset.h !== html) { bar.dataset.h = html; bar.innerHTML = html; bar.className = n ? "on" : ""; }
+}
+v25on(v25bdUI);
+window.addEventListener("beforeunload", (e) => { if (Object.keys(v25bd).some((k) => v25bdN(k))) { e.preventDefault(); e.returnValue = ""; } });
+window.addEventListener("hashchange", (e) => { const pm = (e.oldURL.split("#")[1] || "").match(/^\/admin\/projects\/(\d+)\?tab=bill/); if (!pm || !v25bdN(pm[1])) return; if (/\/admin\/projects\/\d+\?tab=bill/.test(location.hash)) return; if (!confirm("저장하지 않은 정산 변경이 있어요. 저장하지 않고 나갈까요?")) { history.back(); return; } delete v25bd[pm[1]]; });
+(() => { const st = document.createElement("style"); st.textContent = `
+#v25bdb{position:sticky;top:0;z-index:50;display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #e5e7eb;padding:10px 16px;margin-bottom:12px;font-size:13.5px}
+#v25bdb.on{border-color:#1a7fcb;background:#f4f9fd}#v25bdb.on b{color:#1a7fcb}#v25bdb .sp{flex:1}#v25bdb .ok{color:#5f6670}
+.v14tb tr.v25chr td{background:#f4f9fd}.v14tb select.v25ch,.v14tb input.v25ch{border-color:#1a7fcb!important;box-shadow:0 0 0 1px #1a7fcb inset;font-weight:700;color:#1a7fcb}
+`; document.head.appendChild(st); })();
+
 </script>
 </body>
 </html>
