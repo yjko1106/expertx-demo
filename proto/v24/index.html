@@ -12965,6 +12965,25 @@ v23Ops = function () { const h = _v24Ops.apply(this, arguments); const a = h.ind
 const V24_SEP = ["프로젝트", "지식·데이터", "컴플라이언스"];
 function v24sep() { document.querySelectorAll("a.v10g").forEach((a) => { const b = a.querySelector("b"); const on = b && V24_SEP.includes(b.textContent.trim()); if (on !== a.classList.contains("v24sp")) a.classList.toggle("v24sp", on); }); }
 new MutationObserver(v24sep).observe(document.body, { childList: true, subtree: true });
+
+// 18. 캘린더 선택일: 한 줄씩(행) · 상세 정보(유형 · 프로젝트 · 고객사 · 전문가 · 담당 · 방식/장소 · 소요 · 상태)
+v17Side = function (key) {
+  const d = new Date(key.replace(/-/g, "/")); const es = cxEvents().filter((e) => v6ymd(e.d) === key).sort((a, b) => String(a.t || "00").localeCompare(String(b.t || "00")));
+  const row = (e) => {
+    const P = e.pid ? v6prj(e.pid) : null; const parts = String(e.title).split(" · "); let what = parts.slice(1).join(" · ") || e.title; if (/^전문가 [A-Z]$/.test(what)) what += " " + V6_ET[e.ty][0];
+    const al = (what.match(/전문가 [A-Z]/) || [])[0]; const g = al && e.pid ? ENGS().find((x) => x.pid === e.pid && x.alias === al) : null; const ex = g && exOf(g.eid);
+    const who = e.who || (ex ? ex.name : ""); const sc = g && (S.v24sch || {})[g.id];
+    const site = e.ty === "adv"; const how = e.ty === "int" ? (sc && sc.tool && sc.tool !== "현장" ? sc.tool + " · 온라인" : "화상 · 온라인") : site ? (sc && sc.addr ? sc.addr : "현장 · 주소 확인 중") : e.ty === "res" ? "자료 납품" : e.ty === "sheet" ? "데이터 시트" : e.ty === "pay" ? "일괄 지급" : e.ty === "ic" ? "고객 투자심의" : "";
+    const dur = e.ty === "int" ? "60분" : site ? (/방문|동행/.test(what) ? "반나절" : "1일") : "";
+    const end = e.t && e.ty === "int" ? (() => { const [h, m] = e.t.split(":").map(Number); return `${String(h + 1).padStart(2, "0")}:${String(m).padStart(2, "0")}`; })() : "";
+    const st = e.st === "done" ? ["완료", ""] : e.st === "sched" ? ["확정", "b"] : ["예정", "o"];
+    const kv = [["프로젝트", P ? esc(P.name) : ""], ["고객사", P ? esc(P.org) : ""], ["전문가", al ? `${esc(who || al)}${who ? ` <i>(${al})</i>` : ""}` : ""], ["담당", e.pid ? esc(v6mgr(e.pid)) : ""], [site ? "장소" : "방식", esc(how)]].filter(([, v]) => v);
+    return `<a class="v24cr" href="#${e.go}" style="--c:${cxCol(e.ty)}"><div class="tm"><b>${e.t || "종일"}</b>${end ? `<span>~ ${end}</span>` : ""}${dur ? `<em>${dur}</em>` : ""}</div>
+      <div class="mn"><div class="tt"><span class="tg">${V6_ET[e.ty][0]}</span><b>${esc(P ? what : e.title)}</b></div><div class="kv">${kv.map(([k, v]) => `<span><i>${k}</i>${v}</span>`).join("")}</div></div>
+      <div class="rt"><span class="v9pill ${st[1]}">${st[0]}</span><span class="go">열기 ›</span></div></a>`; };
+  return `<div class="v17sd v24cd"><div class="hdr"><div class="dt"><b>${d.getDate()}</b><span>${d.getMonth() + 1}월 · ${V6_WD[d.getDay()]}요일${key === v6ymd(V6_TD) ? ` <span class="v9pill b" style="font-size:11px">오늘</span>` : ""}</span></div><div class="sm">일정 ${es.length}건</div></div>
+  ${es.length ? `<div class="ls">${es.map(row).join("")}</div>` : `<div class="no">일정이 없어요</div>`}</div>`;
+};
 (() => { const st = document.createElement("style"); st.textContent = `
 .v24ref{margin-bottom:14px;display:flex;align-items:center;gap:18px;padding:14px 18px}
 .v24rh{font-size:12px;font-weight:700;color:#8b95a1;min-width:40px}
@@ -13091,6 +13110,17 @@ tr.v24need td:first-child b{color:#1a7fcb}
 .v24sb{display:flex;flex-direction:column;gap:6px;margin-top:14px}.v24sb .v9btn{width:100%;justify-content:center;text-align:center;height:38px}.v24lk{font-size:12.5px;color:#1a7fcb;cursor:pointer;text-align:center}
 @media(max-width:900px){#v24sc .bd{grid-template-columns:1fr;overflow:auto}#v24sc .sd{border-left:0;border-top:1px solid #eef0f3}}
 a.v10g.v24sp{margin-top:9px;position:relative}a.v10g.v24sp::before{content:"";position:absolute;left:10px;right:10px;top:-5px;border-top:1px solid #e9ecef}
+
+.v17cal .v17sd.v24cd{display:block!important;padding:18px 20px!important}
+.v24cd .hdr{display:flex;align-items:baseline;gap:14px;margin-bottom:12px}.v24cd .hdr .sm{color:#8b95a1;font-size:13px}
+.v24cd .ls{display:flex;flex-direction:column;gap:8px}
+.v24cr{display:grid;grid-template-columns:96px minmax(0,1fr) auto;align-items:center;gap:18px;padding:16px 18px;background:#fff;border:1px solid #e9ecef;border-left:4px solid var(--c);text-decoration:none;color:#262b31;transition:box-shadow .12s,border-color .12s}
+.v24cr:hover{box-shadow:0 4px 14px rgba(17,20,24,.07);border-color:#d7dbe0;border-left-color:var(--c)}
+.v24cr .tm{display:flex;flex-direction:column;gap:2px}.v24cr .tm b{font-family:Montserrat,sans-serif;font-size:17px;color:#111418}.v24cr .tm span{font-size:12px;color:#8b95a1}.v24cr .tm em{font-style:normal;font-size:11.5px;color:#5f6670;margin-top:2px}
+.v24cr .tt{display:flex;align-items:center;gap:8px;margin-bottom:8px}.v24cr .tt b{font-size:15.5px;color:#111418}.v24cr .tg{flex:none;font-size:11.5px;font-weight:700;padding:2px 8px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,#fff)}
+.v24cr .kv{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:13px;color:#262b31}.v24cr .kv i{font-style:normal;color:#8b95a1;font-size:12px;margin-right:6px}.v24cr .kv span i:not(:first-child){margin:0 0 0 2px}
+.v24cr .rt{display:flex;flex-direction:column;align-items:flex-end;gap:8px}.v24cr .go{font-size:12.5px;font-weight:600;color:#1a7fcb}
+@media(max-width:760px){.v24cr{grid-template-columns:64px 1fr;gap:10px}.v24cr .rt{grid-column:1/-1;flex-direction:row;justify-content:space-between}}
 @media(max-width:760px){.v24ref{flex-direction:column;align-items:flex-start}.v24rm{margin-left:0;flex-wrap:wrap}}
 `; document.head.appendChild(st); })();
 try { render(); } catch (e) {}
