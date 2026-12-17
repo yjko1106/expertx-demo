@@ -15779,13 +15779,12 @@ function v27PrjB(q) {
     const stp = `STEP ${x.ph} ${V23_STS[x.ph - 1]}${String(x.phl || "").includes(" · ") ? " · " + String(x.phl).split(" · ").slice(1).join(" · ") : ""}`;
     return `<div class="row" onclick="go('/admin/projects/${p.id}')"><div class="c1"><div class="nm">${esc(p.name)}<span class="code">PRJ-${String(p.id).padStart(3, "0")}</span></div>
       <div class="sub">${esc(p.org)} · ${cc(p)} · ${esc(stp)} · 인터뷰 ${x.done}/${nIv(p)}</div></div>
-      <div class="what"><b>${esc(k === "none" ? "—" : x.nx.t)}</b><span>${esc(k === "none" ? "" : x.nx.s || "")}</span></div>
       <div class="bt" onclick="event.stopPropagation()">${k === "none" ? "" : `<button class="v9btn sm ${k === "etc" ? "" : "p"}" onclick="go('${x.nx.go}')">${x.nx.b}</button>`}</div>
       <div class="dd">${d ? `${String(d.getMonth() + 1).padStart(2, "0")}.${String(d.getDate()).padStart(2, "0")} (${W[d.getDay()]})<span class="${x.dd <= 21 ? "r" : ""}">D-${x.dd}</span>` : `미정<span></span>`}</div><span class="ar">›</span></div>`; };
   const todo = I.filter((x) => kind(x) !== "none").length, soon = I.filter((x) => x.dd !== null && x.dd <= 21).length;
-  const secs = G.map(([k, c, l]) => { const L = I.filter((x) => kind(x) === k).sort((a, b) => (a.dd ?? 999) - (b.dd ?? 999));
-    if (!L.length && k === "etc") return "";
-    return `<div class="sec"><span class="tag ${c}">${l}</span><span class="n">${L.length}</span></div><div class="box">${L.map(row).join("") || `<div class="emp">없음</div>`}</div>`; }).join("");
+  const ord = { apv: 0, rev: 1, etc: 2, none: 3 };
+  const LL = I.slice().sort((a, b) => ord[kind(a)] - ord[kind(b)] || (a.dd ?? 999) - (b.dd ?? 999));
+  const secs = `<div class="box" style="margin-top:14px">${LL.map(row).join("") || `<div class="emp">없음</div>`}</div>`;
   return `<div class="v27b"><div class="top"><h1>프로젝트 현황</h1><span class="sp"></span>
     <input class="srch" placeholder="프로젝트 · 고객사 검색" value="${esc(sq)}" onchange="go('/admin/projects'+(this.value?'?s='+encodeURIComponent(this.value):''))">
     <button class="v9btn p" onclick="v14newPrj()">+ 새 프로젝트</button></div>
