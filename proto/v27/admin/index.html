@@ -16835,6 +16835,10 @@ function v27menuFix() {
 new MutationObserver(v27menuFix).observe(document.body, { childList: true, subtree: true });
 addEventListener("hashchange", v27menuFix);
 
+// 전문가 Growth: '동료 네트워크' 탭 삭제
+(() => { const i = V6_CTABS.findIndex((t) => t[0] === "net"); if (i >= 0) V6_CTABS.splice(i, 1); })();
+addEventListener("hashchange", () => { if (/^#\/admin\/career\?.*tab=net/.test(location.hash)) location.replace("#/admin/career"); });
+
 
 // ═════ V27-st · 정산 (꼭 필요한 기능만): 고객 청구 · 수납 = 숫자 3개 + 월 + 상태 4개 / 청구서 만들기 = 고객사 → 서비스 체크 → 금액 수정 → 결제 방식 → 발행 / 상세 = 버튼 모두 노출 ═════
 (() => { const st = document.createElement("style"); st.textContent = `
