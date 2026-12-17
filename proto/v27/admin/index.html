@@ -16668,6 +16668,141 @@ function w2mAsk(force) {
 let w2mBusy = 0;
 new MutationObserver(() => { if (w2mBusy) return; w2mBusy = 1; try { w2mRows(); w2mAsk(); } finally { Promise.resolve().then(() => { w2mBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
 
+
+// ═════ V27-cl · 고객사: '고객사 목록 · 고객 계정 · 계약 및 이용 조건'을 '고객사' 하나로 (목록 보기 3개 + 상세 탭) ═════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27cl .clbar{display:flex;align-items:center;gap:16px;margin:0 0 10px;flex-wrap:wrap}.v27cl .sp{flex:1}
+.v27cl .chip{border:0;background:none;padding:0;font:inherit;font-size:13px;color:#5f6670;cursor:pointer}.v27cl .chip b{color:#111418}.v27cl .chip.r b{color:#c2333a}.v27cl .chip.on{text-decoration:underline;text-underline-offset:3px}
+.v27cl table{width:100%;border-collapse:collapse}.v27cl th{font-size:12.5px;font-weight:600;color:#5f6670;text-align:left;padding:10px 12px;border-top:1px solid #111418;border-bottom:1px solid #e5e7eb;white-space:nowrap;background:#fff}
+.v27cl td{padding:12px;border-bottom:1px solid #f0f1f3;vertical-align:middle;font-size:13.5px}.v27cl tr.rw{cursor:pointer}.v27cl tr.rw:hover td{background:#f7fafd}
+.v27cl .r{text-align:right}.v27cl .mu{color:#8b929b;font-size:12px}
+.v27cl .tg{display:inline-block;font-size:11px;font-weight:700;color:#5f6670;border:1px solid #e5e7eb;padding:1px 5px;margin-right:6px}
+.v27cl .pg{display:inline-block;width:80px;height:6px;background:#f0f1f3;vertical-align:middle;margin-right:8px}.v27cl .pg i{display:block;height:100%;background:#1a7fcb}
+.v27cl .pl{display:inline-block;font-size:12px;font-weight:700;padding:3px 7px;white-space:nowrap}.v27cl .warn{background:#fff4e5;color:#b45309}.v27cl .red{background:#fdecec;color:#c2333a}.v27cl .ok{background:#e8f5ee;color:#1e8e5a}
+.v27cl .sub td{background:#fafbfc;padding:9px 12px}
+.v27cl .kv{display:grid;grid-template-columns:160px 1fr;border-top:1px solid #111418}.v27cl .kv>div{padding:13px 12px;border-bottom:1px solid #f0f1f3}.v27cl .kv .k{color:#5f6670;font-weight:600;font-size:13px}
+.v27cl .sv{display:inline-block;border:1px solid #d9dce1;background:#fff;padding:4px 9px;font:inherit;font-size:12.5px;margin:0 6px 6px 0;color:#5f6670;cursor:pointer}.v27cl .sv.on{border-color:#1a7fcb;background:#eaf4fc;color:#1a7fcb;font-weight:600}
+.v27cl .alert{display:flex;align-items:center;gap:12px;border:1px solid #f5d9a8;background:#fff8ec;padding:12px 16px;margin:0 0 16px}
+.v27cl input.in{border:1px solid #d9dce1;padding:6px 9px;font:inherit;width:64px}
+.v27cl .nt{font-size:12.5px;color:#8b929b;margin-top:12px}
+.v27clt{margin:4px 0 18px}
+`; document.head.appendChild(st); })();
+const V27CL_SVC = ["전문가 인터뷰", "서면 자문", "전문가 서베이", "프로젝트 자문위원", "리서치 지원", "현장 자문", "Monthly X-Insight"];
+const V27CL_ORD = ["오늘", "어제", "3일 전", "12일 전"];
+const v27clS = () => (S.v27cl = S.v27cl || {});
+const v27clE = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function v27clOrgs() {
+  const x = v27clS();
+  return v10orgs().map((o) => { const c = x[o.i] || {}; const dd = v6days(new Date(o.end));
+    const svc = c.svc || V27CL_SVC.map((_, k) => (k === 6 ? (o.i % 3 !== 2 ? 1 : 0) : 1));
+    return { ...o, type: c.type || o.type, disc: c.disc != null ? c.disc : o.disc, dd, svc, use: o.budget ? Math.round((o.used / o.budget) * 100) : null, users: v27clUsers(o) }; });
+}
+function v27clUsers(o) {
+  const v = v10s().acct;
+  const L = [[o.contact, "PM · 프로젝트 관리자", "관리자"], [V10_CONTACT[(o.i + 2) % 6], "애널리스트", "구성원"], [V10_CONTACT[(o.i + 4) % 6], "재무 담당", "결제 담당"]]
+    .map(([n, r, role], j) => ({ id: `${o.i}-${j}`, n, r, role, last: V27CL_ORD[(o.i + j) % 4], mfa: (o.i + j) % 3 !== 2 }));
+  (typeof v25cu === "function" ? v25cu() : []).filter((u) => u.org === o.org).forEach((u, k) => L.push({ id: `${o.i}-n${k}`, n: u.n, r: u.t || u.e, role: u.role, last: "초대 보냄", mfa: false, inv: 1 }));
+  return L.map((u) => ({ ...u, off: v[u.id] === "off" }));
+}
+const v27clTag = (o) => { const n = o.org.replace("가상 ", ""); return /^PE/.test(n) ? "PE" : n.slice(0, 2); };
+const v27clName = (o) => `<span class="tg">${v27clTag(o)}</span><b>${v27clE(o.org)}</b>`;
+const v27clExp = (o) => `${o.end}${o.dd <= 60 ? ` <span class="pl warn">D-${o.dd}</span>` : ""}`;
+const v27clCr = (o) => (o.use == null ? '<span class="mu">—</span>' : `<span class="pg"><i style="width:${Math.min(100, o.use)}%"></i></span>${o.use}% <span class="mu">· ${Math.round(o.budget * 10) / 10} cr</span>`);
+const v27clNo = (o) => o.users.filter((u) => !u.mfa && !u.off).length;
+window.V27CL = window.V27CL || { open: {}, f: null };
+
+function v27ClList(q) {
+  const view = q.get("v") || "sum", f = V27CL.f, O = v27clOrgs();
+  const L = O.filter((o) => !f || (f === "exp" && o.dd <= 60) || (f === "od" && o.od) || (f === "fa" && v27clNo(o)));
+  const seg = [["sum", "요약"], ["ctr", "계약 조건"], ["user", "사용자"]].map(([k, l]) => `<a class="${view === k ? "v27on" : ""}" onclick="go('/admin/clients?v=${k}')">${l}</a>`).join("");
+  const chip = (k, l, n, r) => `<button class="chip ${r ? "r" : ""} ${f === k ? "on" : ""}" onclick="V27CL.f=V27CL.f==='${k}'?null:'${k}';render()">${l} <b>${n}</b></button>`;
+  let h = v10h("고객사", "", `<div class="v9row" style="gap:6px"><button class="v9btn sm" onclick="v25cuForm()">+ 사용자 초대</button><button class="v9btn sm p" id="v25oadd" onclick="v25orgForm()">+ 고객사 등록</button></div>`)
+    + `<div class="v27cl"><div class="clbar"><div class="v27seg">${seg}</div><span class="sp"></span>${chip("exp", "만료 60일 이내", `${O.filter((o) => o.dd <= 60).length}곳`)}${chip("od", "연체", `${O.filter((o) => o.od).length}곳`, 1)}${chip("fa", "2단계 인증 미사용", `${O.reduce((a, o) => a + v27clNo(o), 0)}명`)}${f ? `<button class="v9btn sm" onclick="V27CL.f=null;render()">필터 해제</button>` : ""}</div>`;
+  if (view === "sum") {
+    h += `<table><thead><tr><th>고객사</th><th>계약</th><th>크레딧 사용</th><th class="r">매출</th><th class="r">미결제</th><th>진행</th><th>사용자 · 관리자</th><th>만료</th></tr></thead><tbody>`
+      + L.map((o) => `<tr class="rw" onclick="go('/admin/clients/${o.i}')"><td>${v27clName(o)}</td><td>${o.type}</td><td>${v27clCr(o)}</td><td class="r">${v9man(o.rev)}</td><td class="r">${v9man(o.ar)}${o.od ? ' <span class="pl red">연체</span>' : ""}</td><td>${o.live}개</td><td>${o.users.filter((u) => !u.off).length}명 <span class="mu">· ${v27clE(o.contact)}</span></td><td>${v27clExp(o)}</td></tr>`).join("") + `</tbody></table>`;
+  } else if (view === "ctr") {
+    h += `<table><thead><tr><th>고객사</th><th>계약</th><th>이용 서비스</th><th>단가</th><th>할인</th><th>결제 조건</th><th>만료</th><th></th></tr></thead><tbody>`
+      + [...L].sort((a, b) => a.dd - b.dd).map((o) => `<tr class="rw" onclick="go('/admin/clients/${o.i}?tab=ctr')"><td>${v27clName(o)}</td><td>${o.type}</td><td>${o.svc.filter(Boolean).length}개${o.svc[6] ? " · <b>X-Insight 구독</b>" : ""}</td><td>1 cr = 1,000 USD</td><td>${o.disc}%</td><td>${o.pay}</td><td>${v27clExp(o)}</td><td class="r">${o.dd <= 60 ? `<button class="v9btn sm p" onclick="event.stopPropagation();toast('${v27clE(o.org)} 갱신 제안서를 만들었어요')">갱신 제안</button>` : `<button class="v9btn sm">조건 수정</button>`}</td></tr>`).join("")
+      + `</tbody></table><div class="nt">공통 조건: 최소 과금 30분 · 10분 단위 · 노쇼 24시간 전 취소 무료 · 부가세 별도 · 환율 1,400원/USD</div>`;
+  } else {
+    h += `<table><thead><tr><th>고객사</th><th>사용자</th><th>권한</th><th>2단계 인증</th><th>최근 접속</th><th></th></tr></thead><tbody>`
+      + L.map((o) => { const op = V27CL.open[o.i], U = o.users.filter((u) => !u.off), k = v27clNo(o);
+        let r = `<tr class="rw" onclick="V27CL.open[${o.i}]=!V27CL.open[${o.i}];render()"><td><span style="margin-right:6px;color:#8b929b">${op ? "▾" : "▸"}</span>${v27clName(o)}</td><td>${U.length}명</td><td>${["관리자", "구성원", "결제 담당"].map((x) => `${x} ${U.filter((u) => u.role === x).length}`).join(" · ")}</td><td>${k ? `<span class="pl warn">미사용 ${k}명</span>` : '<span class="pl ok">모두 사용</span>'}</td><td>${[...U].sort((a, b) => V27CL_ORD.indexOf(a.last) - V27CL_ORD.indexOf(b.last))[0]?.last || "—"}</td><td class="r"><button class="v9btn sm" onclick="event.stopPropagation();v27clInvite(${o.i})">+ 초대</button></td></tr>`;
+        if (op) r += o.users.map((u) => v27clURow(u, 1)).join("");
+        return r; }).join("") + `</tbody></table>`;
+  }
+  return h + `</div>`;
+}
+function v27clURow(u, sub) {
+  return `<tr class="${sub ? "sub" : ""}" style="${u.off ? "opacity:.45" : ""}"><td style="${sub ? "padding-left:40px" : ""}"><b>${v27clE(u.n)}</b> <span class="mu">${v27clE(u.r)}</span></td>${sub ? "<td></td>" : ""}<td>${u.role}</td><td>${u.inv ? '<span class="mu">초대 수락 전</span>' : u.mfa ? "✓ 사용" : '<span class="pl warn">미사용</span>'}</td><td>${u.last}</td>
+  <td class="r"><button class="v9btn sm" onclick="event.stopPropagation();toast('권한 변경 (데모)')">권한 변경</button> <button class="v9btn sm" onclick="event.stopPropagation();v10s().acct['${u.id}']=${u.off ? "''" : "'off'"};save();render()">${u.off ? "다시 켜기" : "비활성화"}</button></td></tr>`;
+}
+function v27clInvite(i) { v25cuForm(); const o = v10orgs()[i]; setTimeout(() => { const s = document.getElementById("v25u1"); if (s && o) s.value = o.org; }, 0); }
+function v27clSet(i, k, v) { const x = v27clS(); x[i] = x[i] || {}; x[i][k] = v; save(); render(); }
+
+// 상세: 기존 화면 = 개요, + 계약 및 이용 조건 · 사용자 · 활동 이력 탭
+function v27ClDetail(i, q, base) {
+  const o = v27clOrgs().find((x) => x.i === +i); if (!o) return base;
+  const tab = q.get("tab") || "";
+  const box = document.createElement("div"); box.innerHTML = base;
+  const top = box.querySelector(".v10top"); if (top) top.remove();
+  const hd = [...box.children].find((e) => e.classList.contains("v9row") && e.querySelector("h1, .v9h, .v9t")) || box.children[0];
+  const tabs = [["", "개요"], ["ctr", "계약 및 이용 조건"], ["user", "사용자", o.users.filter((u) => !u.off).length], ["log", "활동 이력"]]
+    .map(([k, l, c]) => `<a class="${tab === k ? "on" : ""}" onclick="go('/admin/clients/${o.i}${k ? "?tab=" + k : ""}')">${l}${c ? ` <span class="c">${c}</span>` : ""}</a>`).join("");
+  const tb = document.createElement("div"); tb.className = "v27ut v27clt"; tb.innerHTML = tabs;
+  if (hd) hd.after(tb); else box.prepend(tb);
+  const rec = box.querySelector(".v12rec"), act = rec && [...rec.children].find((e) => /^\s*활동 이력/.test(e.textContent));
+  if (tab === "log") { // 활동 이력: 기존 기록만 남김
+    if (rec) [...rec.children].forEach((e) => { if (e !== act) e.remove(); });
+    box.querySelectorAll(".xkcard").forEach((e) => e.remove());
+    if (rec) rec.style.cssText += ";display:block";
+    return box.innerHTML;
+  }
+  if (!tab && act) { act.remove(); rec.style.cssText += ";display:block"; }
+  if (!tab) { // 개요: 만료 임박 띠
+    if (o.dd <= 60) tb.insertAdjacentHTML("afterend", `<div class="v27cl"><div class="alert"><b>계약 만료 D-${o.dd}</b><span>${o.end} 종료${o.use != null ? ` · 크레딧 ${o.use}% 사용` : ""}</span><span style="flex:1"></span><button class="v9btn sm p" onclick="toast('${v27clE(o.org)} 갱신 제안서를 만들었어요')">갱신 제안</button></div></div>`);
+    return box.innerHTML;
+  }
+  // 탭 아래 기존 본문은 숨기고 탭 내용으로
+  let after = false; [...box.children].forEach((e) => { if (e === tb) { after = true; return; } if (after && !e.classList.contains("v12tb") && !e.classList.contains("v27moved")) e.remove(); });
+  let h = "";
+  if (tab === "ctr") {
+    const start = (() => { const d = new Date(o.end); d.setFullYear(d.getFullYear() - 1); d.setDate(d.getDate() + 1); return d.toISOString().slice(0, 10); })();
+    h = (o.dd <= 60 ? `<div class="alert"><b>계약 만료 D-${o.dd}</b><span>${o.end} 종료${o.use != null ? ` · 크레딧 ${o.use}% 사용` : ""}</span><span style="flex:1"></span><button class="v9btn sm p" onclick="toast('${v27clE(o.org)} 갱신 제안서를 만들었어요')">갱신 제안</button></div>` : "")
+      + `<div class="kv"><div class="k">계약 유형</div><div><div class="v27seg">${["연간 크레딧", "건별 계약"].map((x) => `<a class="${o.type === x ? "v27on" : ""}" onclick="v27clSet(${o.i},'type','${x}')">${x}</a>`).join("")}</div></div>
+      <div class="k">계약 기간</div><div>${start} – ${o.end} ${o.dd <= 60 ? `<span class="pl warn">D-${o.dd}</span>` : `<span class="mu">D-${o.dd}</span>`}</div>
+      <div class="k">크레딧</div><div>${v27clCr(o)}${o.use != null ? ` <span class="mu" style="margin-left:8px">${(Math.round(o.used * 10) / 10)} cr 사용 · ${Math.round((o.budget - o.used) * 10) / 10} cr 남음</span>` : ""}</div>
+      <div class="k">이용 서비스</div><div>${V27CL_SVC.map((s, k) => `<button class="sv ${o.svc[k] ? "on" : ""}" onclick="(()=>{const v=[...v27clOrgs().find(x=>x.i===${o.i}).svc];v[${k}]=v[${k}]?0:1;v27clSet(${o.i},'svc',v)})()">${o.svc[k] ? "✓ " : ""}${s}</button>`).join("")}</div>
+      <div class="k">단가 · 할인</div><div>1 cr = 1,000 USD · 할인 <input class="in" value="${o.disc}" onchange="v27clSet(${o.i},'disc',Math.max(0,Math.min(50,+this.value||0)))"> %</div>
+      <div class="k">결제 조건</div><div>${o.pay} · 계좌이체</div></div>
+      <div class="nt">바꾸면 새 거래부터 적용돼요 · 목록의 '계약 조건' 보기에도 바로 반영돼요</div>`;
+  } else if (tab === "user") {
+    const U = o.users.filter((u) => !u.off);
+    h = `<div class="clbar"><span class="mu" style="font-size:13px">${["관리자", "구성원", "결제 담당"].map((x) => `${x} <b style="color:#111418">${U.filter((u) => u.role === x).length}</b>`).join(" · ")}</span><span class="sp"></span>${v27clNo(o) ? `<button class="v9btn sm" onclick="toast('2단계 인증 미사용 ${v27clNo(o)}명에게 요청을 보냈어요')">2단계 인증 요청</button>` : ""}<button class="v9btn sm p" onclick="v27clInvite(${o.i})">+ 사용자 초대</button></div>
+      <table><thead><tr><th>이름</th><th>권한</th><th>2단계 인증</th><th>최근 접속</th><th></th></tr></thead><tbody>${o.users.map((u) => v27clURow(u, 0)).join("")}</tbody></table>`;
+  }
+  return box.innerHTML + `<div class="v27cl">${h}</div>`;
+}
+
+const _v27clRoute = v10Route;
+v10Route = function (path, seg, q) {
+  q = q || new URLSearchParams((location.hash.split("?")[1]) || "");
+  if (path === "/admin/client-accounts") { history.replaceState(null, "", "#/admin/clients?v=user"); return v27ClList(new URLSearchParams("v=user")); }
+  if (path === "/admin/contracts") { history.replaceState(null, "", "#/admin/clients?v=ctr"); return v27ClList(new URLSearchParams("v=ctr")); }
+  if (path === "/admin/clients") return v27ClList(q);
+  const m = /^\/admin\/clients\/(\d+)$/.exec(path);
+  const r = _v27clRoute.apply(this, arguments);
+  if (m && typeof r === "string") return v27ClDetail(m[1], q, r);
+  return r;
+};
+// 왼쪽 메뉴 · 위 하위 메뉴에서 '고객 계정 · 계약 및 이용 조건' 빼기, '고객사 목록' → '고객사'
+new MutationObserver(() => {
+  document.querySelectorAll('a[href="#/admin/client-accounts"], a[href="#/admin/contracts"]').forEach((a) => { if ((a.closest(".v10s") || a.closest(".v9sub")) && a.style.display !== "none") a.style.display = "none"; });
+  document.querySelectorAll('.v10s a[href="#/admin/clients"], .v9sub a[href="#/admin/clients"]').forEach((a) => { if (a.style.display !== "none") a.style.display = "none"; });
+  if (/^#\/admin\/client/.test(location.hash)) document.querySelectorAll("main .wrap > .v10top").forEach((t) => { if (t.style.display !== "none") t.style.display = "none"; });
+}).observe(document.body, { childList: true, subtree: true });
+
 </script>
 <script>
 // ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
