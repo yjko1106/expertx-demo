@@ -15733,6 +15733,11 @@ function v27Paid(ids) {
   xqPaidSave(ids, XS_TODAY); toast(`${ids.length}건을 지급 완료로 바꿨어요`); if (!v27AP(XS()).sched.length) go('/admin/settle?ln=ap&st=3');
 }
 
+
+// '지금 할 일' 박스는 탭 줄(오른쪽 보류 · 종료 버튼 포함) 밖으로 꺼내 아래 카드들과 같은 너비로
+function v27nowFit() { document.querySelectorAll(".v25tr .v27now").forEach((n) => { const r = n.closest(".v25tr"); n.style.margin = "0 0 16px"; r.after(n); }); }
+new MutationObserver(() => { if (document.querySelector(".v25tr .v27now")) v27nowFit(); }).observe(document.body, { childList: true, subtree: true });
+
 // 첫 화면이 V27 코드보다 먼저 그려진 경우 다시 그리기
 if (location.hash.startsWith("#/admin") && typeof render === "function") setTimeout(() => render(), 0);
 
