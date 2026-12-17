@@ -14126,7 +14126,7 @@ function v27tabs() {
     const W = "일월화수목금토";
     tb.querySelectorAll('td[data-l="일시"] b').forEach((b) => { const m = b.textContent.trim().match(/^(\d{1,2})\/(\d{1,2})(?:\s*\(.\))?\s+(\d{1,2}:\d{2})$/); if (!m) return;
       const mo = +m[1], d = +m[2], y = mo >= 6 ? 2026 : 2027, wd = W[new Date(y, mo - 1, d).getDay()]; b.textContent = `${mo}/${d} (${wd}) ${m[3]}`; });
-    v27rmA(tb); }
+    v27rmV1(tb); }
 }
 function v27dropDesc() { const w = document.querySelector("main .wrap"); if (!w) return;
   w.querySelectorAll("p").forEach((e) => { const t = e.textContent.trim(); if (/^수정하고, 관리자는 추천|^전문가에게 기고를 요청하고 초안 검수/.test(t)) e.remove(); }); }
@@ -14172,6 +14172,89 @@ function v27rmA(tb) {
 .adm main .wrap .v27np{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
 .v27np-b{background:#eaf4fc;color:#1a7fcb}.v27np-y{background:#fff4e5;color:#d9480f}.v27np-r{background:#fdecec;color:#e5484d}.v27np-g{background:#e8f5ee;color:#1e8e5a}.v27np-n{background:#f2f3f5;color:#5f6670}
 `; document.head.appendChild(st); })();
+
+// ═════ 미팅 승인 V1안: 승인 대기 = 준비 체크표 / 확정 · 룸 생성 = 날짜별 일정 ═════
+const V27_TODAY = new Date(2026, 11, 4);
+function v27d(t) { const m = (t || "").match(/(\d{1,2})\/(\d{1,2})(?:\s*\([^)]*\))?\s+(\d{1,2}:\d{2})/); if (!m) return null;
+  const mo = +m[1], d = +m[2], y = mo >= 6 ? 2026 : 2027, dt = new Date(y, mo - 1, d);
+  return { mo, d, tm: m[3], wd: "일월화수목금토"[dt.getDay()], dd: Math.round((dt - V27_TODAY) / 864e5) }; }
+function v27rowData(tr) {
+  const c = (l) => tr.querySelector(`td[data-l^="${l}"]`);
+  const txt = (l) => (c(l) ? c(l).innerText.trim() : "");
+  const tds = [...tr.children], act = tds[tds.length - 1];
+  const btns = [...act.querySelectorAll("a,button")];
+  const find = (re) => btns.find((b) => re.test(b.textContent.trim()));
+  const pj = c("프로젝트"), ex = c("전문가");
+  return { tr, when: txt("일시"), dt: v27d(txt("일시")), how: txt("방식"), place: txt("장소"),
+    pjHtml: pj ? (pj.querySelector("a") || pj.querySelector("b")).outerHTML : "", client: pj && pj.querySelector(".mu") ? pj.querySelector(".mu").textContent.split(" · ")[0] : "",
+    ex: ex && ex.querySelector("b") ? ex.querySelector("b").textContent : "", exPub: ex && ex.querySelector(".mu") ? ex.querySelector(".mu").textContent : "",
+    cs: c("고객사 상태"), es: c("전문가 상태"), miss: [...(c("사전 확인") || tr).querySelectorAll(".no")].filter((e) => e.closest('td[data-l^="사전 확인"]')).map((e) => e.textContent.replace(/^✕\s*/, "").trim()),
+    ok: find(/승인 · (룸 생성|확정)/), sch: find(/일정 조율/), nudge: find(/(확인|승인) 요청/), room: find(/룸 입장|관리자로 입장/), del: find(/^삭제$/) };
+}
+function v27when(r) { return r.dt ? `${r.dt.mo}/${r.dt.d} (${r.dt.wd}) ${r.dt.tm}` : "일정 미정"; }
+function v27dd(r) { if (!r.dt) return '<span class="pill p-n">일정 미정</span>'; const d = r.dt.dd;
+  return d < 0 ? `<span class="pill p-r">${-d}일 지남</span>` : `<span class="pill ${d <= 7 ? "p-r" : "p-n"}">${d === 0 ? "오늘" : "D-" + d}</span>`; }
+const V27_CK = ["일정", "고객 동의", "전문가 동의", "이해상충", "질문지", "NDA"];
+function v27rmV1(tb) {
+  const box = tb.closest(".v16tbl") || tb; if (box.dataset.v27v1) return; box.dataset.v27v1 = 1;
+  const made = typeof S !== "undefined" && S.v16rt === "made";
+  const R = [...tb.querySelectorAll("tbody tr")].filter((tr) => tr.children.length >= 9).map(v27rowData);
+  window.V27RM = R; box.style.display = "none";
+  const host = document.createElement("div"); host.className = "v27v1"; box.after(host);
+  const okS = (td) => !!(td && td.querySelector(".ok"));
+  if (!made) {
+    const rows = R.map((r, i) => { const st = { "일정": !!r.dt, "고객 동의": okS(r.cs), "전문가 동의": okS(r.es),
+        "이해상충": !r.miss.some((x) => /이해상충/.test(x)), "질문지": !r.miss.some((x) => /질문지/.test(x)), "NDA": !r.miss.some((x) => /NDA/.test(x)) };
+      const other = r.miss.filter((x) => !/이해상충|질문지|NDA/.test(x));
+      return { r, i, st, other, ready: Object.values(st).every(Boolean) && !other.length }; })
+      .sort((a, b) => (!a.r.dt) - (!b.r.dt) || ((a.r.dt || {}).dd || 0) - ((b.r.dt || {}).dd || 0));
+    host.innerHTML = `<div class="box"><table><thead><tr><th style="width:170px">미팅</th><th>프로젝트 · 전문가</th>${V27_CK.map((c) => `<th class="c" style="width:82px">${c}</th>`).join("")}<th style="width:96px"></th></tr></thead><tbody>${rows.map(({ r, i, st, other, ready }) => `<tr>
+      <td><div class="b">${v27when(r)}</div><div class="mu">${r.how} · ${r.place}</div><div style="margin-top:4px">${v27dd(r)}</div></td>
+      <td><div class="b">${r.pjHtml}</div><div class="mu">${r.ex} · ${r.client}</div>${other.length ? `<div class="mu x">+ ${other.join(" · ")}</div>` : ""}</td>
+      ${V27_CK.map((c) => `<td class="c">${st[c] ? '<span class="ok">✓</span>' : `<button class="v9btn sm v27rq" onclick="v27rmDo(${i},'${c}')">${c === "일정" ? "정하기" : "요청"}</button>`}</td>`).join("")}
+      <td class="c"><button class="v9btn sm ${ready && r.ok ? "p" : "v27dis"}" ${ready && r.ok ? "" : "disabled"} onclick="v27rmDo(${i},'승인')">승인</button></td></tr>`).join("")}</tbody></table></div>`;
+  } else {
+    const isDone = (r) => /참석 완료|완료/.test((r.cs ? r.cs.innerText : "") + (r.es ? r.es.innerText : ""));
+    const up = R.map((r, i) => ({ r, i })).filter((x) => !isDone(x.r)).sort((a, b) => ((a.r.dt || {}).dd ?? 999) - ((b.r.dt || {}).dd ?? 999));
+    const dn = R.map((r, i) => ({ r, i })).filter((x) => isDone(x.r)).sort((a, b) => ((b.r.dt || {}).dd || 0) - ((a.r.dt || {}).dd || 0));
+    const st = (td) => (td ? td.innerText.replace(/^[✓…]\s*/, "").trim() : "");
+    const item = ({ r, i }, u) => `<div class="ag"><div class="tm">${r.dt ? r.dt.tm : "—"}<small>${r.dt ? `${r.dt.mo}/${r.dt.d} (${r.dt.wd})` : "일정 미정"}${u && r.dt ? ` · ${r.dt.dd === 0 ? "오늘" : r.dt.dd < 0 ? -r.dt.dd + "일 지남" : "D-" + r.dt.dd}` : ""}</small></div>
+      <div><div class="b">${r.pjHtml} · ${r.ex}</div><div class="mu">${r.client} · ${r.how} · ${r.place}</div></div>
+      <div>${u ? `<span class="${okS(r.cs) && okS(r.es) ? "ok" : "w"}">${okS(r.cs) && okS(r.es) ? "✓" : "…"} ${st(r.cs) === st(r.es) ? `고객 · 전문가 ${st(r.cs).replace(/^초대 받음 · /, "")}` : `고객 ${st(r.cs)} · 전문가 ${st(r.es)}`}</span>` : '<span class="ok">✓ 둘 다 참석</span>'}</div>
+      <div class="ac">${u ? `<button class="v9btn sm" onclick="v27rmDo(${i},'초대')">초대 다시 보내기</button><button class="v9btn sm p" onclick="v27rmDo(${i},'입장')">룸 입장</button>`
+        : `<button class="v9btn sm" onclick="v27rmDo(${i},'노트')">녹음 · 노트</button><button class="v9btn sm" onclick="v27rmDo(${i},'입장')">룸 기록</button>`}</div></div>`;
+    host.innerHTML = `<div class="box">${up.length ? `<div class="day">다가오는 미팅 <b>${up.length}</b></div>${up.map((x) => item(x, 1)).join("")}` : ""}${dn.length ? `<div class="day">지난 미팅 <b>${dn.length}</b></div>${dn.map((x) => item(x, 0)).join("")}` : ""}${!R.length ? '<div class="day">미팅이 없습니다</div>' : ""}</div>`;
+  }
+}
+function v27rmDo(i, k) { const r = (window.V27RM || [])[i]; if (!r) return; const t = (m) => (typeof toast === "function" ? toast(m) : alert(m));
+  if (k === "승인") return r.ok && r.ok.click();
+  if (k === "일정") return r.sch ? r.sch.click() : t("일정 조율 요청을 보냈어요");
+  if (k === "고객 동의") return t("고객사에 일정 · 참석 확인 요청을 보냈어요");
+  if (k === "전문가 동의") return t("전문가에게 일정 · 참석 확인 요청을 보냈어요");
+  if (k === "초대") return t("고객사 · 전문가에게 초대를 다시 보냈어요");
+  if (k === "입장") return r.room && r.room.click();
+  if (k === "노트") return typeof go === "function" ? go("/admin/transcribe") : (location.hash = "#/admin/transcribe");
+  return t(`${k} 요청을 보냈어요`); }
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27v1 .box{background:#fff;border:1px solid #e5e7eb}
+.v27v1 table{width:100%;border-collapse:collapse;table-layout:fixed}
+.v27v1 th{font-size:12.5px;font-weight:600;color:#5f6670;text-align:left;padding:10px 12px;border-bottom:1px solid #e5e7eb;background:#fafbfc;white-space:nowrap}
+.v27v1 th.c,.v27v1 td.c{text-align:center}
+.v27v1 td{padding:12px;border-bottom:1px solid #f2f3f5;vertical-align:middle;font-size:13.5px}
+.v27v1 tr:last-child td{border-bottom:0}
+.v27v1 .b{font-weight:700}.v27v1 .b a{color:inherit;text-decoration:none}.v27v1 .mu{font-size:12px;color:#8b929b;margin-top:2px}.v27v1 .mu.x{color:#e5484d;font-weight:600}
+.v27v1 .pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 8px;white-space:nowrap}
+.v27v1 .p-n{background:#f2f3f5;color:#5f6670}.v27v1 .p-r{background:#fdecec;color:#e5484d}
+.v27v1 .ok{color:#1e8e5a;font-weight:700}.v27v1 .w{color:#d9480f;font-weight:700;font-size:13px}
+.v27v1 .v27rq{color:#e5484d!important}
+.v27v1 .v27dis{background:#f2f3f5!important;border-color:#f2f3f5!important;color:#a0a6af!important;cursor:default}
+.v27v1 .day{font-size:13px;font-weight:700;color:#5f6670;padding:12px 14px 8px;background:#fafbfc;border-bottom:1px solid #f2f3f5}
+.v27v1 .day b{color:#8b929b;margin-left:4px}
+.v27v1 .ag{display:grid;grid-template-columns:120px minmax(0,1fr) 250px 230px;gap:14px;align-items:center;padding:14px;border-bottom:1px solid #f2f3f5}
+.v27v1 .ag:last-child{border-bottom:0}.v27v1 .ag .tm{font-size:16px;font-weight:700}.v27v1 .ag .tm small{display:block;font-size:12px;color:#8b929b;font-weight:600}
+.v27v1 .ag .ac{display:flex;gap:6px;justify-content:flex-end}
+`; document.head.appendChild(st); })();
+
 const _v27fmt0 = v27fmt; v27fmt = function () { _v27fmt0(); try { v27dropDesc(); v27tabs(); } catch (e) {} };
 (() => { const st = document.createElement("style"); st.textContent = `
 .adm main .wrap .v27tab1{display:flex!important;gap:24px!important;flex-wrap:wrap;border:0!important;border-bottom:1px solid #e5e7eb!important;background:none!important;padding:0!important;margin:16px 0 20px!important;box-shadow:none!important;border-radius:0!important;width:auto!important}
