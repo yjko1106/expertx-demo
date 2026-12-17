@@ -766,7 +766,7 @@ function timeRange(v){const m=v.date.match(/(\d+):(\d+)$/);if(!m||!v.dur)return 
 
 /* ---------- 상태 ---------- */
 const S={opt:'D',plan:'pro',st:{D:[{s:'home'}]},cam:true,mic:true,share:false,checked:{},rep:{},sel:{},col:{},showOff:false,more:{},showRel:false,fold:{},wide:false,qtab:'q',find:{},scrollTo:null,custom:{},bd:null,rec:{},mrec:{},fu:{}};
-try{const o=JSON.parse(localStorage.getItem('xproto_ad_dx')||'null');if(o)Object.assign(S,o)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('xp27_ad_dx')||'null');if(o)Object.assign(S,o)}catch(e){}
 S.opt='D';{const q=new URLSearchParams(location.search);if(q.get('plan'))S.plan=q.get('plan');S.__to=q.get('to');}
 const cur=()=>S.st[S.opt][S.st[S.opt].length-1];
 function go(o){S.st[S.opt].push(o);(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'));render()}
@@ -1640,7 +1640,7 @@ function pSheet(p){const L=psh(p.id);S.pshm=S.pshm||{};const M=S.pshm[p.id]=S.ps
  (L.map((r,ti)=>`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="psh('${p.id}')[${ti}].title=this.value"><button class="tbw" onclick="tbl('p:${p.id}',${ti},'del')">시트 삭제</button></div>${edTable(r,ti,'p:'+p.id,true)}<textarea class="memo" placeholder="메모 (출처 · 가정 · 확인할 점)" oninput="S.pshm['${p.id}'][${ti}]=this.value">${esc(M[ti]||'')}</textarea></div>`).join('')||'<div class="empty">시트가 없습니다. 위에서 양식을 골라 추가하세요.</div>')}
 
 /* ═════ V13 복사본: 프로젝트 생성 → 전문가 요청 → 후보 선택 → 일정 확정 ═════ */
-const DEMO=P.slice(),NKEY='xproto_ad_new';let CREATED=[];
+const DEMO=P.slice(),NKEY='xp27_ad_new';let CREATED=[];
 const W7='일월화수목금토',zz=n=>String(n).padStart(2,'0');
 function ivFrom(id,name,dt){const d=new Date(dt);return {id,name,_d:d,st:'up',dur:'',f:name.split(' ')[0],k:`${d.getFullYear()}${zz(d.getMonth()+1)}${zz(d.getDate())}${zz(d.getHours())}`,ds:`${zz(d.getMonth()+1)}/${zz(d.getDate())}`,date:`${zz(d.getMonth()+1)}/${zz(d.getDate())} (${W7[d.getDay()]}) ${zz(d.getHours())}:${zz(d.getMinutes())}`}}
 function ivReq(id,cond,when){return {id,name:cond,st:'req',when,dur:'',f:cond.split(' ')[0],k:'9'+id,ds:'-',date:whenTxt(when)}}
@@ -1652,7 +1652,7 @@ function crLoad(){try{const j=JSON.parse(localStorage.getItem(NKEY)||'[]'),seen=
     return {id:p.id,name:p.name,ask:p.ask||'',due:p.due||'',qs:[],hm:'',pts:[],mine:true,ivs:p.ivs.map(mk)}});CREATED.forEach(pEnd)}catch(e){CREATED=[];CR_BAD=true;console.error('프로젝트 불러오기 실패',e)}}
 function pEnd(p){p.ivs.sort((a,b)=>a.k.localeCompare(b.k));p.end=p.ivs.length?p.ivs[p.ivs.length-1].k:''}
 function applyMode(){P.length=0;P.push(...(S.fresh?CREATED.filter(p=>!DEMO.includes(p)):[...CREATED,...DEMO.filter(p=>!CREATED.includes(p))]));prjSync()}
-function prjSync(){try{localStorage.setItem('xproto_ad_prj',JSON.stringify(P.map(p=>({id:p.id,name:p.name,live:!p.ivs.length||p.ivs.some(v=>v.st!=='done')}))))}catch(e){}}
+function prjSync(){try{localStorage.setItem('xp27_ad_prj',JSON.stringify(P.map(p=>({id:p.id,name:p.name,live:!p.ivs.length||p.ivs.some(v=>v.st!=='done')}))))}catch(e){}}
 function setMode(f){S.fresh=f;applyMode();S.st.D=[{s:'dash'}];S.bd=null;render();(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'))}
 // 기존 예시 프로젝트도 'Project 코드명' 형식으로 (원래 이름은 주제로 보관)
 const DEMO_NM=['Sequoia','Cedar','Willow','Maple','Aspen','Birch','Cypress','Magnolia','Juniper','Laurel','Hazel','Rowan','Alder','Linden','Olive','Spruce','Poplar','Elm','Larch','Holly','Ivy','Sage','Clover','Fern','Thyme','Basil','Iris','Lotus','Orchid','Tulip'];
@@ -1812,7 +1812,7 @@ function dash(){
 }
 const _dxD=D;D=function(){return cur().s==='dash'?dash():_dxD()};
 let dxPlan=S.plan;const dxH=()=>{try{if(window.scrollY||window.scrollX)window.scrollTo(0,0);parent.postMessage({dx:'h',h:Math.max(document.getElementById('app').getBoundingClientRect().bottom+window.scrollY+8,700)},'*')}catch(e){}};
-const _dxR=render;render=function(){_dxR();crSave();try{localStorage.setItem('xproto_ad_dx',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
+const _dxR=render;render=function(){_dxR();crSave();try{localStorage.setItem('xp27_ad_dx',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
 addEventListener('message',e=>{const d=e.data||{};if(d.dx==='plan'&&d.plan!==S.plan){S.plan=d.plan;dxPlan=d.plan;render()}});
 (function(){const to=S.__to;delete S.__to;if(!to)return;const H={s:'home'};const ivs=allIv();const up=ivs.filter(v=>v.st==='up').sort((x,y)=>x.k.localeCompare(y.k));const dn=ivs.filter(v=>v.st==='done').sort((x,y)=>y.k.localeCompare(x.k));const lp=P.filter(live)[0]||P[0];
 S.showOff=false;S.bd=null;S.dtab='q';
@@ -2197,11 +2197,11 @@ function xkPadClear(id) { const c = document.getElementById(id); if (!c) return;
 <script>
 /* ═════ 고객 프로젝트 화면 (d.html) · 전문가 요청 현황 ═════
  고객 페이지 '전문가 요청'에서 보낸 요청을 프로젝트 안에서 요청별로 보여 준다.
- 데이터: localStorage 'xproto_xr_req' (고객 페이지가 씀). 선택한 전문가의 인터뷰는 cand.iv로 이 화면의 인터뷰와 연결.
+ 데이터: localStorage 'xp27_xr_req' (고객 페이지가 씀). 선택한 전문가의 인터뷰는 cand.iv로 이 화면의 인터뷰와 연결.
 */
 (function () {
   if (new URLSearchParams(location.search).get("role") === "ex" || new URLSearchParams(window.__Q || "").get("role") === "ex") return;
-  const KEY = "xproto_xr_req";
+  const KEY = "xp27_xr_req";
   const all = () => { try { return JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { return {}; } };
   const reqs = (pid) => all()[pid] || [];
   const linkOf = (vid) => { for (const [pid, L] of Object.entries(all())) if (Array.isArray(L)) for (const q of L) for (const c of q.cands) if (c.iv && c.iv === vid) return { pid, q, c }; return null; };
@@ -2228,9 +2228,9 @@ function xkPadClear(id) { const c = document.getElementById(id); if (!c) return;
   // ── 시연용 예시 데이터 (가상): 첫 예시 프로젝트(해수담수화 시장 조사)에 요청 4건 ──
   // 예시 데이터 모드에서 한 번만 넣는다. 사전 확인 답변은 인터뷰를 마친 예시 전문가에만 넣었다.
   (function seed() {
-    try { if (localStorage.getItem("xproto_xr_seed") === "1") return; } catch (e) { return; }
+    try { if (localStorage.getItem("xp27_xr_seed") === "1") return; } catch (e) { return; }
     const p = P.find((x) => x.id === "p1"); if (!p) return;
-    const R = all(); if (R.p1) { try { localStorage.setItem("xproto_xr_seed", "1"); } catch (e) {} return; }
+    const R = all(); if (R.p1) { try { localStorage.setItem("xp27_xr_seed", "1"); } catch (e) {} return; }
     const iv = (id) => p.ivs.find((v) => v.id === id);
     const pool = (id) => { const x = EXPOOL.find((e) => e[0] === id); if (!x) return null; const [eid, name, ph, tier, rate, head, emp, yrs] = x; const [co, role] = head.split(" · "); return { eid, name, ph, tier, rate, head, co, role: role || "", emp, yrs, prof: `${head} · ${emp} · 경력 ${yrs}년` }; };
     const ofIv = (id, reason, vqa) => { const v = iv(id); if (!v) return null; const who = (NOTES[id] && NOTES[id].who) || v.name; return { eid: null, name: v.name, ph: "", tier: "", rate: "", head: who, co: who.split(" / ")[0], role: "", emp: "", yrs: "", prof: who, reason, sel: true, iv: id, vqa: vqa || [] }; };
@@ -2247,7 +2247,7 @@ function xkPadClear(id) { const c = document.getElementById(id); if (!c) return;
         cands: [ofIv("e", "플랜트 운영 경력이 요청 내용과 맞습니다"), rec(67, "건설 · 플랜트 경력이 요청 내용과 맞습니다", false)].filter(Boolean) },
       { id: "xrs4", topic: "고합금 주조업체 관계자", body: "듀플렉스 · 슈퍼듀플렉스 등 고합금 펌프 부품 주조업체의 영업 또는 생산 담당자를 찾습니다.", vq: ["고합금 주조품을 펌프 OEM에 공급한 경험이 있으신가요?"], at: "2026-12-03 16:40", mgr: "2026-12-03 16:40", cands: [] },
     ];
-    try { localStorage.setItem(KEY, JSON.stringify(R)); localStorage.setItem("xproto_xr_seed", "1"); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify(R)); localStorage.setItem("xp27_xr_seed", "1"); } catch (e) {}
     setTimeout(() => { try { render(); } catch (e) {} }, 0);
   })();
   const esc2 = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -2322,7 +2322,7 @@ function xkPadClear(id) { const c = document.getElementById(id); if (!c) return;
 /* ═════ 고객 프로젝트 화면 (d.html) · 최종 인터뷰 조건 확인 · 적용 문서 · 프로젝트 계약 ═════ */
 (function () {
   if (new URLSearchParams(location.search).get("role") === "ex" || new URLSearchParams(window.__Q || "").get("role") === "ex") return;
-  const KEY = "xproto_xk_cl", ORG = "가상 PE";
+  const KEY = "xp27_xk_cl", ORG = "가상 PE";
   const st = () => { let o = null; try { o = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {} if (!o || o.v !== 1) o = { v: 1, ov: { ct: {}, cs: [], fc: {}, add: [] }, role: {} }; return o; };
   const put = (o) => { if (typeof xdFlushOv === "function") xdFlushOv(o.ov); try { localStorage.setItem(KEY, JSON.stringify(o)); } catch (e) {} };
   const V = () => xkView(st().ov);
@@ -2413,7 +2413,7 @@ function xkPadClear(id) { const c = document.getElementById(id); if (!c) return;
    - 문서 본문은 저장하지 않는다 (양식 코드 + 버전으로 다시 만든다)
  프로토타입에서는 브라우저 저장소(localStorage 'xd_db_v1')에 두고, 서버 DB로 옮길 때 XD_SCHEMA의 표 · 열을 그대로 쓴다.
 */
-const XD_KEY = "xd_db_v1", XD_VER = 1;
+const XD_KEY = "xp27_db_v1", XD_VER = 1;
 const XD_SCHEMA = {
   client_orgs: ["id", "name", "public_name"],
   experts: ["id", "name"],
@@ -2493,7 +2493,7 @@ function xdShape(t, r) { const o = {}; XD_SCHEMA[t].forEach((k) => (o[k] = r[k] 
 function xdUpsert(t, r) { const L = xdRows(t), i = L.findIndex((x) => x.id === r.id), row = xdShape(t, { ...(i >= 0 ? L[i] : {}), ...r }); if (i >= 0) L[i] = row; else L.push(row); return row; }
 function xdDel(t, f) { const d = xdDb(); d.tables[t] = d.tables[t].filter((r) => !f(r)); }
 function xdId(prefix) { const d = xdDb(); d.seq[prefix] = (d.seq[prefix] || 0) + 1; return `${prefix}-${String(d.seq[prefix]).padStart(4, "0")}`; }
-let XD_BC = null; try { XD_BC = new BroadcastChannel("xd"); } catch (e) {}
+let XD_BC = null; try { XD_BC = new BroadcastChannel("xp27"); } catch (e) {}
 const XD_LS = [];
 function xdCommit() {
   const d = xdDb(); d.rev++; d.saved_at = xdDT(typeof xkNow === "function" ? xkNow() : "");
@@ -2859,7 +2859,7 @@ window.xdEngTag = (c) => {
 const QP=new URLSearchParams(location.search);
 document.documentElement.classList.add('adm');
 // 고객이 만든 질문지 (고객 화면 저장값)를 우선 쓴다
-try{const c=JSON.parse(localStorage.getItem('xproto_v13_dx2')||'null');if(c&&c.custom)S.custom=Object.assign({},S.custom||{},c.custom)}catch(e){}
+try{const c=JSON.parse(localStorage.getItem('xp27_v13_dx2')||'null');if(c&&c.custom)S.custom=Object.assign({},S.custom||{},c.custom)}catch(e){}
 const prj=QP.get('prj')||'',at=QP.get('at')||'',T=QP.get('t')||'',CL=QP.get('cl')||'고객',EXN=QP.get('ex')||'전문가',ME=QP.get('me')||'나';
 // 일정 → 미팅 화면의 인터뷰: 같은 프로젝트(이름 또는 주제)에서 같은 일시 → 예정 인터뷰 → 마지막 인터뷰
 const p=P.find(x=>x.name===prj||x.topic===prj)||P[0];

@@ -645,7 +645,7 @@ function timeRange(v){const m=v.date.match(/(\d+):(\d+)$/);if(!m||!v.dur)return 
 
 /* ---------- 상태 ---------- */
 const S={opt:'D',plan:'pro',st:{D:[{s:'home'}]},cam:true,mic:true,share:false,checked:{},rep:{},sel:{},col:{},showOff:false,more:{},showRel:false,fold:{},wide:false,qtab:'q',find:{},scrollTo:null,custom:{},bd:null,rec:{},mrec:{},fu:{}};
-try{const o=JSON.parse(localStorage.getItem('xproto_v25_dx')||'null');if(o)Object.assign(S,o)}catch(e){}
+try{const o=JSON.parse(localStorage.getItem('xp27_v25_dx')||'null');if(o)Object.assign(S,o)}catch(e){}
 S.opt='D';{const q=new URLSearchParams(location.search);if(q.get('plan'))S.plan=q.get('plan');S.__to=q.get('to');}
 const cur=()=>S.st[S.opt][S.st[S.opt].length-1];
 function go(o){S.st[S.opt].push(o);(window.scrollTo(0,0),parent.postMessage({dx:'top'},'*'));render()}
@@ -1271,7 +1271,7 @@ function pSheet(p){const L=psh(p.id);S.pshm=S.pshm||{};const M=S.pshm[p.id]=S.ps
  <div class="stk2">${toolbar(true,`<select class="addsel sm" onchange="if(this.value)pAdd('${p.id}',this.value)"><option value="">+ 시트 추가</option>${Object.keys(TT).map(t=>`<option value="${t}">${t}</option>`).join('')}</select><span class="sep"></span>`)}</div>`+
  (L.map((r,ti)=>`<div class="tc"><div class="bir" style="margin-bottom:10px"><input class="g2" value="${esc(r.title)}" oninput="psh('${p.id}')[${ti}].title=this.value"><button class="tbw" onclick="tbl('p:${p.id}',${ti},'del')">시트 삭제</button></div>${edTable(r,ti,'p:'+p.id,true)}<textarea class="memo" placeholder="메모 (출처 · 가정 · 확인할 점)" oninput="S.pshm['${p.id}'][${ti}]=this.value">${esc(M[ti]||'')}</textarea></div>`).join('')||'<div class="empty">시트가 없습니다. 위에서 양식을 골라 추가하세요.</div>')}
 /* ================= V14 · 세 화면 연결(추가 요청) · 가설 검증표 · 숫자 교차 확인 ================= */
-const LK='xproto_v25_link';
+const LK='xp27_v25_link';
 function lkGet(){let o=null;try{o=JSON.parse(localStorage.getItem(LK)||'null')}catch(e){}if(!o||!o.reqs){o={reqs:[
   {id:'FU-1204',iv:'a',ivName:'EPC 사업개발 전 임원',pid:'p1',proj:'해수담수화 시장 조사',qs:['사우디 IWP 발주 중 2027년으로 미뤄질 가능성이 큰 사업은 어느 정도 규모인가요?','AVL 신규 등록에 걸리는 기간을 단계별로 나눠 주실 수 있나요?'],ns:0,due:'5일',note:'',at:'12/04 15:10',st:'done',ans:['대형 IWP 3~4건 중 1건(일 50만 m³ 안팎)은 재정 상황에 따라 2027년 하반기로 밀릴 가능성이 큽니다.','서류 심사 2~3개월 → 공장 실사 3~6개월 → 시범 납품 · 평가 6~12개월로, 합쳐서 1~2년이 걸립니다.'],ansAt:'12/06 11:20'},
   {id:'FU-1207',iv:'b',ivName:'펌프 OEM 기술영업 팀장',pid:'p1',proj:'해수담수화 시장 조사',qs:['한국 주조사 2곳 이상을 쓰는 비율은 어느 정도인가요?','중국산 저압 부품의 불량률은 한국산과 비교해 어느 정도인가요?'],ns:1,due:'5일',note:'국가별 단가표도 부탁드립니다.',at:'12/07 17:40',st:'expert',ans:[]}
@@ -1386,7 +1386,7 @@ function dash(){
 }
 const _dxD=D;D=function(){return cur().s==='dash'?dash():_dxD()};
 let dxPlan=S.plan;const dxH=()=>{try{parent.postMessage({dx:'h',h:Math.max(document.getElementById('app').getBoundingClientRect().bottom+8,700)},'*')}catch(e){}};
-const _dxR=render;render=function(){_dxR();try{localStorage.setItem('xproto_v25_dx',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
+const _dxR=render;render=function(){_dxR();try{localStorage.setItem('xp27_v25_dx',JSON.stringify(S))}catch(e){}if(S.plan!==dxPlan){dxPlan=S.plan;parent.postMessage({dx:'plan',plan:S.plan},'*')}dxH()};
 addEventListener('message',e=>{const d=e.data||{};if(d.dx==='plan'&&d.plan!==S.plan){S.plan=d.plan;dxPlan=d.plan;render()}});
 (function(){const to=S.__to;delete S.__to;if(!to)return;const H={s:'home'};const ivs=allIv();const up=ivs.filter(v=>v.st==='up').sort((x,y)=>x.k.localeCompare(y.k));const dn=ivs.filter(v=>v.st==='done').sort((x,y)=>y.k.localeCompare(x.k));const lp=P.filter(live)[0]||P[0];
 S.showOff=false;S.bd=null;S.dtab='q';
@@ -1410,7 +1410,7 @@ new ResizeObserver(dxH).observe(document.body);addEventListener('load',dxH);rend
   const cur = f.startsWith("client") || f.startsWith("dc") ? "client" : f.startsWith("expert") ? "expert" : f.startsWith("insight") ? "insight" : "admin";
   const L = [["admin", "관리자", "index.html#/admin"], ["client", "고객", "client.html#/client"], ["expert", "전문가", "expert.html#/home"], ["insight", "Insight", "insight.html#/insight"]];
   const d = document.createElement("div"); d.className = "xsw4";
-  d.innerHTML = `<span class="v">V25.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V25 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xproto_v25|^xproto_ex_shell/.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
+  d.innerHTML = `<span class="v">V25.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V25 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xp27_v25|^xp27_ex_shell/.test(k)).forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
   const st = document.createElement("style"); st.textContent = `
 #roles,.v23rs{display:none!important}
 .xsw4{position:fixed;right:20px;bottom:20px;z-index:2147483000;display:flex;align-items:stretch;background:#fff;border:1px solid #d9dde2;box-shadow:0 6px 20px rgba(17,20,24,.12);font:600 13px/1 "Noto Sans KR",sans-serif;border-radius:0}

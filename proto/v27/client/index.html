@@ -491,10 +491,10 @@ const exclOf = (e, proj) => exclRules(proj).filter((r) => exclHit(e, r));
 const RSTEPS = ["접수", "범위 확정", "진행 중", "검수", "납품"];
 
 // ───────────────────────────── 상태 (브라우저에 저장) ─────────────────────────────
-const S = JSON.parse(localStorage.getItem("xproto_v13") || "{}");
+const S = JSON.parse(localStorage.getItem("xp27_v13") || "{}");
 S.notes = S.notes || {}; S.orders = S.orders || RORDERS_INIT; S.rates = S.rates || { advDay: 1200000, advHalf: 700000, resDraft: 800000, resVerify: 300000, survey: 150000 }; S.expPol = S.expPol || { transport: 150000, lodging: 150000, meal: 40000 }; S.jobs = S.jobs || {}; S.hyp = S.hyp || {}; S.prog = S.prog || { falcon: 1, atlas: 1 }; S.icm = S.icm || { atlas: 3 }; [{ id: "R-16", proj: "falcon", type: "survey", title: "셀사 양극재 공급사 선정 기준 서베이 (15명)", step: 2, due: "12/11", cr: 4.5, ordered: "12/1" }, { id: "R-14", proj: "falcon", type: "desk", title: "양극재 원가 · 원료 조달 구조 데스크 리서치", step: 2, due: "12/14", cr: 2.0, ordered: "11/30" }].forEach((o) => { if (!S.orders.some((x) => x.id === o.id)) S.orders.unshift(o); }); S.adopt = S.adopt || {}; S.reqs = S.reqs || { r1: null, r2: null }; S.picked = S.picked || []; S.excluded = S.excluded || [];
 S.needs = S.needs ?? "이차전지 양극재 원료 구매 임원, 대상 회사 출신 제외"; S.tierBonus = S.tierBonus || TIERS.map((t) => t.bonus); S.myQs = S.myQs || []; S.engOv = S.engOv || {}; S.excDone = S.excDone || []; S.legal = S.legal || []; S.reqDone = S.reqDone || []; S.sentRec = S.sentRec || []; S.meetings = S.meetings || []; S.exF = S.exF || { stage: "전체", lv: "전체", emp: "전체", fr: "전체", ind: "전체", fn: "전체", lang: "전체", q: "" }; S.billing = S.billing || { usd: 1000, mode: "경쟁형", qaCr: 0.5, qaKrw: 150000 }; S.indOff = S.indOff || []; S.quiz = S.quiz || [null, null, null, null, null]; S.avail = S.avail || { client: [{ id: "c1", d: 1, s: 10, e: 12, who: "김서연" }, { id: "c2", d: 3, s: 15, e: 18, who: "팀 전체" }, { id: "c3", d: 4, s: 10, e: 12, who: "박준호" }], expert: [{ id: "x1", d: 1, s: 9, e: 12 }, { id: "x2", d: 2, s: 14, e: 17.5 }, { id: "x3", d: 3, s: 9, e: 11 }, { id: "x4", d: 4, s: 19, e: 21 }, { id: "x5", d: 5, s: 13, e: 16 }] }; S.excl = S.excl || JSON.parse(JSON.stringify(EXCL_INIT)); S.findProj = S.findProj || "falcon"; S.nsel = S.nsel || []; S.nq = S.nq ?? ""; S.nf = S.nf || { p: "all", v: "all" }; S.eAns = S.eAns || JSON.parse(JSON.stringify(EANS_INIT)); S.ePass = S.ePass || [];
-let save = () => localStorage.setItem("xproto_v13", JSON.stringify(S));
+let save = () => localStorage.setItem("xp27_v13", JSON.stringify(S));
 // 화면 캡처용 예시 상태 (?preset=...)
 if (location.search.includes("preset=qa")) { S.eAns.q1 = { status: location.search.includes("preset=qa2") ? "passed" : "submitted", at: "12/03 17:52", concl: "상위 2개사 기준 현재 6~9개월로, 1년 전(4~5개월)보다 2~4개월 늘었습니다.", body: "- 12단 이상용 고정밀 모델은 대기 물량이 많아 9개월 가까이 걸리는 경우가 많습니다\n- 사양 변경이 있으면 2~3개월 더 늘어납니다", basis: "업계에서 들은 내용", conf: "보통", when: "'26년 하반기 기준" }; }
 if (location.search.includes("preset=search")) { S.nq = "리드타임"; S.nsel = []; }
@@ -1235,7 +1235,7 @@ const RQ2 = {
 };
 function rq2G(key, t, opts, single) { const cur = S.rq.sel[key] || []; return `<div class="rq-g"><b class="small">${t}</b><div class="row" style="flex-wrap:wrap;gap:6px">${opts.map((o) => `<button class="rq-o ${cur.includes(o) ? "on" : ""}" onclick="rqT('${key}','${o.replace(/'/g, "\\'")}',${!!single})">${cur.includes(o) ? "✓ " : ""}${o}</button>`).join("")}</div></div>`; }
 const RQ_PRJ_DEMO = ['해수담수화 시장 조사', '특수강 단조 시장 조사', '2차전지 장비 경쟁 분석', '반도체 소재 수요 전망', '물류센터 자동화 시장', '수소 충전소 시장 조사', '폐배터리 재활용 시장', '주조품 공급망 조사', '산업용 로봇 시장 진입 전략', '데이터센터 냉각 솔루션', '건자재 유통 구조 분석', '의료기기 해외 진출', '식품 첨가물 시장 조사', '풍력 부품 공급망', 'B2B 결제 솔루션', '화장품 OEM 경쟁 구도', '2차전지 소재 리사이클', '조선 기자재 수요 전망', '반도체 장비 부품 국산화', '프랜차이즈 외식 시장', '전력기기 수출 경쟁력', '스마트팩토리 SW 시장', '펫푸드 시장 조사'].map((name, i) => { const id = i < 7 ? 'p' + (i + 1) : 'q' + (i - 7); return { id, name, live: ['p1', 'p2', 'p3', 'p4', 'p5', 'q14', 'q15'].includes(id) }; });
-function rqProjects() { let L = null; try { L = JSON.parse(localStorage.getItem('xproto_v13_prj') || 'null'); } catch (e) {} if (!Array.isArray(L) || !L.length) L = RQ_PRJ_DEMO; return [...L.filter((p) => p.live), ...L.filter((p) => !p.live)]; }
+function rqProjects() { let L = null; try { L = JSON.parse(localStorage.getItem('xp27_v13_prj') || 'null'); } catch (e) {} if (!Array.isArray(L) || !L.length) L = RQ_PRJ_DEMO; return [...L.filter((p) => p.live), ...L.filter((p) => !p.live)]; }
 function rqState() {
   const r = S.rq || (S.rq = { type: "interview", sel: {}, txt: {} });
   r.sel = r.sel || {}; r.txt = r.txt || {}; if (!RQ2[r.type]) r.type = "interview";
@@ -6160,7 +6160,7 @@ v11Route = function (role, path, seg, q) {
 // ── 1) 데모 바에 '홈페이지' 링크 · 홈페이지에서도 같은 데모 바 ──
 const _v13hl = v11RoleLinks;
 v11RoleLinks = function (role, ...a) { return `<a href="#/home" class="${location.hash.startsWith("#/home") ? "on" : ""}">홈페이지</a>` + _v13hl(role, ...a); };
-const v13HomeBar = () => { if (!location.hash.startsWith("#/home")) return; const r = document.getElementById("roles"); if (r && !r.dataset.v13) { r.innerHTML = `<span>V13.0</span>${v11RoleLinks("", [])}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경을 지울까요?')){localStorage.removeItem('xproto_v13');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`; r.dataset.v13 = 1; } };
+const v13HomeBar = () => { if (!location.hash.startsWith("#/home")) return; const r = document.getElementById("roles"); if (r && !r.dataset.v13) { r.innerHTML = `<span>V13.0</span>${v11RoleLinks("", [])}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경을 지울까요?')){localStorage.removeItem('xp27_v13');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`; r.dataset.v13 = 1; } };
 addEventListener("hashchange", () => { const r = document.getElementById("roles"); if (r) delete r.dataset.v13; setTimeout(v13HomeBar, 0); });
 addEventListener("load", () => setTimeout(v13HomeBar, 0)); setTimeout(v13HomeBar, 0);
 
@@ -7087,7 +7087,7 @@ function render() {
     body = v6Title(path, body);
     $("#app").innerHTML = shellAdmin(path, body);
   }
-  $("#roles").innerHTML = `<span>V13.0</span>${v11RoleLinks(role, seg)}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xproto_v13');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
+  $("#roles").innerHTML = `<span>V13.0</span>${v11RoleLinks(role, seg)}<a href="#" onclick="if(confirm('이 브라우저에 저장된 데모 변경(노트 수정 · 주문 등)을 지울까요?')){localStorage.removeItem('xp27_v13');location.reload()}return false" title="데모 초기화" style="color:var(--muted)">↺</a>`;
   document.title = `Expert X · ${role === "client" ? "고객사" : role === "expert" ? "전문가" : "관리자"} · 클릭형 프로토타입`;
   if ($("#ea-pv")) eaPreview();
   const hl = q.get("hl"); if (hl && (seg[2] === "notes") && seg[3]) setTimeout(() => hlNote(hl), 30);
@@ -7157,7 +7157,7 @@ body.v13rail aside.side .v11who>span{display:none}
 .chip{justify-content:center}
 </style>
 <script>
-{const KEY='v13cp_rail';
+{const KEY='xp27_cp_rail';
  const pref=()=>{try{return localStorage.getItem(KEY)}catch(e){return null}};
  window.v13RailToggle=()=>{const on=!document.body.classList.contains('v13rail');try{localStorage.setItem(KEY,on?'rail':'open')}catch(e){}railSync()};
  function railSync(){
@@ -8082,10 +8082,10 @@ function xkPadClear(id) { const c = document.getElementById(id); if (!c) return;
 </script>
 <script>
 /* ═════════════ 고객 페이지 · 계약서 · 권한 · 자문 제한 기업 수준 · 선결제 이용약정 ═════════════
- localStorage 'xproto_xk_cl' (고객 화면과 프로젝트 화면(d.html)이 함께 씀)
+ localStorage 'xp27_xk_cl' (고객 화면과 프로젝트 화면(d.html)이 함께 씀)
  = { v, ov:{ct:{},cs:[],fc:{},add:[]}, role:{이름:sign|view|none} }
 */
-const XKC_KEY = "xproto_xk_cl", XKC_ORG = "가상 PE";
+const XKC_KEY = "xp27_xk_cl", XKC_ORG = "가상 PE";
 function XKC() { let o = null; try { o = JSON.parse(localStorage.getItem(XKC_KEY) || "null"); } catch (e) {} if (!o || o.v !== 1) { o = { v: 1, ov: { ct: {}, cs: [], fc: {}, add: [] }, role: {} }; xkcPut(o); } return o; }
 function xkcPut(o) { if (typeof xdFlushOv === "function") xdFlushOv(o.ov); try { localStorage.setItem(XKC_KEY, JSON.stringify(o)); } catch (e) {} }
 const xkcV = () => xkView(XKC().ov);
@@ -8354,8 +8354,8 @@ v11Route = function (role, path, seg, q) {
 /* ═════════════ 고객 페이지 · 전문가 요청 ═════════════
  요청서는 자문 주제 · 찾는 전문가(본문) · 희망 조건(선택, 접힘) · 사전 확인 질문. 섭외 대상(전문가 유형)마다 탭 하나.
  프로젝트는 고객 프로젝트 화면(d.html)의 프로젝트를 그대로 씀:
-   목록 localStorage 'xproto_v13_prj' (d.html이 씀) · 프로젝트 · 인터뷰 'xproto_v13_dx_new' (d.html과 같은 형식)
- 요청 · 추천 후보 · 사전 확인 답변은 'xproto_xr_req' = { [프로젝트 id]: [{ id, topic, body, vq[], at, mgr, cands:[{ eid, sel, iv, reason, vqa[] }] }] }
+   목록 localStorage 'xp27_v13_prj' (d.html이 씀) · 프로젝트 · 인터뷰 'xp27_v13_dx_new' (d.html과 같은 형식)
+ 요청 · 추천 후보 · 사전 확인 답변은 'xp27_xr_req' = { [프로젝트 id]: [{ id, topic, body, vq[], at, mgr, cands:[{ eid, sel, iv, reason, vqa[] }] }] }
    선택한 전문가는 그 프로젝트의 인터뷰(iv)로 들어가 d.html의 희망 시간 → 일정 확정 흐름을 탄다 (cand.iv로 연결).
  작성 중인 요청서는 S.rq2 (g: 일반, p[pid]: 프로젝트에서 시작한 요청).
  추천은 전문가 DB의 산업 분류 · 직무 · 키워드가 요청 문장과 겹치는지로 고른다. 겹치는 사람이 없으면 추천하지 않는다.
@@ -8373,7 +8373,7 @@ const XR_EXEC = /상무|전무|부사장|사장|이사|본부장|연구소장|CF
 const xrN = (s) => String(s || "").replace(/\s+/g, "").toLowerCase();
 const xrVQ = (t) => String(t || "").split("\n").map((x) => x.replace(/^\s*(\d+[.)]|[-•·])\s*/, "").trim()).filter(Boolean);
 const xrPad = (n) => String(n).padStart(2, "0");
-const XR_KEY = "xproto_xr_req", XR_NKEY = "xproto_v13_dx_new", XR_PKEY = "xproto_v13_prj";
+const XR_KEY = "xp27_xr_req", XR_NKEY = "xp27_v13_dx_new", XR_PKEY = "xp27_v13_prj";
 const xrLS = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
 const xrPut = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
 // 프로젝트 목록 (d.html이 쓴 것). 아직 없으면 d.html을 숨겨 한 번 열어 목록을 받는다
@@ -8604,7 +8604,7 @@ if (location.hash.startsWith("#/client")) { try { render(); } catch (e) {} }
    - 문서 본문은 저장하지 않는다 (양식 코드 + 버전으로 다시 만든다)
  프로토타입에서는 브라우저 저장소(localStorage 'xd_db_v1')에 두고, 서버 DB로 옮길 때 XD_SCHEMA의 표 · 열을 그대로 쓴다.
 */
-const XD_KEY = "xd_db_v1", XD_VER = 1;
+const XD_KEY = "xp27_db_v1", XD_VER = 1;
 const XD_SCHEMA = {
   client_orgs: ["id", "name", "public_name"],
   experts: ["id", "name"],
@@ -8684,7 +8684,7 @@ function xdShape(t, r) { const o = {}; XD_SCHEMA[t].forEach((k) => (o[k] = r[k] 
 function xdUpsert(t, r) { const L = xdRows(t), i = L.findIndex((x) => x.id === r.id), row = xdShape(t, { ...(i >= 0 ? L[i] : {}), ...r }); if (i >= 0) L[i] = row; else L.push(row); return row; }
 function xdDel(t, f) { const d = xdDb(); d.tables[t] = d.tables[t].filter((r) => !f(r)); }
 function xdId(prefix) { const d = xdDb(); d.seq[prefix] = (d.seq[prefix] || 0) + 1; return `${prefix}-${String(d.seq[prefix]).padStart(4, "0")}`; }
-let XD_BC = null; try { XD_BC = new BroadcastChannel("xd"); } catch (e) {}
+let XD_BC = null; try { XD_BC = new BroadcastChannel("xp27"); } catch (e) {}
 const XD_LS = [];
 function xdCommit() {
   const d = xdDb(); d.rev++; d.saved_at = xdDT(typeof xkNow === "function" ? xkNow() : "");
@@ -9021,7 +9021,7 @@ render();
  고른 전문가가 전문가 회원이면 전문가 페이지 '자문 요청'에 들어가고, 응답(참여 의향 · 거절)이 저장소를 거쳐 고객 화면에 보인다.
 */
 function xdcReqSync() {
-  let R = {}; try { R = JSON.parse(localStorage.getItem("xproto_xr_req") || "{}") || {}; } catch (e) {}
+  let R = {}; try { R = JSON.parse(localStorage.getItem("xp27_xr_req") || "{}") || {}; } catch (e) {}
   const org = XDC_ORG(); let ch = false;
   Object.entries(R).forEach(([pid, L]) => (Array.isArray(L) ? L : []).forEach((q) => {
     const prj = xdPrj(pid, (typeof xrPname === "function" && xrPname(pid)) || XD_PRJ0[pid] || "", org), at0 = xdDT(q.at), at = at0 && at0.slice(0, 10) <= XK_TODAY ? at0 : xdDT(xkNow());
@@ -9051,9 +9051,9 @@ addEventListener("hashchange", xdcAway); xdcAway();
 <script>setTimeout(() => { const r = document.getElementById("roles"); if (r && r.dataset.v13) { delete r.dataset.v13; if (typeof v13HomeBar === "function") v13HomeBar(); } }, 50);</script>
 <script>
 /* ═════ 시연용 전환: 예시 데이터 · 처음 사용자 ═════
- 페이지 이동 버튼과 같은 줄, 오른쪽에 간격을 두고 둔다. 값은 홈 · 프로젝트 화면(d.html)이 쓰는 저장값(xproto_v13_dx2.fresh)을 그대로 쓴다. */
+ 페이지 이동 버튼과 같은 줄, 오른쪽에 간격을 두고 둔다. 값은 홈 · 프로젝트 화면(d.html)이 쓰는 저장값(xp27_v13_dx2.fresh)을 그대로 쓴다. */
 (() => {
-  const KEY = "xproto_v13_dx2";
+  const KEY = "xp27_v13_dx2";
   const get = () => { try { return !!(JSON.parse(localStorage.getItem(KEY) || "{}").fresh); } catch (e) { return false; } };
   const draw = (f) => { const m = document.getElementById("xdmode"); if (m) m.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", (i === 1) === f)); };
   window.xdModeSet = function (f) {

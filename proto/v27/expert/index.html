@@ -393,7 +393,7 @@ function xqDepAgg(X, org) {
 const $=(s)=>document.querySelector(s);
 const esc=(t)=>String(t??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
 const won=(n)=>n.toLocaleString('ko-KR')+'원';
-const KEY='xproto_ex_shell';
+const KEY='xp27_ex_shell';
 const S0={req:{},act:{},posts:null,pf:null,cmp:{edu:false,cons:{rec:true,scr:true,rep:false,web:false}},bank:'신한은행 110-***-***482',nt:{}};
 let S;try{S=Object.assign({},S0,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},S0)}
 let save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
@@ -1750,7 +1750,7 @@ render();
    - 문서 본문은 저장하지 않는다 (양식 코드 + 버전으로 다시 만든다)
  프로토타입에서는 브라우저 저장소(localStorage 'xd_db_v1')에 두고, 서버 DB로 옮길 때 XD_SCHEMA의 표 · 열을 그대로 쓴다.
 */
-const XD_KEY = "xd_db_v1", XD_VER = 1;
+const XD_KEY = "xp27_db_v1", XD_VER = 1;
 const XD_SCHEMA = {
   client_orgs: ["id", "name", "public_name"],
   experts: ["id", "name"],
@@ -1830,7 +1830,7 @@ function xdShape(t, r) { const o = {}; XD_SCHEMA[t].forEach((k) => (o[k] = r[k] 
 function xdUpsert(t, r) { const L = xdRows(t), i = L.findIndex((x) => x.id === r.id), row = xdShape(t, { ...(i >= 0 ? L[i] : {}), ...r }); if (i >= 0) L[i] = row; else L.push(row); return row; }
 function xdDel(t, f) { const d = xdDb(); d.tables[t] = d.tables[t].filter((r) => !f(r)); }
 function xdId(prefix) { const d = xdDb(); d.seq[prefix] = (d.seq[prefix] || 0) + 1; return `${prefix}-${String(d.seq[prefix]).padStart(4, "0")}`; }
-let XD_BC = null; try { XD_BC = new BroadcastChannel("xd"); } catch (e) {}
+let XD_BC = null; try { XD_BC = new BroadcastChannel("xp27"); } catch (e) {}
 const XD_LS = [];
 function xdCommit() {
   const d = xdDb(); d.rev++; d.saved_at = xdDT(typeof xkNow === "function" ? xkNow() : "");
@@ -2314,7 +2314,7 @@ render();
    본문 최대 폭 1180 가운데 · 위쪽 64px (페이지 전환 버튼 자리) · 바탕 #F2F3F5 */
 (() => {
   const EX = !!document.querySelector("#side") && typeof NAV !== "undefined"; // 전문가 화면
-  const KEY = "v13cp_rail"; // 고객 화면과 같은 저장값: 한 곳에서 접으면 다른 화면도 접힌 상태
+  const KEY = "xp27_cp_rail"; // 고객 화면과 같은 저장값: 한 곳에서 접으면 다른 화면도 접힌 상태
   const railOn = () => { try { return localStorage.getItem(KEY) === "rail"; } catch (e) { return false; } };
   const btn = () => { const on = railOn(); return `<button class="v13rt" onclick="xdRailToggle()" title="${on ? "메뉴 펼치기" : "메뉴 접기"}"><i>${on ? "»" : "«"}</i>${on ? "메뉴 펼치기" : "메뉴 접기"}</button>`; };
   window.xdRailToggle = () => { try { localStorage.setItem(KEY, railOn() ? "open" : "rail"); } catch (e) {} sync(); };
