@@ -16338,6 +16338,8 @@ function rmMount(force) {
   bar.innerHTML = `<div class="v27seg">${[["list", "목록"], ["map", "네트워크 지도"], ["co", "출신 회사"]].map(([k, l]) => `<button class="${RM_V === k ? "v27on" : ""}" onclick="rmSet('${k}')">${l}</button>`).join("")}</div>`;
   n.style.display = RM_V === "list" ? "" : "none";
   host.style.display = RM_V === "list" ? "none" : "";
+  // 출신 회사 보기: 아래 내용(커버리지 표 등) 숨김
+  let x = host.nextElementSibling; while (x) { if (x.id !== "rmbar") x.style.display = RM_V === "co" ? "none" : ""; x = x.nextElementSibling; }
   rmPaint();
 }
 new MutationObserver(() => { try { rmMount(false); } catch (e) {} }).observe(document.body, { childList: true, subtree: true });
