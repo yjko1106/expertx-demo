@@ -14317,6 +14317,52 @@ setTimeout(() => v27wordsIn(document.body), 0);
 const _v27toast = typeof toast === "function" ? toast : null;
 if (_v27toast) toast = function (m) { return _v27toast.call(this, location.hash.startsWith("#/admin") ? v27word(String(m)) : m); };
 
+
+// ═════ V27-x · 관리자 '홈 · 정산 · 성과 분석 · 컴플라이언스 · 기준 정보 · 시스템 설정' = 통합본 관리자 화면 (xadmin/, embed) ═════
+// 왼쪽 메뉴는 V27 그대로, 본문만 통합본 관리자 화면. 통합본 안에서 다른 메뉴로 가는 링크는 V27 화면으로 넘긴다.
+(() => {
+  const SUBS = {
+    "/admin/compliance": [["/admin/econtracts", "계약 관리", []], ["/admin/restrict", "자문 제한", []], ["/admin/reports", "신고 · 요청", []]],
+    "/admin/users": [["/admin/users", "관리자 및 권한", []], ["/admin/security", "보안 정책", []], ["/admin/notify", "알림 설정", []], ["/admin/homepage", "홈페이지 관리", []], ["/admin/integrations", "외부 연동", []], ["/admin/audit", "작업 기록", []]],
+  };
+  try { (typeof V10_NAV !== "undefined" ? V10_NAV : []).forEach((g) => { const k = g.subs && g.subs[0] && g.subs[0][0]; if (SUBS[k]) g.subs = SUBS[k]; }); } catch (e) {}
+})();
+const V27X = ["/admin/settle", "/admin/an-", "/admin/econtracts", "/admin/restrict", "/admin/reports", "/admin/industries", "/admin/settle-config",
+  "/admin/users", "/admin/security", "/admin/notify", "/admin/homepage", "/admin/integrations", "/admin/audit"];
+// V27 에 원래 있는 화면(프로젝트 · 고객사 · 전문가 · 지식 등)만 V27 로 그리고, 나머지 관리자 화면은 모두 통합본으로
+const V27_NATIVE = ["/admin/calendar", "/admin/messages", "/admin/projects", "/admin/rooms", "/admin/room", "/admin/site-meet", "/admin/surveys", "/admin/research",
+  "/admin/clients", "/admin/client-accounts", "/admin/contracts", "/admin/experts", "/admin/career", "/admin/referrals", "/admin/transcribe", "/admin/deliverables",
+  "/admin/insightx", "/admin/insight-req", "/admin/interviews", "/admin/compliance", "/admin/ex-contracts", "/admin/exceptions"];
+function v27xIs(p) { p = (p || "").split("?")[0]; if (!p.startsWith("/admin")) return false; return !V27_NATIVE.includes(v27xKey(p)); }
+function v27xKey(p) { return (p || "").split("?")[0].split("/").slice(0, 3).join("/"); }
+function v27xMount() {
+  const h = location.hash.slice(1) || "/admin"; if (!h.startsWith("/admin") || !v27xIs(h)) return;
+  const wrap = document.querySelector("main .wrap"); if (!wrap) return;
+  if (wrap.dataset.v27x === h && wrap.querySelector("iframe.v27x")) return;
+  wrap.dataset.v27x = h; wrap.classList.add("v27xw");
+  [...wrap.children].forEach((c) => { if (!c.classList.contains("v10top")) c.remove(); });
+  const f = document.createElement("iframe"); f.className = "v27x"; f.title = "관리자"; f.src = "xadmin/index.html?embed=1#" + h; wrap.appendChild(f);
+  const fit = () => { const t = f.getBoundingClientRect().top + window.scrollY; f.style.height = Math.max(400, window.innerHeight - t) + "px"; };
+  fit(); addEventListener("resize", fit);
+  f.addEventListener("load", () => { fit(); let w; try { w = f.contentWindow; } catch (e) { return; }
+    const st = w.document.createElement("style"); st.textContent = `html{scrollbar-gutter:stable}
+.v23emb main .wrap{max-width:1180px!important;margin:0 auto!important;padding:24px 16px 80px 32px!important;box-sizing:border-box}
+html.v23emb body main .wrap h1,html.v23emb body main .wrap div h1,html.v23emb body main .wrap div div h1{font-size:21px!important;font-weight:600!important;letter-spacing:-0.01em!important;line-height:28px!important;margin-top:0!important}`; w.document.head.appendChild(st);
+    w.addEventListener("hashchange", () => { const nh = (w.location.hash || "#/admin").slice(1);
+      if (nh.startsWith("/admin") && v27xIs(nh) && v27xKey(nh) === v27xKey(wrap.dataset.v27x)) { wrap.dataset.v27x = nh; history.replaceState(null, "", "#" + nh); return; }
+      location.hash = "#" + nh; });
+  });
+}
+{ const _r27x = render; render = function () { const r = _r27x.apply(this, arguments); try { v27xMount(); } catch (e) { console.error(e); } return r; }; }
+addEventListener("hashchange", () => setTimeout(() => { try { v27xMount(); } catch (e) {} }, 0));
+{ let busy = 0; new MutationObserver(() => { if (busy) return; busy = 1; Promise.resolve().then(() => { busy = 0; try { v27xMount(); } catch (e) {} }); }).observe(document.body, { childList: true, subtree: true }); }
+(() => { const st = document.createElement("style"); st.textContent = `
+.adm main .wrap.v27xw{padding:0!important;max-width:none!important}
+.adm main .wrap.v27xw>.v10top{margin:0}
+.adm main iframe.v27x{display:block;width:100%;border:0;background:transparent}
+`; document.head.appendChild(st); })();
+setTimeout(() => { try { v27xMount(); } catch (e) {} }, 0);
+
 </script>
 </body>
 </html>
