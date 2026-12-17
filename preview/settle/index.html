@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expert X · 정산 (미리보기)</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;color:#111418;font-size:13.5px;background:#fff;display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.side{background:#FAFBFC;border-right:1px solid #ECEEF1;padding:18px 12px}.logo{font-weight:800;font-size:17px;letter-spacing:.5px;padding:4px 10px 18px}.logo b{color:#1A7FCB}
+.mi{padding:9px 10px;font-size:14px;color:#9aa0a8}.mi.on{background:#EAF4FC;color:#1A7FCB;font-weight:700;cursor:pointer}
+.main{padding:24px 32px 60px;min-width:0}
+.banner{background:#111418;color:#fff;font-size:12.5px;padding:8px 14px;margin:-24px -32px 20px}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.hd h1{font-size:21px;font-weight:600}.sp{flex:1}
+.btn{border:1px solid #D9DCE1;background:#fff;font-weight:600;font-size:13px;padding:7px 12px;color:#111418;white-space:nowrap}.btn:hover{background:#F7F8FA}
+.btn.p{background:#1A7FCB;border-color:#1A7FCB;color:#fff}.btn.p:hover{background:#156DB0}.btn.lg{padding:12px 20px;font-size:15px}.btn:disabled{opacity:.4;cursor:default}
+.seg{display:inline-flex;border:1px solid #D9DCE1}.seg button{border:0;background:#fff;padding:7px 14px;font-size:13px;font-weight:600;color:#5f6670;white-space:nowrap}.seg button+button{border-left:1px solid #D9DCE1}.seg button.on{background:#111418;color:#fff}
+.tabs{display:flex;gap:26px;border-bottom:1px solid #E5E7EB;margin:0 0 18px}.tabs button{border:0;background:none;padding:10px 0;font-size:15px;font-weight:600;color:#8b929b}.tabs button.on{color:#111418;box-shadow:inset 0 -3px 0 #111418}
+table{width:100%;border-collapse:collapse}th{font-size:12.5px;font-weight:600;color:#5f6670;text-align:left;padding:10px 12px;border-top:1px solid #111418;border-bottom:1px solid #E5E7EB;white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #F0F1F3;vertical-align:middle}tr.rw{cursor:pointer}tr.rw:hover td{background:#F7FAFD}
+.r{text-align:right}.mu{color:#8b929b;font-size:12px}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 7px;white-space:nowrap}.warn{background:#FFF4E5;color:#B45309}.red{background:#FDECEC;color:#C2333A}.ok{background:#E8F5EE;color:#1E8E5A}.gr{background:#F2F3F5;color:#5f6670}.bl{background:#EAF4FC;color:#1A7FCB}
+.mon{display:inline-flex;align-items:center;border:1px solid #D9DCE1;font-weight:600}.mon button{border:0;background:#fff;padding:7px 10px;color:#5f6670}.mon span{padding:7px 4px}
+.k3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #111418;border-bottom:1px solid #E5E7EB;margin-bottom:22px}.k3>div{padding:16px 18px;display:flex;align-items:center;gap:14px}.k3>div+div{border-left:1px solid #F0F1F3}
+.k3 .l{font-size:12.5px;color:#5f6670;font-weight:600}.k3 .v{font-size:22px;font-weight:700;letter-spacing:-.4px;margin-top:3px}
+.ck{width:16px;height:16px;border:1.5px solid #B0B6BE;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;vertical-align:middle;flex:none}.ck.on{background:#1A7FCB;border-color:#1A7FCB}.ck.half{background:#1A7FCB;border-color:#1A7FCB}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #D9DCE1;background:#fff;padding:10px 14px;font-weight:600}.chip.on{border-color:#1A7FCB;background:#EAF4FC;color:#1A7FCB}.chip em{font-style:normal;font-weight:500;color:#8b929b;font-size:12.5px}
+.svc{border:1px solid #E5E7EB;margin-bottom:10px}.svc.on{border-color:#1A7FCB;box-shadow:inset 3px 0 0 #1A7FCB}.svc .h{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.svc .h b{font-size:15px}
+.svc table td{padding:9px 16px;font-size:13px;cursor:pointer}.svc table tr:last-child td{border-bottom:0}.svc table tr.off td{color:#A0A6AF}
+.pr{border:1px solid #D9DCE1;padding:5px 8px;width:120px;text-align:right;font:inherit;font-weight:600}.pr.ch{border-color:#1A7FCB;box-shadow:0 0 0 2px #1A7FCB22}
+.old{color:#A0A6AF;text-decoration:line-through;font-size:12px;margin-right:6px}
+.sum{border:1px solid #E5E7EB;padding:18px 20px;position:sticky;top:16px}.sum .row{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px}.sum .tot{border-top:1px solid #111418;margin-top:8px;padding-top:12px;font-size:18px;font-weight:700}
+.f{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;padding:8px 0}.f .k{font-size:13px;color:#5f6670;font-weight:600}
+input.dt{border:1px solid #D9DCE1;padding:6px 10px;font:inherit;font-weight:600;width:140px}
+.kv2{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #111418;border-bottom:1px solid #E5E7EB;margin-bottom:18px}.kv2>div{padding:12px 14px}.kv2 .l{font-size:12px;color:#8b929b}.kv2 .v{font-weight:600;margin-top:3px}
+.h3{font-size:15px;font-weight:700;margin:20px 0 8px}
+.back{border:0;background:none;color:#8b929b;font-size:12.5px;padding:0;margin-bottom:6px}
+.modal{position:fixed;inset:0;background:rgba(17,20,24,.4);display:flex;align-items:center;justify-content:center}.modal>div{background:#fff;width:420px;padding:22px 24px}.modal h3{font-size:17px;margin-bottom:14px}
+.modal input,.modal select{border:1px solid #D9DCE1;padding:8px 10px;font:inherit;width:100%}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111418;color:#fff;padding:12px 18px;font-weight:600;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1}
+.empty{padding:40px;text-align:center;color:#8b929b;border-bottom:1px solid #F0F1F3}
+</style></head><body>
+<div class="side"><div class="logo">EXPERT <b>X</b></div>
+<div class="mi">홈</div><div class="mi">프로젝트</div><div class="mi">고객사</div><div class="mi">전문가</div><div class="mi">캘린더</div><div class="mi on" onclick="go('home')">정산</div><div class="mi">지식 데이터</div><div class="mi">성과 분석</div><div class="mi">컴플라이언스</div><div class="mi">기준 정보</div><div class="mi">시스템 설정</div></div>
+<div class="main" id="main"></div><div id="ov"></div><div class="toast" id="toast"></div>
+<script>
+const won=n=>Math.round(n).toLocaleString()+"원";
+const ORG={"가상 PE":{disc:0,days:45,dep:18130000,pay:"박지후"},"가상 증권 C":{disc:8,days:30,dep:0,pay:"이도윤"},"가상 대기업 B":{disc:10,days:30,dep:10000000,pay:"정민재"}};
+// 아직 청구 안 된 이용 내역
+let UN=[
+ {id:1,org:"가상 PE",svc:"리서치 지원",d:"2026.12.01",prj:"2차전지 장비 경쟁 분석",ex:"배소영",q:"1건",a:1500000},
+ {id:2,org:"가상 PE",svc:"리서치 지원",d:"2026.12.01",prj:"폐배터리 재활용 시장",ex:"배소영",q:"1건",a:1500000},
+ {id:3,org:"가상 PE",svc:"전문가 인터뷰",d:"2026.12.02",prj:"2차전지 장비 경쟁 분석",ex:"김도현",q:"60분",a:800000},
+ {id:4,org:"가상 증권 C",svc:"유료 후속 Q&A",d:"2026.12.03",prj:"반도체 소재 수요 전망",ex:"민연우",q:"2건",a:400000}];
+const I=(id,org,prj,iss,due,total,paid,st,items,pays)=>({id,org,prj,iss,due,total,paid,st,items,pays:pays||[]});
+const IT=(svc,d,t,q,a)=>({svc,d,t,q,a});
+let INV=[
+ I("INV-2611-002","가상 증권 C","반도체 소재 수요 전망 외 1건","2026.11.01","2026.12.01",5170000,0,"open",[IT("전문가 인터뷰","반도체 소재 수요 전망 · 민연우","2026.10.14","60분",1500000),IT("전문가 인터뷰","반도체 소재 수요 전망 · 한지훈","2026.10.20","60분",1700000),IT("전문가 자문","수소 충전소 시장 조사 · 하민재","2026.10.28","60분",1500000)]),
+ I("INV-2612-001","가상 PE","폐배터리 재활용 시장 외 1건","2026.12.01","2026.12.31",3630000,0,"open",[IT("전문가 인터뷰","폐배터리 재활용 시장 · 김도현","2026.11.12","60분",1100000),IT("리서치 지원","2차전지 장비 경쟁 분석 · 배소영","2026.11.20","1건",2200000)]),
+ I("INV-2612-002","가상 대기업 B","의료기기 해외 진출","2026.12.01","2026.12.31",3740000,1496000,"open",[IT("전문가 인터뷰","의료기기 해외 진출 · 민연우","2026.11.10","60분",600000),IT("보고서 번역","의료기기 해외 진출","2026.11.18","1건",600000),IT("전문가 인터뷰","의료기기 해외 진출 · 하민재","2026.11.22","60분",1000000),IT("전문가 자문","의료기기 해외 진출 · 하민재","2026.11.25","60분",1200000)],[{d:"2026.12.02",k:"수납",how:"계좌이체",a:1496000,m:"1차 입금"}]),
+ I("INV-2612-003","가상 증권 C","반도체 소재 수요 전망","2026.12.01","2026.12.31",1540000,0,"open",[IT("전문가 인터뷰","반도체 소재 수요 전망 · 민연우","2026.11.16","60분",1400000)]),
+ I("INV-2611-005","가상 PE A","조선 기자재 수요 전망","2026.11.01","2026.12.01",5500000,5500000,"paid",[IT("프로젝트 자문위원","조선 기자재 수요 전망","2026.10.31","1개월",5000000)],[{d:"2026.11.24",k:"수납",how:"계좌이체",a:5500000,m:""}]),
+ I("INV-2611-004","가상 자산운용 D","물류센터 자동화 시장","2026.11.01","2026.12.01",660000,660000,"paid",[IT("전문가 인터뷰","물류센터 자동화 시장 · 한지훈","2026.10.22","60분",600000)],[{d:"2026.11.04",k:"예치금 차감",how:"예치금",a:660000,m:""}]),
+ I("INV-2611-003","가상 중견기업 E","펫푸드 시장 조사","2026.11.01","2026.12.01",1760000,1760000,"paid",[IT("전문가 인터뷰","펫푸드 시장 조사 · 전문가 E","2026.10.23","60분",1600000)],[{d:"2026.11.21",k:"수납",how:"계좌이체",a:1760000,m:""}]),
+ I("INV-2611-001","가상 PE","2차전지 장비 경쟁 분석","2026.11.01","2026.12.01",880000,880000,"paid",[IT("전문가 인터뷰","2차전지 장비 경쟁 분석 · 김도현","2026.10.15","60분",800000)],[{d:"2026.11.20",k:"수납",how:"계좌이체",a:880000,m:""}]),
+ I("INV-2610-005","가상 증권 C","수소 충전소 시장 조사","2026.10.01","2026.10.31",660000,0,"cancel",[IT("전문가 인터뷰","수소 충전소 시장 조사","2026.09.22","60분",600000)]),
+];
+const TODAY="2026.12.04";
+let S={page:"home",tab:"open",org:"가상 PE",sel:{},price:{},pay:"계좌이체",due:"",det:null,mon:0};
+const MONS=["2026년 12월","2026년 11월","2026년 10월"];
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2200)}
+function go(p,x){S.page=p;if(p==="new"){S.org=x||S.org||Object.keys(orgsUn())[0];resetSel()}if(p==="det")S.det=x;draw();scrollTo(0,0)}
+const due=v=>v.total-v.paid;
+const over=v=>v.st==="open"&&due(v)>0&&v.due<TODAY;
+function stOf(v){if(v.st==="cancel")return["청구 취소","gr"];if(v.st==="refund")return["환불 완료","gr"];if(due(v)<=0)return["결제 완료","ok"];if(over(v)){const d=Math.round((new Date(TODAY.replace(/\./g,"-"))-new Date(v.due.replace(/\./g,"-")))/864e5);return[`연체 ${d}일`,"red"]}if(v.paid>0)return["부분 결제","warn"];return["미결제","warn"]}
+function orgsUn(){const o={};UN.forEach(u=>{(o[u.org]=o[u.org]||[]).push(u)});return o}
+function resetSel(){S.sel={};S.price={};UN.filter(u=>u.org===S.org).forEach(u=>S.sel[u.id]=1);S.pay="계좌이체";const d=new Date(TODAY.replace(/\./g,"-"));d.setDate(d.getDate()+(ORG[S.org]?.days||30));S.due=d.toISOString().slice(0,10).replace(/-/g,".")}
+const TABS=()=>`<div class="tabs">${["고객 청구 · 수납","전문가 지급","예치금"].map((t,i)=>`<button class="${i===0?"on":""}" onclick="${i?`toast('지금 화면 그대로 유지 (미리보기에는 없음)')`:""}">${t}</button>`).join("")}</div>`;
+function home(){
+  const un=UN.reduce((a,u)=>a+u.a,0), uo=Object.keys(orgsUn()).length;
+  const open=INV.filter(v=>v.st==="open"&&due(v)>0), od=open.filter(over);
+  const mon=INV.filter(v=>v.iss.startsWith(["2026.12","2026.11","2026.10"][S.mon])&&v.st!=="cancel");
+  const G={open:open,draft:[],paid:INV.filter(v=>v.st!=="cancel"&&v.st!=="refund"&&due(v)<=0),cancel:INV.filter(v=>v.st==="cancel"||v.st==="refund")};
+  const L=[...G[S.tab]].sort((a,b)=>(over(b)-over(a))||a.due.localeCompare(b.due));
+  return `<div class="hd"><h1>정산</h1><span class="sp"></span><span class="mon"><button onclick="S.mon=Math.min(2,S.mon+1);draw()">‹</button><span>${MONS[S.mon]}</span><button onclick="S.mon=Math.max(0,S.mon-1);draw()">›</button></span><button class="btn" onclick="toast('내역을 내려받았어요 (미리보기)')">내역 다운로드</button><button class="btn p" ${UN.length?"":"disabled"} onclick="go('new')">청구서 만들기</button></div>${TABS()}
+  <div class="k3"><div><div><div class="l">청구할 것</div><div class="v">${won(un)}</div><div class="mu">${uo}개 고객사 · ${UN.length}건</div></div><span class="sp"></span>${UN.length?`<button class="btn p" onclick="go('new')">청구서 만들기</button>`:""}</div>
+  <div><div><div class="l">받을 돈</div><div class="v">${won(open.reduce((a,v)=>a+due(v),0))}</div><div class="mu">${od.length?`<span style="color:#C2333A;font-weight:700">연체 ${od.length}건</span> · `:""}미결제 ${open.length-od.length}건</div></div></div>
+  <div><div><div class="l">${MONS[S.mon].slice(6)} 청구액</div><div class="v">${won(mon.reduce((a,v)=>a+v.total,0))}</div><div class="mu">청구서 ${mon.length}건</div></div></div></div>
+  <div style="margin-bottom:10px"><div class="seg">${[["open","받을 돈"],["draft","청구 전"],["paid","결제 완료"],["cancel","취소 · 환불"]].map(([k,l])=>`<button class="${S.tab===k?"on":""}" onclick="S.tab='${k}';draw()">${l} ${G[k].length}</button>`).join("")}</div></div>
+  <table><thead><tr><th>청구번호</th><th>고객사</th><th>프로젝트</th><th>수납기한</th><th class="r">${S.tab==="open"?"받을 돈":"청구 금액"}</th><th>상태</th><th></th></tr></thead><tbody>${L.map(v=>{const[s,c]=stOf(v);return `<tr class="rw" onclick="go('det','${v.id}')"><td><b>${v.id}</b></td><td>${v.org}</td><td class="mu" style="font-size:13px">${v.prj}</td><td>${v.due}</td><td class="r"><b>${won(S.tab==="open"?due(v):v.total)}</b></td><td><span class="pill ${c}">${s}</span></td><td class="r">${S.tab==="open"?`<button class="btn ${c==="red"?"p":""}" onclick="event.stopPropagation();toast('${v.org} 결제 담당에게 입금 요청을 보냈어요')">입금 요청</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="7" class="empty">${S.tab==="draft"?"임시 저장한 청구서가 없어요":"없어요"}</td></tr>`}</tbody></table>`;
+}
+function calc(){const L=UN.filter(u=>u.org===S.org&&S.sel[u.id]);const sub=L.reduce((a,u)=>a+(S.price[u.id]??u.a),0);const orig=L.reduce((a,u)=>a+u.a,0);const disc=Math.round(sub*(ORG[S.org]?.disc||0)/100);const vat=Math.round((sub-disc)*.1);return{L,sub,orig,disc,vat,tot:sub-disc+vat}}
+function nw(){
+  const O=orgsUn(); if(!O[S.org]) S.org=Object.keys(O)[0];
+  if(!S.org) return `<div class="hd"><h1>청구서 만들기</h1></div><div class="empty">청구할 것이 없어요</div><button class="btn" onclick="go('home')">정산으로</button>`;
+  const mine=O[S.org], svcs=[...new Set(mine.map(u=>u.svc))], c=calc(), od=ORG[S.org]||{disc:0,dep:0};
+  const card=s=>{const L=mine.filter(u=>u.svc===s), n=L.filter(u=>S.sel[u.id]).length, all=n===L.length;
+    return `<div class="svc ${n?"on":""}"><div class="h" onclick="svcT('${s}')"><span class="ck ${all?"on":n?"half":""}">${all?"✓":n?"–":""}</span><b>${s}</b><span class="mu">${L.length}건</span><span class="sp"></span><b>${won(L.reduce((a,u)=>a+(S.price[u.id]??u.a),0))}</b></div><table><tbody>${L.map(u=>{const on=!!S.sel[u.id],ch=S.price[u.id]!=null&&S.price[u.id]!==u.a;return `<tr class="${on?"":"off"}" onclick="S.sel[${u.id}]=!S.sel[${u.id}];draw()"><td style="width:40px"><span class="ck ${on?"on":""}">${on?"✓":""}</span></td><td class="mu" style="width:100px">${u.d}</td><td>${u.prj} <span class="mu">· ${u.ex}</span></td><td style="width:70px">${u.q}</td><td class="r" style="width:240px" onclick="event.stopPropagation()">${ch?`<span class="old">${won(u.a)}</span>`:""}<input class="pr ${ch?"ch":""}" value="${(S.price[u.id]??u.a).toLocaleString()}" onchange="setP(${u.id},this.value)"></td></tr>`}).join("")}</tbody></table></div>`};
+  const adj=c.sub-c.orig;
+  return `<button class="back" onclick="go('home')">‹ 정산</button><div class="hd"><h1>청구서 만들기</h1></div>
+  <div style="display:grid;grid-template-columns:1fr 340px;gap:20px;align-items:start"><div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">${Object.entries(O).map(([o,L])=>`<button class="chip ${o===S.org?"on":""}" onclick="S.org='${o}';resetSel();draw()">${o} <em>${L.length}건 · ${won(L.reduce((a,u)=>a+u.a,0))}</em></button>`).join("")}</div>
+  ${svcs.map(card).join("")}<div class="mu" style="margin-top:4px">체크 안 한 건 다음 청구서로 넘어가요 · 금액 칸을 고치면 바로 반영돼요</div></div>
+  <div class="sum"><div style="font-size:15px;font-weight:700;margin-bottom:6px">${S.org}</div>
+  ${svcs.map(s=>{const L=c.L.filter(u=>u.svc===s);return L.length?`<div class="row"><span>${s} ${L.length}건</span><span>${won(L.reduce((a,u)=>a+(S.price[u.id]??u.a),0))}</span></div>`:""}).join("")||'<div class="row mu"><span>선택한 건이 없어요</span></div>'}
+  ${adj?`<div class="row mu" style="font-size:12.5px"><span>금액 수정</span><span>${adj>0?"+":"−"}${won(Math.abs(adj))}</span></div>`:""}
+  <div class="row"><span>할인 (계약 ${od.disc}%)</span><span>${c.disc?"−"+won(c.disc):"0원"}</span></div><div class="row"><span>부가세 10%</span><span>${won(c.vat)}</span></div>
+  <div class="row tot"><span>청구 금액</span><span>${won(c.tot)}</span></div>
+  <div class="f" style="margin-top:10px"><span class="k">결제 방식</span><span class="seg">${["계좌이체","카드","예치금"].map(p=>`<button class="${S.pay===p?"on":""}" ${p==="예치금"&&od.dep<c.tot?"disabled style='opacity:.35'":""} onclick="S.pay='${p}';draw()">${p}</button>`).join("")}</span></div>
+  <div class="mu" style="text-align:right;margin-top:-2px">${od.dep?`예치금 잔액 ${won(od.dep)}`:"예치금 없음"}</div>
+  <div class="f"><span class="k">수납기한</span><input class="dt" value="${S.due}" onchange="S.due=this.value"></div>
+  <button class="btn p lg" style="width:100%;margin-top:10px" ${c.L.length?"":"disabled"} onclick="issue()">발행하고 보내기</button><button class="btn" style="width:100%;margin-top:8px" onclick="toast('임시 저장했어요 (미리보기)')">임시 저장</button></div></div>`;
+}
+function svcT(s){const L=UN.filter(u=>u.org===S.org&&u.svc===s);const all=L.every(u=>S.sel[u.id]);L.forEach(u=>S.sel[u.id]=!all);draw()}
+function setP(id,v){const n=+String(v).replace(/[^0-9]/g,"");S.price[id]=isNaN(n)?0:n;draw()}
+function issue(){
+  const c=calc(); const n=INV.filter(v=>v.id.startsWith("INV-2612")).length+1; const id=`INV-2612-${String(n).padStart(3,"0")}`;
+  const v=I(id,S.org,[...new Set(c.L.map(u=>u.prj))].join(", "),TODAY,S.due,c.tot,0,"open",c.L.map(u=>IT(u.svc,`${u.prj} · ${u.ex}`,u.d,u.q,S.price[u.id]??u.a)));
+  v.disc=c.disc; v.vat=c.vat;
+  if(S.pay==="예치금"){v.paid=c.tot;v.pays.push({d:TODAY,k:"예치금 차감",how:"예치금",a:c.tot,m:""});ORG[S.org].dep-=c.tot}
+  INV.unshift(v); UN=UN.filter(u=>!c.L.includes(u)); toast(`${id} 발행 · ${S.org} 결제 담당에게 보냈어요`); go("det",id);
+}
+function det(){
+  const v=INV.find(x=>x.id===S.det); if(!v) return home(); const[s,c]=stOf(v), d=due(v), od=ORG[v.org]||{dep:0};
+  const sub=v.items.reduce((a,x)=>a+x.a,0), vat=v.vat??(v.total-sub), dc=v.disc||0;
+  const live=v.st==="open";
+  return `<button class="back" onclick="go('home')">‹ 정산</button><div class="hd"><h1>${v.id}</h1><span class="pill ${c}">${s}</span><span class="sp"></span>
+  <button class="btn p" ${live&&d>0?"":"disabled"} onclick="payM()">수납 등록</button><button class="btn" ${live&&d>0&&od.dep>0?"":"disabled"} onclick="depM()">예치금 차감</button><button class="btn" ${v.paid>0&&v.st!=="refund"?"":"disabled"} onclick="refM()">환불</button><button class="btn" ${live&&d>0?"":"disabled"} onclick="toast('${v.org} 결제 담당에게 입금 요청을 보냈어요')">입금 요청</button><button class="btn" onclick="toast('${v.id}.pdf 내려받기 (미리보기)')">다운로드</button></div>
+  <div class="kv2"><div><div class="l">고객사</div><div class="v">${v.org}</div></div><div><div class="l">청구일 · 수납기한</div><div class="v">${v.iss} · ${v.due}</div></div><div><div class="l">청구 금액</div><div class="v">${won(v.total)}</div></div><div><div class="l">받을 돈</div><div class="v" style="color:${d>0&&live?"#C2333A":""}">${live?won(Math.max(0,d)):"—"}</div></div></div>
+  <div class="h3">이용 내역</div><table><thead><tr><th>서비스</th><th>내용</th><th>이용일</th><th>수량</th><th class="r">금액</th></tr></thead><tbody>${v.items.map(x=>`<tr><td>${x.svc}</td><td class="mu" style="font-size:13px">${x.t}</td><td>${x.d}</td><td>${x.q}</td><td class="r">${won(x.a)}</td></tr>`).join("")}
+  ${dc?`<tr><td colspan="4">할인</td><td class="r">−${won(dc)}</td></tr>`:""}<tr><td colspan="4">부가세 10%</td><td class="r">${won(vat)}</td></tr><tr><td colspan="4"><b>합계</b></td><td class="r"><b>${won(v.total)}</b></td></tr></tbody></table>
+  <div class="h3">수납 · 환불</div><table><thead><tr><th>일자</th><th>구분</th><th>방식</th><th class="r">금액</th><th>메모</th></tr></thead><tbody>${v.pays.map(p=>`<tr><td>${p.d}</td><td>${p.k}</td><td>${p.how}</td><td class="r">${p.k==="환불"?"−":""}${won(p.a)}</td><td class="mu">${p.m||""}</td></tr>`).join("")||`<tr><td colspan="5" class="mu">아직 없어요</td></tr>`}</tbody></table>`;
+}
+function modal(h){$("ov").innerHTML=h?`<div class="modal" onclick="if(event.target===this)modal('')"><div>${h}</div></div>`:""}
+function payM(){const v=INV.find(x=>x.id===S.det);modal(`<h3>수납 등록</h3><div class="f"><span class="k">금액</span><input id="pa" value="${due(v).toLocaleString()}"></div><div class="f"><span class="k">방식</span><select id="ph"><option>계좌이체</option><option>카드</option></select></div><div class="f"><span class="k">메모</span><input id="pm" placeholder="예: 2차 입금"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="modal('')">취소</button><button class="btn p" onclick="addPay('수납')">등록</button></div>`)}
+function depM(){const v=INV.find(x=>x.id===S.det),od=ORG[v.org];const a=Math.min(due(v),od.dep);modal(`<h3>예치금 차감</h3><div class="mu" style="margin-bottom:8px">예치금 잔액 ${won(od.dep)}</div><div class="f"><span class="k">금액</span><input id="pa" value="${a.toLocaleString()}"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="modal('')">취소</button><button class="btn p" onclick="addPay('예치금 차감')">차감</button></div>`)}
+function refM(){const v=INV.find(x=>x.id===S.det);modal(`<h3>환불</h3><div class="mu" style="margin-bottom:8px">받은 금액 ${won(v.paid)}</div><div class="f"><span class="k">금액</span><input id="pa" value="${v.paid.toLocaleString()}"></div><div class="f"><span class="k">사유</span><input id="pm" placeholder="예: 인터뷰 취소"></div><div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px"><button class="btn" onclick="modal('')">취소</button><button class="btn p" onclick="addPay('환불')">환불</button></div>`)}
+function addPay(k){const v=INV.find(x=>x.id===S.det);let a=+($("pa").value.replace(/[^0-9]/g,""))||0;if(!a)return toast("금액을 입력해 주세요");
+  if(k==="환불"){a=Math.min(a,v.paid);v.paid-=a;if(v.paid===0)v.st="refund"} else {if(k==="예치금 차감"){a=Math.min(a,ORG[v.org].dep);ORG[v.org].dep-=a}v.paid+=a}
+  v.pays.push({d:TODAY,k,how:k==="수납"?$("ph").value:k==="환불"?"계좌이체":"예치금",a,m:$("pm")?.value||""});modal("");toast(`${k} ${won(a)} 처리했어요`);draw()}
+function draw(){$("main").innerHTML=`<div class="banner">미리보기 · 정산 (꼭 필요한 기능만) · V27에는 아직 적용 전</div>`+(S.page==="new"?nw():S.page==="det"?det():home())}
+draw();
+</script></body></html>
