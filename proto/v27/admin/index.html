@@ -16176,5 +16176,27 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
 `; document.head.appendChild(st); })();
 
 </script>
+<script>
+// ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
+// 통합본의 위쪽 가운데 '고객 페이지 · 전문가 페이지 · 관리자 페이지' 버튼과 예전 바는 숨긴다
+(() => {
+  if (window.top !== window.self) return;
+  const cur = (location.pathname.match(/\/(client|expert|admin)\//) || [])[1] || "admin";
+  const L = [["site", "홈페이지", "../site.html#home"], ["admin", "관리자", "../admin/index.html#/admin"], ["client", "고객", "../client/index.html#/client"],
+    ["expert", "전문가", "../expert/index.html#/home"], ["insight", "Insight", "../insight.html#/insight"]];
+  const st = document.createElement("style"); st.textContent = `
+#xdnav,.xsw4,.v23rs{display:none!important}
+.x27sw{position:fixed;right:20px;bottom:20px;z-index:2147483000;display:flex;align-items:stretch;background:#fff;border:1px solid #d9dde2;box-shadow:0 6px 20px rgba(17,20,24,.12);font:600 13px/1 "Noto Sans KR",sans-serif}
+.x27sw .v{display:flex;align-items:center;padding:0 12px;color:#8b95a1;font-size:11.5px;font-weight:500;border-right:1px solid #eef0f3}
+.x27sw a{display:flex;align-items:center;justify-content:center;min-width:72px;height:38px;padding:0 10px;color:#4e5968;text-decoration:none;cursor:pointer;border-right:1px solid #eef0f3;box-sizing:border-box}
+.x27sw a:hover{background:#f5f6f8}.x27sw a.on{background:#1a7fcb;color:#fff}.x27sw a.rs{min-width:38px;color:#8b95a1;border-right:0;font-size:15px}
+@media(max-width:760px){.x27sw{right:8px;left:8px;bottom:68px;justify-content:center}.x27sw a{min-width:0;flex:1;height:34px;font-size:12px}.x27sw .v{display:none}}`;
+  const d = document.createElement("div"); d.className = "x27sw";
+  d.innerHTML = `<span class="v">V27.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V27 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xp27_/.test(k)&&k!=='xp27_clean1').forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
+  const add = () => { if (!document.head.contains(st)) document.head.appendChild(st); if (!document.body.contains(d)) document.body.appendChild(d); };
+  if (document.body) add(); addEventListener("DOMContentLoaded", add); addEventListener("load", add);
+})();
+
+</script>
 </body>
 </html>
