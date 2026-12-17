@@ -16021,7 +16021,7 @@ function v27rmV1(tb) {
     host.innerHTML = `<div class="box"><table><thead><tr><th style="width:170px">미팅</th><th>프로젝트 · 전문가</th>${V27_CK.map((c) => `<th class="c" style="width:82px">${c}</th>`).join("")}<th style="width:96px"></th></tr></thead><tbody>${rows.map(({ r, i, st, other, ready }) => `<tr>
       <td><div class="b">${v27when(r)}</div><div class="mu">${r.how} · ${r.place}</div><div style="margin-top:4px">${v27dd(r)}</div></td>
       <td><div class="b">${r.pjHtml}</div><div class="mu">${r.ex} · ${r.client}</div>${other.length ? `<div class="mu x">+ ${other.join(" · ")}</div>` : ""}</td>
-      ${V27_CK.map((c) => `<td class="c">${st[c] ? '<span class="ok">✓</span>' : `<button class="v9btn sm v27rq" onclick="v27rmDo(${i},'${c}')">${c === "일정" ? "정하기" : "요청"}</button>`}</td>`).join("")}
+      ${V27_CK.map((c) => `<td class="c">${st[c] ? '<span class="ok">✓</span>' : v27rqBtn(r, i, c)}</td>`).join("")}
       <td class="c"><button class="v9btn sm ${ready && r.ok ? "p" : "v27dis"}" ${ready && r.ok ? "" : "disabled"} onclick="v27rmDo(${i},'승인')">승인</button></td></tr>`).join("")}</tbody></table></div>`;
   } else {
     const isDone = (r) => /참석 완료|완료/.test((r.cs ? r.cs.innerText : "") + (r.es ? r.es.innerText : ""));
@@ -16036,7 +16036,23 @@ function v27rmV1(tb) {
     host.innerHTML = `<div class="box">${up.length ? `<div class="day">다가오는 미팅 <b>${up.length}</b></div>${up.map((x) => item(x, 1)).join("")}` : ""}${dn.length ? `<div class="day">지난 미팅 <b>${dn.length}</b></div>${dn.map((x) => item(x, 0)).join("")}` : ""}${!R.length ? '<div class="day">미팅이 없습니다</div>' : ""}</div>`;
   }
 }
-function v27rmDo(i, k) { const r = (window.V27RM || [])[i]; if (!r) return; const t = (m) => (typeof toast === "function" ? toast(m) : alert(m));
+// 요청 기록: 누른 요청은 '요청함 · 날짜 시간 (N회)'로 남김 (이 브라우저 저장)
+function v27rqKey(r, c) { return [r.pjHtml.replace(/<[^>]+>/g, ""), r.ex, r.when, c].join("|"); }
+function v27rqLog() { try { return JSON.parse(localStorage.getItem("xp27_rmreq")) || {}; } catch (e) { return {}; } }
+function v27rqBtn(r, i, c) {
+  const L = v27rqLog()[v27rqKey(r, c)];
+  if (c === "일정" && r.sch) return `<button class="v9btn sm v27rq" onclick="v27rmDo(${i},'${c}')">정하기</button>`;
+  if (!L) return `<button class="v9btn sm v27rq" onclick="v27rmDo(${i},'${c}',this)">${c === "일정" ? "정하기" : "요청"}</button>`;
+  return `<button class="v27rqd" onclick="v27rmDo(${i},'${c}',this)" title="다시 요청"><b>요청함${L.n > 1 ? ` ${L.n}회` : ""}</b><small>${L.at}</small></button>`;
+}
+function v27rqSave(r, c, el, i) {
+  const k = v27rqKey(r, c), m = v27rqLog(), d = new Date(), base = new Date(typeof TODAY !== "undefined" ? TODAY : d);
+  const at = `${base.getMonth() + 1}/${base.getDate()} ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
+  m[k] = { n: ((m[k] || {}).n || 0) + 1, at }; localStorage.setItem("xp27_rmreq", JSON.stringify(m));
+  if (el) el.outerHTML = v27rqBtn(r, i, c);
+}
+function v27rmDo(i, k, el) { const r = (window.V27RM || [])[i]; if (!r) return; const t0 = (m) => (typeof toast === "function" ? toast(m) : alert(m));
+  const t = (m) => { if (V27_CK.includes(k)) { const n = ((v27rqLog()[v27rqKey(r, k)] || {}).n || 0); v27rqSave(r, k, el, i); m += n ? ` (${n + 1}번째)` : ""; } t0(m); };
   if (k === "승인") return r.ok && r.ok.click();
   if (k === "일정") return r.sch ? r.sch.click() : t("일정 조율 요청을 보냈어요");
   if (k === "고객 동의") return t("고객사에 일정 · 참석 확인 요청을 보냈어요");
@@ -16057,6 +16073,8 @@ function v27rmDo(i, k) { const r = (window.V27RM || [])[i]; if (!r) return; cons
 .v27v1 .p-n{background:#f2f3f5;color:#5f6670}.v27v1 .p-r{background:#fdecec;color:#e5484d}
 .v27v1 .ok{color:#1e8e5a;font-weight:700}.v27v1 .w{color:#d9480f;font-weight:700;font-size:13px}
 .v27v1 .v27rq{color:#e5484d!important}
+.v27v1 .v27rqd{display:inline-flex;flex-direction:column;align-items:center;gap:1px;border:1px solid #e5e7eb;background:#fff;padding:4px 6px;cursor:pointer;font:inherit;line-height:1.2}
+.v27v1 .v27rqd b{font-size:12px;color:#5f6670;font-weight:700;white-space:nowrap}.v27v1 .v27rqd small{font-size:11px;color:#8b929b;white-space:nowrap}
 .v27v1 .v27dis{background:#f2f3f5!important;border-color:#f2f3f5!important;color:#a0a6af!important;cursor:default}
 .v27v1 .day{font-size:13px;font-weight:700;color:#5f6670;padding:12px 14px 8px;background:#fafbfc;border-bottom:1px solid #f2f3f5}
 .v27v1 .day b{color:#8b929b;margin-left:4px}
