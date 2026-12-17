@@ -17063,6 +17063,129 @@ let v27ntBusy = 0;
 new MutationObserver(() => { if (v27ntBusy || !/^#\/admin\/messages/.test(location.hash)) return; v27ntBusy = 1; try { v27ntFix(); } finally { Promise.resolve().then(() => { v27ntBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
 addEventListener("hashchange", () => { V27NT.open = false; V27NT.write = false; V27NT.send = false; });
 
+
+// ═════ V27-kb · 지식·데이터: 인터뷰 Transcript + 리서치 자료 → '자료실' 하나 (폴더 트리 + 파일 표 · 한꺼번에 받기 · 날짜별 · 내용별) ═════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27kb{color:#111418;font-size:13.5px}
+.v27kb .tb{display:flex;align-items:center;gap:8px;margin:0 0 12px;flex-wrap:wrap}.v27kb .sp{flex:1}
+.v27kb .srch{border:1px solid #d9dce1;padding:0 12px;height:34px;width:280px;font:inherit;background:#fff}
+.v27kb .box{border:1px solid #e5e7eb;display:grid;grid-template-columns:280px minmax(0,1fr);background:#fff;min-height:560px}
+.v27kb .tree{border-right:1px solid #e5e7eb;padding:8px 0;background:#fcfcfd}
+.v27kb .tn{display:flex;align-items:center;gap:7px;padding:7px 14px;cursor:pointer;white-space:nowrap}.v27kb .tn:hover{background:#f3f5f7}
+.v27kb .tn .nm{overflow:hidden;text-overflow:ellipsis}.v27kb .tn .c{margin-left:auto;font-size:12px;color:#8b929b;padding-left:6px}
+.v27kb .tn.on{background:#eaf4fc;font-weight:700;box-shadow:inset 3px 0 0 #1a7fcb}.v27kb .tn.l2{padding-left:36px}.v27kb .tn .cv{width:12px;color:#8b929b;font-size:10px;flex:none;text-align:center}
+.v27kb .tn.rt{font-weight:700;border-bottom:1px solid #f0f1f3;margin-bottom:4px}
+.v27kb .pane{padding:14px 20px;min-width:0}
+.v27kb .bk{display:flex;align-items:center;gap:6px;margin-bottom:10px;min-height:30px}.v27kb .bk a{color:#5f6670;cursor:pointer}.v27kb .bk a:hover{color:#1a7fcb}.v27kb .bk b{color:#111418}.v27kb .bk i{font-style:normal;color:#c4c8ce}
+.v27kb .selb{display:flex;align-items:center;gap:10px;background:#111418;color:#fff;padding:8px 14px;margin-bottom:10px}.v27kb .selb .v9btn{background:#fff;color:#111418;border-color:#fff}.v27kb .selb .v9btn.p{background:#1a7fcb;color:#fff;border-color:#1a7fcb}
+.v27kb table{width:100%;border-collapse:collapse}.v27kb th{font-size:12.5px;font-weight:600;color:#5f6670;text-align:left;padding:9px 10px;border-bottom:1px solid #e5e7eb;background:#fafbfc;white-space:nowrap}
+.v27kb td{padding:9px 10px;border-bottom:1px solid #f0f1f3;vertical-align:middle}.v27kb tr.rw{cursor:pointer}.v27kb tr.rw:hover td{background:#f7fafd}.v27kb tr.son td{background:#f3f9fe}.v27kb .r{text-align:right}
+.v27kb .ck{width:16px;height:16px;accent-color:#1a7fcb;cursor:pointer;vertical-align:middle}
+.v27kb .fn{display:flex;align-items:center;gap:10px}.v27kb .ic{display:inline-flex;width:22px;height:22px;align-items:center;justify-content:center;color:#fff;font-size:11px;font-weight:800;flex:none}
+.v27kb .mu{color:#8b929b;font-size:12px}.v27kb .stt{font-size:11.5px;font-weight:700;color:#b45309;background:#fff4e5;padding:2px 6px;margin-left:4px;white-space:nowrap}
+.v27kb .pth{font-size:12px;color:#8b929b;margin:2px 0 0 32px}
+.v27kb .gh{display:flex;align-items:center;gap:10px;padding:18px 0 8px;border-bottom:1px solid #111418}.v27kb .gh b{font-size:16px}
+.v27kb .kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.v27kb .kc{border:1px solid #e5e7eb;padding:14px 16px;background:#fff}.v27kb .kc .h{display:flex;align-items:center;gap:10px;margin-bottom:8px}.v27kb .kc .h b{font-size:15px}
+.v27kb .kc .fl{display:flex;align-items:center;gap:8px;padding:6px 0;border-top:1px solid #f5f6f7;font-size:13px;cursor:pointer}.v27kb .kc .fl:hover{color:#1a7fcb}.v27kb .kc .fl span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.v27kb .emp{padding:40px;text-align:center;color:#8b929b}
+`; document.head.appendChild(st); })();
+window.V27KB = window.V27KB || { v: "folder", p: null, f: null, s: "", sel: new Set(), open: {}, more: {} };
+const V27KB_FO = ["인터뷰 Transcript", "리서치 자료"];
+const V27KB_FOLD = `<svg width="18" height="18" viewBox="0 0 24 24" fill="#F5B83D" stroke="#D99A1E" stroke-width="1.2" style="flex:none"><path d="M3 6a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1z"/></svg>`;
+const v27kbE = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+function v27kbFiles() {
+  const F = [];
+  try {
+    const gs = ENGS().filter((g) => g.svc === "interview" && g.step >= 5);
+    const T = document.createElement("template"); T.innerHTML = v5TrsPanel(); const rows = [...T.content.querySelectorAll("tbody tr")];
+    rows.forEach((tr, i) => { const g = gs[i]; if (!g) return; const td = tr.children; const p = PRJ.find((x) => x.id === g.pid); if (!p) return;
+      const e = exOf(g.eid), who = e ? e.name : g.alias, m = /(\d+)\/(\d+)/.exec(g.at || ""); if (!m) return;
+      const d = `2026-${String(m[1]).padStart(2, "0")}-${String(m[2]).padStart(2, "0")}`, dl = `${+m[1]}/${+m[2]}`;
+      const ang = (td[2] && td[2].innerText.trim()) || "", rec = td[4] && td[4].querySelector("button"), tsc = td[5] && td[5].querySelector('button[data-l="전사"]'), nt = td[6] && td[6].querySelector('button[data-l="노트"]');
+      const base = { pid: p.id, prj: p.name, org: p.org, fo: V27KB_FO[0], d, who, sub: `${g.alias} · ${ang}`, at: g.at };
+      if (tsc) F.push({ ...base, id: `t${g.id}`, kind: "Transcript", name: `${dl} ${who} · Transcript.docx`, size: "84KB" });
+      if (nt) F.push({ ...base, id: `n${g.id}`, kind: "노트", name: `${dl} ${who} · 노트.docx`, size: "32KB" });
+      if (rec) F.push({ ...base, id: `r${g.id}`, kind: "녹음", name: `${dl} ${who} · 녹음.mp3`, size: `${Math.round((g.rec || 3000) * 0.016)}MB`, st: tsc ? "" : "전사 대기" });
+    });
+  } catch (e) { console.warn("v27kb", e); }
+  const p1 = PRJ.find((x) => x.id === 1);
+  if (p1) [["R-14 원가 구조 섹션 초안.docx", "리서치 초안", "2026-12-11", "민연우", "R-14 리서치", "—", "제출 전"], ["R-14 핵심 수치 검증 6건.xlsx", "리서치 초안", "2026-12-09", "민연우", "R-14 리서치", "—", "제출 전"],
+    ["R-16 셀사 공급사 선정 기준 · 응답 9명.xlsx", "서베이", "2026-12-10", "응답 9/15명", "R-16 서베이", "220KB", ""], ["양극재 공장 실사 동행 · 현장 보고.docx", "현장 보고", "2026-12-10", "민연우", "현장 자문", "—", "요청 도착"]]
+    .forEach(([name, kind, d, who, sub, size, st], i) => F.push({ id: `x${i}`, pid: 1, prj: p1.name, org: p1.org, fo: V27KB_FO[1], name, kind, d, who, sub, size, st }));
+  return F;
+}
+const V27KB_IC = { docx: ["W", "#1A5BB8"], xlsx: ["X", "#1E8E5A"], mp3: ["♪", "#7C3AED"] };
+const v27kbIc = (f) => { const [t, c] = V27KB_IC[f.name.split(".").pop()] || ["·", "#8b929b"]; return `<span class="ic" style="background:${c}">${t}</span>`; };
+const v27kbDt = (d) => `${d.slice(5, 7)}.${d.slice(8)}`;
+function v27kbSet(o) { Object.assign(V27KB, o); render(); }
+function v27kbTog(ids, on) { ids.forEach((id) => (on ? V27KB.sel.add(id) : V27KB.sel.delete(id))); render(); }
+function v27kbDl(ids, label) {
+  const F = v27kbFiles().filter((f) => ids.includes(f.id)); if (!F.length) return toast("받을 파일을 골라 주세요");
+  const txt = (f) => [`[${f.fo}] ${f.prj} · ${f.org}`, `파일: ${f.name}`, `날짜: ${f.d}`, `전문가 · 작성: ${f.who}`, `구분: ${f.sub}`, "", "(데모 파일 · 실제 서비스에서는 원본 파일이 들어갑니다)"].join("\r\n");
+  const nm = (f) => f.name.replace(/\//g, "").replace(/\.(docx|xlsx|mp3)$/, "_$1.txt");
+  if (F.length === 1) { v27save(new Blob(["\ufeff" + txt(F[0])], { type: "text/plain;charset=utf-8" }), nm(F[0])); toast(`${F[0].name} 받았어요`); return; }
+  const used = {}; const files = F.map((f) => { let n = `${f.prj}/${f.fo}/${nm(f)}`; if (used[n]) n = n.replace(".txt", `_${++used[n]}.txt`); else used[n] = 1; return [n, txt(f)]; });
+  v27save(v27zip(files), `자료실_${label || "선택"}_${F.length}개.zip`); toast(`${F.length}개 파일을 .zip으로 받았어요`);
+}
+function v27kbRow(f, path) {
+  const on = V27KB.sel.has(f.id);
+  return `<tr class="rw ${on ? "son" : ""}" onclick="v27kbTog(['${f.id}'],${!on})"><td style="width:36px"><input type="checkbox" class="ck" ${on ? "checked" : ""} onclick="event.stopPropagation();v27kbTog(['${f.id}'],this.checked)"></td>
+  <td><div class="fn">${v27kbIc(f)}<span>${v27kbE(f.name)}</span>${f.st ? `<span class="stt">${v27kbE(f.st)}</span>` : ""}</div>${path ? `<div class="pth">${v27kbE(f.prj)} › ${v27kbE(f.fo)}</div>` : ""}</td>
+  <td>${v27kbE(f.who)}<div class="mu">${v27kbE(f.sub)}</div></td><td style="white-space:nowrap">${v27kbDt(f.d)}</td><td class="r mu">${v27kbE(f.size)}</td>
+  <td class="r" style="width:64px" onclick="event.stopPropagation()"><button class="v9btn sm" onclick="v27kbDl(['${f.id}'])">받기</button></td></tr>`;
+}
+function v27kbTable(L, path, head) {
+  if (!L.length) return `<div class="emp">파일이 없어요</div>`;
+  const ids = L.map((f) => f.id), all = ids.every((id) => V27KB.sel.has(id));
+  return `<table style="table-layout:fixed"><colgroup><col style="width:40px"><col><col style="width:220px"><col style="width:70px"><col style="width:70px"><col style="width:70px"></colgroup><thead><tr><th><input type="checkbox" class="ck" ${all ? "checked" : ""} onclick="v27kbTog(${v27kbE(JSON.stringify(ids))},this.checked)"></th><th>이름</th><th>${head || "전문가 · 작성"}</th><th>날짜</th><th class="r">크기</th><th></th></tr></thead><tbody>${L.map((f) => v27kbRow(f, path)).join("")}</tbody></table>`;
+}
+function v27kbPage() {
+  const F = v27kbFiles(), K = V27KB, sq = K.s.trim();
+  const P = PRJ.filter((p) => F.some((f) => f.pid === p.id)).sort((a, b) => (a.status === "active" ? 0 : 1) - (b.status === "active" ? 0 : 1));
+  const of = (pid, fo) => F.filter((f) => f.pid === pid && (!fo || f.fo === fo));
+  if (K.p && !P.some((p) => p.id === K.p)) Object.assign(K, { p: null, f: null });
+  const S = [...K.sel].filter((id) => F.some((f) => f.id === id));
+  const selb = S.length ? `<div class="selb"><b>${S.length}개 선택</b><span class="sp"></span><button class="v9btn sm p" onclick="v27kbDl(${v27kbE(JSON.stringify(S))})">받기 (.zip)</button><button class="v9btn sm" onclick="V27KB.sel.clear();render()">선택 해제</button></div>` : "";
+  const seg = `<div class="v27seg">${[["folder", "폴더"], ["date", "날짜별"], ["kind", "내용별"]].map(([k, l]) => `<a class="${K.v === k ? "v27on" : ""}" onclick="v27kbSet({v:'${k}'})">${l}</a>`).join("")}</div>`;
+  const top = `<div class="tb">${seg}<input class="srch" placeholder="파일 · 전문가 · 프로젝트 검색" value="${v27kbE(K.s)}" onchange="v27kbSet({s:this.value})"><span class="sp"></span><button class="v9btn sm" onclick="v27kbDl(${v27kbE(JSON.stringify(F.map((f) => f.id)))},'전체')">전체 받기 (.zip · ${F.length}개)</button></div>`;
+  let body = "";
+  if (sq) {
+    const L = F.filter((f) => (f.name + f.prj + f.org + f.who + f.sub).includes(sq));
+    body = `<div style="background:#fff;border:1px solid #e5e7eb;padding:14px 20px"><div class="bk"><b>'${v27kbE(sq)}' 검색 결과 ${L.length}개</b><span class="sp"></span><button class="v9btn sm" onclick="v27kbSet({s:''})">검색 지우기</button></div>${selb}${v27kbTable(L, true)}</div>`;
+  } else if (K.v === "date") {
+    const G = {}; [...F].sort((a, b) => b.d.localeCompare(a.d)).forEach((f) => (G[f.d.slice(0, 7)] = G[f.d.slice(0, 7)] || []).push(f));
+    body = `<div style="background:#fff;border:1px solid #e5e7eb;padding:0 20px 14px">${selb ? `<div style="padding-top:14px">${selb}</div>` : ""}${Object.entries(G).map(([m, L]) => `<div class="gh"><b>${m.slice(0, 4)}년 ${+m.slice(5)}월</b><span class="mu">${L.length}개</span><span class="sp"></span><button class="v9btn sm" onclick="v27kbDl(${v27kbE(JSON.stringify(L.map((f) => f.id)))},'${+m.slice(5)}월')">${+m.slice(5)}월 전체 받기</button></div>${v27kbTable(L, true)}`).join("")}</div>`;
+  } else if (K.v === "kind") {
+    const KS = [["Transcript", "인터뷰 Transcript"], ["노트", "인터뷰 노트"], ["녹음", "녹음"], ["리서치 초안", "리서치 초안"], ["서베이", "서베이 응답"], ["현장 보고", "현장 자문 보고"]];
+    body = `${selb}<div class="kg">${KS.map(([k, l]) => { const L = F.filter((f) => f.kind === k).sort((a, b) => b.d.localeCompare(a.d)); if (!L.length) return ""; const mo = K.more[k], sh = mo ? L : L.slice(0, 5);
+      return `<div class="kc"><div class="h">${v27kbIc(L[0])}<b>${l}</b><span class="mu">${L.length}개</span><span class="sp"></span><button class="v9btn sm" onclick="v27kbDl(${v27kbE(JSON.stringify(L.map((f) => f.id)))},'${l}')">모두 받기</button></div>
+      ${sh.map((f) => `<div class="fl" onclick="v27kbDl(['${f.id}'])" title="받기"><span>${v27kbE(f.name)}</span><span class="mu">${v27kbE(f.prj)}</span></div>`).join("")}${L.length > 5 ? `<div class="fl" style="color:#1a7fcb;font-weight:600" onclick="V27KB.more['${k}']=${!mo};render()"><span>${mo ? "접기" : `${L.length - 5}개 더 보기 ›`}</span></div>` : ""}</div>`; }).join("")}</div>`;
+  } else {
+    const tree = `<div class="tn rt ${!K.p ? "on" : ""}" onclick="v27kbSet({p:null,f:null})"><span class="cv"></span>${V27KB_FOLD}<span class="nm">자료실</span><span class="c">${F.length}</span></div>` + P.map((p) => { const op = K.open[p.id] || K.p === p.id;
+      return `<div class="tn ${K.p === p.id && !K.f ? "on" : ""}" onclick="V27KB.open[${p.id}]=true;v27kbSet({p:${p.id},f:null})"><span class="cv" onclick="event.stopPropagation();V27KB.open[${p.id}]=!${op};render()">${op ? "▾" : "▸"}</span>${V27KB_FOLD}<span class="nm">${v27kbE(p.name)}</span><span class="c">${of(p.id).length}</span></div>`
+        + (op ? V27KB_FO.map((fo) => `<div class="tn l2 ${K.p === p.id && K.f === fo ? "on" : ""}" onclick="v27kbSet({p:${p.id},f:'${fo}'})">${V27KB_FOLD}<span class="nm">${fo}</span><span class="c">${of(p.id, fo).length}</span></div>`).join("") : ""); }).join("");
+    const pr = K.p && PRJ.find((x) => x.id === K.p);
+    const bk = `<div class="bk"><a onclick="v27kbSet({p:null,f:null})">자료실</a>${pr ? `<i>›</i>${K.f ? `<a onclick="v27kbSet({f:null})">${v27kbE(pr.name)}</a><i>›</i><b>${K.f}</b>` : `<b>${v27kbE(pr.name)}</b>`}` : ""}<span class="sp"></span>`;
+    const fRow = (nm, L, js, sub) => { const ids = L.map((f) => f.id), all = ids.length && ids.every((id) => V27KB.sel.has(id));
+      return `<tr class="rw" onclick="${js}"><td style="width:36px" onclick="event.stopPropagation()">${ids.length ? `<input type="checkbox" class="ck" ${all ? "checked" : ""} onclick="v27kbTog(${v27kbE(JSON.stringify(ids))},this.checked)">` : ""}</td><td><div class="fn">${V27KB_FOLD}<b style="font-weight:600">${v27kbE(nm)}</b></div></td><td class="mu">${v27kbE(sub)}</td><td style="white-space:nowrap">${L.length ? v27kbDt(L.map((f) => f.d).sort().pop()) : "—"}</td><td class="r mu">${L.length}개</td><td class="r" onclick="event.stopPropagation()">${L.length ? `<button class="v9btn sm" onclick="v27kbDl(${v27kbE(JSON.stringify(ids))},'${v27kbE(nm).replace(/'/g, "")}')">받기</button>` : ""}</td></tr>`; };
+    let pane;
+    if (!pr) pane = bk + `</div>${selb}<table><thead><tr><th></th><th>이름</th><th>고객사</th><th>최근</th><th class="r">파일</th><th></th></tr></thead><tbody>${P.map((p) => fRow(p.name, of(p.id), `V27KB.open[${p.id}]=true;v27kbSet({p:${p.id},f:null})`, p.org + (p.status === "active" ? "" : " · 종료"))).join("")}</tbody></table>`;
+    else if (!K.f) pane = bk + `<button class="v9btn sm" onclick="v27kbDl(${v27kbE(JSON.stringify(of(pr.id).map((f) => f.id)))},'${v27kbE(pr.name).replace(/\s+/g, "_")}')">이 프로젝트 받기 (.zip)</button></div>${selb}<table><thead><tr><th></th><th>이름</th><th>내용</th><th>최근</th><th class="r">파일</th><th></th></tr></thead><tbody>${V27KB_FO.map((fo) => fRow(fo, of(pr.id, fo), `v27kbSet({f:'${fo}'})`, fo === V27KB_FO[0] ? "녹음 · 전사 · 노트" : "리서치 · 서베이 · 현장 자문")).join("")}</tbody></table>`;
+    else { const L = of(pr.id, K.f).sort((a, b) => b.d.localeCompare(a.d)); pane = bk + (L.length ? `<button class="v9btn sm" onclick="v27kbDl(${v27kbE(JSON.stringify(L.map((f) => f.id)))},'${v27kbE(pr.name).replace(/\s+/g, "_")}_${K.f.replace(/\s+/g, "_")}')">이 폴더 받기 (.zip)</button>` : "") + `</div>${selb}${v27kbTable(L, false, K.f === V27KB_FO[0] ? "전문가 · 관점" : "작성 · 응답")}`; }
+    body = `<div class="box"><div class="tree">${tree}</div><div class="pane">${pane}</div></div>`;
+  }
+  return `<div class="v27kb"><div class="between" style="margin-bottom:16px"><div><p class="v21k">Knowledge</p><h1 class="v27title">자료실</h1></div></div>${top}${body}</div>`;
+}
+const _v27kbRoute = v10Route;
+v10Route = function (path, seg, q) {
+  if (path === "/admin/deliverables") { Object.assign(V27KB, { v: "folder", p: 1, f: V27KB_FO[1], s: "" }); V27KB.open[1] = true; setTimeout(() => go("/admin/transcribe"), 0); return "<div></div>"; }
+  if (path === "/admin/transcribe") return v27kbPage();
+  return _v27kbRoute.apply(this, arguments);
+};
+function v27kbNav() { document.querySelectorAll('.v9sub a[href="#/admin/transcribe"], .v10s a[href="#/admin/transcribe"]').forEach((a) => { if (a.textContent !== "자료실") a.textContent = "자료실"; });
+  document.querySelectorAll('.v9sub a[href="#/admin/deliverables"], .v10s a[href="#/admin/deliverables"]').forEach((a) => { if (a.style.display !== "none") a.style.display = "none"; }); }
+new MutationObserver(v27kbNav).observe(document.body, { childList: true, subtree: true });
+
 </script>
 <script>
 // ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
