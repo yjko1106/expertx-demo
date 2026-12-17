@@ -15825,6 +15825,7 @@ function v27trFix() {
   [...wrap.querySelectorAll(":scope > .grid")].forEach((g) => { if (/새 파일 올리기|내 전사 기록/.test(g.textContent)) g.remove(); });
   wrap.querySelectorAll('p[data-v25t="1"]').forEach((p) => { if (/녹음 파일/.test(p.textContent)) p.remove(); });
   wrap.querySelectorAll(".v20tr .notice").forEach((n) => { if (/수동 업로드/.test(n.textContent)) n.remove(); });
+  wrap.querySelectorAll(".v20tr .h2").forEach((h) => { if (/녹음\s*→\s*전사/.test(h.textContent)) h.remove(); });
   const tb = wrap.querySelector(".v20tr table.t"); if (!tb || tb.dataset.v27) { if (tb) v27trSync(); return; }
   tb.dataset.v27 = 1;
   const hr = tb.querySelector("thead tr"); const th = document.createElement("th"); th.className = "v27ck"; th.innerHTML = `<input type="checkbox" id="v27trAll" title="전체 선택" onclick="v27trAllT(this.checked)">`; hr.prepend(th);
