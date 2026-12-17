@@ -17032,7 +17032,8 @@ function v27ntFix() {
     mi.replaceWith(ta); setTimeout(fit, 0); }
   // ③ 보내기 옆 [공지로 보내기]
   const inb = th.querySelector(".in"), sb = inb && inb.querySelector('button[onclick*="v12Send"]');
-  if (sb) { let t = inb.querySelector(".v27ns"); if (!t) { t = document.createElement("button"); t.className = "v27ns"; t.onclick = () => { V27NT.send = !V27NT.send; th.dataset.v27nt = ""; v27ntFix(); }; sb.before(t); } t.textContent = V27NT.send ? "✓ 공지로 보내기" : "공지로 보내기"; t.classList.toggle("on", !!V27NT.send); }
+  V27NT.send = false; inb && inb.querySelectorAll(".v27ns").forEach((x) => x.remove());
+  if (false) { let t = inb.querySelector(".v27ns"); if (!t) { t = document.createElement("button"); t.className = "v27ns"; t.onclick = () => { V27NT.send = !V27NT.send; th.dataset.v27nt = ""; v27ntFix(); }; sb.before(t); } t.textContent = V27NT.send ? "✓ 공지로 보내기" : "공지로 보내기"; t.classList.toggle("on", !!V27NT.send); }
   // 맨 위 공지 한 줄 + 목록
   th.querySelectorAll(".v27nb,.v27np,.v27nc").forEach((e) => e.remove());
   if (V27NT.write) {
@@ -17202,7 +17203,8 @@ v10Route = function (path, seg, q) {
   return _v27kbRoute.apply(this, arguments);
 };
 function v27kbNav() { document.querySelectorAll('.v9sub a[href="#/admin/transcribe"], .v10s a[href="#/admin/transcribe"]').forEach((a) => { if (a.textContent !== "자료실") a.textContent = "자료실"; });
-  document.querySelectorAll('.v9sub a[href="#/admin/deliverables"], .v10s a[href="#/admin/deliverables"], a[href="#/admin/insight-req"]').forEach((a) => { if (a.style.display !== "none") a.style.display = "none"; });
+  document.querySelectorAll('.v9sub a[href="#/admin/deliverables"], .v10s a[href="#/admin/deliverables"]').forEach((a) => { if (a.style.display !== "none") a.style.display = "none"; });
+  document.querySelectorAll('a[href="#/admin/insight-req"]').forEach((a) => a.remove());
   if (/^#\/admin\/insight-req/.test(location.hash)) location.replace("#/admin/insightx"); }
 new MutationObserver(v27kbNav).observe(document.body, { childList: true, subtree: true });
 
