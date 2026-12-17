@@ -16300,10 +16300,13 @@ function rmMap() {
   return `<div class="rm-g"><div><svg viewBox="150 10 820 660" style="width:100%;display:block">${s.join("")}${lab.join("")}</svg>${leg}</div>${side}</div>`;
 }
 
+// 출신 회사 보기: 데모의 일반 회사 설명 → 실제 기업 이름 (설명 하나 = 회사 하나)
+const RM_REAL = {"국내 대형 배터리 셀 기업": "LG에너지솔루션", "국내 대형 시스템 반도체·팹리스 기업": "LX세미콘", "글로벌 후공정·패키징·테스트 기업": "앰코테크놀로지", "국내 대형 완성차 기업": "현대자동차", "국내 대형 반도체 소재·부품 기업": "솔브레인", "글로벌 패션·의류 기업": "유니클로", "국내 대형 배터리 장비 기업": "피엔티", "국내 대형 보험 회사": "삼성생명", "외국계 배터리 셀 기업": "CATL", "국내 대형 반도체 장비 기업": "원익IPS", "국내 중견 전해질·분리막 기업": "엔켐", "국내 대형 사모펀드·벤처캐피탈 회사": "MBK파트너스", "글로벌 환경·수처리 기업": "베올리아", "국내 대형 배터리 원료·전구체 기업": "에코프로", "국내 중견 정유·석유·가스 기업": "HD현대오일뱅크", "국내 대형 식품·음료 기업": "CJ제일제당", "외국계 반도체 장비 기업": "어플라이드 머티어리얼즈", "국내 대형 산업용 가스 기업": "SK스페셜티", "국내 대형 건강기능식품 기업": "한국인삼공사", "국내 중견 철강·비철금속 기업": "세아베스틸", "국내 대형 핀테크 회사": "토스", "글로벌 배터리 셀 기업": "파나소닉 에너지", "국내 대형 양극재 기업": "엘앤에프", "국내 중견 반도체 장비 기업": "주성엔지니어링", "국내 중견 배터리 셀 기업": "SK온", "글로벌 전해질·분리막 기업": "아사히카세이", "국내 대형 정밀·스페셜티 화학 기업": "한솔케미칼", "국내 대형 병원·의료 서비스 기업": "서울아산병원", "글로벌 산업용 가스 기업": "린데", "국내 대형 은행 회사": "KB국민은행", "글로벌 파운드리 기업": "TSMC", "외국계 화장품·뷰티 기업": "로레알코리아", "국내 대형 디지털 헬스케어 기업": "루닛", "국내 중견 메모리 반도체 기업": "SK하이닉스", "글로벌 철강·비철금속 기업": "아르셀로미탈", "국내 대형 전기차·충전 인프라 기업": "SK일렉링크", "국내 대형 CDMO·CMO 기업": "삼성바이오로직스", "국내 대형 후공정·패키징·테스트 기업": "하나마이크론", "국내 대형 자동차 부품 기업": "현대모비스", "외국계 오프라인 유통 기업": "코스트코코리아", "국내 대형 자율주행·모빌리티 서비스 기업": "카카오모빌리티", "국내 중견 건설·플랜트 기업": "삼성E&A", "국내 대형 석유화학 기업": "LG화학", "국내 대형 디스플레이 소재 기업": "덕산네오룩스", "글로벌 반도체 장비 기업": "ASML", "국내 대형 전력·발전 기업": "한국전력", "국내 대형 EPC 기업": "현대건설"};
+function rmReal(e) { const g = String(e.head || "").split(" · ")[0].replace(/^[前現]\s*/, "").trim(); return RM_REAL[g] || g; }
 // ── 8. 출신 회사 ──
 function rmCompany() {
   const { root, col } = rmData(), g = {};
-  EX.forEach((e) => { const k = rmCo(e); if (k) (g[k] = g[k] || []).push(e); });
+  EX.forEach((e) => { const k = rmReal(e); if (k) (g[k] = g[k] || []).push(e); });
   const G = Object.entries(g).filter(([, v]) => v.length >= 3).sort((a, b) => b[1].length - a[1].length).map(([k, v]) => {
     const lines = {}; v.forEach((e) => { const r = e.refBy != null ? root(e) || e : null; if (r) lines[r.name] = (lines[r.name] || 0) + 1; });
     const warn = Object.entries(lines).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]);
@@ -16312,11 +16315,10 @@ function rmCompany() {
   const W = G.filter((x) => x.warn.length), show = RM_CO === "warn" ? W : G;
   const lineCol = (e) => { if (e.refBy == null) return col[e.id] || "#C4C8CE"; const r = root(e); return (r && col[r.id]) || "#C4C8CE"; };
   const cards = show.map(({ k, v, warn }) => `<div class="rm-c ${warn.length ? "w" : ""}"><div class="rm-ch"><b>${rmEsc(k)}</b><b class="n">${v.length}</b></div>
-    <div class="rm-chips">${v.map((e) => `<span title="${rmEsc(e.head)}"><i style="background:${lineCol(e)}"></i>${rmEsc(e.name)}</span>`).join("")}</div>
+    <div class="rm-chips">${v.map((e) => `<span title="${rmEsc(rmReal(e) + " · " + String(e.head || "").split(" · ").slice(1).join(" · "))}"><i style="background:${lineCol(e)}"></i>${rmEsc(e.name)}</span>`).join("")}</div>
     ${warn.length ? `<div class="rm-wn">⚠ ${warn.map(([n, c]) => `${rmEsc(n)} 라인 ${c}명`).join(" · ")} · 같은 딜 동시 배정 주의</div>` : `<div class="rm-mu" style="margin-top:8px">추천 라인 분산</div>`}</div>`).join("");
   const legend = Object.entries(col).map(([id, c]) => { const e = EX.find((x) => x.id == id); return `<span><i style="background:${c}"></i>${rmEsc(e.name)} 라인</span>`; }).join("") + `<span><i style="background:#C4C8CE"></i>직접 가입</span>`;
-  return `<div class="rm-cotop"><div class="v27seg rm-seg2"><button class="${RM_CO === "all" ? "v27on" : ""}" onclick="RM_CO='all';rmPaint()">전체 ${G.length}곳</button><button class="${RM_CO === "warn" ? "v27on" : ""}" onclick="RM_CO='warn';rmPaint()">주의 ${W.length}곳</button></div><span class="rm-mu">3명 이상 같은 회사 출신</span></div>
-    <div class="rm-leg" style="padding:0 0 12px">${legend}</div><div class="rm-cg">${cards || '<div class="rm-mu">주의할 묶음이 없습니다</div>'}</div>`;
+  return `<div class="rm-cotop"><div class="v27seg rm-seg2"><button class="${RM_CO === "all" ? "v27on" : ""}" onclick="RM_CO='all';rmPaint()">전체 ${G.length}곳</button><button class="${RM_CO === "warn" ? "v27on" : ""}" onclick="RM_CO='warn';rmPaint()">주의 ${W.length}곳</button></div></div><div class="rm-cg">${cards || '<div class="rm-mu">주의할 묶음이 없습니다</div>'}</div>`;
 }
 
 function rmPaint() {
