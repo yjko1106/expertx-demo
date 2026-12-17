@@ -16705,6 +16705,18 @@ function v27clUsers(o) {
   (typeof v25cu === "function" ? v25cu() : []).filter((u) => u.org === o.org).forEach((u, k) => L.push({ id: `${o.i}-n${k}`, n: u.n, r: u.t || u.e, role: u.role, last: "초대 보냄", mfa: false, inv: 1 }));
   return L.map((u) => ({ ...u, off: v[u.id] === "off" }));
 }
+const V27CL_AV = { "대기": "#1A7FCB", "자산": "#0F9D8A", "중견": "#E08A1E", "증권": "#7C3AED", "PE": "#111418" };
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27cl .clA{border:1px solid #e5e7eb;background:#fff}
+.v27cl .clA .hd,.v27cl .clA .rw{display:grid;column-gap:clamp(20px,3vw,40px);align-items:center;padding:0 24px}
+.v27cl .clA .hd{background:#fafbfc;border-bottom:1px solid #e5e7eb;font-size:12.5px;font-weight:600;color:#5f6670;height:40px}
+.v27cl .clA .rw{min-height:74px;border-bottom:1px solid #f0f1f3;cursor:pointer}.v27cl .clA .rw:last-child{border-bottom:0}.v27cl .clA .rw:hover{background:#f7fafd}
+.v27cl .clA .nm{display:flex;align-items:center;gap:14px;min-width:0}.v27cl .clA .nm b{font-size:15px}.v27cl .clA .mu{margin-top:3px}
+.v27cl .clA .av{width:38px;height:38px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:12.5px;flex:none}
+.v27cl .clA .cr .t{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;margin-bottom:6px}.v27cl .clA .cr .t .mu{margin:0}
+.v27cl .clA .pg2{height:6px;background:#eef0f3;position:relative}.v27cl .clA .pg2 i{position:absolute;left:0;top:0;bottom:0;background:#1a7fcb}
+.v27cl .clA .ar{color:#8b929b;font-size:22px;font-weight:300;line-height:1;text-align:right}
+`; document.head.appendChild(st); })();
 const v27clTag = (o) => { const n = o.org.replace("가상 ", ""); return /^PE/.test(n) ? "PE" : n.slice(0, 2); };
 const v27clName = (o) => `<span class="tg">${v27clTag(o)}</span><b>${v27clE(o.org)}</b>`;
 const v27clExp = (o) => `${o.end}${o.dd <= 60 ? ` <span class="pl warn">D-${o.dd}</span>` : ""}`;
@@ -16720,8 +16732,11 @@ function v27ClList(q) {
   let h = v10h("고객사", "", `<div class="v9row" style="gap:6px"><button class="v9btn sm" onclick="v25cuForm()">+ 사용자 초대</button><button class="v9btn sm p" id="v25oadd" onclick="v25orgForm()">+ 고객사 등록</button></div>`)
     + `<div class="v27cl"><div class="clbar"><div class="v27seg">${seg}</div><span class="sp"></span>${chip("exp", "만료 60일 이내", `${O.filter((o) => o.dd <= 60).length}곳`)}${chip("od", "연체", `${O.filter((o) => o.od).length}곳`, 1)}${f ? `<button class="v9btn sm" onclick="V27CL.f=null;render()">필터 해제</button>` : ""}</div>`;
   if (view === "sum") {
-    h += `<table><thead><tr><th>고객사</th><th>계약</th><th>크레딧 사용</th><th>만료</th><th style="width:28px"></th></tr></thead><tbody>`
-      + L.map((o) => `<tr class="rw" onclick="go('/admin/clients/${o.i}')"><td>${v27clName(o)}</td><td>${o.type}</td><td>${v27clCr(o)}</td><td>${v27clExp(o)}${o.od ? ' <span class="pl red">연체</span>' : ""}</td><td class="r" style="color:#8b929b;font-size:22px;line-height:1;font-weight:300">›</td></tr>`).join("") + `</tbody></table>`;
+    const G = "grid-template-columns:minmax(190px,2.2fr) minmax(150px,1.6fr) minmax(110px,1.1fr) minmax(90px,.8fr) 20px";
+    h += `<div class="clA"><div class="hd" style="${G}"><span>고객사</span><span>크레딧 사용</span><span>만료</span><span>상태</span><span></span></div>`
+      + L.map((o) => { const st = o.od ? '<span class="pl red">연체</span>' : o.dd <= 60 ? `<span class="pl warn">만료 D-${o.dd}</span>` : "";
+        const cr = o.use == null ? '<span class="mu">크레딧 없음</span>' : `<div class="cr"><div class="t"><b>${o.use}%</b><span class="mu">${Math.round(o.budget * o.use / 10) / 10} / ${o.budget} cr</span></div><div class="pg2"><i style="width:${Math.min(100, o.use)}%"></i></div></div>`;
+        return `<div class="rw" style="${G}" onclick="go('/admin/clients/${o.i}')"><div class="nm"><span class="av" style="background:${V27CL_AV[v27clTag(o)] || "#5f6670"}">${v27clTag(o)}</span><div><b>${v27clE(o.org)}</b><div class="mu">${o.type}</div></div></div>${cr}<div><div style="font-weight:600">${o.end.replace(/-/g, ".")}</div><div class="mu">${o.dd >= 0 ? `${o.dd}일 남음` : "만료됨"}</div></div><div>${st}</div><span class="ar">›</span></div>`; }).join("") + `</div>`;
   } else if (view === "ctr") {
     h += `<table><thead><tr><th>고객사</th><th>계약</th><th>이용 서비스</th><th>단가</th><th>할인</th><th>결제 조건</th><th>만료</th><th></th></tr></thead><tbody>`
       + [...L].sort((a, b) => a.dd - b.dd).map((o) => `<tr class="rw" onclick="go('/admin/clients/${o.i}?tab=ctr')"><td>${v27clName(o)}</td><td>${o.type}</td><td>${o.svc.filter(Boolean).length}개${o.svc[6] ? " · <b>X-Insight 구독</b>" : ""}</td><td>1 cr = ${o.price.toLocaleString()} ${o.cur}</td><td>${o.disc}%</td><td>${o.pay}</td><td>${v27clExp(o)}</td><td class="r">${o.dd <= 60 ? `<button class="v9btn sm p" onclick="event.stopPropagation();toast('${v27clE(o.org)} 갱신 제안서를 만들었어요')">갱신 제안</button>` : `<button class="v9btn sm">조건 수정</button>`}</td></tr>`).join("")
