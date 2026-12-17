@@ -16966,20 +16966,23 @@ xqInvForm = (function (orig) { return function (id) { if (!id) return v27stNew()
 .v27nc .ic{color:#1a7fcb;display:flex}.v27nc input{flex:1;border:0;outline:0;font:inherit;font-size:13.5px;min-width:0}
 .v27nc button,.v27ns{border:1px solid #d9dce1;background:#fff;font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;cursor:pointer;white-space:nowrap}.v27nc button.p{background:#1a7fcb;border-color:#1a7fcb;color:#fff}
 .v27ns.on{border-color:#1a7fcb;background:#eaf4fc;color:#1a7fcb}
+.v14th textarea.v27ta{flex:1;resize:none;min-height:40px;max-height:160px;line-height:1.5;padding:8px 12px;font:inherit;overflow-y:auto}
+.v14th .in{align-items:flex-end}.v14th .ms .bb{white-space:pre-wrap}
 .v14b.v27fl .bb{box-shadow:0 0 0 2px #1a7fcb;transition:box-shadow .3s}
 `; document.head.appendChild(st); })();
 const V27NT_K = "xp27_notice";
 const V27NT_IC = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
 const V27NT_CV = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
 function v27ntDB() { let d = null; try { d = JSON.parse(localStorage.getItem(V27NT_K)); } catch (e) {}
-  if (!d || !d._v3) { const t1 = "네, 오늘 안에 수정본 올려 둘게요. 질문지_v2.pdf", t2 = "안녕하세요, 이번 인터뷰 사전 질문지 부탁드려요. 답하기 어려운 부분은 비워 두셔도 돼요.";
-    d = { _v3: 1, c1: [{ k: "나 · 12/03 17:05|" + t1.slice(0, 24), t: t1, by: "정혜인", at: "12/03" }], e1x1: [{ k: "나 · 12/03 11:00|" + t2.slice(0, 24), t: t2, by: "정혜인", at: "12/03" }] }; localStorage.setItem(V27NT_K, JSON.stringify(d)); }
+  if (!d || !d._v4) { const t1 = "네, 오늘 안에 수정본 올려 둘게요. 질문지_v2.pdf", t2 = "안녕하세요, 이번 인터뷰 사전 질문지 부탁드려요. 답하기 어려운 부분은 비워 두셔도 돼요.";
+    d = { _v4: 1, c1: [{ k: "나 · 12/03 17:05|" + v27ntSig(t1), t: t1, by: "정혜인", at: "12/03" }], e1x1: [{ k: "나 · 12/03 11:00|" + v27ntSig(t2), t: t2, by: "정혜인", at: "12/03" }] }; localStorage.setItem(V27NT_K, JSON.stringify(d)); }
   return d; }
 function v27ntSave(d) { localStorage.setItem(V27NT_K, JSON.stringify(d)); }
 const v27ntE = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 window.V27NT = window.V27NT || { open: false };
 function v27ntCh(th) { const b = th.querySelector('.in button[onclick*="v12Send"]'); const m = b && /v12Send\('([^']+)'/.exec(b.getAttribute("onclick")); return m ? m[1] : null; }
-function v27ntKey(b) { const w = b.querySelector(".who"); if (!w) return ""; const c = w.cloneNode(true); c.querySelectorAll(".v27pin").forEach((x) => x.remove()); const bb = b.querySelector(".bb"); return c.textContent.trim() + "|" + (bb ? bb.textContent.replace(/\s+/g, " ").trim().slice(0, 24) : ""); }
+function v27ntKey(b) { const w = b.querySelector(".who"); if (!w) return ""; const c = w.cloneNode(true); c.querySelectorAll(".v27pin").forEach((x) => x.remove()); const bb = b.querySelector(".bb"); return c.textContent.trim() + "|" + v27ntSig(bb ? bb.textContent : ""); }
+function v27ntSig(t) { return String(t || "").replace(/[^가-힣A-Za-z0-9]/g, "").slice(0, 16); }
 function v27ntFix() {
   if (!/^#\/admin\/messages/.test(location.hash)) return;
   const th = document.querySelector("main .wrap .v14th"); if (!th) return;
@@ -16997,7 +17000,15 @@ function v27ntFix() {
   });
   const hd = th.querySelector(".hd");
   // ② 위쪽 [공지 쓰기]
-  if (hd && !hd.querySelector(".v27nw")) { const b = document.createElement("button"); b.className = "v27nw"; b.innerHTML = `+ 공지 쓰기`; b.onclick = () => { V27NT.write = !V27NT.write; V27NT.open = false; v27ntFix(); }; hd.appendChild(b); }
+  hd && hd.querySelectorAll(".v27nw").forEach((e) => e.remove()); V27NT.write = false;
+  // 입력창: 여러 줄 (Enter 보내기 · Shift+Enter 줄바꿈)
+  const mi = th.querySelector("input#v12mi");
+  if (mi) { const ta = document.createElement("textarea"); ta.id = "v12mi"; ta.className = "input v27ta"; ta.rows = 1; ta.placeholder = mi.placeholder; ta.value = mi.value;
+    const sendJs = (/v12Send\([^)]*\)/.exec(mi.getAttribute("onkeydown") || "") || [])[0];
+    const fit = () => { ta.style.height = "auto"; ta.style.height = Math.min(ta.scrollHeight + 2, 160) + "px"; };
+    ta.addEventListener("input", fit);
+    ta.addEventListener("keydown", (e) => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); if (sendJs) new Function(sendJs)(); } });
+    mi.replaceWith(ta); setTimeout(fit, 0); }
   // ③ 보내기 옆 [공지로 보내기]
   const inb = th.querySelector(".in"), sb = inb && inb.querySelector('button[onclick*="v12Send"]');
   if (sb) { let t = inb.querySelector(".v27ns"); if (!t) { t = document.createElement("button"); t.className = "v27ns"; t.onclick = () => { V27NT.send = !V27NT.send; th.dataset.v27nt = ""; v27ntFix(); }; sb.before(t); } t.textContent = V27NT.send ? "✓ 공지로 보내기" : "공지로 보내기"; t.classList.toggle("on", !!V27NT.send); }
