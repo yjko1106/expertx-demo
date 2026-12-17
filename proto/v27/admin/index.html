@@ -16819,6 +16819,128 @@ function v27menuFix() {
 new MutationObserver(v27menuFix).observe(document.body, { childList: true, subtree: true });
 addEventListener("hashchange", v27menuFix);
 
+
+// ═════ V27-st · 정산 (꼭 필요한 기능만): 고객 청구 · 수납 = 숫자 3개 + 월 + 상태 4개 / 청구서 만들기 = 고객사 → 서비스 체크 → 금액 수정 → 결제 방식 → 발행 / 상세 = 버튼 모두 노출 ═════
+(() => { const st = document.createElement("style"); st.textContent = `
+.v27st .k3{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid #111418;border-bottom:1px solid #e5e7eb;margin:0 0 20px}.v27st .k3>div{padding:16px 18px;display:flex;align-items:center;gap:14px}.v27st .k3>div+div{border-left:1px solid #f0f1f3}
+.v27st .k3 .l{font-size:12.5px;color:#5f6670;font-weight:600}.v27st .k3 .v{font-size:22px;font-weight:700;letter-spacing:-.4px;margin-top:3px;color:#111418}.v27st .mu{color:#8b929b;font-size:12px}.v27st .sp{flex:1}
+.v27st .tl{display:flex;align-items:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+.v27st .mon{display:inline-flex;align-items:center;border:1px solid #d9dce1;font-weight:600;font-size:13px;height:32px}.v27st .mon button{border:0;background:#fff;padding:0 10px;height:30px;color:#5f6670;cursor:pointer;font:inherit}.v27st .mon span{padding:0 4px}
+.v27st table{width:100%;border-collapse:collapse}.v27st th{font-size:12.5px;font-weight:600;color:#5f6670;text-align:left;padding:10px 12px;border-top:1px solid #111418;border-bottom:1px solid #e5e7eb;white-space:nowrap}
+.v27st td{padding:12px;border-bottom:1px solid #f0f1f3;vertical-align:middle;font-size:13.5px}.v27st tr.rw{cursor:pointer}.v27st tr.rw:hover td{background:#f7fafd}.v27st .r{text-align:right}
+.v27st .pl{display:inline-block;font-size:12px;font-weight:700;padding:3px 7px;white-space:nowrap}.v27st .warn{background:#fff4e5;color:#b45309}.v27st .red{background:#fdecec;color:#c2333a}.v27st .ok{background:#e8f5ee;color:#1e8e5a}.v27st .gr{background:#f2f3f5;color:#5f6670}.v27st .bl{background:#eaf4fc;color:#1a7fcb}
+.v27st .emp{padding:40px;text-align:center;color:#8b929b}
+.v27st .chip{display:inline-flex;align-items:center;gap:8px;border:1px solid #d9dce1;background:#fff;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer}.v27st .chip.on{border-color:#1a7fcb;background:#eaf4fc;color:#1a7fcb}.v27st .chip em{font-style:normal;font-weight:500;color:#8b929b;font-size:12.5px}
+.v27st .ck{width:16px;height:16px;border:1.5px solid #b0b6be;display:inline-flex;align-items:center;justify-content:center;font-size:11px;color:#fff;vertical-align:middle;flex:none}.v27st .ck.on{background:#1a7fcb;border-color:#1a7fcb}
+.v27st .svc{border:1px solid #e5e7eb;margin-bottom:10px}.v27st .svc.on{border-color:#1a7fcb;box-shadow:inset 3px 0 0 #1a7fcb}.v27st .svc .h{display:flex;align-items:center;gap:12px;padding:14px 16px;cursor:pointer}.v27st .svc .h b{font-size:15px}
+.v27st .svc td{padding:9px 16px;font-size:13px;cursor:pointer}.v27st .svc tr:last-child td{border-bottom:0}.v27st .svc tr.off td{color:#a0a6af}
+.v27st input.pr{border:1px solid #d9dce1;padding:5px 8px;width:120px;text-align:right;font:inherit;font-weight:600}.v27st input.pr.ch{border-color:#1a7fcb;box-shadow:0 0 0 2px #1a7fcb22}.v27st .old{color:#a0a6af;text-decoration:line-through;font-size:12px;margin-right:6px}
+.v27st .sum{border:1px solid #e5e7eb;padding:18px 20px;position:sticky;top:16px}.v27st .sum .row{display:flex;justify-content:space-between;padding:6px 0;font-size:13.5px}.v27st .sum .tot{border-top:1px solid #111418;margin-top:8px;padding-top:12px;font-size:18px;font-weight:700}
+.v27st .f{display:grid;grid-template-columns:80px 1fr;align-items:center;gap:10px;padding:8px 0}.v27st .f .k{font-size:13px;color:#5f6670;font-weight:600}.v27st input.dt{border:1px solid #d9dce1;padding:6px 10px;font:inherit;font-weight:600;height:34px}
+.v27st .big{width:100%;height:48px;font-size:15px!important;margin-top:10px}
+.v27st .back{border:0;background:none;color:#8b929b;font-size:12.5px;padding:0;margin:0 0 6px;cursor:pointer}
+#xqd .k4{display:grid;grid-template-columns:repeat(2,1fr);border-top:1px solid #111418;border-bottom:1px solid #e5e7eb;margin-bottom:6px}#xqd .k4>div{padding:11px 12px;border-bottom:1px solid #f0f1f3}#xqd .k4 .l{font-size:12px;color:#8b929b}#xqd .k4 .v{font-weight:600;margin-top:3px;font-size:14px}
+`; document.head.appendChild(st); })();
+const V27ST = window.V27ST || (window.V27ST = { tab: "open", mon: XS_TODAY.slice(0, 7), nw: null });
+const v27stE = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const v27stMonL = (p) => `${p.slice(0, 4)}년 ${+p.slice(5, 7)}월`;
+function v27stMonMove(d) { let [y, m] = V27ST.mon.split("-").map(Number); m += d; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } const p = `${y}-${String(m).padStart(2, "0")}`; if (p > XS_TODAY.slice(0, 7)) return; V27ST.mon = p; render(); }
+function v27stDisc(org) { try { const o = (typeof v27clOrgs === "function" ? v27clOrgs() : v10orgs()).find((x) => x.org === org); return o ? +o.disc || 0 : 0; } catch (e) { return 0; } }
+function v27stPayDays(org) { try { const o = v10orgs().find((x) => x.org === org); return o && /45/.test(o.pay) ? 45 : 30; } catch (e) { return 30; } }
+function v27stUnbilled(X) { const B = xqBilled(X); return X.acts.filter((a) => a.uC && !B.has(a.id)); }
+const V27ST_G = { open: ["미수납", "부분 수납"], draft: ["청구 전"], paid: ["수납 완료"], cancel: ["청구 취소", "환불 완료", "부분 환불"] };
+function v27stPill(v, c) {
+  if (c.over) return `<span class="pl red">연체 ${xqOverD(v)}일</span>`;
+  const m = { "미수납": "warn", "부분 수납": "warn", "청구 전": "bl", "수납 완료": "ok" }[c.st] || "gr";
+  return `<span class="pl ${m}">${xqU(c.st)}</span>`;
+}
+// ── 고객 청구 · 수납 ──
+xqAR = function (X) {
+  const U = v27stUnbilled(X), uo = [...new Set(U.map((a) => a.org))];
+  const IC = X.inv.map((v) => [v, xqInvC(X, v)]);
+  const open = IC.filter(([, c]) => V27ST_G.open.includes(c.st)), od = open.filter(([, c]) => c.over);
+  const monL = IC.filter(([v]) => v.issuedAt && !v.cancel && xqPer(v.issuedAt) === V27ST.mon);
+  const G = {}; Object.keys(V27ST_G).forEach((k) => (G[k] = IC.filter(([v, c]) => V27ST_G[k].includes(c.st))));
+  const L = [...G[V27ST.tab]].sort((a, b) => (b[1].over - a[1].over) || (V27ST.tab === "open" ? a[0].due.localeCompare(b[0].due) : (b[0].issuedAt || b[0].createdAt).localeCompare(a[0].issuedAt || a[0].createdAt)));
+  const amtH = V27ST.tab === "open" ? "받을 돈" : "청구 금액";
+  return `<div class="v27st"><div class="tl"><span class="mon"><button onclick="v27stMonMove(-1)">‹</button><span>${v27stMonL(V27ST.mon)}</span><button onclick="v27stMonMove(1)" ${V27ST.mon >= XS_TODAY.slice(0, 7) ? 'style="opacity:.3;cursor:default"' : ""}>›</button></span><span class="sp"></span><button class="v9btn sm" onclick="xqCsvAR()">내역 다운로드</button><button class="v9btn sm p" ${U.length ? "" : "disabled"} onclick="v27stNew()">청구서 만들기</button></div>
+  <div class="k3"><div><div><div class="l">청구할 것</div><div class="v">${xqW(U.reduce((s, a) => s + Math.round(a.qty * a.uC), 0))}</div><div class="mu">${uo.length}개 고객사 · ${U.length}건</div></div><span class="sp"></span>${U.length ? `<button class="v9btn sm p" onclick="v27stNew()">청구서 만들기</button>` : ""}</div>
+  <div><div><div class="l">받을 돈</div><div class="v">${xqW(open.reduce((s, [, c]) => s + c.due, 0))}</div><div class="mu">${od.length ? `<span style="color:#c2333a;font-weight:700">연체 ${od.length}건</span> · ` : ""}미결제 ${open.length - od.length}건</div></div></div>
+  <div><div><div class="l">${+V27ST.mon.slice(5, 7)}월 청구액</div><div class="v">${xqW(monL.reduce((s, [, c]) => s + c.total, 0))}</div><div class="mu">청구서 ${monL.length}건</div></div></div></div>
+  <div class="tl"><div class="v27seg">${[["open", "받을 돈"], ["draft", "청구 전"], ["paid", "결제 완료"], ["cancel", "취소 · 환불"]].map(([k, l]) => `<a class="${V27ST.tab === k ? "v27on" : ""}" onclick="V27ST.tab='${k}';render()">${l} ${G[k].length}</a>`).join("")}</div></div>
+  <table><thead><tr><th>청구번호</th><th>고객사</th><th>프로젝트</th><th>${V27ST.tab === "draft" ? "만든 날" : "수납기한"}</th><th class="r">${amtH}</th><th>상태</th><th></th></tr></thead><tbody>${L.map(([v, c]) => `<tr class="rw" onclick="xqOpen('ar','${v.id}')"><td><b>${v.id}</b></td><td>${v27stE(v.org)}</td><td style="color:#5f6670">${xqPrjL(v)}</td><td>${xqD(V27ST.tab === "draft" ? v.createdAt : v.due)}</td><td class="r"><b>${xqW(V27ST.tab === "open" ? c.due : c.total)}</b></td><td>${v27stPill(v, c)}</td>
+    <td class="r" onclick="event.stopPropagation()">${V27ST.tab === "open" ? `<button class="v9btn sm ${c.over ? "p" : ""}" onclick="xqRemind('${v.id}')">${(v.remind || []).length ? `다시 요청 · ${(v.remind || []).length}회` : "입금 요청"}</button>` : V27ST.tab === "draft" ? `<button class="v9btn sm p" onclick="xqIssue('${v.id}')">발행</button>` : ""}</td></tr>`).join("") || `<tr><td colspan="7" class="emp">${V27ST.tab === "draft" ? "임시 저장한 청구서가 없어요" : "없어요"}</td></tr>`}</tbody></table></div>`;
+};
+xqRows = (function (orig) { return function (k) { if (k === "ar") { if (typeof render === "function") render(); return; } return orig.apply(this, arguments); }; })(xqRows);
+// 위 숫자 카드 4개는 고객 청구 · 수납 탭에서는 숨김 (숫자 3개로 대신)
+xSettle = (function (orig) { return function (q) {
+  if (q && q.get("new") === "1") return v27stNewPage();
+  let h = orig.apply(this, arguments);
+  if ((XU.tab || "ar") === "ar") h = h.replace(/<div class="xqk">[\s\S]*?<\/div><\/div>(?=\s*<div class="v15tb">)/, "");
+  return h;
+}; })(xSettle);
+// ── 청구서 만들기 ──
+function v27stNew(org) { const X = XS(); const U = v27stUnbilled(X); org = org || (V27ST.nw && V27ST.nw.org) || U[0]?.org; v27stNwReset(org); go("/admin/settle?tab=ar&new=1"); }
+function v27stNwReset(org) { const X = XS(); V27ST.nw = { org, sel: {}, price: {}, pay: "계좌이체", due: xqAdd(XS_TODAY, v27stPayDays(org)) }; v27stUnbilled(X).filter((a) => a.org === org).forEach((a) => (V27ST.nw.sel[a.id] = 1)); }
+const v27stAmt = (a) => (V27ST.nw.price[a.id] != null ? V27ST.nw.price[a.id] : Math.round(a.qty * a.uC));
+function v27stCalc(X) { const N = V27ST.nw; const L = v27stUnbilled(X).filter((a) => a.org === N.org && N.sel[a.id]); const sub = L.reduce((s, a) => s + v27stAmt(a), 0), orig = L.reduce((s, a) => s + Math.round(a.qty * a.uC), 0); const dr = v27stDisc(N.org); const disc = Math.round((sub * dr) / 100); const vat = Math.round((sub - disc) * 0.1); return { L, sub, orig, dr, disc, vat, tot: sub - disc + vat }; }
+function v27stNewPage() {
+  const X = XS(); const U = v27stUnbilled(X); const O = {}; U.forEach((a) => (O[a.org] = O[a.org] || []).push(a));
+  if (!V27ST.nw || !O[V27ST.nw.org]) { if (!U.length) return `<div class="v27st"><button class="back" onclick="go('/admin/settle?tab=ar')">‹ 정산</button>${v10h("청구서 만들기")}<div class="emp">청구할 것이 없어요</div></div>`; v27stNwReset(U[0].org); }
+  const N = V27ST.nw, mine = O[N.org], svcs = [...new Set(mine.map((a) => a.kind))], c = v27stCalc(X), bal = xqBal(X, N.org), adj = c.sub - c.orig;
+  const card = (s) => { const L = mine.filter((a) => a.kind === s), n = L.filter((a) => N.sel[a.id]).length, all = n === L.length;
+    return `<div class="svc ${n ? "on" : ""}"><div class="h" onclick="v27stSvc('${s}')"><span class="ck ${n ? "on" : ""}">${all ? "✓" : n ? "–" : ""}</span><b>${v27stE(s)}</b><span class="mu">${L.length}건</span><span class="sp"></span><b>${xqW(L.reduce((t, a) => t + v27stAmt(a), 0))}</b></div><table><tbody>${L.map((a) => { const on = !!N.sel[a.id], o0 = Math.round(a.qty * a.uC), ch = N.price[a.id] != null && N.price[a.id] !== o0;
+      return `<tr class="${on ? "" : "off"}" onclick="V27ST.nw.sel['${a.id}']=!V27ST.nw.sel['${a.id}'];render()"><td style="width:40px"><span class="ck ${on ? "on" : ""}">${on ? "✓" : ""}</span></td><td class="mu" style="width:100px">${xqD(a.d)}</td><td>${v27stE(a.prj)}${a.who ? ` <span class="mu">· ${v27stE(a.who)}</span>` : ""}</td><td style="width:70px">${xqQtyL(a)}</td><td class="r" style="width:250px" onclick="event.stopPropagation()">${ch ? `<span class="old">${xqW(o0)}</span>` : ""}<input class="pr ${ch ? "ch" : ""}" value="${v27stAmt(a).toLocaleString()}" onchange="v27stSetP('${a.id}',this.value)"></td></tr>`; }).join("")}</tbody></table></div>`; };
+  return `<div class="v27st"><button class="back" onclick="go('/admin/settle?tab=ar')">‹ 정산</button>${v10h("청구서 만들기")}
+  <div style="display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:20px;align-items:start"><div>
+  <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">${Object.entries(O).map(([o, L]) => `<button class="chip ${o === N.org ? "on" : ""}" onclick="v27stNwReset('${v27stE(o)}');render()">${v27stE(o)} <em>${L.length}건 · ${xqW(L.reduce((s, a) => s + Math.round(a.qty * a.uC), 0))}</em></button>`).join("")}</div>
+  ${svcs.map(card).join("")}<div class="mu" style="margin-top:4px">체크 안 한 건은 다음 청구서로 넘어가요</div></div>
+  <div class="sum"><div style="font-size:15px;font-weight:700;margin-bottom:6px">${v27stE(N.org)}</div>
+  ${svcs.map((s) => { const L = c.L.filter((a) => a.kind === s); return L.length ? `<div class="row"><span>${v27stE(s)} ${L.length}건</span><span>${xqW(L.reduce((t, a) => t + v27stAmt(a), 0))}</span></div>` : ""; }).join("") || '<div class="row mu"><span>고른 건이 없어요</span></div>'}
+  ${adj ? `<div class="row mu" style="font-size:12.5px"><span>금액 수정</span><span>${adj > 0 ? "+" : "−"}${xqW(Math.abs(adj))}</span></div>` : ""}
+  <div class="row"><span>할인 (계약 ${c.dr}%)</span><span>${c.disc ? "−" + xqW(c.disc) : "0원"}</span></div><div class="row"><span>부가세 10%</span><span>${xqW(c.vat)}</span></div>
+  <div class="row tot"><span>청구 금액</span><span>${xqW(c.tot)}</span></div>
+  <div class="f" style="margin-top:10px"><span class="k">결제 방식</span><span class="v27seg">${["계좌이체", "카드", "예치금 차감"].map((p) => { const dis = p === "예치금 차감" && bal < c.tot; return `<a class="${N.pay === p ? "v27on" : ""}" style="${dis ? "opacity:.35;pointer-events:none" : ""}" onclick="V27ST.nw.pay='${p}';render()">${p === "예치금 차감" ? "예치금" : p}</a>`; }).join("")}</span></div>
+  <div class="mu" style="text-align:right;margin-top:-2px">${bal > 0 ? `예치금 잔액 ${xqW(bal)}` : "예치금 없음"}</div>
+  <div class="f"><span class="k">수납기한</span><input type="date" class="dt" value="${N.due}" onchange="V27ST.nw.due=this.value"></div>
+  <button class="v9btn sm p big" ${c.L.length ? "" : "disabled"} onclick="v27stIssue(1)">발행하고 보내기</button><button class="v9btn sm big" style="height:40px;margin-top:8px" ${c.L.length ? "" : "disabled"} onclick="v27stIssue(0)">임시 저장</button></div></div></div>`;
+}
+function v27stSvc(s) { const X = XS(); const L = v27stUnbilled(X).filter((a) => a.org === V27ST.nw.org && a.kind === s); const all = L.every((a) => V27ST.nw.sel[a.id]); L.forEach((a) => (V27ST.nw.sel[a.id] = !all)); render(); }
+function v27stSetP(id, v) { const n = +String(v).replace(/[^0-9]/g, ""); V27ST.nw.price[id] = isNaN(n) ? 0 : n; render(); }
+function v27stIssue(issue) {
+  const X = XS(); const N = V27ST.nw; const c = v27stCalc(X); if (!c.L.length) return;
+  const inv = xqInvNew(X, N.org, c.L.map((a) => a.id), XS_TODAY);
+  inv.lines.forEach((l) => { const a = X.acts.find((x) => x.id === l.a); if (N.price[l.a] != null && N.price[l.a] !== l.amt) { l.amt = N.price[l.a]; l.u = Math.round(l.amt / (a.qty || 1)); } });
+  if (c.disc) { inv.adj = -c.disc; inv.adjWhy = `계약 할인 ${c.dr}%`; }
+  inv.due = N.due || inv.due; inv.method = N.pay;
+  if (c.sub !== c.orig) xqH(inv, `금액 수정 ${c.sub > c.orig ? "+" : "−"}${xqW(Math.abs(c.sub - c.orig))}`);
+  if (issue) { inv.issuedAt = XS_TODAY; xqH(inv, "청구서 발행"); if (N.pay === "예치금 차감") xqDeduct(X, inv, xqInvC(X, inv).total, XS_TODAY); }
+  save(); V27ST.nw = null; V27ST.tab = issue ? (N.pay === "예치금 차감" ? "paid" : "open") : "draft";
+  toast(issue ? `${inv.id} 발행 · ${N.org} 결제 담당에게 보냈어요` : `${inv.id} 임시 저장했어요`);
+  go("/admin/settle?tab=ar"); setTimeout(() => xqOpen("ar", inv.id), 50);
+}
+// ── 청구서 상세: ⋯ 메뉴 없이 버튼 모두 노출, 이력 대신 수납 · 환불만 ──
+xqArDet = function (X, id) {
+  const v = X.inv.find((x) => x.id === id); if (!v) return ""; const c = xqInvC(X, v); const bal = xqBal(X, v.org);
+  const B = [];
+  if (c.st === "청구 전") B.push(`<button class="v9btn sm p" onclick="xqIssue('${id}')">발행</button>`, `<button class="v9btn sm" onclick="xqInvForm('${id}')">수정</button>`, `<button class="v9btn sm" onclick="xqInvDel('${id}')">삭제</button>`);
+  if (c.st === "미수납" || c.st === "부분 수납") { B.push(`<button class="v9btn sm p" onclick="xqPayForm('${id}')">수납 등록</button>`); if (bal > 0) B.push(`<button class="v9btn sm" onclick="xqDedForm('${id}')">예치금 차감</button>`); B.push(`<button class="v9btn sm" onclick="xqRemind('${id}')">입금 요청</button>`); }
+  if (v.issuedAt && !v.cancel && c.paid - c.ref > 0) B.push(`<button class="v9btn sm" onclick="xqRefForm('${id}')">환불</button>`);
+  if (v.issuedAt && !v.cancel && c.paid === 0) B.push(`<button class="v9btn sm" onclick="xqCancelForm('${id}')">청구 취소</button>`);
+  if (v.issuedAt) B.push(`<button class="v9btn sm" onclick="xqCsvInv('${id}')">다운로드</button>`);
+  const lines = v.lines.slice().sort((a, b) => a.d.localeCompare(b.d));
+  const pays = [...v.pays.map((p) => [p.at, "수납", p.method, p.amt, p.memo]), ...v.refs.map((r) => [r.at, "환불", r.method, -r.amt, r.why])].sort((a, b) => a[0].localeCompare(b[0]));
+  return xqHead(`${v.id} <span style="font-size:13px;vertical-align:3px;margin-left:6px" class="v27stp">${c.over ? `<span style="color:#c2333a">연체 ${xqOverD(v)}일</span>` : xqU(c.st)}</span>`, []) + `<div class="ac">${B.join("")}</div>
+  <div class="k4"><div><div class="l">고객사</div><div class="v">${v27stE(v.org)}</div></div><div><div class="l">청구일 · 수납기한</div><div class="v">${v.issuedAt ? xqD(v.issuedAt) : "—"} · <span style="color:${c.over ? "#c2333a" : ""}">${xqD(v.due)}</span></div></div>
+  <div><div class="l">청구 금액</div><div class="v">${xqW(c.total)}</div></div><div><div class="l">받을 돈</div><div class="v" style="color:${c.due ? "#c2333a" : ""}">${v.issuedAt && !v.cancel ? xqW(c.due) : "—"}</div></div></div>
+  ${v.cancel ? `<div class="hs" style="margin-top:8px"><div><span>취소 사유</span>${v27stE(v.cancel.why)}</div></div>` : ""}
+  <h3>이용 내역</h3><table class="v10tbl"><thead><tr><th class="l">서비스</th><th>이용일</th><th>수량</th><th>금액</th></tr></thead><tbody>${lines.map((l) => `<tr><td class="l">${v27stE(l.svc)}<div class="xs muted">${v27stE(l.prj)}${l.who ? " · " + v27stE(l.who) : ""}</div></td><td>${xqD(l.d)}</td><td>${xqQtyL(l)}</td><td>${xqW(l.amt)}</td></tr>`).join("")}
+  ${v.adj ? `<tr><td class="l" colspan="3">${v.adjWhy ? v27stE(v.adjWhy) : "할인 · 조정"}</td><td>${xqWs(v.adj)}</td></tr>` : ""}<tr><td class="l" colspan="3">부가세 10%</td><td>${xqW(c.vat)}</td></tr><tr><td class="l" colspan="3"><b>합계</b></td><td><b>${xqW(c.total)}</b></td></tr></tbody></table>
+  <h3>수납 · 환불</h3>${pays.length ? `<table class="v10tbl"><thead><tr><th>일자</th><th>구분</th><th>방식</th><th>금액</th><th class="l">메모</th></tr></thead><tbody>${pays.map(([at, t, m, a, memo]) => `<tr><td>${xqD(at)}</td><td>${t}</td><td>${v27stE(m)}</td><td class="${a < 0 ? "neg" : ""}">${xqWs(a)}</td><td class="l">${v27stE(memo || "")}</td></tr>`).join("")}</tbody></table>` : `<div class="hs"><div><span>—</span>아직 없어요</div></div>`}`;
+};
+// 청구서 생성 버튼(기존 이름)을 새 화면으로
+xqInvForm = (function (orig) { return function (id) { if (!id) return v27stNew(); return orig.apply(this, arguments); }; })(xqInvForm);
+
 </script>
 <script>
 // ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
