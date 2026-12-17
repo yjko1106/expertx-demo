@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Expert X · 고객사 (통합 미리보기)</title>
+<style>
+*{box-sizing:border-box;margin:0}
+body{font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;color:#111418;font-size:13.5px;background:#fff;display:grid;grid-template-columns:220px 1fr;min-height:100vh}
+button{font:inherit;cursor:pointer}
+.side{background:#FAFBFC;border-right:1px solid #ECEEF1;padding:18px 12px}
+.logo{font-weight:800;font-size:17px;letter-spacing:.5px;padding:4px 10px 18px}.logo b{color:#1A7FCB}
+.mi{padding:9px 10px;font-size:14px;color:#9aa0a8}.mi.on{background:#EAF4FC;color:#1A7FCB;font-weight:700;cursor:pointer}
+.note{margin:18px 10px 0;font-size:11.5px;color:#8b929b;line-height:1.5;border-top:1px solid #ECEEF1;padding-top:12px}
+.main{padding:24px 32px 60px;min-width:0}
+.hd{display:flex;align-items:center;gap:10px;margin-bottom:14px;flex-wrap:wrap}.hd h1{font-size:21px;font-weight:600}.hd .c{font-size:14px;color:#8b929b}.sp{flex:1}
+.btn{border:1px solid #D9DCE1;background:#fff;font-weight:600;font-size:13px;padding:7px 12px;color:#111418;white-space:nowrap}.btn:hover{background:#F7F8FA}
+.btn.p{background:#1A7FCB;border-color:#1A7FCB;color:#fff}.btn.p:hover{background:#156DB0}
+.seg{display:inline-flex;border:1px solid #D9DCE1}.seg button{border:0;background:#fff;padding:7px 14px;font-size:13px;font-weight:600;color:#5f6670}.seg button+button{border-left:1px solid #D9DCE1}.seg button.on{background:#111418;color:#fff}
+.bar{display:flex;align-items:center;gap:14px;margin-bottom:10px;flex-wrap:wrap}.chip{font-size:12.5px;color:#5f6670;border:0;background:none;padding:0}.chip b{color:#111418}.chip.r b{color:#C2333A}.chip.on{text-decoration:underline}
+table{width:100%;border-collapse:collapse}th{font-size:12.5px;font-weight:600;color:#5f6670;text-align:left;padding:10px 12px;border-top:1px solid #111418;border-bottom:1px solid #E5E7EB;white-space:nowrap}
+td{padding:12px;border-bottom:1px solid #F0F1F3;vertical-align:middle}tbody tr.rw{cursor:pointer}tbody tr.rw:hover td{background:#F7FAFD}
+.r{text-align:right}.mu{color:#8b929b;font-size:12px}
+.tg{display:inline-block;font-size:11px;font-weight:700;color:#5f6670;border:1px solid #E5E7EB;padding:1px 5px;margin-right:6px}
+.pg{display:inline-block;width:80px;height:6px;background:#F0F1F3;vertical-align:middle;margin-right:8px}.pg i{display:block;height:100%;background:#1A7FCB}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 7px;white-space:nowrap}.warn{background:#FFF4E5;color:#B45309}.red{background:#FDECEC;color:#C2333A}.ok{background:#E8F5EE;color:#1E8E5A}.gr{background:#F2F3F5;color:#5f6670}
+.tabs{display:flex;gap:26px;border-bottom:1px solid #E5E7EB;margin:6px 0 18px}.tabs button{border:0;background:none;padding:10px 0;font-size:14.5px;font-weight:600;color:#8b929b}.tabs button.on{color:#111418;box-shadow:inset 0 -2px 0 #111418}.tabs em{font-style:normal;color:#8b929b;font-weight:500;margin-left:4px}
+.kv{display:grid;grid-template-columns:160px 1fr;border-top:1px solid #111418}.kv>div{padding:13px 12px;border-bottom:1px solid #F0F1F3}.kv .k{color:#5f6670;font-weight:600;font-size:13px}
+.sv{display:inline-block;border:1px solid #D9DCE1;background:#fff;padding:4px 9px;font-size:12.5px;margin:0 6px 6px 0;color:#5f6670}.sv.on{border-color:#1A7FCB;background:#EAF4FC;color:#1A7FCB;font-weight:600}
+.alert{display:flex;align-items:center;gap:12px;border:1px solid #F5D9A8;background:#FFF8EC;padding:12px 16px;margin-bottom:16px}
+.sub td{background:#FAFBFC;padding:9px 12px}
+.back{border:0;background:none;color:#8b929b;font-size:12.5px;padding:0;margin-bottom:6px}
+.kpi{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #111418;border-bottom:1px solid #E5E7EB;margin-bottom:22px}.kpi>div{padding:14px 16px}.kpi>div+div{border-left:1px solid #F0F1F3}.kpi .l{font-size:12px;color:#8b929b}.kpi .v{font-size:19px;font-weight:700;margin-top:4px}
+.h3{font-size:15px;font-weight:700;margin:0 0 10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+input.in{border:1px solid #D9DCE1;padding:6px 9px;font:inherit;width:120px}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#111418;color:#fff;padding:12px 18px;font-weight:600;opacity:0;transition:.2s;pointer-events:none}.toast.on{opacity:1}
+.inv{display:flex;gap:8px;align-items:center;border:1px solid #E5E7EB;background:#FAFBFC;padding:12px;margin-bottom:12px}.inv input,.inv select{border:1px solid #D9DCE1;padding:7px 9px;font:inherit}
+.banner{background:#111418;color:#fff;font-size:12.5px;padding:8px 14px;margin:-24px -32px 20px}
+</style></head><body>
+<div class="side"><div class="logo">EXPERT <b>X</b></div>
+<div class="mi">홈</div><div class="mi">프로젝트</div><div class="mi">전문가</div><div class="mi">캘린더</div>
+<div class="mi on" onclick="go('list')">고객사</div>
+<div class="mi">정산</div><div class="mi">지식 데이터</div><div class="mi">성과 분석</div><div class="mi">컴플라이언스</div><div class="mi">기준 정보</div><div class="mi">시스템 설정</div>
+</div>
+<div class="main" id="main"></div>
+<div class="toast" id="toast"></div>
+<script>
+const U=(...r)=>r.map(([n,role,fa,last,job])=>({n,role,fa,last,job}));
+const SVCS=["전문가 인터뷰","서면 자문","전문가 서베이","프로젝트 자문위원","리서치 지원","현장 자문","Monthly X-Insight"];
+const CO=[
+ {id:0,tag:"대기",n:"가상 대기업 B",ct:"연간 크레딧",mgr:"박지현",prj:["진행 중 프로젝트"],rev:"1,764만원",due:"224만원",od:0,cr:15,use:41,from:"2026-04-01",exp:"2027-03-31",dd:117,disc:10,pay:"발행 후 30일",svc:[1,1,1,1,1,1,1],us:U(["박지현","관리자",1,"오늘","PM · 프로젝트 관리자"],["박지후","구성원",1,"어제","애널리스트"],["정민재","결제 담당",0,"3일 전","재무 담당"])},
+ {id:1,tag:"자산",n:"가상 자산운용 D",ct:"연간 크레딧",mgr:"정하늘",prj:["진행 중 프로젝트"],rev:"431만원",due:"0원",od:0,cr:10,use:28,from:"2026-07-01",exp:"2027-06-30",dd:208,disc:5,pay:"발행 후 45일",svc:[1,1,1,1,1,1,1],us:U(["정하늘","관리자",1,"어제","PM · 프로젝트 관리자"],["최하린","구성원",0,"3일 전","애널리스트"],["한서준","결제 담당",1,"12일 전","재무 담당"])},
+ {id:2,tag:"중견",n:"가상 중견기업 E",ct:"건별 계약",mgr:"한도윤",prj:["펫푸드 시장 조사 PRJ-004","반도체 장비 부품 국산화 PRJ-007"],rev:"1,900만원",due:"0원",od:0,cr:15,use:52,from:"2026-01-01",exp:"2026-12-31",dd:27,disc:0,pay:"발행 후 30일",svc:[1,1,1,1,1,1,0],us:U(["한도윤","관리자",0,"3일 전","PM · 프로젝트 관리자"],["정민재","구성원",1,"12일 전","애널리스트"],["김서연","결제 담당",1,"오늘","재무 담당"])},
+ {id:3,tag:"증권",n:"가상 증권 C",ct:"연간 크레딧",mgr:"최민재",prj:["진행 중 프로젝트"],rev:"1,345만원",due:"671만원",od:1,cr:15,use:53,from:"2026-10-01",exp:"2027-09-30",dd:300,disc:8,pay:"발행 후 30일",svc:[1,1,1,1,1,1,0],us:U(["최민재","관리자",1,"12일 전","PM · 프로젝트 관리자"],["한서준","구성원",1,"오늘","애널리스트"],["이도윤","결제 담당",0,"어제","재무 담당"])},
+ {id:4,tag:"PE",n:"가상 PE",ct:"연간 크레딧",mgr:"김서연",prj:["진행 중 프로젝트"],rev:"875만원",due:"363만원",od:0,cr:20,use:36,from:"2026-02-01",exp:"2027-01-31",dd:58,disc:0,pay:"발행 후 45일",svc:[1,1,1,1,1,1,1],us:U(["김서연","관리자",1,"오늘","PM · 프로젝트 관리자"],["김서연","구성원",0,"어제","애널리스트"],["박지후","결제 담당",1,"3일 전","재무 담당"])},
+ {id:5,tag:"PE",n:"가상 PE A",ct:"건별 계약",mgr:"이준호",prj:[],rev:"983만원",due:"0원",od:0,cr:0,use:null,from:"2026-04-01",exp:"2027-03-31",dd:117,disc:10,pay:"발행 후 30일",svc:[1,1,1,1,1,1,1],us:U(["이준호","관리자",0,"어제","PM · 프로젝트 관리자"],["이도윤","구성원",1,"3일 전","애널리스트"],["최하린","결제 담당",1,"12일 전","재무 담당"])},
+];
+const LOG=["2026.11.21 · 입금 · 계좌이체 · INV-2611-003","2026.11.10 · 펫푸드 시장 조사 · 전문가 F 인터뷰 예정","2026.11.01 · 청구서 INV-2611-003 발행 · 1,760,000원","2026.10.23 · 펫푸드 시장 조사 · 전문가 E 인터뷰 완료","2026.10.21 · 입금 · 계좌이체 · INV-2610-003","2026.10.11 · 펫푸드 시장 조사 · 전문가 A 인터뷰 완료","2026.10.01 · 청구서 INV-2610-003 발행 · 1,650,000원"];
+let S={page:"list",view:"요약",open:{},filter:null,co:2,tab:"개요",inv:false};
+const $=id=>document.getElementById(id);
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("on");clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("on"),2000)}
+function go(p,co,tab){S.page=p;if(co!=null)S.co=co;if(tab)S.tab=tab;S.inv=false;draw();scrollTo(0,0)}
+const name=c=>`<span class="tg">${c.tag}</span><b>${c.n}</b>`;
+const exp=c=>`${c.exp}${c.dd<=60?` <span class="pill warn">D-${c.dd}</span>`:""}`;
+const cr=c=>c.use==null?'<span class="mu">—</span>':`<span class="pg"><i style="width:${c.use}%"></i></span>${c.use}% <span class="mu">· ${c.cr} cr</span>`;
+const no2fa=c=>c.us.filter(u=>!u.fa).length;
+const ORD=["오늘","어제","3일 전","12일 전"];
+function list(){
+  const f=S.filter, L=CO.filter(c=>!f||(f==="exp"&&c.dd<=60)||(f==="od"&&c.od)||(f==="fa"&&no2fa(c)));
+  const nfa=CO.reduce((s,c)=>s+no2fa(c),0);
+  let h=`<div class="hd"><h1>고객사</h1><span class="c">${CO.length}곳</span><span class="sp"></span><button class="btn" onclick="toast('사용자 초대: 고객사를 고른 뒤 이메일 입력')">+ 사용자 초대</button><button class="btn p" onclick="toast('고객사 등록 (미리보기)')">+ 고객사 등록</button></div>
+  <div class="bar"><div class="seg">${["요약","계약 조건","사용자"].map(v=>`<button class="${S.view===v?"on":""}" onclick="S.view='${v}';draw()">${v}</button>`).join("")}</div><span class="sp"></span>
+  <button class="chip ${f==="exp"?"on":""}" onclick="S.filter=S.filter==='exp'?null:'exp';draw()">만료 60일 이내 <b>${CO.filter(c=>c.dd<=60).length}곳</b></button>
+  <button class="chip r ${f==="od"?"on":""}" onclick="S.filter=S.filter==='od'?null:'od';draw()">연체 <b>${CO.filter(c=>c.od).length}곳</b></button>
+  <button class="chip ${f==="fa"?"on":""}" onclick="S.filter=S.filter==='fa'?null:'fa';draw()">2단계 인증 미사용 <b>${nfa}명</b></button>
+  ${f?`<button class="btn" onclick="S.filter=null;draw()">필터 해제</button>`:""}</div>`;
+  if(S.view==="요약"){
+    h+=`<table><thead><tr><th>고객사</th><th>계약</th><th>크레딧 사용</th><th class="r">매출</th><th class="r">미결제</th><th>진행</th><th>사용자 · 관리자</th><th>만료</th></tr></thead><tbody>`+
+    L.map(c=>`<tr class="rw" onclick="go('det',${c.id},'개요')"><td>${name(c)}</td><td>${c.ct}</td><td>${cr(c)}</td><td class="r">${c.rev}</td><td class="r">${c.due}${c.od?' <span class="pill red">연체</span>':""}</td><td>${c.prj.length}개</td><td>${c.us.length}명 <span class="mu">· ${c.mgr}</span></td><td>${exp(c)}</td></tr>`).join("")+`</tbody></table>`;
+  }else if(S.view==="계약 조건"){
+    h+=`<table><thead><tr><th>고객사</th><th>계약</th><th>이용 서비스</th><th>단가</th><th>할인</th><th>결제 조건</th><th>만료</th><th></th></tr></thead><tbody>`+
+    [...L].sort((a,b)=>a.dd-b.dd).map(c=>{const n=c.svc.filter(Boolean).length;return `<tr class="rw" onclick="go('det',${c.id},'계약 및 이용 조건')"><td>${name(c)}</td><td>${c.ct}</td><td>${n}개${c.svc[6]?" · <b>X-Insight 구독</b>":""}</td><td>1 cr = 1,000 USD</td><td>${c.disc}%</td><td>${c.pay}</td><td>${exp(c)}</td><td class="r">${c.dd<=60?`<button class="btn p" onclick="event.stopPropagation();toast('${c.n}에 갱신 제안을 보냈어요')">갱신 제안</button>`:`<button class="btn">조건 수정</button>`}</td></tr>`}).join("")+`</tbody></table><div class="mu" style="margin-top:12px">공통 조건(최소 과금 30분 · 10분 단위 · 노쇼 24시간 전 취소 무료 · 부가세 별도 · 환율)은 기준 정보 메뉴에서 관리</div>`;
+  }else{
+    h+=`<table><thead><tr><th>고객사</th><th>사용자</th><th>권한</th><th>2단계 인증</th><th>최근 접속</th><th></th></tr></thead><tbody>`+
+    L.map(c=>{const op=S.open[c.id],k=no2fa(c);
+      let r=`<tr class="rw" onclick="S.open[${c.id}]=!S.open[${c.id}];draw()"><td><span style="margin-right:6px;color:#8b929b">${op?"▾":"▸"}</span>${name(c)}</td><td>${c.us.length}명</td><td>${["관리자","구성원","결제 담당"].map(x=>`${x} ${c.us.filter(u=>u.role===x).length}`).join(" · ")}</td><td>${k?`<span class="pill warn">미사용 ${k}명</span>`:'<span class="pill ok">모두 사용</span>'}</td><td>${[...c.us].sort((a,b)=>ORD.indexOf(a.last)-ORD.indexOf(b.last))[0].last}</td><td class="r"><button class="btn" onclick="event.stopPropagation();go('det',${c.id},'사용자');S.inv=true;draw()">+ 초대</button></td></tr>`;
+      if(op) r+=c.us.map(u=>`<tr class="sub"><td style="padding-left:40px"><b>${u.n}</b> <span class="mu">${u.job}</span></td><td></td><td>${u.role}</td><td>${u.fa?"✓ 사용":'<span style="color:#B45309">미사용</span>'}</td><td>${u.last}</td><td class="r"><button class="btn" onclick="toast('권한 변경 (미리보기)')">권한 변경</button> <button class="btn" onclick="toast('${u.n} 비활성화 (미리보기)')">비활성화</button></td></tr>`).join("");
+      return r}).join("")+`</tbody></table>`;
+  }
+  return h;
+}
+function det(){
+  const c=CO[S.co];
+  const tabs=[["개요",""],["계약 및 이용 조건",""],["사용자",c.us.length],["활동 이력",LOG.length]].map(([t,n])=>`<button class="${S.tab===t?"on":""}" onclick="S.tab='${t}';S.inv=false;draw()">${t}${n!==""?`<em>${n}</em>`:""}</button>`).join("");
+  let h=`<button class="back" onclick="go('list')">‹ 고객사</button><div class="hd"><h1>${c.n}</h1><span class="c">${c.ct} · ${c.exp}까지 · 담당 ${c.mgr}</span><span class="sp"></span><button class="btn">메시지</button><button class="btn">청구서</button></div><div class="tabs">${tabs}</div>`;
+  if(c.dd<=60&&S.tab!=="활동 이력") h+=`<div class="alert"><b>계약 만료 D-${c.dd}</b><span>${c.exp} 종료 · 크레딧 ${c.use??0}% 사용</span><span class="sp"></span><button class="btn p" onclick="toast('갱신 제안을 보냈어요')">갱신 제안</button></div>`;
+  if(S.tab==="개요"){
+    h+=`<div class="kpi"><div><div class="l">매출</div><div class="v">${c.rev}</div></div><div><div class="l">미결제</div><div class="v" style="color:${c.od?"#C2333A":""}">${c.due}</div></div><div><div class="l">크레딧</div><div class="v">${c.use==null?"—":c.cr+" cr · "+c.use+"%"}</div></div><div><div class="l">할인</div><div class="v">${c.disc}%</div></div><div><div class="l">결제 조건</div><div class="v" style="font-size:16px">${c.pay}</div></div></div>
+    <div class="g2"><div><div class="h3">프로젝트 ${c.prj.length}</div>${c.prj.length?`<table><tbody>${c.prj.map(p=>`<tr><td><b>${p.split(" PRJ")[0]}</b> ${p.includes(" PRJ")?`<span class="mu">PRJ${p.split(" PRJ")[1]}</span>`:""}</td></tr>`).join("")}</tbody></table>`:'<div class="mu">진행 중인 프로젝트가 없어요</div>'}</div>
+    <div><div class="h3">사용자 ${c.us.length} <button class="btn" style="margin-left:8px;padding:3px 8px;font-size:12px" onclick="S.tab='사용자';draw()">전체 보기</button></div><table><tbody>${c.us.map(u=>`<tr><td><b>${u.n}</b> <span class="mu">${u.role}</span></td><td class="r mu">${u.last}</td></tr>`).join("")}</tbody></table></div></div>`;
+  }else if(S.tab==="계약 및 이용 조건"){
+    h+=`<div class="kv">
+    <div class="k">계약 유형</div><div><div class="seg">${["연간 크레딧","건별 계약"].map(x=>`<button class="${c.ct===x?"on":""}" onclick="CO[${c.id}].ct='${x}';draw()">${x}</button>`).join("")}</div></div>
+    <div class="k">계약 기간</div><div>${c.from} – ${c.exp} ${c.dd<=60?`<span class="pill warn">D-${c.dd}</span>`:`<span class="mu">D-${c.dd}</span>`}</div>
+    <div class="k">크레딧</div><div>${cr(c)}${c.use!=null?` <span class="mu" style="margin-left:8px">${(c.cr*c.use/100).toFixed(1)} cr 사용 · ${(c.cr*(1-c.use/100)).toFixed(1)} cr 남음</span>`:""}</div>
+    <div class="k">이용 서비스</div><div>${SVCS.map((s,i)=>`<button class="sv ${c.svc[i]?"on":""}" onclick="CO[${c.id}].svc[${i}]=CO[${c.id}].svc[${i}]?0:1;draw()">${c.svc[i]?"✓ ":""}${s}</button>`).join("")}</div>
+    <div class="k">단가 · 할인</div><div>1 cr = 1,000 USD · 할인 <input class="in" style="width:60px" value="${c.disc}" onchange="CO[${c.id}].disc=+this.value||0"> %</div>
+    <div class="k">결제 조건</div><div>${c.pay} · 계좌이체</div>
+    <div class="k">기본계약</div><div><span class="pill ok">완료</span> A02 · 추가 확인 필요 0건 <span class="mu" style="margin-left:8px">관련 계약 보기 ›</span></div></div>
+    <div style="margin-top:16px;display:flex;gap:8px;justify-content:flex-end"><button class="btn" onclick="go('list')">취소</button><button class="btn p" onclick="toast('저장했어요 · 목록에도 바로 반영돼요')">저장</button></div>`;
+  }else if(S.tab==="사용자"){
+    h+=`<div class="bar"><span class="chip">${["관리자","구성원","결제 담당"].map(x=>`${x} <b>${c.us.filter(u=>u.role===x).length}</b>`).join(" · ")}</span><span class="sp"></span><button class="btn" onclick="toast('2단계 인증 미사용 ${no2fa(c)}명에게 요청을 보냈어요')">2단계 인증 요청</button><button class="btn p" onclick="S.inv=!S.inv;draw()">+ 사용자 초대</button></div>
+    ${S.inv?`<div class="inv"><input id="ivN" placeholder="이름"><input id="ivE" placeholder="이메일" style="width:220px"><select id="ivR"><option>구성원</option><option>관리자</option><option>결제 담당</option></select><button class="btn p" onclick="invite(${c.id})">초대 보내기</button><button class="btn" onclick="S.inv=false;draw()">취소</button></div>`:""}
+    <table><thead><tr><th>이름</th><th>권한</th><th>2단계 인증</th><th>최근 접속</th><th></th></tr></thead><tbody>${c.us.map((u,i)=>`<tr><td><b>${u.n}</b><div class="mu">${u.job}</div></td><td>${u.role}</td><td>${u.fa?"✓ 사용":'<span class="pill warn">미사용</span>'}</td><td>${u.last}</td><td class="r"><button class="btn" onclick="toast('권한 변경 (미리보기)')">권한 변경</button> <button class="btn" onclick="toast('${u.n} 비활성화 (미리보기)')">비활성화</button></td></tr>`).join("")}</tbody></table>`;
+  }else{
+    h+=`<table><tbody>${LOG.map(l=>{const [d,...r]=l.split(" · ");return `<tr><td style="width:120px" class="mu">${d}</td><td>${r.join(" · ")}</td></tr>`}).join("")}</tbody></table>`;
+  }
+  return h;
+}
+function invite(id){const n=$("ivN").value.trim()||"새 사용자";CO[id].us.push({n,role:$("ivR").value,fa:0,last:"초대 보냄",job:$("ivE").value||"초대 대기"});S.inv=false;toast(`${n}에게 초대를 보냈어요`);draw()}
+function draw(){$("main").innerHTML=`<div class="banner">미리보기 · V27에는 아직 적용 전 · 표의 줄을 누르면 상세로 이동</div>`+(S.page==="list"?list():det())}
+draw();
+</script></body></html>
