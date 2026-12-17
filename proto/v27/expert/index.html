@@ -2391,6 +2391,98 @@ body.xdrail aside.side .v11who{justify-content:center;padding:6px 0 0}body.xdrai
 })();
 </script>
 <script>
+// ═════ V27 전문가 · 내 추천 (#/referrals): 추천 등급 · 다음 등급까지 · 보상 · 찾고 있는 전문가 [소개하기] · 내가 소개한 분 ═════
+const MR_KEY = "xp27_myref";
+const MR_SEED = [
+  { nm: "박정우", co: "前 국내 대형 EPC 기업", ro: "조달팀장", fn: "구매·SCM", st: "거점", rt: 4.8, n: 6, at: "2025-09-03" },
+  { nm: "이수현", co: "前 글로벌 펌프 OEM 한국법인", ro: "영업 상무", fn: "영업·마케팅", st: "실적 보유", rt: 4.6, n: 4, at: "2025-11-20" },
+  { nm: "최민규", co: "前 담수 플랜트 운영사", ro: "운영본부장", fn: "운영·생산", st: "실적 보유", rt: 4.4, n: 3, at: "2026-02-11" },
+  { nm: "정하윤", co: "前 발전 공기업", ro: "설비기술 부장", fn: "R&D·기술", st: "실적 보유", rt: 4.1, n: 2, at: "2026-04-07" },
+  { nm: "한석진", co: "前 수처리 설비 제조사", ro: "생산 이사", fn: "운영·생산", st: "교육 이수", rt: null, n: 0, at: "2026-08-19" },
+  { nm: "오세라", co: "前 플랜트 엔지니어링사", ro: "PM", fn: "전략·기획", st: "등록 완료", rt: null, n: 0, at: "2026-10-02" },
+  { nm: "강태오", co: "前 해외 EPC 중동법인", ro: "법인장", fn: "경영·임원", st: "소싱 중", rt: null, n: 0, at: "2026-12-09" },
+];
+const MR_WANT = [
+  { id: "w1", t: "화학/소재 · 구매·SCM 담당" },
+  { id: "w2", t: "배터리 셀 · 품질 임원" },
+  { id: "w3", t: "물류 · 운영 담당" },
+];
+const MR_GR = [
+  { nm: "브론즈", c: "#A0663A", act: 0, rt: 0, x: "1.0" },
+  { nm: "실버", c: "#7A8594", act: 1, rt: 0, x: "1.0" },
+  { nm: "골드", c: "#B8860B", act: 3, rt: 4.3, x: "1.2" },
+  { nm: "플래티넘", c: "#111418", act: 5, rt: 4.6, x: "1.5" },
+];
+const MR_ST = { "소싱 중": "b-gr", "등록 완료": "b-up", "교육 이수": "b-up", "실적 보유": "b-ok", "거점": "b-ok" };
+function mrLoad() { try { return JSON.parse(localStorage.getItem(MR_KEY)) || { add: [] }; } catch (e) { return { add: [] }; } }
+function mrSave(m) { localStorage.setItem(MR_KEY, JSON.stringify(m)); }
+function mrList() { return [...mrLoad().add, ...MR_SEED]; }
+function mrStat() {
+  const L = mrList(), act = L.filter((x) => x.st === "실적 보유" || x.st === "거점"), rated = act.filter((x) => x.rt);
+  const avg = rated.length ? Math.round((rated.reduce((a, x) => a + x.rt, 0) / rated.length) * 10) / 10 : 0;
+  let g = MR_GR[0]; MR_GR.forEach((x) => { if (act.length >= x.act && avg >= x.rt) g = x; });
+  const nx = MR_GR[MR_GR.indexOf(g) + 1];
+  const ints = act.reduce((a, x) => a + x.n, 0), pay = Math.round((ints * 50000 + act.length * 100000) * +g.x);
+  return { L, act, avg, g, nx, ints, pay };
+}
+function pMyRef() {
+  const s = mrStat(), { L, act, avg, g, nx } = s;
+  const pct = nx ? Math.min(100, Math.round((Math.min(act.length / nx.act, 1) * 0.5 + Math.min(avg / nx.rt, 1) * 0.5) * 100)) : 100;
+  const need = nx ? [act.length < nx.act ? `실적 ${nx.act - act.length}명 더` : "", avg < nx.rt ? `평가 평균 ${nx.rt.toFixed(1)} 이상 (지금 ${avg.toFixed(1)})` : ""].filter(Boolean).join(" · ") : "";
+  const steps = MR_GR.map((x) => `<span class="mr-gs ${x === g ? "on" : MR_GR.indexOf(x) < MR_GR.indexOf(g) ? "dn" : ""}"><i style="background:${x.c}"></i>${x.nm}<small>×${x.x}</small></span>`).join("");
+  const sent = mrLoad().add;
+  const want = MR_WANT.map((w) => { const c = sent.filter((x) => x.w === w.id).length; return `<div class="mr-w"><span class="bd b-new" style="width:auto;padding:0 8px">급구 · 보상 ×2</span><b>${esc(w.t)}</b>${c ? `<span class="muted s13">소개 ${c}명</span>` : ""}<button class="btn" onclick="mrOpen('${w.id}')">소개하기</button></div>`; }).join("");
+  const rows = L.map((x) => `<tr><td><b>${esc(x.nm)}</b><div class="muted s13">${esc(x.co)} · ${esc(x.ro)}</div></td><td>${esc(x.fn)}</td><td><span class="bd ${MR_ST[x.st] || "b-gr"}">${esc(x.st)}</span></td><td class="r">${x.n ? x.n + "건" : "–"}</td><td class="r">${x.rt ? "★ " + x.rt.toFixed(1) : "–"}</td><td class="r muted">${x.at.slice(2).replace(/-/g, ".")}</td></tr>`).join("");
+  return `<div class="hd"><h1>내 추천</h1></div>
+  <div class="strip"><div class="k"><span class="l">소개한 분</span><span class="v">${L.length}명</span></div><div class="k"><span class="l">실적 보유</span><span class="v">${act.length}명</span></div><div class="k"><span class="l">이번 분기 추천 보상</span><span class="v">${won(s.pay)}</span></div><div class="k"><span class="l">누적 추천 보상</span><span class="v">${won(s.pay * 3)}</span></div></div>
+  <div class="g2 mr-g2"><div class="card"><div class="mr-top"><span class="mr-badge" style="background:${g.c}">${g.nm}</span><div><b style="font-size:18px">${esc(ME.nm)}님 · 추천 등급</b><div class="muted s13">소개한 분 평가 평균 ${avg ? avg.toFixed(1) : "–"} · 보상 ×${g.x}</div></div></div>
+   <div class="mr-steps">${steps}</div>
+   ${nx ? `<div class="pct" style="margin-top:20px"><span style="font-size:15px">${nx.nm}까지</span><span>${pct}%</span></div><div class="bar"><i style="width:${pct}%"></i></div><div class="s13" style="margin-top:8px">${need}</div>` : `<div class="s13" style="margin-top:18px">최고 등급 · 보상 ×${g.x}</div>`}</div>
+   <div class="card"><h2 style="margin:0 0 12px;font-size:17px">지금 찾고 있는 전문가</h2>${want}</div></div>
+  <div class="card" style="margin-top:20px;padding:0"><div style="padding:18px 24px 6px"><h2 style="margin:0;font-size:17px">내가 소개한 분 · ${L.length}명</h2></div>
+   <table class="mr-t"><thead><tr><th>이름</th><th style="width:130px">직무</th><th style="width:130px">진행 단계</th><th class="r" style="width:90px">자문</th><th class="r" style="width:90px">평가</th><th class="r" style="width:100px">소개일</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+}
+function mrOpen(w) {
+  const t = (MR_WANT.find((x) => x.id === w) || {}).t || "";
+  const d = document.createElement("div"); d.className = "mr-ov"; d.id = "mrov";
+  d.innerHTML = `<div class="mr-m"><h2 style="margin:0 0 4px;font-size:18px">전문가 소개하기</h2><div class="muted s13" style="margin-bottom:16px">${esc(t)}</div>
+   ${[["nm", "이름"], ["co", "회사 (전 · 현)"], ["ro", "직책"], ["ct", "연락처 (이메일 또는 전화)"]].map(([k, l]) => `<label class="fl" style="margin-top:10px">${l}</label><input id="mr_${k}" class="mr-in">`).join("")}
+   <label class="fl" style="margin-top:10px">어떻게 아는 사이인가요</label><select id="mr_rel" class="mr-in"><option>같은 회사 동료</option><option>거래처</option><option>업계 지인</option><option>기타</option></select>
+   <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:20px"><button class="btn gh" onclick="document.getElementById('mrov').remove()">취소</button><button class="btn" onclick="mrSend('${w}')">보내기</button></div></div>`;
+  document.body.appendChild(d); document.getElementById("mr_nm").focus();
+}
+function mrSend(w) {
+  const v = (k) => document.getElementById("mr_" + k).value.trim();
+  if (!v("nm")) { document.getElementById("mr_nm").style.borderColor = "#C0392B"; return; }
+  const m = mrLoad(), f = (MR_WANT.find((x) => x.id === w) || {}).t || "";
+  m.add.unshift({ nm: v("nm"), co: v("co") || "–", ro: v("ro") || "–", fn: (f.split(" · ")[1] || "–").replace(/ (담당|임원)$/, ""), st: "소싱 중", rt: null, n: 0, at: new Date().toISOString().slice(0, 10), w, rel: v("rel"), ct: v("ct") });
+  mrSave(m); document.getElementById("mrov").remove(); render();
+}
+// 메뉴 추가 ('나의 등급 및 혜택' 아래) · 라우터 연결
+(() => {
+  IC.rf = '<circle cx="8" cy="8" r="3"/><circle cx="17" cy="15" r="3"/><path d="M10.5 9.5l4 3.5M3 21c.8-3 2.6-5 5-5"/>';
+  const i = NAV.findIndex((x) => x[0] === "/grade"); NAV.splice(i + 1, 0, ["/referrals", "내 추천", "rf"]);
+  const _render = render;
+  render = function () { _render(); if ((location.hash.slice(1).split("?")[0]).startsWith("/referrals")) document.getElementById("main").innerHTML = pMyRef(); };
+  const st = document.createElement("style"); st.textContent = `
+.mr-g2{grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important}
+.mr-top{display:flex;align-items:center;gap:14px}
+.mr-badge{color:#fff;font-weight:700;font-size:15px;padding:8px 14px}
+.mr-steps{display:flex;margin-top:20px;border:1px solid var(--li)}
+.mr-gs{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;height:38px;font-size:13px;font-weight:600;color:var(--mu);border-right:1px solid var(--li)}
+.mr-gs:last-child{border-right:0}.mr-gs i{width:9px;height:9px;border-radius:50%;display:inline-block}.mr-gs small{font-weight:500;color:#A0A6AF}
+.mr-gs.on{background:#EAF4FC;color:var(--ink);font-weight:700}.mr-gs.dn{color:var(--ink)}
+.mr-w{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--g)}.mr-w b{flex:1;font-size:14px}.mr-w .btn{height:34px;min-width:96px}
+.mr-t{width:100%;border-collapse:collapse;font-size:14px}.mr-t th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mu);padding:10px 24px;border-bottom:1px solid var(--li);background:#FAFBFC}
+.mr-t td{padding:12px 24px;border-bottom:1px solid var(--g)}.mr-t .r{text-align:right}.mr-t tr:last-child td{border-bottom:0}
+.mr-ov{position:fixed;inset:0;background:rgba(17,20,24,.45);z-index:2147483100;display:flex;align-items:center;justify-content:center}
+.mr-m{background:#fff;width:440px;padding:24px 26px}.mr-in{display:block;width:100%;height:40px;border:1px solid #D9DCE1;padding:0 12px;font:inherit;font-size:14px;margin-top:6px;background:#fff}
+`; document.head.appendChild(st);
+  render();
+})();
+
+</script>
+<script>
 // ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
 // 통합본의 위쪽 가운데 '고객 페이지 · 전문가 페이지 · 관리자 페이지' 버튼과 예전 바는 숨긴다
 (() => {
