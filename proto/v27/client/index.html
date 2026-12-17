@@ -9285,7 +9285,7 @@ function w2mOpen(key, who) {
   const old = document.getElementById("w2mHost"); if (old) old.remove();
   const host = document.createElement("div"); host.id = "w2mHost"; const root = host.attachShadow({ mode: "open" }); W2M.root = root;
   const meL = who === "ad" ? "가능 시간 입력" : "내 가능 시간 입력";
-  root.innerHTML = `<style>${W2M_CSS}</style><div id="w2m"><div class="pn"><div class="top"><div><div class="crumb">펫푸드 시장 조사 › 일정 · 인터뷰</div><h1>${W2M.title} · 시간 맞추기</h1><div class="sub">60분 · 온라인 · 12월 7일 – 11일 중</div></div>
+  root.innerHTML = `<style>${W2M_CSS}</style><div id="w2m"><div class="pn"><div class="top"><div><div class="crumb">펫푸드 시장 조사 › 일정</div><h1>${W2M.title} · 시간 맞추기</h1><div class="sub">60분 · 온라인 · 12월 7일 – 11일 중</div></div>
     <span class="sp"></span><div class="seg"><button data-m="all">고객 · 전문가 가능 시간</button><button data-m="me">${meL}</button></div><button class="x" title="닫기">×</button></div>
     <div class="g2"><div class="card"><div class="ch"><b id="w2mT"></b><span class="mu" id="w2mS"></span><span class="sp"></span><div class="lg" id="w2mL"></div></div>
     <div class="who" id="w2mW"></div><div class="cal" id="w2mC"></div><div class="tip" id="w2mTip"></div></div><div class="card" id="w2mSide"></div></div></div></div>`;
