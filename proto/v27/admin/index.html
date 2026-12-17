@@ -16695,7 +16695,7 @@ function v27clOrgs() {
   const x = v27clS();
   return v10orgs().map((o) => { const c = x[o.i] || {}; const dd = v6days(new Date(o.end));
     const svc = c.svc || V27CL_SVC.map((_, k) => (k === 6 ? (o.i % 3 !== 2 ? 1 : 0) : 1));
-    return { ...o, type: c.type || o.type, disc: c.disc != null ? c.disc : o.disc, dd, svc, use: o.budget ? Math.round((o.used / o.budget) * 100) : null, users: v27clUsers(o) }; });
+    return { ...o, type: c.type || o.type, disc: c.disc != null ? c.disc : o.disc, price: c.price != null ? c.price : 1000, cur: c.cur || "USD", dd, svc, use: o.budget ? Math.round((o.used / o.budget) * 100) : null, users: v27clUsers(o) }; });
 }
 function v27clUsers(o) {
   const v = v10s().acct;
@@ -16723,7 +16723,7 @@ function v27ClList(q) {
       + L.map((o) => `<tr class="rw" onclick="go('/admin/clients/${o.i}')"><td>${v27clName(o)}</td><td>${o.type}</td><td>${v27clCr(o)}</td><td class="r">${v9man(o.rev)}</td><td class="r">${v9man(o.ar)}${o.od ? ' <span class="pl red">연체</span>' : ""}</td><td>${o.live}개</td><td>${o.users.filter((u) => !u.off).length}명 <span class="mu">· ${v27clE(o.contact)}</span></td><td>${v27clExp(o)}</td></tr>`).join("") + `</tbody></table>`;
   } else if (view === "ctr") {
     h += `<table><thead><tr><th>고객사</th><th>계약</th><th>이용 서비스</th><th>단가</th><th>할인</th><th>결제 조건</th><th>만료</th><th></th></tr></thead><tbody>`
-      + [...L].sort((a, b) => a.dd - b.dd).map((o) => `<tr class="rw" onclick="go('/admin/clients/${o.i}?tab=ctr')"><td>${v27clName(o)}</td><td>${o.type}</td><td>${o.svc.filter(Boolean).length}개${o.svc[6] ? " · <b>X-Insight 구독</b>" : ""}</td><td>1 cr = 1,000 USD</td><td>${o.disc}%</td><td>${o.pay}</td><td>${v27clExp(o)}</td><td class="r">${o.dd <= 60 ? `<button class="v9btn sm p" onclick="event.stopPropagation();toast('${v27clE(o.org)} 갱신 제안서를 만들었어요')">갱신 제안</button>` : `<button class="v9btn sm">조건 수정</button>`}</td></tr>`).join("")
+      + [...L].sort((a, b) => a.dd - b.dd).map((o) => `<tr class="rw" onclick="go('/admin/clients/${o.i}?tab=ctr')"><td>${v27clName(o)}</td><td>${o.type}</td><td>${o.svc.filter(Boolean).length}개${o.svc[6] ? " · <b>X-Insight 구독</b>" : ""}</td><td>1 cr = ${o.price.toLocaleString()} ${o.cur}</td><td>${o.disc}%</td><td>${o.pay}</td><td>${v27clExp(o)}</td><td class="r">${o.dd <= 60 ? `<button class="v9btn sm p" onclick="event.stopPropagation();toast('${v27clE(o.org)} 갱신 제안서를 만들었어요')">갱신 제안</button>` : `<button class="v9btn sm">조건 수정</button>`}</td></tr>`).join("")
       + `</tbody></table><div class="nt">공통 조건: 최소 과금 30분 · 10분 단위 · 노쇼 24시간 전 취소 무료 · 부가세 별도 · 환율 1,400원/USD</div>`;
   } else {
     h += `<table><thead><tr><th>고객사</th><th>사용자</th><th>권한</th><th>2단계 인증</th><th>최근 접속</th><th></th></tr></thead><tbody>`
@@ -16774,7 +16774,7 @@ function v27ClDetail(i, q, base) {
       <div class="k">계약 기간</div><div>${start} – ${o.end} ${o.dd <= 60 ? `<span class="pl warn">D-${o.dd}</span>` : `<span class="mu">D-${o.dd}</span>`}</div>
       <div class="k">크레딧</div><div>${v27clCr(o)}${o.use != null ? ` <span class="mu" style="margin-left:8px">${(Math.round(o.used * 10) / 10)} cr 사용 · ${Math.round((o.budget - o.used) * 10) / 10} cr 남음</span>` : ""}</div>
       <div class="k">이용 서비스</div><div>${V27CL_SVC.map((s, k) => `<button class="sv ${o.svc[k] ? "on" : ""}" onclick="(()=>{const v=[...v27clOrgs().find(x=>x.i===${o.i}).svc];v[${k}]=v[${k}]?0:1;v27clSet(${o.i},'svc',v)})()">${o.svc[k] ? "✓ " : ""}${s}</button>`).join("")}</div>
-      <div class="k">단가 · 할인</div><div>1 cr = 1,000 USD · 할인 <input class="in" value="${o.disc}" onchange="v27clSet(${o.i},'disc',Math.max(0,Math.min(50,+this.value||0)))"> %</div>
+      <div class="k">단가 · 할인</div><div>1 cr = <input class="in" style="width:96px;text-align:right" value="${o.price.toLocaleString()}" onchange="v27clSet(${o.i},'price',Math.max(0,+this.value.replace(/[^0-9.]/g,'')||0))"> <select class="in" style="width:76px" onchange="v27clSet(${o.i},'cur',this.value)">${["USD", "KRW"].map((c) => `<option ${o.cur === c ? "selected" : ""}>${c}</option>`).join("")}</select> · 할인 <input class="in" value="${o.disc}" onchange="v27clSet(${o.i},'disc',Math.max(0,Math.min(50,+this.value||0)))"> %</div>
       <div class="k">결제 조건</div><div>${o.pay} · 계좌이체</div></div>
       <div class="nt">바꾸면 새 거래부터 적용돼요 · 목록의 '계약 조건' 보기에도 바로 반영돼요</div>`;
   } else if (tab === "user") {
