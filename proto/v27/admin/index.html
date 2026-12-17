@@ -16800,6 +16800,7 @@ v10Route = function (path, seg, q) {
 new MutationObserver(() => {
   document.querySelectorAll('a[href="#/admin/client-accounts"], a[href="#/admin/contracts"]').forEach((a) => { if ((a.closest(".v10s") || a.closest(".v9sub")) && a.style.display !== "none") a.style.display = "none"; });
   document.querySelectorAll('.v10s a[href="#/admin/clients"], .v9sub a[href="#/admin/clients"]').forEach((a) => { if (a.style.display !== "none") a.style.display = "none"; });
+  document.querySelectorAll(".v10s").forEach((g) => { if (g.querySelector('a[href="#/admin/clients"]') && g.style.display !== "none") g.style.display = "none"; });
   if (/^#\/admin\/client/.test(location.hash)) document.querySelectorAll("main .wrap > .v10top").forEach((t) => { if (t.style.display !== "none") t.style.display = "none"; });
 }).observe(document.body, { childList: true, subtree: true });
 
