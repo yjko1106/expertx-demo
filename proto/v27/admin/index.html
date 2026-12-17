@@ -16460,6 +16460,186 @@ main .wrap>.rm-bar+.v24n{margin-top:0!important}
 .rm-kp{border-color:#eef0f3!important}.rm-kp>div{border-color:#eef0f3!important}
 `; document.head.appendChild(st); })();
 
+// ═════ V27-tr2 · 인터뷰 Transcript 개선: 할 일 숫자 · 거르기 · 프로젝트별 묶기 · 모든 줄 체크박스 · 고른 줄에 맞는 일괄 처리 ═════
+// 상태(기존 데이터 그대로): 0 녹음 없음 → 1 전사 대기 → 2 노트 작성 → 3 검수 필요 → 4 공개 완료  (v5st().trs)
+const TR2 = { f: "todo", q: "", pj: "", org: "", sel: new Set(), fold: new Set() };
+const TR2_ST = [
+  { k: 0, nm: "녹음 없음", cls: "r" }, { k: 1, nm: "전사 대기", cls: "o" }, { k: 2, nm: "노트 작성", cls: "b" }, { k: 3, nm: "검수 필요", cls: "b" }, { k: 4, nm: "공개 완료", cls: "g" },
+];
+function tr2Meta() { try { return JSON.parse(localStorage.getItem("xp27_trmeta")) || {}; } catch (e) { return {}; } }
+function tr2MetaSet(id, k, v) { const m = tr2Meta(); m[id] = Object.assign(m[id] || {}, { [k]: v }); localStorage.setItem("xp27_trmeta", JSON.stringify(m)); }
+function tr2Days(at) {
+  const m = String(at || "").match(/(\d{1,2})\/(\d{1,2})/); if (!m) return 0;
+  const t = new Date(typeof TODAY !== "undefined" ? TODAY : "2026-12-17"), d = new Date(t.getFullYear(), +m[1] - 1, +m[2]);
+  if (d > t) d.setFullYear(d.getFullYear() - 1);
+  return Math.round((t - d) / 864e5);
+}
+function tr2Rows() {
+  const v = v5st(), meta = tr2Meta();
+  return ENGS().filter((g) => g.svc === "interview" && g.step >= 5).map((g) => {
+    const p = PRJ.find((x) => x.id === g.pid) || {}, e = exOf(g.eid) || {}, tp = v20ivTopic(g, p);
+    const st = v.trs[g.id] ?? (noteKeyOf(g) ? 4 : g.rec ? 1 : 0), hd = String(e.head || "").split(" · ");
+    return { g, p, e, st, ang: tp.ang, q: String(tp.q || "").replace(/\s*—\s*현장 경험 확인$/, ""), role: hd[hd.length - 1] || "",
+      at: String(g.at || "").replace(/\s*\([^)]*\)/, ""), min: g.rec ? Math.ceil(g.rec / 60) : 0, d: tr2Days(g.at), m: meta[g.id] || {}, nk: noteKeyOf(g) };
+  });
+}
+function tr2Pass(r) {
+  const f = TR2.f, q = TR2.q.trim().toLowerCase();
+  if (f === "todo" && r.st === 4) return false;
+  if (/^\d$/.test(f) && r.st !== +f) return false;
+  if (TR2.pj && String(r.p.id) !== TR2.pj) return false;
+  if (TR2.org && r.p.org !== TR2.org) return false;
+  if (q && ![r.p.name, r.p.org, r.e.name, r.g.alias, r.role, r.ang, r.q].join(" ").toLowerCase().includes(q)) return false;
+  return true;
+}
+function tr2StCell(r) {
+  const s = TR2_ST[r.st], dots = ["녹음", "전사", "노트", "공개"].map((l, i) => `<i class="${i < r.st ? "on" : i === r.st && r.st < 4 ? "cur" : ""}" title="${l}"></i>`).join("");
+  let sub = "";
+  if (r.st === 0) sub = r.m.why ? `사유 · ${esc(r.m.why)}` : r.m.req ? `녹음 요청함 · ${r.m.req}` : `인터뷰 후 ${r.d}일`;
+  else if (r.st === 1) sub = r.m.retry ? `다시 전사 요청 · ${r.m.retry}` : `${Math.max(1, r.d)}일째 대기`;
+  else if (r.st === 4) sub = r.m.pub ? `공개 · ${r.m.pub}` : "고객 공개됨";
+  return `<div class="tr2-st"><span class="tr2-dots">${dots}</span><span class="tr2-b ${s.cls}${r.st === 0 && !r.m.why && r.d > 14 ? " hot" : ""}">${s.nm}</span></div><div class="tr2-sub">${sub}</div>`;
+}
+function tr2Act(r) {
+  const id = r.g.id;
+  if (r.st === 0) return `<button class="v9btn sm p" onclick="tr2Do('rec',[${id}])">녹음 올리기</button><button class="v9btn sm" onclick="tr2Why(${id})">사유</button>`;
+  if (r.st === 1) return `<button class="v9btn sm p" onclick="tr2Do('retry',[${id}])">다시 전사</button><button class="v9btn sm" onclick="tr2Do('manual',[${id}])">전사문 올리기</button>`;
+  if (r.st === 2) return `<button class="v9btn sm p" onclick="tr2Do('note',[${id}])">노트 작성 완료</button><button class="v9btn sm" onclick="tr2Do('dl',[${id}])">받기</button>`;
+  if (r.st === 3) return `<button class="v9btn sm p" onclick="tr2Do('pub',[${id}])">검수 · 공개</button><button class="v9btn sm" onclick="tr2Do('dl',[${id}])">받기</button>`;
+  return `${r.nk ? `<button class="v9btn sm" onclick="location.hash='#/admin/notes/${r.nk}'">노트</button>` : ""}<button class="v9btn sm" onclick="tr2Do('dl',[${id}])">받기</button>`;
+}
+function tr2Panel() {
+  const R = tr2Rows(), V = R.filter(tr2Pass), cnt = (k) => R.filter((r) => r.st === k).length;
+  [...TR2.sel].forEach((id) => { if (!R.some((r) => r.g.id === id)) TR2.sel.delete(id); });
+  const chips = [["todo", "할 일", R.filter((r) => r.st < 4).length], ...TR2_ST.map((s) => [String(s.k), s.nm, cnt(s.k)]), ["all", "전체", R.length]]
+    .map(([k, l, n]) => `<button class="tr2-c ${TR2.f === k ? "on" : ""} ${k === "0" && n ? "r" : k === "1" && n ? "o" : ""}" onclick="TR2.f='${k}';tr2Paint()"><span>${l}</span><b>${n}</b></button>`).join("");
+  const pjs = [...new Map(R.map((r) => [r.p.id, r.p.name])).entries()], orgs = [...new Set(R.map((r) => r.p.org))];
+  const sel = R.filter((r) => TR2.sel.has(r.g.id)), by = (k) => sel.filter((r) => k(r)).length;
+  const nDl = by((r) => r.st >= 2), nRe = by((r) => r.st === 1), nRq = by((r) => r.st === 0), nPub = by((r) => r.st === 3);
+  const allV = V.length && V.every((r) => TR2.sel.has(r.g.id)), someV = V.some((r) => TR2.sel.has(r.g.id));
+  const groups = [...new Map(V.map((r) => [r.p.id, []])).keys()].map((pid) => ({ pid, rows: V.filter((r) => r.p.id === pid) }));
+  const body = groups.map(({ pid, rows }) => {
+    const p = rows[0].p, fold = TR2.fold.has(pid), gAll = rows.every((r) => TR2.sel.has(r.g.id)), gSome = rows.some((r) => TR2.sel.has(r.g.id));
+    const sum = TR2_ST.map((s) => [s, rows.filter((r) => r.st === s.k).length]).filter(([, n]) => n).map(([s, n]) => `<span class="tr2-b ${s.cls}">${s.nm} ${n}</span>`).join("");
+    const dlN = rows.filter((r) => r.st >= 2).length;
+    return `<tr class="tr2-gh"><td class="ck"><input type="checkbox" ${gAll ? "checked" : ""} data-ind="${!gAll && gSome ? 1 : 0}" onclick="tr2Grp(${pid},this.checked)"></td>
+      <td colspan="5"><button class="tr2-fold" onclick="tr2Fold(${pid})">${fold ? "▸" : "▾"}</button><b>${esc(p.name || "")}</b><span class="tr2-mu">${esc(p.org || "")} · ${rows.length}건</span>${sum}</td>
+      <td class="ac"><button class="v9btn sm" ${dlN ? "" : "disabled"} onclick="tr2Do('dl',[${rows.filter((r) => r.st >= 2).map((r) => r.g.id)}],'${esc(p.name || "")}')">프로젝트 받기${dlN ? ` (${dlN})` : ""}</button></td></tr>` +
+      (fold ? "" : rows.map((r) => `<tr class="${TR2.sel.has(r.g.id) ? "on" : ""}"><td class="ck"><input type="checkbox" ${TR2.sel.has(r.g.id) ? "checked" : ""} onclick="tr2One(${r.g.id},this.checked)"></td>
+      <td class="ex"><b>${esc(r.e.name || "")}</b> <span class="tr2-mu">${esc(r.g.alias)}</span><div class="tr2-mu el">${esc(r.role)}</div></td>
+      <td><span class="tr2-ang">${esc(r.ang)}</span></td>
+      <td class="q"><div class="el" title="${esc(r.q)}">${esc(r.q)}</div></td>
+      <td class="dt">${esc(r.at.split(" ")[0])}<div class="tr2-mu">${r.min ? r.min + "분" : "—"}</div></td>
+      <td>${tr2StCell(r)}</td><td class="ac">${tr2Act(r)}</td></tr>`).join(""));
+  }).join("");
+  return `<div class="tr2" id="tr2">
+    <div class="tr2-chips">${chips}</div>
+    <div class="tr2-tools"><input class="tr2-q" id="tr2q" placeholder="프로젝트 · 전문가 · 질문 찾기" value="${esc(TR2.q)}" oninput="TR2.q=this.value;tr2Paint(1)">
+      <select onchange="TR2.pj=this.value;tr2Paint()"><option value="">프로젝트 전체</option>${pjs.map(([id, n]) => `<option value="${id}" ${TR2.pj == id ? "selected" : ""}>${esc(n)}</option>`).join("")}</select>
+      <select onchange="TR2.org=this.value;tr2Paint()"><option value="">고객사 전체</option>${orgs.map((o) => `<option ${TR2.org === o ? "selected" : ""}>${esc(o)}</option>`).join("")}</select>
+      <span class="sp"></span><a class="tr2-lnk" href="#/admin/integrations">전사 연동 상태 ›</a></div>
+    <div class="tr2-bar ${sel.length ? "has" : ""}"><span>선택 <b>${sel.length}</b>건</span>${sel.length ? `<button class="tr2-x" onclick="TR2.sel.clear();tr2Paint()">선택 해제</button>` : ""}<span class="sp"></span>
+      <button class="v9btn sm" ${nDl ? "" : "disabled"} onclick="tr2Bulk('dl')">다운로드${nDl ? ` (${nDl})` : ""}</button>
+      <button class="v9btn sm" ${nRe ? "" : "disabled"} onclick="tr2Bulk('retry')">다시 전사${nRe ? ` (${nRe})` : ""}</button>
+      <button class="v9btn sm" ${nRq ? "" : "disabled"} onclick="tr2Bulk('req')">녹음 요청${nRq ? ` (${nRq})` : ""}</button>
+      <button class="v9btn sm p" ${nPub ? "" : "disabled"} onclick="tr2Bulk('pub')">검수 · 공개${nPub ? ` (${nPub})` : ""}</button>
+      <span class="tr2-dv"></span><button class="v9btn sm" onclick="tr2Do('dl',${JSON.stringify(R.filter((r) => r.st >= 2).map((r) => r.g.id))},'전체')">전체 다운로드 (${R.filter((r) => r.st >= 2).length})</button></div>
+    <table class="tr2-t"><thead><tr><th class="ck"><input type="checkbox" ${allV ? "checked" : ""} data-ind="${!allV && someV ? 1 : 0}" onclick="tr2All(this.checked)"></th>
+      <th style="width:190px">전문가</th><th style="width:120px">앵글 · 관점</th><th>인터뷰 질문</th><th style="width:70px">날짜</th><th style="width:170px">상태</th><th style="width:210px;text-align:right">처리</th></tr></thead>
+      <tbody>${body || `<tr><td colspan="7" class="tr2-empty">해당하는 인터뷰가 없습니다</td></tr>`}</tbody></table></div>`;
+}
+function tr2Paint(keepFocus) {
+  const el = document.getElementById("tr2"); if (!el) return; el.outerHTML = tr2Panel();
+  document.querySelectorAll('#tr2 input[data-ind="1"]').forEach((c) => (c.indeterminate = true));
+  if (keepFocus) { const i = document.getElementById("tr2q"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
+}
+function tr2One(id, on) { on ? TR2.sel.add(id) : TR2.sel.delete(id); tr2Paint(); }
+function tr2All(on) { tr2Rows().filter(tr2Pass).forEach((r) => (on ? TR2.sel.add(r.g.id) : TR2.sel.delete(r.g.id))); tr2Paint(); }
+function tr2Grp(pid, on) { tr2Rows().filter(tr2Pass).filter((r) => r.p.id === pid).forEach((r) => (on ? TR2.sel.add(r.g.id) : TR2.sel.delete(r.g.id))); tr2Paint(); }
+function tr2Fold(pid) { TR2.fold.has(pid) ? TR2.fold.delete(pid) : TR2.fold.add(pid); tr2Paint(); }
+function tr2Why(id) { const r = tr2Rows().find((x) => x.g.id === id), w = prompt("녹음이 없는 사유", r && r.m.why ? r.m.why : "전문가 녹음 거부"); if (w == null) return; tr2MetaSet(id, "why", w.trim()); tr2Paint(); }
+function tr2Today() { const t = new Date(typeof TODAY !== "undefined" ? TODAY : Date.now()); return `${t.getMonth() + 1}/${t.getDate()}`; }
+function tr2Bulk(k) {
+  const sel = tr2Rows().filter((r) => TR2.sel.has(r.g.id));
+  const ids = (f) => sel.filter(f).map((r) => r.g.id);
+  if (k === "dl") tr2Do("dl", ids((r) => r.st >= 2), "선택");
+  if (k === "retry") tr2Do("retry", ids((r) => r.st === 1));
+  if (k === "req") tr2Do("req", ids((r) => r.st === 0));
+  if (k === "pub") tr2Do("pub", ids((r) => r.st === 3));
+}
+function tr2Do(k, ids, label) {
+  if (!ids.length) return; const v = v5st(), d = tr2Today();
+  if (k === "dl") return tr2Dl(ids, label);
+  ids.forEach((id) => {
+    if (k === "rec") v.trs[id] = 1;
+    if (k === "retry") { v.trs[id] = 2; tr2MetaSet(id, "retry", d); }
+    if (k === "manual") v.trs[id] = 2;
+    if (k === "note") v.trs[id] = 3;
+    if (k === "pub") { v.trs[id] = 4; tr2MetaSet(id, "pub", d); }
+    if (k === "req") tr2MetaSet(id, "req", d);
+  });
+  save();
+  const msg = { rec: "녹음 파일을 등록했어요", retry: `${ids.length}건 다시 전사했어요`, manual: "전사문을 올렸어요", note: "노트 작성 완료", pub: `${ids.length}건 검수 · 고객 공개`, req: `전문가 ${ids.length}명에게 녹음 파일을 요청했어요` }[k];
+  if (k !== "req") ids.forEach((id) => TR2.sel.delete(id));
+  toast(`${msg} (데모)`); tr2Paint();
+}
+function tr2Txt(r) {
+  return [`[인터뷰 Transcript] ${r.p.name}`, `고객사: ${r.p.org}`, `전문가: ${r.g.alias} · ${r.e.name || ""} (${r.role})`, `앵글 · 관점: ${r.ang}`, `인터뷰: ${r.at}${r.min ? ` · ${r.min}분` : ""}`, `질문: ${r.q}`, "",
+    "[00:00] 진행자: 오늘 인터뷰 주제에 대해 여쭙겠습니다. 시작 전에 현 소속사의 미공개 정보는 말씀하지 않으셔도 됩니다.", "[00:21] 전문가: 네, 일반적인 업계 구조 위주로 말씀드리겠습니다.", "…", "(데모 전사문 · 실제 서비스에서는 인터뷰 전사 결과가 들어갑니다)"].join("\r\n");
+}
+function tr2Dl(ids, label) {
+  const R = tr2Rows().filter((r) => ids.includes(r.g.id)); if (!R.length) return;
+  const fn = (r) => `${(r.p.name || "interview").replace(/\s+/g, "_")}_${r.g.alias.replace(/\s+/g, "")}_전사.txt`, ymd = (typeof TODAY !== "undefined" ? TODAY : "").replace(/-/g, "");
+  let blob, name;
+  if (R.length === 1) { blob = new Blob(["\ufeff" + tr2Txt(R[0])], { type: "text/plain;charset=utf-8" }); name = fn(R[0]); }
+  else { blob = new Blob([v27zip(R.map((r) => [fn(r), tr2Txt(r)]))], { type: "application/zip" }); name = `인터뷰_Transcript_${(label || "선택").replace(/\s+/g, "_")}_${R.length}건_${ymd}.zip`; }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+  toast(`${name} 내려받기`);
+}
+// 기존 표 대신 새 화면
+v5TrsPanel = function () { return tr2Panel(); };
+new MutationObserver(() => { const c = document.querySelector('#tr2 input[data-ind="1"]'); if (c && !c.indeterminate) document.querySelectorAll('#tr2 input[data-ind="1"]').forEach((x) => (x.indeterminate = true)); }).observe(document.body, { childList: true, subtree: true });
+(() => { const st = document.createElement("style"); st.textContent = `
+.tr2{margin-top:14px}
+.tr2-chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.tr2-c{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:112px;padding:10px 14px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;font:inherit;text-align:left}
+.tr2-c span{font-size:12.5px;color:#5f6670;font-weight:600}.tr2-c b{font-size:20px;color:#111418}
+.tr2-c.r b{color:#e5484d}.tr2-c.o b{color:#d97706}
+.tr2-c.on{border-color:#111418;box-shadow:inset 0 0 0 1px #111418}
+.tr2-tools{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.tr2-tools .sp,.tr2-bar .sp{flex:1}
+.tr2-q{height:34px;width:260px;border:1px solid #d9dce1;padding:0 10px;font:inherit;font-size:13px}
+.tr2-tools select{height:34px;border:1px solid #d9dce1;padding:0 8px;font:inherit;font-size:13px;background:#fff}
+.tr2-lnk{font-size:12.5px;color:#5f6670;text-decoration:none}
+.tr2-bar{display:flex;align-items:center;gap:6px;padding:10px 12px;border:1px solid #e5e7eb;border-bottom:0;background:#fafbfc;font-size:13px;color:#5f6670;position:sticky;top:0;z-index:2}
+.tr2-bar.has{background:#eaf4fc;border-color:#cfe3f5}.tr2-bar b{color:#111418;font-size:14px}
+.tr2-x{border:0;background:none;color:#1a7fcb;font:inherit;font-size:12.5px;cursor:pointer;padding:0 4px}
+#tr2 .v9btn[disabled]{opacity:.4;cursor:default;pointer-events:none}
+.tr2-dv{width:1px;height:18px;background:#d9dce1;margin:0 4px}
+table.tr2-t{width:100%;border-collapse:collapse;table-layout:fixed;background:#fff;border:1px solid #e5e7eb;font-size:13px}
+.tr2-t th{font-size:12px;font-weight:600;color:#5f6670;text-align:left;padding:9px 10px;background:#fafbfc;border-bottom:1px solid #e5e7eb}
+.tr2-t td{padding:9px 10px;border-bottom:1px solid #f2f3f5;vertical-align:middle}
+.tr2-t .ck{width:38px;text-align:center;padding-left:6px;padding-right:0}.tr2-t .ck input{width:16px;height:16px;accent-color:#1a7fcb;cursor:pointer}
+.tr2-t tr.on td{background:#f5fafe}
+.tr2-gh td{background:#f7f8fa;border-bottom:1px solid #e5e7eb;border-top:1px solid #e5e7eb}
+.tr2-gh b{font-size:13.5px;margin-right:8px}.tr2-gh .tr2-b{margin-left:6px}
+.tr2-fold{border:0;background:none;cursor:pointer;font-size:13px;line-height:1;color:#111418;width:20px;padding:0;margin-right:4px;font-family:Arial,sans-serif}
+.tr2-mu{font-size:12px;color:#8b929b}
+.el{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr2-t .ex b{font-size:13px}
+.tr2-ang{display:inline-block;max-width:100%;font-size:11.5px;font-weight:700;color:#1a7fcb;background:#eaf4fc;padding:2px 7px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+.tr2-t .q{color:#333d4b}.tr2-t .dt{white-space:nowrap}
+.tr2-st{display:flex;align-items:center;gap:8px}
+.tr2-dots{display:inline-flex;gap:3px}.tr2-dots i{width:8px;height:8px;border-radius:50%;background:#e5e7eb}.tr2-dots i.on{background:#1a7fcb}.tr2-dots i.cur{background:#fff;box-shadow:inset 0 0 0 2px #1a7fcb}
+.tr2-b{display:inline-block;font-size:11.5px;font-weight:700;padding:2px 7px;white-space:nowrap}
+.tr2-b.r{background:#fdecec;color:#c2333a}.tr2-b.o{background:#fff4e5;color:#b45309}.tr2-b.b{background:#eaf4fc;color:#1a7fcb}.tr2-b.g{background:#e8f5ee;color:#1e8e5a}
+.tr2-b.hot{background:#e5484d;color:#fff}
+.tr2-sub{font-size:11.5px;color:#8b929b;margin-top:3px;padding-left:44px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tr2-t .ac{text-align:right;white-space:nowrap}.tr2-t .ac .v9btn{margin-left:4px}
+.tr2-empty{text-align:center;color:#8b929b;padding:30px!important}
+`; document.head.appendChild(st); })();
+if (location.hash.startsWith("#/admin/transcribe") && typeof render === "function") setTimeout(render, 0);
+
 </script>
 <script>
 // ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
