@@ -16281,53 +16281,61 @@ function rmMatch(e) {
 }
 function rmStOk(e) { const l = rmLv(e); return RM_STF === "all" || (RM_STF === "act" ? l >= 3 : l < 3); }
 function rmMap() {
-  const G = rmGeo(), { L, CX, CY, kids, tops } = G, s = [], lab = [];
+  const G = rmGeo(), { L, CX, CY, tops } = G, s = [], lab = [];
   if (RM_SEL == null && tops[0]) RM_SEL = tops[0].t.id;
   const chain = RM_P ? rmChain(RM_P).map((e) => e.id) : [], inChain = (id) => chain.includes(id);
-  const q = RM_Q.trim(), focusRef = RM_SEL;
-  const zoom = RM_VB ? RM_VB0[2] / RM_VB[2] : 1;
-  L.forEach(({ i, px, py, x }) => s.push(`<circle cx="${px}" cy="${py}" r="${RM_EXP === x.t.id ? 190 : 118}" fill="${RM_PAL[i]}" opacity="${RM_EXP && RM_EXP !== x.t.id ? 0.02 : 0.06}"/>`));
-  L.forEach(({ i, px, py, x, k }) => {
-    const c = RM_PAL[i], on = x.t.id === focusRef, op = focusRef && !on ? 0.3 : 1;
-    if (RM_EXP && RM_EXP !== x.t.id) { s.push(`<line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="#E2E6EE" stroke-width="1.2" opacity=".5"/>`); return; }
-    s.push(`<g opacity="${op}"><line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="${inChain(x.t.id) ? "#111418" : "#E2E6EE"}" stroke-width="${inChain(x.t.id) ? 2.5 : 1.2}"/>`);
+  const q = RM_Q.trim(), focusRef = RM_EXP, vb = RM_VB || RM_VB0, u = vb[2] / 820; // u = 화면 1px 당 단위 (확대해도 글자 · 선 굵기 유지)
+  const AC = "#1A7FCB", INK = "#111418", MU = "#8B929B", LN = "#DADEE4", ND = "#B4BBC5";
+  const curve = (x1, y1, x2, y2, bend) => { const mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1; return `M${x1},${y1} Q${mx - dy * bend},${my + dx * bend} ${x2},${y2}`; };
+  s.push(`<defs><pattern id="rmdot" width="${16 * u}" height="${16 * u}" patternUnits="userSpaceOnUse"><circle cx="${u}" cy="${u}" r="${0.9 * u}" fill="#E6E9EE"/></pattern>
+    <filter id="rmsh" x="-50%" y="-50%" width="200%" height="200%"><feDropShadow dx="0" dy="${1.5 * u}" stdDeviation="${2.5 * u}" flood-color="#0B1220" flood-opacity=".10"/></filter></defs>
+    <rect x="${vb[0] - 2000}" y="${vb[1] - 2000}" width="${vb[2] + 4000}" height="${vb[3] + 4000}" fill="url(#rmdot)"/>`);
+  if (focusRef) { const p = G.pos[focusRef]; s.push(`<circle cx="${p[0]}" cy="${p[1]}" r="200" fill="${AC}" opacity=".035"/>`); }
+  L.forEach(({ px, py, x, k }) => {
+    const on = x.t.id === focusRef, dimC = focusRef && !on, col = on ? AC : ND;
+    s.push(`<path d="${curve(CX, CY, px, py, 0.08)}" fill="none" stroke="${inChain(x.t.id) ? AC : LN}" stroke-width="${(inChain(x.t.id) ? 2 : 1) * u}" opacity="${dimC ? 0.5 : 1}"/>`);
+    if (dimC) return;
+    s.push(`<g>`);
     k.forEach(([kx, ky, kk, g, a2]) => {
       const hl = inChain(kk.id);
-      s.push(`<line x1="${px}" y1="${py}" x2="${kx}" y2="${ky}" stroke="${hl ? "#111418" : c}" stroke-opacity="${hl ? 1 : 0.35}" stroke-width="${hl ? 2.5 : 1}"/>`);
-      g.forEach(([gx, gy, gg]) => { const h2 = inChain(gg.id) || RM_P === kk.id; s.push(`<line x1="${kx}" y1="${ky}" x2="${gx}" y2="${gy}" stroke="${h2 ? "#111418" : c}" stroke-opacity="${h2 ? 1 : 0.25}" stroke-width="${h2 ? 2 : 1}"/>`); });
+      s.push(`<path d="${curve(px, py, kx, ky, 0.12)}" fill="none" stroke="${hl ? AC : on ? "#BFD9EE" : LN}" stroke-width="${(hl ? 2 : 1) * u}"/>`);
+      g.forEach(([gx, gy, gg]) => { const h2 = inChain(gg.id) || RM_P === kk.id; s.push(`<path d="${curve(kx, ky, gx, gy, 0.15)}" fill="none" stroke="${h2 ? AC : on ? "#BFD9EE" : LN}" stroke-width="${(h2 ? 1.6 : 0.8) * u}"/>`); });
       const node = (e, x0, y0, r0, ang) => {
-        const ac = rmLv(e) >= 3, sel = RM_P === e.id, dim = (q && !rmMatch(e)) || !rmStOk(e), hit = q && rmMatch(e);
-        const r = sel ? r0 + 3 : r0;
-        let o = `<g class="rm-n" data-id="${e.id}" opacity="${dim ? 0.18 : 1}" onclick="event.stopPropagation();rmPick(${e.id})"><circle cx="${x0}" cy="${y0}" r="${r + 6}" fill="transparent"/>`;
-        if (hit || sel) o += `<circle cx="${x0}" cy="${y0}" r="${r + 5}" fill="none" stroke="${sel ? "#111418" : "#F5A524"}" stroke-width="2"/>`;
-        o += `<circle cx="${x0}" cy="${y0}" r="${r}" fill="${ac ? c : "#fff"}" stroke="${sel ? "#111418" : c}" stroke-width="${sel ? 2.5 : 1.4}"><title>${rmEsc(e.name)} · ${rmEsc(stageKo(e))}</title></circle>`;
-        if (RM_EXP === x.t.id || sel || hit) { const lx = x0 + (r + 6) * Math.cos(ang), ly = y0 + (r + 6) * Math.sin(ang) + 4; o += `<text x="${lx}" y="${ly}" text-anchor="${Math.cos(ang) > 0.2 ? "start" : Math.cos(ang) < -0.2 ? "end" : "middle"}" font-size="${(12 * (RM_VB || RM_VB0)[2]) / 760}" font-weight="700" fill="#111418" paint-order="stroke" stroke="#fff" stroke-width="${(3 * (RM_VB || RM_VB0)[2]) / 760}">${rmEsc(e.name)}</text>`; }
+        const ac = rmLv(e) >= 3, sel = RM_P === e.id, dim = (q && !rmMatch(e)) || !rmStOk(e), hit = q && rmMatch(e), r = (sel ? r0 + 1.5 : r0) * u;
+        let o = `<g class="rm-n" data-id="${e.id}" opacity="${dim ? 0.15 : 1}" onclick="event.stopPropagation();rmPick(${e.id})"><circle cx="${x0}" cy="${y0}" r="${r + 7 * u}" fill="transparent"/>`;
+        if (sel || hit) o += `<circle cx="${x0}" cy="${y0}" r="${r + 4 * u}" fill="none" stroke="${sel ? AC : "#F5A524"}" stroke-width="${1.5 * u}" opacity="${sel ? 0.45 : 1}"/>`;
+        o += `<circle cx="${x0}" cy="${y0}" r="${r}" fill="${sel ? AC : ac ? (on ? AC : "#5F6670") : "#fff"}" stroke="${sel ? AC : on ? AC : ND}" stroke-width="${1.3 * u}"><title>${rmEsc(e.name)} · ${rmEsc(stageKo(e))}</title></circle>`;
+        if (on || sel || hit) { const d = r + 6 * u, lx = x0 + d * Math.cos(ang), ly = y0 + d * Math.sin(ang) + 4 * u;
+          o += `<text x="${lx}" y="${ly}" text-anchor="${Math.cos(ang) > 0.2 ? "start" : Math.cos(ang) < -0.2 ? "end" : "middle"}" font-size="${11.5 * u}" font-weight="${sel ? 700 : 500}" fill="${sel ? AC : "#374151"}" paint-order="stroke" stroke="#fff" stroke-width="${3 * u}" stroke-linejoin="round">${rmEsc(e.name)}</text>`; }
         return o + "</g>";
       };
-      g.forEach(([gx, gy, gg, a3]) => s.push(node(gg, gx, gy, 3.5, a3)));
-      s.push(node(kk, kx, ky, rmLv(kk) >= 3 ? 6 : 4.5, a2));
+      g.forEach(([gx, gy, gg, a3]) => s.push(node(gg, gx, gy, 3, a3)));
+      s.push(node(kk, kx, ky, rmLv(kk) >= 3 ? 4.8 : 4, a2));
     });
     s.push("</g>");
   });
-  L.forEach(({ i, a, px, py, x, k }) => {
-    const c = RM_PAL[i], n = x.line.length, r = 17 + n * 0.7, on = x.t.id === focusRef;
+  L.forEach(({ a, px, py, x, k }) => {
+    const n = x.line.length, r = (14 + n * 0.55) * u, on = x.t.id === focusRef, dimC = focusRef && !on, selP = RM_P === x.t.id;
     const far = Math.max(r, ...k.map(([kx, ky]) => Math.hypot(kx - px, ky - py)), ...k.flatMap(([, , , g]) => g.map(([gx, gy]) => Math.hypot(gx - px, gy - py))));
-    const lx = px + (far + 16) * Math.cos(a), ly = py + (far + 16) * Math.sin(a) + (Math.sin(a) > 0.5 ? 8 : Math.sin(a) < -0.5 ? -14 : 0);
+    const lx = px + (far + 14 * u) * Math.cos(a), ly = py + (far + 14 * u) * Math.sin(a) + (Math.sin(a) > 0.5 ? 8 * u : Math.sin(a) < -0.5 ? -12 * u : 0);
     const anc = Math.cos(a) > 0.3 ? "start" : Math.cos(a) < -0.3 ? "end" : "middle";
-    lab.push(`<g class="rm-n" style="cursor:pointer" opacity="${RM_EXP && !on ? 0.3 : 1}" onclick="event.stopPropagation();rmRef(${x.t.id})"><circle cx="${px}" cy="${py}" r="${r}" fill="${on ? c : "#fff"}" stroke="${RM_P === x.t.id ? "#111418" : c}" stroke-width="2.5"/><text x="${px}" y="${py + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${on ? "#fff" : c}">${rmEsc(x.t.name[0])}</text>
-      ${RM_EXP === x.t.id ? "" : `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="13.5" font-weight="700" fill="#111418" opacity="${focusRef && !on ? 0.4 : 1}">${rmEsc(x.t.name)} <tspan fill="#8b929b" font-weight="500">${n}</tspan></text><text x="${lx}" y="${ly + 17}" text-anchor="${anc}" font-size="11.5" font-weight="700" fill="${c}" opacity="${focusRef && !on ? 0.4 : 1}">${rmEsc(majorOf(x.t))}</text>`}</g>`);
+    lab.push(`<g class="rm-n rm-ref" opacity="${dimC ? 0.45 : 1}" onclick="event.stopPropagation();rmRef(${x.t.id})">
+      <circle cx="${px}" cy="${py}" r="${r}" fill="${on || selP ? AC : "#fff"}" stroke="${on || selP ? AC : "#E1E4E8"}" stroke-width="${u}" filter="url(#rmsh)"/>
+      <text x="${px}" y="${py + 4.5 * u}" text-anchor="middle" font-size="${13 * u}" font-weight="700" fill="${on || selP ? "#fff" : INK}">${n}</text>
+      ${on ? "" : `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="${13 * u}" font-weight="600" fill="${INK}">${rmEsc(x.t.name)}</text><text x="${lx}" y="${ly + 15 * u}" text-anchor="${anc}" font-size="${11 * u}" font-weight="500" fill="${MU}">${rmEsc(majorOf(x.t))}</text>`}
+      ${on ? `<text x="${px}" y="${py + r + 16 * u}" text-anchor="middle" font-size="${13 * u}" font-weight="700" fill="${INK}" paint-order="stroke" stroke="#fff" stroke-width="${4 * u}">${rmEsc(x.t.name)}</text><text x="${px}" y="${py + r + 30 * u}" text-anchor="middle" font-size="${11 * u}" fill="${MU}" paint-order="stroke" stroke="#fff" stroke-width="${4 * u}">${rmEsc(majorOf(x.t))}</text>` : ""}</g>`);
   });
-  lab.push(`<g class="rm-n" style="cursor:pointer" onclick="event.stopPropagation();rmReset()"><circle cx="${CX}" cy="${CY}" r="30" fill="#111418"/><text x="${CX}" y="${CY + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">EXPERT<tspan fill="#4F7CFF">X</tspan></text></g>`);
-  const vb = RM_VB || RM_VB0;
+  lab.push(`<g class="rm-n" onclick="event.stopPropagation();rmReset()"><rect x="${CX - 38 * u}" y="${CY - 14 * u}" width="${76 * u}" height="${28 * u}" rx="${14 * u}" fill="${INK}" filter="url(#rmsh)"/><text x="${CX}" y="${CY + 4.5 * u}" text-anchor="middle" font-size="${12 * u}" font-weight="800" letter-spacing="${0.5 * u}" fill="#fff">EXPERT<tspan fill="#4DA6E8">X</tspan></text></g>`);
   const tools = `<div class="rm-tools"><input id="rmq" class="rm-q" placeholder="이름 · 산업 · 직무 · 회사 찾기" value="${rmEsc(RM_Q)}" oninput="RM_Q=this.value;rmFind()">
     <div class="v27seg">${[["all", "전체"], ["act", "실적 보유 이상"], ["pre", "등록 전후"]].map(([k, l]) => `<button class="${RM_STF === k ? "v27on" : ""}" onclick="RM_STF='${k}';rmPaint()">${l}</button>`).join("")}</div>
     <span style="flex:1"></span><div class="v27seg"><button onclick="rmZoom(1/1.4)">＋</button><button onclick="rmZoom(1.4)">－</button><button onclick="rmReset()">전체 보기</button></div></div>`;
   return `${tools}<div class="rm-g"><div class="rm-cv"><svg id="rmsvg" viewBox="${vb.join(" ")}" style="width:100%;display:block" onclick="rmBg()">${s.join("")}${lab.join("")}</svg></div>${rmSide()}</div>`;
 }
+
 function rmSide() {
   const { kids, tops, by } = rmData();
   if (RM_P) {
-    const e = by[RM_P], ch = rmChain(RM_P), T = ch[0], i = tops.findIndex((x) => x.t.id === T.id), c = RM_PAL[Math.max(0, i)], mine = kids[e.id] || [];
+    const e = by[RM_P], ch = rmChain(RM_P), T = ch[0], c = "#1A7FCB", mine = kids[e.id] || [];
     const path = [`<span class="rm-pc" onclick="rmReset()">Expert X</span>`, ...ch.map((p) => `<span class="rm-pc ${p.id === e.id ? "on" : ""}" onclick="rmPick(${p.id})">${rmEsc(p.name)}</span>`)].join('<span class="rm-ar">›</span>');
     return `<div class="rm-side"><div style="display:flex;gap:10px;align-items:center"><span class="rm-av" style="background:${c}">${rmEsc(e.name[0])}</span><div style="min-width:0"><b style="font-size:16px">${rmEsc(e.name)}</b><div class="rm-mu">${rmEsc(majorOf(e))} · ${rmEsc(e.fn)}</div></div></div>
       <div class="rm-mu" style="margin-top:8px">${rmEsc(String(e.head || "").replace(/^前\s*/, ""))}</div>
@@ -16336,7 +16344,7 @@ function rmSide() {
       ${mine.length ? `<div class="rm-sh">이 사람이 데려온 사람</div><div class="rm-list">${mine.map((m) => rmRow(m, c)).join("")}</div>` : '<div class="rm-list"></div>'}
       <div class="rm-btns"><button class="rm-btn" onclick="location.hash='#/admin/experts/${e.id}'">전문가 상세</button><button class="rm-btn" onclick="RM_P=null;rmPaint()">닫기</button></div></div>`;
   }
-  const T = tops.find((x) => x.t.id === RM_SEL) || tops[0], ti = tops.indexOf(T), c = RM_PAL[ti];
+  const T = tops.find((x) => x.t.id === RM_SEL) || tops[0], c = "#1A7FCB";
   const d1 = kids[T.t.id] || [], d2 = T.line.length - d1.length, act = T.line.filter((e) => rmLv(e) >= 3).length;
   return `<div class="rm-side"><div style="display:flex;gap:10px;align-items:center"><span class="rm-av" style="background:${c}">${rmEsc(T.t.name[0])}</span><div><b style="font-size:16px">${rmEsc(T.t.name)}</b><div class="rm-mu">${rmEsc(majorOf(T.t))} · ${rmEsc(String(T.t.head || "").replace(/^前\s*/, ""))}</div></div></div>
     <div class="rm-kp"><div><span>직접 추천</span><b>${d1.length}</b></div><div><span>2단계</span><b>${d2}</b></div><div><span>실적 보유</span><b>${act}</b></div></div>
@@ -16418,7 +16426,7 @@ main .wrap>.rm-bar+.v24n{margin-top:0!important}
 .rm-host{background:#fff;border:1px solid #e5e7eb;padding:16px 18px;margin-bottom:16px}
 .rm-g{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:0}
 .rm-side{border-left:1px solid #eef0f3;padding:4px 0 4px 18px;display:flex;flex-direction:column;min-height:0}
-.rm-av{width:40px;height:40px;border-radius:50%;color:#fff;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.rm-av{width:40px;height:40px;border-radius:50%;color:#fff;background:#111418!important;font-weight:800;font-size:15px;display:inline-flex;align-items:center;justify-content:center;flex:none}
 .rm-mu{font-size:12px;color:#8b929b}
 .rm-kp{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid #e5e7eb;margin:14px 0 10px}.rm-kp>div{padding:8px 10px;border-right:1px solid #e5e7eb}.rm-kp>div:last-child{border-right:0}
 .rm-kp span{display:block;font-size:11.5px;color:#5f6670;font-weight:600}.rm-kp b{font-size:18px}
@@ -16428,7 +16436,7 @@ main .wrap>.rm-bar+.v24n{margin-top:0!important}
 .rm-btn{margin-top:12px;height:36px;border:1px solid #d9dce1;background:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
 .rm-tools{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .rm-q{height:32px;width:260px;border:1px solid #d9dce1;padding:0 10px;font:inherit;font-size:13px}
-.rm-cv{border:1px solid #eef0f3;margin-right:18px;cursor:grab;user-select:none;overflow:hidden}
+.rm-cv{border:1px solid #eef0f3;background:#fcfcfd;margin-right:18px;cursor:grab;user-select:none;overflow:hidden}
 .rm-cv:active{cursor:grabbing}
 .rm-n{cursor:pointer}
 .rm-p{cursor:pointer}.rm-p:hover{background:#f5fafe}
@@ -16443,6 +16451,13 @@ main .wrap>.rm-bar+.v24n{margin-top:0!important}
 .rm-ch{display:flex;align-items:center;gap:8px}.rm-ch b:first-child{flex:1;font-size:13.5px}.rm-ch .n{font-size:16px}
 .rm-chips{margin-top:8px}.rm-chips span{display:inline-flex;align-items:center;gap:5px;border:1px solid #e5e7eb;padding:3px 8px;font-size:12px;margin:0 4px 4px 0}.rm-chips i{width:8px;height:8px;border-radius:50%}
 .rm-wn{margin-top:6px;display:inline-block;background:#fdecec;color:#c2333a;font-size:12px;font-weight:700;padding:3px 8px}
+`; document.head.appendChild(st); })();
+
+(() => { const st = document.createElement("style"); st.textContent = `
+.rm-ref circle{transition:fill .15s}
+.rm-p i{border-width:1.5px!important}
+.rm-st{background:#f5f6f8!important;color:#5f6670!important;font-weight:600!important}
+.rm-kp{border-color:#eef0f3!important}.rm-kp>div{border-color:#eef0f3!important}
 `; document.head.appendChild(st); })();
 
 </script>
