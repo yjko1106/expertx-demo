@@ -16804,6 +16804,21 @@ new MutationObserver(() => {
   if (/^#\/admin\/client/.test(location.hash)) document.querySelectorAll("main .wrap > .v10top").forEach((t) => { if (t.style.display !== "none") t.style.display = "none"; });
 }).observe(document.body, { childList: true, subtree: true });
 
+
+// ═════ V27-menu · 프로젝트 하위 메뉴: '고객 요청' · '미팅 승인' 삭제, 서베이 · 리서치 → (WIP) ═════
+const V27MENU_DEL = ["#/admin/requests", "#/admin/rooms"];
+const V27MENU_REN = { "#/admin/surveys": "서베이 (WIP)", "#/admin/research": "리서치 (WIP)" };
+function v27menuFix() {
+  document.querySelectorAll(".v10s a, .v9sub a").forEach((a) => {
+    const h = a.getAttribute("href");
+    if (V27MENU_DEL.includes(h)) { if (a.style.display !== "none") a.style.display = "none"; }
+    else if (V27MENU_REN[h] && a.textContent !== V27MENU_REN[h]) a.textContent = V27MENU_REN[h];
+  });
+  if (V27MENU_DEL.some((h) => location.hash === h || location.hash.startsWith(h + "?") || location.hash.startsWith(h + "/"))) go("/admin/projects");
+}
+new MutationObserver(v27menuFix).observe(document.body, { childList: true, subtree: true });
+addEventListener("hashchange", v27menuFix);
+
 </script>
 <script>
 // ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
