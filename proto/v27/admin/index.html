@@ -16962,23 +16962,31 @@ xqInvForm = (function (orig) { return function (id) { if (!id) return v27stNew()
 .v27np .bt:hover{background:#f7f8fa}
 .v27pin{border:0;background:none;font:inherit;font-size:11.5px;font-weight:600;color:#a0a6af;cursor:pointer;padding:0 0 0 8px}
 .v27pin:hover{color:#1a7fcb}.v27pin.on{color:#1a7fcb}
+.v27nw{border:0;background:none;font:inherit;font-size:12.5px;font-weight:600;color:#1a7fcb;cursor:pointer;margin-left:12px;padding:4px 0;white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.v27nc{display:flex;gap:8px;align-items:center;margin:10px 16px 0;padding:8px 8px 8px 14px;border:1px solid #1a7fcb;background:#fff;flex:none}
+.v27nc .ic{color:#1a7fcb;display:flex}.v27nc input{flex:1;border:0;outline:0;font:inherit;font-size:13.5px;min-width:0}
+.v27nc button,.v27ns{border:1px solid #d9dce1;background:#fff;font:inherit;font-size:12.5px;font-weight:600;padding:5px 10px;cursor:pointer;white-space:nowrap}.v27nc button.p{background:#1a7fcb;border-color:#1a7fcb;color:#fff}
+.v27ns.on{border-color:#1a7fcb;background:#eaf4fc;color:#1a7fcb}
 .v14b.v27fl .bb{box-shadow:0 0 0 2px #1a7fcb;transition:box-shadow .3s}
 `; document.head.appendChild(st); })();
 const V27NT_K = "xp27_notice";
 const V27NT_IC = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.5 5.5a9 9 0 0 1 0 13"/></svg>`;
 const V27NT_CV = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>`;
-function v27ntDB() { try { const d = JSON.parse(localStorage.getItem(V27NT_K)); if (d) return d; } catch (e) {} const d = { c1: [{ k: "나 · 12/03 17:05", t: "네, 오늘 안에 수정본 올려 둘게요. 질문지_v2.pdf", by: "정혜인", at: "12/03" }] }; localStorage.setItem(V27NT_K, JSON.stringify(d)); return d; }
+function v27ntDB() { let d = null; try { d = JSON.parse(localStorage.getItem(V27NT_K)); } catch (e) {}
+  if (!d || !d._v3) { const t1 = "네, 오늘 안에 수정본 올려 둘게요. 질문지_v2.pdf", t2 = "안녕하세요, 이번 인터뷰 사전 질문지 부탁드려요. 답하기 어려운 부분은 비워 두셔도 돼요.";
+    d = { _v3: 1, c1: [{ k: "나 · 12/03 17:05|" + t1.slice(0, 24), t: t1, by: "정혜인", at: "12/03" }], e1x1: [{ k: "나 · 12/03 11:00|" + t2.slice(0, 24), t: t2, by: "정혜인", at: "12/03" }] }; localStorage.setItem(V27NT_K, JSON.stringify(d)); }
+  return d; }
 function v27ntSave(d) { localStorage.setItem(V27NT_K, JSON.stringify(d)); }
 const v27ntE = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 window.V27NT = window.V27NT || { open: false };
 function v27ntCh(th) { const b = th.querySelector('.in button[onclick*="v12Send"]'); const m = b && /v12Send\('([^']+)'/.exec(b.getAttribute("onclick")); return m ? m[1] : null; }
-function v27ntKey(b) { const w = b.querySelector(".who"); return w ? w.textContent.trim() : ""; }
+function v27ntKey(b) { const w = b.querySelector(".who"); if (!w) return ""; const c = w.cloneNode(true); c.querySelectorAll(".v27pin").forEach((x) => x.remove()); const bb = b.querySelector(".bb"); return c.textContent.trim() + "|" + (bb ? bb.textContent.replace(/\s+/g, " ").trim().slice(0, 24) : ""); }
 function v27ntFix() {
   if (!/^#\/admin\/messages/.test(location.hash)) return;
   const th = document.querySelector("main .wrap .v14th"); if (!th) return;
   const ch = v27ntCh(th); if (!ch) return;
   const L = (v27ntDB()[ch] || []);
-  const sig = ch + "|" + L.map((x) => x.k).join(",") + "|" + V27NT.open + "|" + th.querySelectorAll(".v14b").length;
+  const sig = ch + "|" + L.map((x) => x.k).join(",") + "|" + V27NT.open + "|" + !!V27NT.write + "|" + !!V27NT.send + "|" + th.querySelectorAll(".v14b").length + "|" + !!th.querySelector(".v27nw");
   if (th.dataset.v27nt === sig) return; th.dataset.v27nt = sig;
   // 메시지마다 [공지]
   th.querySelectorAll(".ms .v14b").forEach((b) => {
@@ -16988,18 +16996,32 @@ function v27ntFix() {
     p.textContent = on ? "공지 중" : "공지"; p.classList.toggle("on", on);
     p.onclick = (e) => { e.stopPropagation(); v27ntToggle(ch, b); };
   });
+  const hd = th.querySelector(".hd");
+  // ② 위쪽 [공지 쓰기]
+  if (hd && !hd.querySelector(".v27nw")) { const b = document.createElement("button"); b.className = "v27nw"; b.innerHTML = `+ 공지 쓰기`; b.onclick = () => { V27NT.write = !V27NT.write; V27NT.open = false; v27ntFix(); }; hd.appendChild(b); }
+  // ③ 보내기 옆 [공지로 보내기]
+  const inb = th.querySelector(".in"), sb = inb && inb.querySelector('button[onclick*="v12Send"]');
+  if (sb) { let t = inb.querySelector(".v27ns"); if (!t) { t = document.createElement("button"); t.className = "v27ns"; t.onclick = () => { V27NT.send = !V27NT.send; th.dataset.v27nt = ""; v27ntFix(); }; sb.before(t); } t.textContent = V27NT.send ? "✓ 공지로 보내기" : "공지로 보내기"; t.classList.toggle("on", !!V27NT.send); }
   // 맨 위 공지 한 줄 + 목록
-  th.querySelectorAll(".v27nb,.v27np").forEach((e) => e.remove());
+  th.querySelectorAll(".v27nb,.v27np,.v27nc").forEach((e) => e.remove());
+  if (V27NT.write) {
+    const c = document.createElement("div"); c.className = "v27nc";
+    c.innerHTML = `<span class="ic">${V27NT_IC}</span><input placeholder="공지 내용 (채팅방 맨 위에 보여요)"><button>취소</button><button class="p">올리기</button>`;
+    const inp = c.querySelector("input"), [cx, ok] = c.querySelectorAll("button"); inp.value = V27NT.draft || ""; inp.oninput = () => (V27NT.draft = inp.value);
+    const up = () => { const t = inp.value.trim(); if (!t) return inp.focus(); v27ntAdd(ch, "w:" + Date.now(), t); V27NT.write = false; V27NT.draft = ""; th.dataset.v27nt = ""; v27ntFix(); toast("공지를 올렸어요"); };
+    cx.onclick = () => { V27NT.write = false; V27NT.draft = ""; th.dataset.v27nt = ""; v27ntFix(); }; ok.onclick = up; inp.onkeydown = (e) => { if (e.key === "Enter") up(); };
+    (th.querySelector(".nt") || hd).after(c); setTimeout(() => inp.focus(), 0);
+  }
   if (!L.length) return;
-  const cur = L[0], hd = th.querySelector(".hd");
+  const cur = L[0];
   const bar = document.createElement("div"); bar.className = "v27nb" + (V27NT.open ? " op" : "");
   bar.innerHTML = `<span class="ic">${V27NT_IC}</span><span class="tx">${v27ntE(cur.t)}</span><span class="mt">${v27ntE(cur.by)} · ${v27ntE(cur.at)}</span>${L.length > 1 ? `<span class="n">${L.length}</span>` : ""}<span class="cv">${V27NT_CV}</span>`;
   bar.onclick = () => { V27NT.open = !V27NT.open; v27ntFix(); };
-  (th.querySelector(".nt") || hd).after(bar);
+  (th.querySelector(".v27nc") || th.querySelector(".nt") || hd).after(bar);
   if (V27NT.open) {
     const p = document.createElement("div"); p.className = "v27np";
     p.style.top = bar.offsetTop + bar.offsetHeight + "px";
-    p.innerHTML = L.map((x, i) => `<div class="it ${i ? "" : "cur"}"><div class="b"><div class="t">${v27ntE(x.t)}</div><div class="m">${v27ntE(x.by)} · ${v27ntE(x.at)}</div></div><button class="bt" data-a="go" data-i="${i}">보기</button>${i ? `<button class="bt" data-a="top" data-i="${i}">맨 위로</button>` : ""}<button class="bt" data-a="del" data-i="${i}">내리기</button></div>`).join("");
+    p.innerHTML = L.map((x, i) => `<div class="it ${i ? "" : "cur"}"><div class="b"><div class="t">${v27ntE(x.t)}</div><div class="m">${v27ntE(x.by)} · ${v27ntE(x.at)}</div></div>${/^w:/.test(x.k) ? "" : `<button class="bt" data-a="go" data-i="${i}">보기</button>`}${i ? `<button class="bt" data-a="top" data-i="${i}">맨 위로</button>` : ""}<button class="bt" data-a="del" data-i="${i}">내리기</button></div>`).join("");
     p.onclick = (e) => { const b = e.target.closest(".bt"); if (!b) return; const i = +b.dataset.i, d = v27ntDB(), A = d[ch] || [];
       if (b.dataset.a === "del") { A.splice(i, 1); d[ch] = A; v27ntSave(d); toast("공지를 내렸어요"); }
       if (b.dataset.a === "top") { A.unshift(A.splice(i, 1)[0]); d[ch] = A; v27ntSave(d); }
@@ -17014,13 +17036,20 @@ function v27ntToggle(ch, b) {
   else { const bb = b.querySelector(".bb"); const t = (bb ? bb.textContent : "").replace(/\s+/g, " ").trim(); A.unshift({ k, t, by: typeof V6_ME !== "undefined" ? V6_ME : "정혜인", at: (typeof XS_TODAY !== "undefined" ? XS_TODAY : "2026-12-04").slice(5).replace("-", "/") }); toast("채팅방 맨 위에 공지로 올렸어요"); }
   d[ch] = A; v27ntSave(d); V27NT.open = false; v27ntFix();
 }
+const v27ntNow = () => (typeof XS_TODAY !== "undefined" ? XS_TODAY : "2026-12-04").slice(5).replace("-", "/");
+function v27ntAdd(ch, k, t) { const d = v27ntDB(); const A = d[ch] || []; A.unshift({ k, t, by: typeof V6_ME !== "undefined" ? V6_ME : "정혜인", at: v27ntNow() }); d[ch] = A; v27ntSave(d); }
+if (typeof v12Send === "function") v12Send = (function (orig) { return function (ch) {
+  const on = V27NT.send && /^#\/admin\/messages/.test(location.hash); const inp = document.getElementById("v12mi"); const t = inp ? inp.value.trim() : "";
+  const r = orig.apply(this, arguments);
+  if (on && t) setTimeout(() => { const B = [...document.querySelectorAll("main .wrap .v14th .ms .v14b.me")]; const b = B[B.length - 1]; v27ntAdd(ch, b ? v27ntKey(b) : "w:" + Date.now(), t); V27NT.send = false; const th = document.querySelector("main .wrap .v14th"); if (th) th.dataset.v27nt = ""; v27ntFix(); toast("보내고 공지로 올렸어요"); }, 60);
+  return r; }; })(v12Send);
 function v27ntGo(k) {
   const b = [...document.querySelectorAll("main .wrap .v14th .ms .v14b")].find((x) => v27ntKey(x) === k); if (!b) return toast("원래 메시지를 찾을 수 없어요");
   b.scrollIntoView({ block: "center", behavior: "smooth" }); b.classList.add("v27fl"); setTimeout(() => b.classList.remove("v27fl"), 1400);
 }
 let v27ntBusy = 0;
 new MutationObserver(() => { if (v27ntBusy || !/^#\/admin\/messages/.test(location.hash)) return; v27ntBusy = 1; try { v27ntFix(); } finally { Promise.resolve().then(() => { v27ntBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
-addEventListener("hashchange", () => { V27NT.open = false; });
+addEventListener("hashchange", () => { V27NT.open = false; V27NT.write = false; V27NT.send = false; });
 
 </script>
 <script>
