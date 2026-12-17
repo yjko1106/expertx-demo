@@ -16163,8 +16163,10 @@ document.addEventListener("click", (e) => { const d = e.target.closest && e.targ
 .v17mw:not(.v27day){display:block!important}
 .v17mw:not(.v27day)>.v17mg{width:auto!important}
 .v17mg .v17d{cursor:pointer}
+/* 캘린더 모서리 = 모두 직각 */
+html body#__x, html body main .wrap .v17cal, html body main .wrap .v17cal *, html body main .wrap .v17cal *::before, html body main .wrap .v17cal *::after, html body main .wrap .v17cal .v17mw .v17mg, html body main .wrap .v17cal .cx-week{border-radius:0!important}
 /* 주 보기 = 월 보기와 같은 표 모양 */
-.cx-week{gap:0!important;border:1px solid #eef0f3!important;border-radius:14px!important;background:#fff!important;overflow:hidden}
+.cx-week{gap:0!important;border:1px solid #eef0f3!important;border-radius:0!important;background:#fff!important;overflow:hidden}
 .cx-week .col{border:0!important;border-right:1px solid #f2f4f6!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;padding:8px!important;gap:3px!important;min-height:560px}
 .cx-week .col:last-child{border-right:0!important}
 .cx-week .col h4{font-size:12.5px!important;font-weight:600!important;color:#4e5968!important;border-bottom:0!important;padding:2px 2px 6px!important;margin:0!important}
