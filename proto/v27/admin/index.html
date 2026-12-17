@@ -16725,12 +16725,12 @@ const v27clNo = (o) => o.users.filter((u) => !u.mfa && !u.off).length;
 window.V27CL = window.V27CL || { open: {}, f: null };
 
 function v27ClList(q) {
-  const view = q.get("v") || "sum", f = V27CL.f, O = v27clOrgs();
+  const view = "sum", f = V27CL.f, O = v27clOrgs();
   const L = O.filter((o) => !f || (f === "exp" && o.dd <= 60) || (f === "od" && o.od) || (f === "fa" && v27clNo(o)));
   const seg = [["sum", "요약"], ["ctr", "계약 조건"], ["user", "사용자"]].map(([k, l]) => `<a class="${view === k ? "v27on" : ""}" onclick="go('/admin/clients?v=${k}')">${l}</a>`).join("");
   const chip = (k, l, n, r) => `<button class="chip ${r ? "r" : ""} ${f === k ? "on" : ""}" onclick="V27CL.f=V27CL.f==='${k}'?null:'${k}';render()">${l} <b>${n}</b></button>`;
   let h = v10h("고객사", "", `<div class="v9row" style="gap:6px"><button class="v9btn sm" onclick="v25cuForm()">+ 사용자 초대</button><button class="v9btn sm p" id="v25oadd" onclick="v25orgForm()">+ 고객사 등록</button></div>`)
-    + `<div class="v27cl"><div class="clbar"><div class="v27seg">${seg}</div><span class="sp"></span>${chip("exp", "만료 60일 이내", `${O.filter((o) => o.dd <= 60).length}곳`)}${chip("od", "연체", `${O.filter((o) => o.od).length}곳`, 1)}${f ? `<button class="v9btn sm" onclick="V27CL.f=null;render()">필터 해제</button>` : ""}</div>`;
+    + `<div class="v27cl"><div class="clbar"><span class="sp"></span>${chip("exp", "만료 60일 이내", `${O.filter((o) => o.dd <= 60).length}곳`)}${chip("od", "연체", `${O.filter((o) => o.od).length}곳`, 1)}${f ? `<button class="v9btn sm" onclick="V27CL.f=null;render()">필터 해제</button>` : ""}</div>`;
   if (view === "sum") {
     const G = "grid-template-columns:minmax(190px,2.2fr) minmax(150px,1.6fr) minmax(110px,1.1fr) minmax(90px,.8fr) 20px";
     h += `<div class="clA"><div class="hd" style="${G}"><span>고객사</span><span>크레딧 사용</span><span>만료</span><span>상태</span><span></span></div>`
