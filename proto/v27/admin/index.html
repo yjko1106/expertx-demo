@@ -16479,6 +16479,160 @@ main .wrap>.rm-bar+.v24n{margin-top:0!important}
 .rm-kp{border-color:#eef0f3!important}.rm-kp>div{border-color:#eef0f3!important}
 `; document.head.appendChild(st); })();
 
+
+// ═════ V27-w2m · 프로젝트 › 일정 · 인터뷰 › 일정 관리: '제안 전' 일정에 [시간 맞추기] = 공통 가능 시간 히트맵 (When2meet식) ═════
+const W2M_CSS = `*{box-sizing:border-box}
+
+#w2m{position:fixed;inset:0;z-index:9000;background:rgba(25,31,40,.45);overflow:auto;-webkit-user-select:none;user-select:none}
+#w2m .pn{max-width:1240px;margin:32px auto;background:#F2F4F6;border-radius:24px;padding:26px 30px 30px;font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif;color:#191F28;letter-spacing:-.2px}
+#w2m .crumb{font-size:13px;color:#8B95A1;margin-bottom:6px}
+#w2m h1{font-size:24px;font-weight:700;margin:0}#w2m .sub{font-size:14px;color:#6B7684;margin-top:6px}
+#w2m .top{display:flex;align-items:flex-end;gap:16px;margin-bottom:18px}#w2m .sp{flex:1}
+#w2m .x{border:0;background:#fff;width:40px;height:40px;border-radius:12px;font-size:20px;color:#4E5968;cursor:pointer;align-self:flex-start}
+#w2m .seg{display:inline-flex;background:#E5E8EB;border-radius:12px;padding:3px}
+#w2m .seg button{border:0;background:transparent;font:inherit;font-size:14px;font-weight:600;color:#6B7684;padding:9px 16px;border-radius:9px;cursor:pointer}
+#w2m .seg button.on{background:#fff;color:#191F28;box-shadow:0 1px 3px rgba(0,0,0,.08)}
+#w2m .g2{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+#w2m .card{background:#fff;border-radius:20px;padding:22px 24px}
+#w2m .ch{display:flex;align-items:center;gap:10px;margin-bottom:16px}#w2m .ch b{font-size:17px}#w2m .ch .mu{font-size:13px;color:#8B95A1}
+#w2m .lg{display:flex;align-items:center;gap:6px;font-size:12.5px;color:#6B7684}#w2m .lg i{width:18px;height:12px;border-radius:3px;display:inline-block}
+#w2m .cal{display:grid;grid-template-columns:52px repeat(5,1fr);column-gap:6px}
+#w2m .dh{text-align:center;padding-bottom:10px}#w2m .dh .d{font-size:12.5px;color:#8B95A1}#w2m .dh .w{font-size:17px;font-weight:700;margin-top:1px}
+#w2m .tl{font-size:11.5px;color:#B0B8C1;text-align:right;padding-right:8px;transform:translateY(-7px);height:22px}
+#w2m .col{display:flex;flex-direction:column;border-radius:12px;overflow:hidden;background:#F9FAFB}
+#w2m .cell{height:22px;position:relative;cursor:pointer}
+#w2m .cell.h{border-top:1px solid #fff}#w2m .cell.hf{border-top:1px dashed rgba(255,255,255,.9)}
+#w2m .mine .cell:hover{outline:2px solid #3182F6;outline-offset:-2px;z-index:1}#w2m .mine .cell.on{background:#3182F6!important}
+#w2m .heat .cell.sel{outline:2.5px solid #191F28;outline-offset:-2px;z-index:2}
+#w2m .heat .cell.tp::after{content:"";position:absolute;right:5px;top:50%;width:6px;height:6px;margin-top:-3px;border-radius:50%;background:#fff}
+#w2m .tip{font-size:13px;color:#6B7684;margin-top:14px}#w2m .tip b{color:#191F28}
+#w2m .pp{display:flex;align-items:center;gap:12px;padding:10px 0}#w2m .pp+.pp{border-top:1px solid #F2F4F6}
+#w2m .av{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
+#w2m .pp .n{font-weight:600;font-size:15px}#w2m .pp .r{font-size:12.5px;color:#8B95A1;margin-top:1px}
+#w2m .pp .st{margin-left:auto;font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+#w2m .ok{background:#E8F7EF;color:#0FA85E}#w2m .no{background:#F2F4F6;color:#8B95A1}#w2m .wt{background:#FFF4E5;color:#E07B00}
+#w2m .sh{font-size:13px;font-weight:600;color:#8B95A1;margin:20px 0 8px}
+#w2m .bs{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#F9FAFB;cursor:pointer}#w2m .bs+.bs{margin-top:8px}
+#w2m .bs.on{background:#E8F3FF;box-shadow:inset 0 0 0 1.5px #3182F6}
+#w2m .bs .w{font-weight:700;font-size:15px}#w2m .bs .m{font-size:12.5px;color:#6B7684;margin-top:2px}#w2m .bs .k{margin-left:auto;font-weight:700;color:#3182F6;font-size:15px}
+#w2m .btn{display:flex;align-items:center;justify-content:center;height:52px;border-radius:14px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+#w2m .btn.p{background:#3182F6;color:#fff}#w2m .btn.p:disabled{background:#C9DFFF;cursor:default}
+#w2m .btn.g{background:#F2F4F6;color:#4E5968;height:46px;font-size:15px;margin-top:8px}
+#w2m .selbox{background:#F9FAFB;border-radius:14px;padding:14px 16px}#w2m .selbox .w{font-weight:700;font-size:16px}
+#w2m .who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+#w2m .who button{border:0;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:#F2F4F6;color:#4E5968;cursor:pointer}
+#w2m .who button.on{background:#191F28;color:#fff}
+`;
+(() => { const st = document.createElement("style"); st.textContent = `.w2m-cnt{font-size:12px;color:#8b929b;margin-top:2px}`; document.head.appendChild(st); })();
+
+const W2M_DAYS = [["12/07", "월"], ["12/08", "화"], ["12/09", "수"], ["12/10", "목"], ["12/11", "금"]], W2M_H0 = 9, W2M_SL = 18; // 9:00–18:00, 30분 칸
+const W2M_KEY = "xp27_w2m";
+function w2mDB() { try { return JSON.parse(localStorage.getItem(W2M_KEY)) || {}; } catch (e) { return {}; } }
+function w2mSave(db) { localStorage.setItem(W2M_KEY, JSON.stringify(db)); }
+function w2mFill(set, days, from, to) { days.forEach((d) => { for (let s = (from - W2M_H0) * 2; s < (to - W2M_H0) * 2; s++) set.push(d + "-" + s); }); return set; }
+// 데모 시작 값: 4:13 = 셋 다 입력 / 4:14 = 매니저만 입력
+function w2mSeed(key) {
+  if (key.endsWith(":13")) return { cl: w2mFill(w2mFill([], [0, 1, 2], 10, 12), [2, 3], 14, 17), ex: w2mFill(w2mFill([], [0, 2, 4], 10, 12), [1, 2, 3], 13.5, 17), ad: w2mFill([], [0, 1, 2, 3, 4], 10, 17) };
+  return { cl: [], ex: [], ad: w2mFill([], [0, 1, 2, 3, 4], 10, 17) };
+}
+function w2mGet(key) { const db = w2mDB(); if (!db[key]) { db[key] = { a: w2mSeed(key) }; w2mSave(db); } return db[key]; }
+let W2M = null; // 열린 화면 상태
+
+function w2mOpen(key, title, exName) {
+  const rec = w2mGet(key);
+  W2M = { key, title, P: [
+    { id: "cl", nm: "김민수", role: "고객 · 가상 중견기업 E", c: "#7B61FF", bg: "#F0ECFF" },
+    { id: "ex", nm: exName || "전문가", role: "전문가", c: "#3182F6", bg: "#E8F3FF" },
+    { id: "ad", nm: "정혜인", role: "매니저 (나)", c: "#4E5968", bg: "#F2F4F6", me: 1 }],
+    A: { cl: new Set(rec.a.cl), ex: new Set(rec.a.ex), ad: new Set(rec.a.ad) }, mode: "all", pick: null, as: "ad", drag: null };
+  if (rec.conf) W2M.pick = rec.conf;
+  const old = document.getElementById("w2mHost"); if (old) old.remove();
+  const host = document.createElement("div"); host.id = "w2mHost"; const root = host.attachShadow({ mode: "open" }); W2M.root = root;
+  root.innerHTML = `<style>${W2M_CSS}</style><div id="w2m"><div class="pn"><div class="top"><div><div class="crumb">펫푸드 시장 조사 › 일정 · 인터뷰</div><h1>${title} · 시간 맞추기</h1><div class="sub">60분 · 온라인 · 12월 7일 – 11일 중</div></div>
+    <span class="sp"></span><div class="seg"><button data-m="all" class="on">모두의 가능 시간</button><button data-m="me">가능 시간 입력</button></div><button class="x" title="닫기">×</button></div>
+    <div class="g2"><div class="card"><div class="ch"><b id="w2mT"></b><span class="mu" id="w2mS"></span><span class="sp"></span><div class="lg" id="w2mL"></div></div>
+    <div class="who" id="w2mW"></div><div class="cal" id="w2mC"></div><div class="tip" id="w2mTip"></div></div><div class="card" id="w2mSide"></div></div></div></div>`;
+  document.body.appendChild(host); const el = root.getElementById("w2m");
+  el.addEventListener("click", (e) => { if (e.target === el || e.target.closest(".x")) w2mClose(); const m = e.target.closest(".seg button"); if (m) { W2M.mode = m.dataset.m; w2mDraw(); } });
+  const cal = el.querySelector("#w2mC");
+  cal.addEventListener("mousedown", (e) => { const c = e.target.closest(".cell"); if (!c) return; e.preventDefault(); const k = c.dataset.k;
+    if (W2M.mode === "me") { W2M.drag = !W2M.A[W2M.as].has(k); w2mPaint(c); }
+    else { const [i, s] = k.split("-").map(Number); W2M.pick = { i, s: Math.min(s, W2M_SL - 2) }; w2mDraw(); } });
+  cal.addEventListener("mouseover", (e) => { if (W2M.drag === null || W2M.mode !== "me") return; const c = e.target.closest(".cell"); if (c) w2mPaint(c); });
+  w2mDraw();
+}
+addEventListener("mouseup", () => { if (W2M && W2M.drag !== null) { W2M.drag = null; w2mStore(); w2mDraw(); } });
+function w2mPaint(c) { const k = c.dataset.k, S = W2M.A[W2M.as]; W2M.drag ? S.add(k) : S.delete(k); c.classList.toggle("on", W2M.drag); }
+function w2mStore() { const db = w2mDB(); db[W2M.key] = db[W2M.key] || {}; db[W2M.key].a = { cl: [...W2M.A.cl], ex: [...W2M.A.ex], ad: [...W2M.A.ad] }; w2mSave(db); }
+function w2mClose() { const el = document.getElementById("w2mHost"); if (el) el.remove(); W2M = null; w2mRows(true); }
+const w2mTm = (s) => `${W2M_H0 + Math.floor(s / 2)}:${s % 2 ? "30" : "00"}`;
+function w2mBest() {
+  const P = W2M.P, A = W2M.A, L = [];
+  W2M_DAYS.forEach((d, i) => { for (let s = 0; s < W2M_SL - 1; s++) { const a = P.filter((p) => A[p.id].has(i + "-" + s) && A[p.id].has(i + "-" + (s + 1))); if (a.length) L.push({ i, s, n: a.length, who: a }); } });
+  return L.sort((x, y) => y.n - x.n || x.i - y.i || x.s - y.s).filter((x, k, arr) => !arr.slice(0, k).some((y) => y.i === x.i && Math.abs(y.s - x.s) < 2)).slice(0, 3);
+}
+function w2mDraw() {
+  if (!W2M) return; const el = W2M.root.getElementById("w2m"), P = W2M.P, A = W2M.A, N = P.length, me = W2M.mode === "me", pick = W2M.pick;
+  el.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.m === W2M.mode));
+  const heat = (n) => ["#F9FAFB", "#DCEBFF", "#A9CDFF", "#5A9CF8", "#1B64DA"][Math.round((n / N) * 4)];
+  const cnt = (k) => P.filter((p) => A[p.id].has(k)).length;
+  const B = w2mBest(), full = new Set(B.filter((b) => b.n === N).flatMap((b) => [b.i + "-" + b.s, b.i + "-" + (b.s + 1)]));
+  let h = "<div></div>" + W2M_DAYS.map(([d, w]) => `<div class="dh"><div class="d">${d}</div><div class="w">${w}</div></div>`).join("");
+  h += "<div>" + Array.from({ length: W2M_SL }, (_, s) => `<div class="tl">${s % 2 ? "" : W2M_H0 + s / 2 + ":00"}</div>`).join("") + "</div>";
+  h += W2M_DAYS.map((_, i) => `<div class="col ${me ? "mine" : "heat"}">` + Array.from({ length: W2M_SL }, (_, s) => { const k = i + "-" + s, cls = s % 2 ? "hf" : "h";
+    if (me) { const on = A[W2M.as].has(k); return `<div class="cell ${cls} ${on ? "on" : ""}" data-k="${k}" style="background:#F2F4F6"></div>`; }
+    const sel = pick && pick.i === i && (s === pick.s || s === pick.s + 1);
+    return `<div class="cell ${cls} ${sel ? "sel" : ""} ${full.has(k) ? "tp" : ""}" data-k="${k}" style="background:${heat(cnt(k))}"></div>`; }).join("") + "</div>").join("");
+  el.querySelector("#w2mC").innerHTML = h;
+  const done = P.filter((p) => A[p.id].size).length;
+  el.querySelector("#w2mT").textContent = me ? `${P.find((p) => p.id === W2M.as).nm}의 가능 시간` : "모두의 가능 시간";
+  el.querySelector("#w2mS").textContent = me ? "끌어서 칠하면 바로 저장돼요" : `${done}/${N}명 입력 · 진할수록 많이 겹쳐요`;
+  el.querySelector("#w2mL").innerHTML = me ? `<i style="background:#3182F6"></i>가능 <i style="background:#F2F4F6;margin-left:8px"></i>불가` : `<span>0/${N}</span>` + [0, 1, 2, 3, 4].map((n) => `<i style="background:${["#F9FAFB", "#DCEBFF", "#A9CDFF", "#5A9CF8", "#1B64DA"][n]}"></i>`).join("") + `<span>${N}/${N}</span>`;
+  const wb = el.querySelector("#w2mW"); wb.style.display = me ? "flex" : "none";
+  wb.innerHTML = P.map((p) => `<button class="${W2M.as === p.id ? "on" : ""}" onclick="W2M.as='${p.id}';w2mDraw()">${p.nm} · ${p.role.split(" ")[0]}</button>`).join("");
+  el.querySelector("#w2mTip").innerHTML = me ? "클릭하거나 끌어서 칠하기 · 칠한 칸을 다시 끌면 지워져요" : pick ? `<b>${W2M_DAYS[pick.i][0]} (${W2M_DAYS[pick.i][1]}) ${w2mTm(pick.s)} – ${w2mTm(pick.s + 2)}</b> · ${P.filter((p) => A[p.id].has(pick.i + "-" + pick.s) && A[p.id].has(pick.i + "-" + (pick.s + 1))).length}/${N}명 가능` : "칸을 누르면 오른쪽에 누가 되는지 보여요 · 흰 점 = 모두 가능한 60분";
+  // 오른쪽
+  const st = (p) => { if (!A[p.id].size) return ["wt", "입력 전"]; if (!pick) return ["ok", "입력 완료"]; const ok = A[p.id].has(pick.i + "-" + pick.s) && A[p.id].has(pick.i + "-" + (pick.s + 1)); return ok ? ["ok", "가능"] : ["no", "안 돼요"]; };
+  const ppl = P.map((p) => { const [c, t] = st(p); return `<div class="pp"><div class="av" style="background:${p.bg};color:${p.c}">${p.nm[0]}</div><div><div class="n">${p.nm}</div><div class="r">${p.role}</div></div><span class="st ${c}">${t}</span></div>`; }).join("");
+  const conf = w2mDB()[W2M.key] && w2mDB()[W2M.key].conf;
+  const best = B.map((b) => `<div class="bs ${pick && pick.i === b.i && pick.s === b.s ? "on" : ""}" onclick="W2M.pick={i:${b.i},s:${b.s}};w2mDraw()"><div><div class="w">${W2M_DAYS[b.i][0]} (${W2M_DAYS[b.i][1]}) ${w2mTm(b.s)}</div><div class="m">${b.who.map((p) => p.nm).join(" · ")}</div></div><span class="k">${b.n}/${N}</span></div>`).join("");
+  const wait = P.filter((p) => !A[p.id].size).length;
+  el.querySelector("#w2mSide").innerHTML = (pick ? `<div class="sh" style="margin-top:0">${conf ? "확정한 시간" : "선택한 시간"}</div><div class="selbox"><div class="w">${W2M_DAYS[pick.i][0]} (${W2M_DAYS[pick.i][1]}) ${w2mTm(pick.s)} – ${w2mTm(pick.s + 2)}</div></div><div style="margin-top:6px">${ppl}</div>` : `<div class="sh" style="margin-top:0">참여자 ${N}명</div>${ppl}`)
+    + `<div class="sh">가장 많이 겹치는 60분</div>${best || '<div class="pp r" style="font-size:13px;color:#8B95A1">아직 겹치는 시간이 없어요</div>'}
+    <div style="margin-top:18px"><button class="btn p" ${pick ? "" : "disabled"} onclick="w2mConfirm()">${pick ? `${W2M_DAYS[pick.i][0]} ${w2mTm(pick.s)}로 확정하기` : "시간을 골라 주세요"}</button>
+    <button class="btn g" ${wait ? "" : "disabled"} onclick="toast('입력 안 한 ${wait}명에게 알림을 보냈어요')">${wait ? `입력 안 한 ${wait}명에게 알림` : "모두 입력했어요"}</button></div>`;
+}
+function w2mConfirm() {
+  const p = W2M.pick; if (!p) return; const db = w2mDB(); db[W2M.key] = db[W2M.key] || {}; db[W2M.key].conf = p; w2mSave(db); w2mStore();
+  toast(`${W2M_DAYS[p.i][0]} (${W2M_DAYS[p.i][1]}) ${w2mTm(p.s)} 확정 · 고객 · 전문가에게 초대를 보냈어요`); w2mClose();
+}
+// 일정 관리 표: '제안 전' 줄에 [시간 맞추기] + 입력 현황
+function w2mRows(force) {
+  if (!/^#\/admin\/projects\/\d+/.test(location.hash)) return;
+  const t = document.querySelector("main .wrap table.v14tb"); if (!t) return;
+  [...t.querySelectorAll("tbody tr")].forEach((tr) => {
+    const pb = tr.querySelector('button[onclick*="propose"]') || tr.querySelector("button[data-w2m]"); if (!pb) return;
+    const m = (pb.getAttribute("onclick") || "").match(/'(\d+:\d+):/) || [0, pb.dataset.w2m]; const key = m[1]; if (!key) return;
+    if (tr.dataset.w2m && !force) return; tr.dataset.w2m = 1;
+    const c0 = tr.querySelector('td[data-l="일정"]'), title = c0.querySelector("b").textContent.trim(), ex = ((c0.querySelector(".muted") || {}).textContent || "").trim();
+    const rec = w2mGet(key), n = ["cl", "ex", "ad"].filter((k) => rec.a[k].length).length;
+    const stc = tr.querySelector('td[data-l="상태"]'), tmc = tr.querySelector('td[data-l="시간 (KST)"]'), act = tr.lastElementChild;
+    const tt = title.replace(/'/g, "\\'"), ee = ex.replace(/'/g, "\\'");
+    if (rec.conf) {
+      stc.innerHTML = '<span class="v9pill b">확정</span>';
+      tmc.innerHTML = `${W2M_DAYS[rec.conf.i][0]} ${w2mTm(rec.conf.s)}`;
+      act.innerHTML = `<button class="v9btn sm" data-w2m="${key}" onclick="w2mOpen('${key}','${tt}','${ee}')">가능 시간 보기</button>`;
+    } else {
+      stc.innerHTML = '<span class="v9pill" style="background:#fff4e5;color:#b45309">시간 모으는 중</span>';
+      tmc.innerHTML = `미정<div class="w2m-cnt">${n}/3명 입력</div>`;
+      if (!act.querySelector("button[data-w2m]")) act.insertAdjacentHTML("afterbegin", `<button class="v9btn sm p" data-w2m="${key}" onclick="w2mOpen('${key}','${tt}','${ee}')">시간 맞추기</button> `);
+      else act.querySelector("button[data-w2m]").setAttribute("onclick", `w2mOpen('${key}','${tt}','${ee}')`);
+    }
+  });
+}
+let w2mBusy = 0;
+new MutationObserver(() => { if (w2mBusy || !/^#\/admin\/projects\//.test(location.hash)) return; w2mBusy = 1; try { w2mRows(); } finally { Promise.resolve().then(() => { w2mBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
+
 </script>
 <script>
 // ═════ V27 화면 전환 바 (오른쪽 아래): V27.0 · 홈페이지 · 관리자 · 고객 · 전문가 · Insight · ↺ — 관리자 · 고객 · 전문가 페이지 공통 ═════
