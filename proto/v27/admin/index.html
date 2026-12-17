@@ -16480,7 +16480,7 @@ main .wrap>.rm-bar+.v24n{margin-top:0!important}
 `; document.head.appendChild(st); })();
 
 
-// ═════ V27-w2m · 프로젝트 › 일정 · 인터뷰 › 일정 관리: '제안 전' 일정에 [시간 맞추기] = 공통 가능 시간 히트맵 (When2meet식) ═════
+// ═════ V27-w2m · 일정 시간 맞추기 (When2meet식): 관리자 프로젝트 › 일정 관리 '제안 전' 줄 [시간 맞추기] · 고객 일정 · 전문가 자문 활동에 입력 카드 ═════
 const W2M_CSS = `*{box-sizing:border-box}
 
 #w2m{position:fixed;inset:0;z-index:9000;background:rgba(25,31,40,.45);overflow:auto;-webkit-user-select:none;user-select:none}
@@ -16522,116 +16522,141 @@ const W2M_CSS = `*{box-sizing:border-box}
 #w2m .who{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
 #w2m .who button{border:0;font:inherit;font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;background:#F2F4F6;color:#4E5968;cursor:pointer}
 #w2m .who button.on{background:#191F28;color:#fff}
+#w2m .dh .lr{display:grid;grid-template-columns:1fr 1fr;font-size:11px;font-weight:700;margin-top:6px}
+#w2m .cell .lb{position:absolute;left:6px;top:3px;font-size:11px;font-weight:700;color:#fff;white-space:nowrap;z-index:1;pointer-events:none}
+#w2m .lg b{font-weight:600;color:#4E5968;margin-right:8px}
+#w2m .rn{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;background:#E8F7EF;cursor:pointer}#w2m .rn+.rn{margin-top:8px}
+#w2m .rn.on{box-shadow:inset 0 0 0 1.5px #0FA85E}#w2m .rn .w{font-weight:700;font-size:15px}#w2m .rn .k{margin-left:auto;font-weight:700;color:#0FA85E;font-size:13.5px;white-space:nowrap}
+#w2m .note{font-size:13.5px;color:#6B7684;background:#F9FAFB;border-radius:14px;padding:14px 16px;margin-top:18px;line-height:1.5}
 `;
-(() => { const st = document.createElement("style"); st.textContent = `.w2m-cnt{font-size:12px;color:#8b929b;margin-top:2px}`; document.head.appendChild(st); })();
+(() => { const st = document.createElement("style"); st.textContent = `.w2m-cnt{font-size:12px;color:#8b929b;margin-top:2px}
+.w2m-ask{display:flex;align-items:center;gap:16px;background:#fff;border:1px solid #E5E8EB;border-left:3px solid #3182F6;padding:16px 20px;margin:0 0 14px;font-family:Pretendard,'Noto Sans KR',system-ui,sans-serif}
+.w2m-ask .t{font-weight:700;font-size:15.5px;color:#191F28}.w2m-ask .s{font-size:13px;color:#6B7684;margin-top:3px}.w2m-ask .sp{flex:1}
+.w2m-ask .pl{font-size:12.5px;font-weight:700;padding:4px 9px;border-radius:999px;white-space:nowrap}
+.w2m-ask button{border:0;background:#3182F6;color:#fff;font:inherit;font-weight:700;font-size:14px;padding:10px 16px;border-radius:10px;cursor:pointer;white-space:nowrap}
+.w2m-ask button.g{background:#F2F4F6;color:#4E5968}`; document.head.appendChild(st); })();
 
-const W2M_DAYS = [["12/07", "월"], ["12/08", "화"], ["12/09", "수"], ["12/10", "목"], ["12/11", "금"]], W2M_H0 = 9, W2M_SL = 18; // 9:00–18:00, 30분 칸
-const W2M_KEY = "xp27_w2m";
+const W2M_DAYS = [["12/07", "월"], ["12/08", "화"], ["12/09", "수"], ["12/10", "목"], ["12/11", "금"]], W2M_H0 = 9, W2M_SL = 18;
+const W2M_KEY = "xp27_w2m2";
+const W2M_ITEMS = { "4:13": { t: "전문가 B · 인터뷰", ex: "백현정" }, "4:14": { t: "전문가 D · 리서치", ex: "한지훈" } };
+const W2M_CL = "#7B61FF", W2M_CLL = "#CFC2FF", W2M_EX = "#3182F6", W2M_EXL = "#A9CDFF", W2M_BOTH = "#0FA85E";
+function w2mT(m) { if (typeof toast === "function") return toast(m); }
 function w2mDB() { try { return JSON.parse(localStorage.getItem(W2M_KEY)) || {}; } catch (e) { return {}; } }
 function w2mSave(db) { localStorage.setItem(W2M_KEY, JSON.stringify(db)); }
 function w2mFill(set, days, from, to) { days.forEach((d) => { for (let s = (from - W2M_H0) * 2; s < (to - W2M_H0) * 2; s++) set.push(d + "-" + s); }); return set; }
-// 데모 시작 값: 4:13 = 셋 다 입력 / 4:14 = 매니저만 입력
+// 데모 시작 값: 4:13 = 고객 · 전문가 둘 다 입력 / 4:14 = 고객만 입력 (전문가 입력 전)
 function w2mSeed(key) {
-  if (key.endsWith(":13")) return { cl: w2mFill(w2mFill([], [0, 1, 2], 10, 12), [2, 3], 14, 17), ex: w2mFill(w2mFill([], [0, 2, 4], 10, 12), [1, 2, 3], 13.5, 17), ad: w2mFill([], [0, 1, 2, 3, 4], 10, 17) };
-  return { cl: [], ex: [], ad: w2mFill([], [0, 1, 2, 3, 4], 10, 17) };
+  if (key === "4:13") return { cl: w2mFill(w2mFill([], [0, 1, 2], 10, 12), [2, 3], 14, 17), ex: w2mFill(w2mFill(w2mFill([], [0, 2], 10.5, 12), [1, 2, 3], 15, 17.5), [4], 9, 11) };
+  return { cl: w2mFill(w2mFill([], [1, 3], 9, 12), [2, 4], 13, 16), ex: [] };
 }
 function w2mGet(key) { const db = w2mDB(); if (!db[key]) { db[key] = { a: w2mSeed(key) }; w2mSave(db); } return db[key]; }
-let W2M = null; // 열린 화면 상태
+const w2mTm = (s) => `${W2M_H0 + Math.floor(s / 2)}:${s % 2 ? "30" : "00"}`;
+const w2mDur = (n) => (n % 2 ? `${Math.floor(n / 2) ? Math.floor(n / 2) + "시간 " : ""}30분` : `${n / 2}시간`);
+function w2mRuns(A) { // 고객 · 전문가 둘 다 가능한 연속 구간
+  const L = []; W2M_DAYS.forEach((d, i) => { let st = null; for (let s = 0; s <= W2M_SL; s++) { const ok = s < W2M_SL && A.cl.has(i + "-" + s) && A.ex.has(i + "-" + s);
+    if (ok && st === null) st = s; if (!ok && st !== null) { L.push({ i, s: st, e: s }); st = null; } } }); return L; }
+let W2M = null;
 
-function w2mOpen(key, title, exName) {
-  const rec = w2mGet(key);
-  W2M = { key, title, P: [
-    { id: "cl", nm: "김민수", role: "고객 · 가상 중견기업 E", c: "#7B61FF", bg: "#F0ECFF" },
-    { id: "ex", nm: exName || "전문가", role: "전문가", c: "#3182F6", bg: "#E8F3FF" },
-    { id: "ad", nm: "정혜인", role: "매니저 (나)", c: "#4E5968", bg: "#F2F4F6", me: 1 }],
-    A: { cl: new Set(rec.a.cl), ex: new Set(rec.a.ex), ad: new Set(rec.a.ad) }, mode: "all", pick: null, as: "ad", drag: null };
-  if (rec.conf) W2M.pick = rec.conf;
+// who: "ad"(관리자) | "cl"(고객) | "ex"(전문가)
+function w2mOpen(key, who) {
+  who = who || "ad"; const it = W2M_ITEMS[key] || { t: "인터뷰", ex: "전문가" }, rec = w2mGet(key);
+  W2M = { key, who, title: it.t, P: [
+      { id: "cl", nm: who === "cl" ? "나" : "김민수", role: "고객 · 가상 중견기업 E", c: W2M_CL, bg: "#F0ECFF" },
+      { id: "ex", nm: who === "ex" ? "나" : it.ex, role: "전문가", c: W2M_EX, bg: "#E8F3FF" }],
+    A: { cl: new Set(rec.a.cl), ex: new Set(rec.a.ex) }, mode: who === "ad" ? "all" : (rec.a[who].length ? "all" : "me"), pick: rec.conf || null, as: who === "ad" ? "cl" : who, drag: null };
   const old = document.getElementById("w2mHost"); if (old) old.remove();
   const host = document.createElement("div"); host.id = "w2mHost"; const root = host.attachShadow({ mode: "open" }); W2M.root = root;
-  root.innerHTML = `<style>${W2M_CSS}</style><div id="w2m"><div class="pn"><div class="top"><div><div class="crumb">펫푸드 시장 조사 › 일정 · 인터뷰</div><h1>${title} · 시간 맞추기</h1><div class="sub">60분 · 온라인 · 12월 7일 – 11일 중</div></div>
-    <span class="sp"></span><div class="seg"><button data-m="all" class="on">모두의 가능 시간</button><button data-m="me">가능 시간 입력</button></div><button class="x" title="닫기">×</button></div>
+  const meL = who === "ad" ? "가능 시간 입력" : "내 가능 시간 입력";
+  root.innerHTML = `<style>${W2M_CSS}</style><div id="w2m"><div class="pn"><div class="top"><div><div class="crumb">펫푸드 시장 조사 › 일정 · 인터뷰</div><h1>${W2M.title} · 시간 맞추기</h1><div class="sub">60분 · 온라인 · 12월 7일 – 11일 중</div></div>
+    <span class="sp"></span><div class="seg"><button data-m="all">고객 · 전문가 가능 시간</button><button data-m="me">${meL}</button></div><button class="x" title="닫기">×</button></div>
     <div class="g2"><div class="card"><div class="ch"><b id="w2mT"></b><span class="mu" id="w2mS"></span><span class="sp"></span><div class="lg" id="w2mL"></div></div>
     <div class="who" id="w2mW"></div><div class="cal" id="w2mC"></div><div class="tip" id="w2mTip"></div></div><div class="card" id="w2mSide"></div></div></div></div>`;
   document.body.appendChild(host); const el = root.getElementById("w2m");
   el.addEventListener("click", (e) => { if (e.target === el || e.target.closest(".x")) w2mClose(); const m = e.target.closest(".seg button"); if (m) { W2M.mode = m.dataset.m; w2mDraw(); } });
-  const cal = el.querySelector("#w2mC");
+  const cal = root.getElementById("w2mC");
   cal.addEventListener("mousedown", (e) => { const c = e.target.closest(".cell"); if (!c) return; e.preventDefault(); const k = c.dataset.k;
     if (W2M.mode === "me") { W2M.drag = !W2M.A[W2M.as].has(k); w2mPaint(c); }
-    else { const [i, s] = k.split("-").map(Number); W2M.pick = { i, s: Math.min(s, W2M_SL - 2) }; w2mDraw(); } });
+    else if (W2M.who === "ad") { const [i, s] = k.split("-").map(Number); W2M.pick = { i, s: Math.min(s, W2M_SL - 2) }; w2mDraw(); } });
   cal.addEventListener("mouseover", (e) => { if (W2M.drag === null || W2M.mode !== "me") return; const c = e.target.closest(".cell"); if (c) w2mPaint(c); });
   w2mDraw();
 }
 addEventListener("mouseup", () => { if (W2M && W2M.drag !== null) { W2M.drag = null; w2mStore(); w2mDraw(); } });
 function w2mPaint(c) { const k = c.dataset.k, S = W2M.A[W2M.as]; W2M.drag ? S.add(k) : S.delete(k); c.classList.toggle("on", W2M.drag); }
-function w2mStore() { const db = w2mDB(); db[W2M.key] = db[W2M.key] || {}; db[W2M.key].a = { cl: [...W2M.A.cl], ex: [...W2M.A.ex], ad: [...W2M.A.ad] }; w2mSave(db); }
-function w2mClose() { const el = document.getElementById("w2mHost"); if (el) el.remove(); W2M = null; w2mRows(true); }
-const w2mTm = (s) => `${W2M_H0 + Math.floor(s / 2)}:${s % 2 ? "30" : "00"}`;
-function w2mBest() {
-  const P = W2M.P, A = W2M.A, L = [];
-  W2M_DAYS.forEach((d, i) => { for (let s = 0; s < W2M_SL - 1; s++) { const a = P.filter((p) => A[p.id].has(i + "-" + s) && A[p.id].has(i + "-" + (s + 1))); if (a.length) L.push({ i, s, n: a.length, who: a }); } });
-  return L.sort((x, y) => y.n - x.n || x.i - y.i || x.s - y.s).filter((x, k, arr) => !arr.slice(0, k).some((y) => y.i === x.i && Math.abs(y.s - x.s) < 2)).slice(0, 3);
-}
+function w2mStore() { const db = w2mDB(); db[W2M.key] = db[W2M.key] || {}; db[W2M.key].a = { cl: [...W2M.A.cl], ex: [...W2M.A.ex] }; w2mSave(db); }
+function w2mClose() { const el = document.getElementById("w2mHost"); if (el) el.remove(); W2M = null; w2mRows(true); w2mAsk(true); }
+function w2mCellBg(cl, ex) { return cl && ex ? W2M_BOTH : cl ? `linear-gradient(90deg,${W2M_CLL} 50%,#F9FAFB 50%)` : ex ? `linear-gradient(90deg,#F9FAFB 50%,${W2M_EXL} 50%)` : "#F9FAFB"; }
 function w2mDraw() {
-  if (!W2M) return; const el = W2M.root.getElementById("w2m"), P = W2M.P, A = W2M.A, N = P.length, me = W2M.mode === "me", pick = W2M.pick;
+  if (!W2M) return; const el = W2M.root.getElementById("w2m"), P = W2M.P, A = W2M.A, me = W2M.mode === "me", pick = W2M.pick, ad = W2M.who === "ad";
   el.querySelectorAll(".seg button").forEach((b) => b.classList.toggle("on", b.dataset.m === W2M.mode));
-  const heat = (n) => ["#F9FAFB", "#DCEBFF", "#A9CDFF", "#5A9CF8", "#1B64DA"][Math.round((n / N) * 4)];
-  const cnt = (k) => P.filter((p) => A[p.id].has(k)).length;
-  const B = w2mBest(), full = new Set(B.filter((b) => b.n === N).flatMap((b) => [b.i + "-" + b.s, b.i + "-" + (b.s + 1)]));
-  let h = "<div></div>" + W2M_DAYS.map(([d, w]) => `<div class="dh"><div class="d">${d}</div><div class="w">${w}</div></div>`).join("");
+  const R = w2mRuns(A), runStart = {}; R.forEach((r) => (runStart[r.i + "-" + r.s] = r));
+  let h = "<div></div>" + W2M_DAYS.map(([d, w]) => `<div class="dh"><div class="d">${d}</div><div class="w">${w}</div>${me ? "" : `<div class="lr"><span style="color:${W2M_CL}">고객</span><span style="color:${W2M_EX}">전문가</span></div>`}</div>`).join("");
   h += "<div>" + Array.from({ length: W2M_SL }, (_, s) => `<div class="tl">${s % 2 ? "" : W2M_H0 + s / 2 + ":00"}</div>`).join("") + "</div>";
   h += W2M_DAYS.map((_, i) => `<div class="col ${me ? "mine" : "heat"}">` + Array.from({ length: W2M_SL }, (_, s) => { const k = i + "-" + s, cls = s % 2 ? "hf" : "h";
     if (me) { const on = A[W2M.as].has(k); return `<div class="cell ${cls} ${on ? "on" : ""}" data-k="${k}" style="background:#F2F4F6"></div>`; }
-    const sel = pick && pick.i === i && (s === pick.s || s === pick.s + 1);
-    return `<div class="cell ${cls} ${sel ? "sel" : ""} ${full.has(k) ? "tp" : ""}" data-k="${k}" style="background:${heat(cnt(k))}"></div>`; }).join("") + "</div>").join("");
+    const sel = pick && pick.i === i && (s === pick.s || s === pick.s + 1), rs = runStart[k];
+    return `<div class="cell ${cls} ${sel ? "sel" : ""}" data-k="${k}" style="background:${w2mCellBg(A.cl.has(k), A.ex.has(k))}">${rs ? `<span class="lb">둘 다 가능 ${w2mTm(rs.s)}–${w2mTm(rs.e)}</span>` : ""}</div>`; }).join("") + "</div>").join("");
   el.querySelector("#w2mC").innerHTML = h;
-  const done = P.filter((p) => A[p.id].size).length;
-  el.querySelector("#w2mT").textContent = me ? `${P.find((p) => p.id === W2M.as).nm}의 가능 시간` : "모두의 가능 시간";
-  el.querySelector("#w2mS").textContent = me ? "끌어서 칠하면 바로 저장돼요" : `${done}/${N}명 입력 · 진할수록 많이 겹쳐요`;
-  el.querySelector("#w2mL").innerHTML = me ? `<i style="background:#3182F6"></i>가능 <i style="background:#F2F4F6;margin-left:8px"></i>불가` : `<span>0/${N}</span>` + [0, 1, 2, 3, 4].map((n) => `<i style="background:${["#F9FAFB", "#DCEBFF", "#A9CDFF", "#5A9CF8", "#1B64DA"][n]}"></i>`).join("") + `<span>${N}/${N}</span>`;
-  const wb = el.querySelector("#w2mW"); wb.style.display = me ? "flex" : "none";
-  wb.innerHTML = P.map((p) => `<button class="${W2M.as === p.id ? "on" : ""}" onclick="W2M.as='${p.id}';w2mDraw()">${p.nm} · ${p.role.split(" ")[0]}</button>`).join("");
-  el.querySelector("#w2mTip").innerHTML = me ? "클릭하거나 끌어서 칠하기 · 칠한 칸을 다시 끌면 지워져요" : pick ? `<b>${W2M_DAYS[pick.i][0]} (${W2M_DAYS[pick.i][1]}) ${w2mTm(pick.s)} – ${w2mTm(pick.s + 2)}</b> · ${P.filter((p) => A[p.id].has(pick.i + "-" + pick.s) && A[p.id].has(pick.i + "-" + (pick.s + 1))).length}/${N}명 가능` : "칸을 누르면 오른쪽에 누가 되는지 보여요 · 흰 점 = 모두 가능한 60분";
+  const done = P.filter((p) => A[p.id].size).length, cur = P.find((p) => p.id === W2M.as);
+  el.querySelector("#w2mT").textContent = me ? (cur.nm === "나" ? "내 가능 시간" : `${cur.nm}의 가능 시간`) : "고객 · 전문가 가능 시간";
+  el.querySelector("#w2mS").textContent = me ? "끌어서 칠하면 바로 저장돼요" : `${done}/2명 입력`;
+  el.querySelector("#w2mL").innerHTML = me ? `<i style="background:#3182F6"></i><b>가능</b><i style="background:#F2F4F6"></i><b>불가</b>`
+    : `<i style="background:${W2M_CLL}"></i><b>고객만</b><i style="background:${W2M_EXL}"></i><b>전문가만</b><i style="background:${W2M_BOTH}"></i><b>둘 다 가능</b>`;
+  const wb = el.querySelector("#w2mW"); wb.style.display = me && ad ? "flex" : "none";
+  wb.innerHTML = P.map((p) => `<button class="${W2M.as === p.id ? "on" : ""}" data-as="${p.id}">${p.nm} · ${p.role.split(" ")[0]}</button>`).join("");
+  wb.querySelectorAll("button").forEach((b) => (b.onclick = () => { W2M.as = b.dataset.as; w2mDraw(); }));
+  el.querySelector("#w2mTip").innerHTML = me ? "클릭하거나 끌어서 칠하기 · 칠한 칸을 다시 끌면 지워져요" : ad ? (pick ? `<b>${W2M_DAYS[pick.i][0]} (${W2M_DAYS[pick.i][1]}) ${w2mTm(pick.s)} – ${w2mTm(pick.s + 2)}</b> 선택` : "칸을 눌러 시간을 고르세요 · 왼쪽 반 = 고객, 오른쪽 반 = 전문가") : "왼쪽 반 = 고객, 오른쪽 반 = 전문가 · 초록 = 둘 다 가능";
   // 오른쪽
+  const conf = (w2mDB()[W2M.key] || {}).conf;
   const st = (p) => { if (!A[p.id].size) return ["wt", "입력 전"]; if (!pick) return ["ok", "입력 완료"]; const ok = A[p.id].has(pick.i + "-" + pick.s) && A[p.id].has(pick.i + "-" + (pick.s + 1)); return ok ? ["ok", "가능"] : ["no", "안 돼요"]; };
-  const ppl = P.map((p) => { const [c, t] = st(p); return `<div class="pp"><div class="av" style="background:${p.bg};color:${p.c}">${p.nm[0]}</div><div><div class="n">${p.nm}</div><div class="r">${p.role}</div></div><span class="st ${c}">${t}</span></div>`; }).join("");
-  const conf = w2mDB()[W2M.key] && w2mDB()[W2M.key].conf;
-  const best = B.map((b) => `<div class="bs ${pick && pick.i === b.i && pick.s === b.s ? "on" : ""}" onclick="W2M.pick={i:${b.i},s:${b.s}};w2mDraw()"><div><div class="w">${W2M_DAYS[b.i][0]} (${W2M_DAYS[b.i][1]}) ${w2mTm(b.s)}</div><div class="m">${b.who.map((p) => p.nm).join(" · ")}</div></div><span class="k">${b.n}/${N}</span></div>`).join("");
-  const wait = P.filter((p) => !A[p.id].size).length;
-  el.querySelector("#w2mSide").innerHTML = (pick ? `<div class="sh" style="margin-top:0">${conf ? "확정한 시간" : "선택한 시간"}</div><div class="selbox"><div class="w">${W2M_DAYS[pick.i][0]} (${W2M_DAYS[pick.i][1]}) ${w2mTm(pick.s)} – ${w2mTm(pick.s + 2)}</div></div><div style="margin-top:6px">${ppl}</div>` : `<div class="sh" style="margin-top:0">참여자 ${N}명</div>${ppl}`)
-    + `<div class="sh">가장 많이 겹치는 60분</div>${best || '<div class="pp r" style="font-size:13px;color:#8B95A1">아직 겹치는 시간이 없어요</div>'}
-    <div style="margin-top:18px"><button class="btn p" ${pick ? "" : "disabled"} onclick="w2mConfirm()">${pick ? `${W2M_DAYS[pick.i][0]} ${w2mTm(pick.s)}로 확정하기` : "시간을 골라 주세요"}</button>
-    <button class="btn g" ${wait ? "" : "disabled"} onclick="toast('입력 안 한 ${wait}명에게 알림을 보냈어요')">${wait ? `입력 안 한 ${wait}명에게 알림` : "모두 입력했어요"}</button></div>`;
+  const ppl = P.map((p) => { const [c, t] = st(p); return `<div class="pp"><div class="av" style="background:${p.bg};color:${p.c}">${p.nm === "나" ? "나" : p.nm[0]}</div><div><div class="n">${p.nm}</div><div class="r">${p.role} · ${A[p.id].size / 2}시간 입력</div></div><span class="st ${c}">${t}</span></div>`; }).join("");
+  const runs = R.map((r) => { const on = pick && pick.i === r.i && pick.s >= r.s && pick.s < r.e; return `<div class="rn ${on ? "on" : ""}" data-i="${r.i}" data-s="${r.s}" data-e="${r.e}"><div class="w">${W2M_DAYS[r.i][0]} (${W2M_DAYS[r.i][1]}) ${w2mTm(r.s)} – ${w2mTm(r.e)}</div><span class="k">${w2mDur(r.e - r.s)}</span></div>`; }).join("");
+  const wait = P.filter((p) => !A[p.id].size);
+  let foot;
+  if (ad) foot = `<div style="margin-top:18px"><button class="btn p" id="w2mOk" ${pick ? "" : "disabled"}>${pick ? `${W2M_DAYS[pick.i][0]} ${w2mTm(pick.s)}로 확정하기` : "시간을 골라 주세요"}</button>
+    <button class="btn g" id="w2mNg" ${wait.length ? "" : "disabled"}>${wait.length ? `${wait.map((p) => p.role.split(" ")[0]).join(" · ")}에게 입력 알림` : "모두 입력했어요"}</button></div>`;
+  else foot = conf ? `<div class="note"><b style="color:#191F28">${W2M_DAYS[conf.i][0]} (${W2M_DAYS[conf.i][1]}) ${w2mTm(conf.s)}</b>로 확정됐어요</div>` : `<div class="note">매니저가 둘 다 가능한 시간 중에서 확정하면 알려 드려요</div>`;
+  el.querySelector("#w2mSide").innerHTML = (pick && ad ? `<div class="sh" style="margin-top:0">${conf ? "확정한 시간" : "선택한 시간"}</div><div class="selbox"><div class="w">${W2M_DAYS[pick.i][0]} (${W2M_DAYS[pick.i][1]}) ${w2mTm(pick.s)} – ${w2mTm(pick.s + 2)}</div></div><div style="margin-top:6px">${ppl}</div>` : `<div class="sh" style="margin-top:0">참여자</div>${ppl}`)
+    + `<div class="sh">둘 다 가능한 시간 · ${R.length}곳</div>${runs || `<div style="font-size:13.5px;color:#8B95A1">${wait.length ? "아직 입력하지 않은 분이 있어요" : "겹치는 시간이 없어요"}</div>`}` + foot;
+  el.querySelectorAll(".rn").forEach((r) => (r.onclick = () => { if (!ad) return; W2M.pick = { i: +r.dataset.i, s: +r.dataset.s }; w2mDraw(); }));
+  const ok = el.querySelector("#w2mOk"); if (ok) ok.onclick = w2mConfirm;
+  const ng = el.querySelector("#w2mNg"); if (ng) ng.onclick = () => w2mT(`${wait.map((p) => p.role.split(" ")[0]).join(" · ")}에게 입력 알림을 보냈어요`);
 }
 function w2mConfirm() {
   const p = W2M.pick; if (!p) return; const db = w2mDB(); db[W2M.key] = db[W2M.key] || {}; db[W2M.key].conf = p; w2mSave(db); w2mStore();
-  toast(`${W2M_DAYS[p.i][0]} (${W2M_DAYS[p.i][1]}) ${w2mTm(p.s)} 확정 · 고객 · 전문가에게 초대를 보냈어요`); w2mClose();
+  w2mT(`${W2M_DAYS[p.i][0]} (${W2M_DAYS[p.i][1]}) ${w2mTm(p.s)} 확정 · 고객 · 전문가에게 초대를 보냈어요`); w2mClose();
 }
-// 일정 관리 표: '제안 전' 줄에 [시간 맞추기] + 입력 현황
+// 관리자: 일정 관리 표 '제안 전' 줄
 function w2mRows(force) {
   if (!/^#\/admin\/projects\/\d+/.test(location.hash)) return;
   const t = document.querySelector("main .wrap table.v14tb"); if (!t) return;
   [...t.querySelectorAll("tbody tr")].forEach((tr) => {
     const pb = tr.querySelector('button[onclick*="propose"]') || tr.querySelector("button[data-w2m]"); if (!pb) return;
-    const m = (pb.getAttribute("onclick") || "").match(/'(\d+:\d+):/) || [0, pb.dataset.w2m]; const key = m[1]; if (!key) return;
+    const m = (pb.getAttribute("onclick") || "").match(/'(\d+:\d+):/) || [0, pb.dataset.w2m]; const key = m[1]; if (!key || !W2M_ITEMS[key]) return;
     if (tr.dataset.w2m && !force) return; tr.dataset.w2m = 1;
-    const c0 = tr.querySelector('td[data-l="일정"]'), title = c0.querySelector("b").textContent.trim(), ex = ((c0.querySelector(".muted") || {}).textContent || "").trim();
-    const rec = w2mGet(key), n = ["cl", "ex", "ad"].filter((k) => rec.a[k].length).length;
+    const rec = w2mGet(key), n = ["cl", "ex"].filter((k) => rec.a[k].length).length, R = w2mRuns({ cl: new Set(rec.a.cl), ex: new Set(rec.a.ex) });
     const stc = tr.querySelector('td[data-l="상태"]'), tmc = tr.querySelector('td[data-l="시간 (KST)"]'), act = tr.lastElementChild;
-    const tt = title.replace(/'/g, "\\'"), ee = ex.replace(/'/g, "\\'");
     if (rec.conf) {
-      stc.innerHTML = '<span class="v9pill b">확정</span>';
-      tmc.innerHTML = `${W2M_DAYS[rec.conf.i][0]} ${w2mTm(rec.conf.s)}`;
-      act.innerHTML = `<button class="v9btn sm" data-w2m="${key}" onclick="w2mOpen('${key}','${tt}','${ee}')">가능 시간 보기</button>`;
+      stc.innerHTML = '<span class="v9pill b">확정</span>'; tmc.innerHTML = `${W2M_DAYS[rec.conf.i][0]} ${w2mTm(rec.conf.s)}`;
+      act.innerHTML = `<button class="v9btn sm" data-w2m="${key}" onclick="w2mOpen('${key}')">가능 시간 보기</button>`;
     } else {
       stc.innerHTML = '<span class="v9pill" style="background:#fff4e5;color:#b45309">시간 모으는 중</span>';
-      tmc.innerHTML = `미정<div class="w2m-cnt">${n}/3명 입력</div>`;
-      if (!act.querySelector("button[data-w2m]")) act.insertAdjacentHTML("afterbegin", `<button class="v9btn sm p" data-w2m="${key}" onclick="w2mOpen('${key}','${tt}','${ee}')">시간 맞추기</button> `);
-      else act.querySelector("button[data-w2m]").setAttribute("onclick", `w2mOpen('${key}','${tt}','${ee}')`);
+      tmc.innerHTML = `미정<div class="w2m-cnt">${n < 2 ? `${n}/2명 입력` : `<span style="color:${W2M_BOTH};font-weight:700">둘 다 가능 ${R.length}곳</span>`}</div>`;
+      if (!act.querySelector("button[data-w2m]")) act.insertAdjacentHTML("afterbegin", `<button class="v9btn sm p" data-w2m="${key}" onclick="w2mOpen('${key}')">시간 맞추기</button> `);
     }
   });
 }
+// 고객 (#/client/schedule) · 전문가 (#/activity, #/home): 가능 시간 요청 카드
+function w2mAsk(force) {
+  const h = location.hash, who = /^#\/client\/schedule/.test(h) ? "cl" : /^#\/(activity|home)/.test(h) && !/^#\/admin/.test(h) && /\/expert\//.test(location.pathname) ? "ex" : null; if (!who) return;
+  const host = who === "cl" ? document.querySelector("main .wrap") : document.getElementById("main"); if (!host) return;
+  let box = host.querySelector(":scope > .w2m-box"); if (box && !force) return;
+  if (!box) { box = document.createElement("div"); box.className = "w2m-box"; const ref = who === "cl" ? host.querySelector(":scope > .between") : host.querySelector(":scope > .hd"); ref ? ref.after(box) : host.prepend(box); }
+  box.innerHTML = Object.keys(W2M_ITEMS).map((k) => { const rec = w2mGet(k), it = W2M_ITEMS[k], mine = rec.a[who].length, R = w2mRuns({ cl: new Set(rec.a.cl), ex: new Set(rec.a.ex) });
+    const pl = rec.conf ? `<span class="pl" style="background:#E8F3FF;color:#3182F6">확정 ${W2M_DAYS[rec.conf.i][0]} ${w2mTm(rec.conf.s)}</span>` : mine ? `<span class="pl" style="background:#E8F7EF;color:#0FA85E">입력 완료${R.length ? ` · 둘 다 가능 ${R.length}곳` : ""}</span>` : `<span class="pl" style="background:#FFF4E5;color:#E07B00">입력 전</span>`;
+    return `<div class="w2m-ask"><div><div class="t">${rec.conf ? "인터뷰 시간이 정해졌어요" : mine ? "가능 시간을 보냈어요" : "가능한 시간을 알려 주세요"}</div><div class="s">펫푸드 시장 조사 · ${who === "cl" ? it.t + " (" + it.ex + ")" : "가상 중견기업 E · " + it.t.split("· ").pop()} · 60분 · 12월 7일 – 11일</div></div><span class="sp"></span>${pl}<button class="${mine || rec.conf ? "g" : ""}" onclick="w2mOpen('${k}','${who}')">${rec.conf ? "보기" : mine ? "수정 · 보기" : "가능 시간 입력"}</button></div>`; }).join("");
+}
 let w2mBusy = 0;
-new MutationObserver(() => { if (w2mBusy || !/^#\/admin\/projects\//.test(location.hash)) return; w2mBusy = 1; try { w2mRows(); } finally { Promise.resolve().then(() => { w2mBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
+new MutationObserver(() => { if (w2mBusy) return; w2mBusy = 1; try { w2mRows(); w2mAsk(); } finally { Promise.resolve().then(() => { w2mBusy = 0; }); } }).observe(document.body, { childList: true, subtree: true });
 
 </script>
 <script>
