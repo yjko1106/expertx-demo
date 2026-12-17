@@ -16258,47 +16258,113 @@ function rmData() {
 const rmLv = (e) => RM_LV[stageKo(e)] || 0;
 const rmCo = (e) => String(e.head || "").split(" · ")[0].replace(/^[前現]\s*/, "").trim();
 
-// ── 1. 네트워크 지도 (미니멀 라이트) ──
-function rmMap() {
-  const { kids, tops } = rmData(), W = 1120, Hh = 700, CX = W / 2, CY = Hh / 2 + 10, s = [], lab = [];
-  if (RM_SEL == null && tops[0]) RM_SEL = tops[0].t.id;
+// ── 1. 네트워크 지도 (미니멀 라이트) · 클릭 · 확대 · 이동 · 검색 ──
+let RM_P = null, RM_VB = null, RM_Q = "", RM_STF = "all", RM_EXP = null;
+const RM_VB0 = [150, 10, 820, 660];
+function rmGeo() {
+  const { kids, tops } = rmData(), W = 1120, Hh = 700, CX = W / 2, CY = Hh / 2 + 10, pos = {};
   const L = tops.map((x, i) => {
     const a = (2 * Math.PI * i) / tops.length - Math.PI / 2, px = CX + 215 * Math.cos(a), py = CY + 215 * 0.78 * Math.sin(a), d1 = kids[x.t.id] || [];
-    const k = d1.map((c, j) => { const a2 = a + (j - (d1.length - 1) / 2) * 0.17, rr = 70 + (j % 2) * 18, kx = px + rr * Math.cos(a2), ky = py + rr * Math.sin(a2);
-      const g = (kids[c.id] || []).map((gg, m, arr) => { const a3 = a2 + (m - (arr.length - 1) / 2) * 0.32; return [kx + 36 * Math.cos(a3), ky + 36 * Math.sin(a3), gg]; });
-      return [kx, ky, c, g]; });
+    pos[x.t.id] = [px, py, i];
+    const ex = RM_EXP === x.t.id; // 고른 추천인: 둘레 전체로 넓게 펼침
+    const k = d1.map((c, j) => { const a2 = ex ? a - (Math.PI - 0.7) + (2 * (Math.PI - 0.7) * (j + 0.5)) / d1.length : a + (j - (d1.length - 1) / 2) * 0.17, rr = ex ? 95 + (j % 2) * 22 : 70 + (j % 2) * 18, kx = px + rr * Math.cos(a2), ky = py + rr * Math.sin(a2); pos[c.id] = [kx, ky, i];
+      const g = (kids[c.id] || []).map((gg, m, arr) => { const a3 = a2 + (m - (arr.length - 1) / 2) * (ex ? 0.45 : 0.32), gr = ex ? 62 : 36, gx = kx + gr * Math.cos(a3), gy = ky + gr * Math.sin(a3); pos[gg.id] = [gx, gy, i]; return [gx, gy, gg, a3]; });
+      return [kx, ky, c, g, a2]; });
     return { i, a, px, py, x, k };
   });
-  L.forEach(({ i, px, py }) => s.push(`<circle cx="${px}" cy="${py}" r="118" fill="${RM_PAL[i]}" opacity=".06"/>`));
+  return { L, pos, CX, CY, kids, tops };
+}
+function rmChain(id) { const by = rmData().by, p = []; let e = by[id]; while (e) { p.unshift(e); e = e.refBy != null ? by[e.refBy] : null; } return p; }
+function rmMatch(e) {
+  const q = RM_Q.trim(); if (!q) return true;
+  return [e.name, e.head, e.fn, majorOf(e)].join(" ").toLowerCase().includes(q.toLowerCase());
+}
+function rmStOk(e) { const l = rmLv(e); return RM_STF === "all" || (RM_STF === "act" ? l >= 3 : l < 3); }
+function rmMap() {
+  const G = rmGeo(), { L, CX, CY, kids, tops } = G, s = [], lab = [];
+  if (RM_SEL == null && tops[0]) RM_SEL = tops[0].t.id;
+  const chain = RM_P ? rmChain(RM_P).map((e) => e.id) : [], inChain = (id) => chain.includes(id);
+  const q = RM_Q.trim(), focusRef = RM_SEL;
+  const zoom = RM_VB ? RM_VB0[2] / RM_VB[2] : 1;
+  L.forEach(({ i, px, py, x }) => s.push(`<circle cx="${px}" cy="${py}" r="${RM_EXP === x.t.id ? 190 : 118}" fill="${RM_PAL[i]}" opacity="${RM_EXP && RM_EXP !== x.t.id ? 0.02 : 0.06}"/>`));
   L.forEach(({ i, px, py, x, k }) => {
-    const c = RM_PAL[i], on = x.t.id === RM_SEL, op = RM_SEL && !on ? 0.35 : 1;
-    s.push(`<g opacity="${op}"><line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="#E2E6EE" stroke-width="1.2"/>`);
-    k.forEach(([kx, ky, kk, g]) => {
-      s.push(`<line x1="${px}" y1="${py}" x2="${kx}" y2="${ky}" stroke="${c}" stroke-opacity=".35"/>`);
-      g.forEach(([gx, gy, gg]) => s.push(`<line x1="${kx}" y1="${ky}" x2="${gx}" y2="${gy}" stroke="${c}" stroke-opacity=".25"/><circle cx="${gx}" cy="${gy}" r="3.5" fill="${rmLv(gg) >= 3 ? c : "#fff"}" stroke="${c}" stroke-width="1.2"><title>${rmEsc(gg.name)} · ${rmEsc(stageKo(gg))}</title></circle>`));
-      const ac = rmLv(kk) >= 3; s.push(`<circle cx="${kx}" cy="${ky}" r="${ac ? 6 : 4.5}" fill="${ac ? c : "#fff"}" stroke="${c}" stroke-width="1.4"><title>${rmEsc(kk.name)} · ${rmEsc(stageKo(kk))}</title></circle>`);
+    const c = RM_PAL[i], on = x.t.id === focusRef, op = focusRef && !on ? 0.3 : 1;
+    if (RM_EXP && RM_EXP !== x.t.id) { s.push(`<line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="#E2E6EE" stroke-width="1.2" opacity=".5"/>`); return; }
+    s.push(`<g opacity="${op}"><line x1="${CX}" y1="${CY}" x2="${px}" y2="${py}" stroke="${inChain(x.t.id) ? "#111418" : "#E2E6EE"}" stroke-width="${inChain(x.t.id) ? 2.5 : 1.2}"/>`);
+    k.forEach(([kx, ky, kk, g, a2]) => {
+      const hl = inChain(kk.id);
+      s.push(`<line x1="${px}" y1="${py}" x2="${kx}" y2="${ky}" stroke="${hl ? "#111418" : c}" stroke-opacity="${hl ? 1 : 0.35}" stroke-width="${hl ? 2.5 : 1}"/>`);
+      g.forEach(([gx, gy, gg]) => { const h2 = inChain(gg.id) || RM_P === kk.id; s.push(`<line x1="${kx}" y1="${ky}" x2="${gx}" y2="${gy}" stroke="${h2 ? "#111418" : c}" stroke-opacity="${h2 ? 1 : 0.25}" stroke-width="${h2 ? 2 : 1}"/>`); });
+      const node = (e, x0, y0, r0, ang) => {
+        const ac = rmLv(e) >= 3, sel = RM_P === e.id, dim = (q && !rmMatch(e)) || !rmStOk(e), hit = q && rmMatch(e);
+        const r = sel ? r0 + 3 : r0;
+        let o = `<g class="rm-n" data-id="${e.id}" opacity="${dim ? 0.18 : 1}" onclick="event.stopPropagation();rmPick(${e.id})"><circle cx="${x0}" cy="${y0}" r="${r + 6}" fill="transparent"/>`;
+        if (hit || sel) o += `<circle cx="${x0}" cy="${y0}" r="${r + 5}" fill="none" stroke="${sel ? "#111418" : "#F5A524"}" stroke-width="2"/>`;
+        o += `<circle cx="${x0}" cy="${y0}" r="${r}" fill="${ac ? c : "#fff"}" stroke="${sel ? "#111418" : c}" stroke-width="${sel ? 2.5 : 1.4}"><title>${rmEsc(e.name)} · ${rmEsc(stageKo(e))}</title></circle>`;
+        if (RM_EXP === x.t.id || sel || hit) { const lx = x0 + (r + 6) * Math.cos(ang), ly = y0 + (r + 6) * Math.sin(ang) + 4; o += `<text x="${lx}" y="${ly}" text-anchor="${Math.cos(ang) > 0.2 ? "start" : Math.cos(ang) < -0.2 ? "end" : "middle"}" font-size="${(12 * (RM_VB || RM_VB0)[2]) / 760}" font-weight="700" fill="#111418" paint-order="stroke" stroke="#fff" stroke-width="${(3 * (RM_VB || RM_VB0)[2]) / 760}">${rmEsc(e.name)}</text>`; }
+        return o + "</g>";
+      };
+      g.forEach(([gx, gy, gg, a3]) => s.push(node(gg, gx, gy, 3.5, a3)));
+      s.push(node(kk, kx, ky, rmLv(kk) >= 3 ? 6 : 4.5, a2));
     });
     s.push("</g>");
   });
   L.forEach(({ i, a, px, py, x, k }) => {
-    const c = RM_PAL[i], n = x.line.length, r = 17 + n * 0.7, on = x.t.id === RM_SEL;
+    const c = RM_PAL[i], n = x.line.length, r = 17 + n * 0.7, on = x.t.id === focusRef;
     const far = Math.max(r, ...k.map(([kx, ky]) => Math.hypot(kx - px, ky - py)), ...k.flatMap(([, , , g]) => g.map(([gx, gy]) => Math.hypot(gx - px, gy - py))));
     const lx = px + (far + 16) * Math.cos(a), ly = py + (far + 16) * Math.sin(a) + (Math.sin(a) > 0.5 ? 8 : Math.sin(a) < -0.5 ? -14 : 0);
     const anc = Math.cos(a) > 0.3 ? "start" : Math.cos(a) < -0.3 ? "end" : "middle";
-    lab.push(`<g style="cursor:pointer" onclick="RM_SEL=${x.t.id};rmPaint()"><circle cx="${px}" cy="${py}" r="${r}" fill="${on ? c : "#fff"}" stroke="${c}" stroke-width="2.5"/><text x="${px}" y="${py + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${on ? "#fff" : c}">${rmEsc(x.t.name[0])}</text>
-      <text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="13.5" font-weight="700" fill="#111418">${rmEsc(x.t.name)} <tspan fill="#8b929b" font-weight="500">${n}</tspan></text><text x="${lx}" y="${ly + 17}" text-anchor="${anc}" font-size="11.5" font-weight="700" fill="${c}">${rmEsc(majorOf(x.t))}</text></g>`);
+    lab.push(`<g class="rm-n" style="cursor:pointer" opacity="${RM_EXP && !on ? 0.3 : 1}" onclick="event.stopPropagation();rmRef(${x.t.id})"><circle cx="${px}" cy="${py}" r="${r}" fill="${on ? c : "#fff"}" stroke="${RM_P === x.t.id ? "#111418" : c}" stroke-width="2.5"/><text x="${px}" y="${py + 5}" text-anchor="middle" font-size="14" font-weight="700" fill="${on ? "#fff" : c}">${rmEsc(x.t.name[0])}</text>
+      ${RM_EXP === x.t.id ? "" : `<text x="${lx}" y="${ly}" text-anchor="${anc}" font-size="13.5" font-weight="700" fill="#111418" opacity="${focusRef && !on ? 0.4 : 1}">${rmEsc(x.t.name)} <tspan fill="#8b929b" font-weight="500">${n}</tspan></text><text x="${lx}" y="${ly + 17}" text-anchor="${anc}" font-size="11.5" font-weight="700" fill="${c}" opacity="${focusRef && !on ? 0.4 : 1}">${rmEsc(majorOf(x.t))}</text>`}</g>`);
   });
-  lab.push(`<circle cx="${CX}" cy="${CY}" r="30" fill="#111418"/><text x="${CX}" y="${CY + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">EXPERT<tspan fill="#4F7CFF">X</tspan></text>`);
-  // 오른쪽: 고른 추천인
+  lab.push(`<g class="rm-n" style="cursor:pointer" onclick="event.stopPropagation();rmReset()"><circle cx="${CX}" cy="${CY}" r="30" fill="#111418"/><text x="${CX}" y="${CY + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">EXPERT<tspan fill="#4F7CFF">X</tspan></text></g>`);
+  const vb = RM_VB || RM_VB0;
+  const tools = `<div class="rm-tools"><input id="rmq" class="rm-q" placeholder="이름 · 산업 · 직무 · 회사 찾기" value="${rmEsc(RM_Q)}" oninput="RM_Q=this.value;rmFind()">
+    <div class="v27seg">${[["all", "전체"], ["act", "실적 보유 이상"], ["pre", "등록 전후"]].map(([k, l]) => `<button class="${RM_STF === k ? "v27on" : ""}" onclick="RM_STF='${k}';rmPaint()">${l}</button>`).join("")}</div>
+    <span style="flex:1"></span><div class="v27seg"><button onclick="rmZoom(1/1.4)">＋</button><button onclick="rmZoom(1.4)">－</button><button onclick="rmReset()">전체 보기</button></div></div>`;
+  return `${tools}<div class="rm-g"><div class="rm-cv"><svg id="rmsvg" viewBox="${vb.join(" ")}" style="width:100%;display:block" onclick="rmBg()">${s.join("")}${lab.join("")}</svg></div>${rmSide()}</div>`;
+}
+function rmSide() {
+  const { kids, tops, by } = rmData();
+  if (RM_P) {
+    const e = by[RM_P], ch = rmChain(RM_P), T = ch[0], i = tops.findIndex((x) => x.t.id === T.id), c = RM_PAL[Math.max(0, i)], mine = kids[e.id] || [];
+    const path = [`<span class="rm-pc" onclick="rmReset()">Expert X</span>`, ...ch.map((p) => `<span class="rm-pc ${p.id === e.id ? "on" : ""}" onclick="rmPick(${p.id})">${rmEsc(p.name)}</span>`)].join('<span class="rm-ar">›</span>');
+    return `<div class="rm-side"><div style="display:flex;gap:10px;align-items:center"><span class="rm-av" style="background:${c}">${rmEsc(e.name[0])}</span><div style="min-width:0"><b style="font-size:16px">${rmEsc(e.name)}</b><div class="rm-mu">${rmEsc(majorOf(e))} · ${rmEsc(e.fn)}</div></div></div>
+      <div class="rm-mu" style="margin-top:8px">${rmEsc(String(e.head || "").replace(/^前\s*/, ""))}</div>
+      <div class="rm-kp"><div><span>단계</span><b style="font-size:14px">${rmEsc(stageKo(e))}</b></div><div><span>경로</span><b>${ch.length}단계</b></div><div><span>데려온 사람</span><b>${mine.length}</b></div></div>
+      <div class="rm-sh">추천 경로</div><div class="rm-path">${path}</div>
+      ${mine.length ? `<div class="rm-sh">이 사람이 데려온 사람</div><div class="rm-list">${mine.map((m) => rmRow(m, c)).join("")}</div>` : '<div class="rm-list"></div>'}
+      <div class="rm-btns"><button class="rm-btn" onclick="location.hash='#/admin/experts/${e.id}'">전문가 상세</button><button class="rm-btn" onclick="RM_P=null;rmPaint()">닫기</button></div></div>`;
+  }
   const T = tops.find((x) => x.t.id === RM_SEL) || tops[0], ti = tops.indexOf(T), c = RM_PAL[ti];
   const d1 = kids[T.t.id] || [], d2 = T.line.length - d1.length, act = T.line.filter((e) => rmLv(e) >= 3).length;
-  const ppl = T.line.slice().sort((a, b) => rmLv(b) - rmLv(a)).map((e) => `<div class="rm-p"><i style="background:${rmLv(e) >= 3 ? c : "#fff"};border-color:${c}"></i><b>${rmEsc(e.name)}</b><span class="rm-mu">${e.refBy !== T.t.id ? "2단계 · " : ""}${rmEsc(e.fn)}</span><span class="rm-st">${rmEsc(stageKo(e))}</span></div>`).join("");
-  const side = `<div class="rm-side"><div style="display:flex;gap:10px;align-items:center"><span class="rm-av" style="background:${c}">${rmEsc(T.t.name[0])}</span><div><b style="font-size:16px">${rmEsc(T.t.name)}</b><div class="rm-mu">${rmEsc(majorOf(T.t))} · ${rmEsc(String(T.t.head || "").replace(/^前\s*/, ""))}</div></div></div>
+  return `<div class="rm-side"><div style="display:flex;gap:10px;align-items:center"><span class="rm-av" style="background:${c}">${rmEsc(T.t.name[0])}</span><div><b style="font-size:16px">${rmEsc(T.t.name)}</b><div class="rm-mu">${rmEsc(majorOf(T.t))} · ${rmEsc(String(T.t.head || "").replace(/^前\s*/, ""))}</div></div></div>
     <div class="rm-kp"><div><span>직접 추천</span><b>${d1.length}</b></div><div><span>2단계</span><b>${d2}</b></div><div><span>실적 보유</span><b>${act}</b></div></div>
-    <div class="rm-list">${ppl}</div><button class="rm-btn" onclick="RM_V='list';localStorage.setItem('xp27_rmv','list');v24nSet('sel',${T.t.id})">목록에서 보기</button></div>`;
-  const leg = `<div class="rm-leg"><span><i style="background:#fff;border:1.5px solid #5f6670"></i>등록 전후</span><span><i style="background:#5f6670"></i>실적 보유 이상</span><span>원 크기 = 추천 수 · 추천인을 누르면 오른쪽에 상세</span></div>`;
-  return `<div class="rm-g"><div><svg viewBox="150 10 820 660" style="width:100%;display:block">${s.join("")}${lab.join("")}</svg>${leg}</div>${side}</div>`;
+    <div class="rm-list">${T.line.slice().sort((a, b) => rmLv(b) - rmLv(a)).map((e) => rmRow(e, c, e.refBy !== T.t.id)).join("")}</div>
+    <div class="rm-btns"><button class="rm-btn" onclick="rmPick(${T.t.id})">추천인 상세</button><button class="rm-btn" onclick="RM_V='list';localStorage.setItem('xp27_rmv','list');v24nSet('sel',${T.t.id})">목록에서 보기</button></div></div>`;
 }
+function rmRow(e, c, two) { return `<div class="rm-p" onclick="rmPick(${e.id})"><i style="background:${rmLv(e) >= 3 ? c : "#fff"};border-color:${c}"></i><b>${rmEsc(e.name)}</b><span class="rm-mu">${two ? "2단계 · " : ""}${rmEsc(e.fn)}</span><span class="rm-st">${rmEsc(stageKo(e))}</span></div>`; }
+function rmTopOf(id) { const ch = rmChain(id); return ch[0] ? ch[0].id : null; }
+function rmFocus(id, k) { const p = rmGeo().pos[id]; if (!p) return; const w = RM_VB0[2] / k, h = RM_VB0[3] / k; RM_VB = [p[0] - w / 2, p[1] - h / 2, w, h]; }
+function rmRef(id) { RM_SEL = id; RM_EXP = id; RM_P = null; rmFocus(id, 1.6); rmPaint(); }
+function rmPick(id) { const t = rmTopOf(id); if (t) { RM_SEL = t; RM_EXP = t; } RM_P = id; rmFocus(t || id, 1.6); rmPaint(); }
+function rmReset() { RM_P = null; RM_VB = null; RM_EXP = null; rmPaint(); }
+function rmBg() { if (RM_DRAG && RM_DRAG.moved) return; if (RM_P) { RM_P = null; rmPaint(); } }
+function rmZoom(f) { const v = (RM_VB || RM_VB0).slice(), cx = v[0] + v[2] / 2, cy = v[1] + v[3] / 2, w = Math.min(RM_VB0[2] * 1.2, Math.max(120, v[2] * f)), h = w * RM_VB0[3] / RM_VB0[2]; RM_VB = [cx - w / 2, cy - h / 2, w, h]; rmPaint(); }
+function rmFind() {
+  const q = RM_Q.trim(); if (q) { const hit = EX.filter((e) => (e.refBy != null || rmData().kids[e.id]) && rmMatch(e)); if (hit.length === 1) { const t = rmTopOf(hit[0].id); if (t) RM_SEL = t; } }
+  rmPaint(); const i = document.getElementById("rmq"); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+}
+// 끌어서 이동 · 휠 확대
+let RM_DRAG = null;
+document.addEventListener("mousedown", (ev) => { const sv = ev.target.closest && ev.target.closest("#rmsvg"); if (!sv || ev.target.closest(".rm-n")) return; RM_DRAG = { x: ev.clientX, y: ev.clientY, vb: (RM_VB || RM_VB0).slice(), k: (RM_VB || RM_VB0)[2] / sv.getBoundingClientRect().width, moved: false }; ev.preventDefault(); });
+document.addEventListener("mousemove", (ev) => { if (!RM_DRAG) return; const dx = ev.clientX - RM_DRAG.x, dy = ev.clientY - RM_DRAG.y; if (Math.abs(dx) + Math.abs(dy) > 3) RM_DRAG.moved = true; if (!RM_DRAG.moved) return;
+  RM_VB = [RM_DRAG.vb[0] - dx * RM_DRAG.k, RM_DRAG.vb[1] - dy * RM_DRAG.k, RM_DRAG.vb[2], RM_DRAG.vb[3]]; const sv = document.getElementById("rmsvg"); if (sv) sv.setAttribute("viewBox", RM_VB.join(" ")); });
+document.addEventListener("mouseup", () => { if (RM_DRAG) setTimeout(() => { if (RM_DRAG && RM_DRAG.moved) rmPaint(); RM_DRAG = null; }, 0); });
+document.addEventListener("wheel", (ev) => { const sv = ev.target.closest && ev.target.closest("#rmsvg"); if (!sv) return; ev.preventDefault();
+  const r = sv.getBoundingClientRect(), v = (RM_VB || RM_VB0).slice(), mx = v[0] + ((ev.clientX - r.left) / r.width) * v[2], my = v[1] + ((ev.clientY - r.top) / r.height) * v[3];
+  const f = ev.deltaY > 0 ? 1.15 : 1 / 1.15, w = Math.min(RM_VB0[2] * 1.2, Math.max(120, v[2] * f)), h = w * RM_VB0[3] / RM_VB0[2];
+  RM_VB = [mx - ((mx - v[0]) / v[2]) * w, my - ((my - v[1]) / v[3]) * h, w, h]; rmPaint(); }, { passive: false });
 
 // 출신 회사 보기: 데모의 일반 회사 설명 → 실제 기업 이름 (설명 하나 = 회사 하나)
 const RM_REAL = {"국내 대형 배터리 셀 기업": "LG에너지솔루션", "국내 대형 시스템 반도체·팹리스 기업": "LX세미콘", "글로벌 후공정·패키징·테스트 기업": "앰코테크놀로지", "국내 대형 완성차 기업": "현대자동차", "국내 대형 반도체 소재·부품 기업": "솔브레인", "글로벌 패션·의류 기업": "유니클로", "국내 대형 배터리 장비 기업": "피엔티", "국내 대형 보험 회사": "삼성생명", "외국계 배터리 셀 기업": "CATL", "국내 대형 반도체 장비 기업": "원익IPS", "국내 중견 전해질·분리막 기업": "엔켐", "국내 대형 사모펀드·벤처캐피탈 회사": "MBK파트너스", "글로벌 환경·수처리 기업": "베올리아", "국내 대형 배터리 원료·전구체 기업": "에코프로", "국내 중견 정유·석유·가스 기업": "HD현대오일뱅크", "국내 대형 식품·음료 기업": "CJ제일제당", "외국계 반도체 장비 기업": "어플라이드 머티어리얼즈", "국내 대형 산업용 가스 기업": "SK스페셜티", "국내 대형 건강기능식품 기업": "한국인삼공사", "국내 중견 철강·비철금속 기업": "세아베스틸", "국내 대형 핀테크 회사": "토스", "글로벌 배터리 셀 기업": "파나소닉 에너지", "국내 대형 양극재 기업": "엘앤에프", "국내 중견 반도체 장비 기업": "주성엔지니어링", "국내 중견 배터리 셀 기업": "SK온", "글로벌 전해질·분리막 기업": "아사히카세이", "국내 대형 정밀·스페셜티 화학 기업": "한솔케미칼", "국내 대형 병원·의료 서비스 기업": "서울아산병원", "글로벌 산업용 가스 기업": "린데", "국내 대형 은행 회사": "KB국민은행", "글로벌 파운드리 기업": "TSMC", "외국계 화장품·뷰티 기업": "로레알코리아", "국내 대형 디지털 헬스케어 기업": "루닛", "국내 중견 메모리 반도체 기업": "SK하이닉스", "글로벌 철강·비철금속 기업": "아르셀로미탈", "국내 대형 전기차·충전 인프라 기업": "SK일렉링크", "국내 대형 CDMO·CMO 기업": "삼성바이오로직스", "국내 대형 후공정·패키징·테스트 기업": "하나마이크론", "국내 대형 자동차 부품 기업": "현대모비스", "외국계 오프라인 유통 기업": "코스트코코리아", "국내 대형 자율주행·모빌리티 서비스 기업": "카카오모빌리티", "국내 중견 건설·플랜트 기업": "삼성E&A", "국내 대형 석유화학 기업": "LG화학", "국내 대형 디스플레이 소재 기업": "덕산네오룩스", "글로벌 반도체 장비 기업": "ASML", "국내 대형 전력·발전 기업": "한국전력", "국내 대형 EPC 기업": "현대건설"};
@@ -16360,6 +16426,16 @@ main .wrap>.rm-bar+.v24n{margin-top:0!important}
 .rm-p{display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid #f2f3f5;font-size:13px}.rm-p b{white-space:nowrap}.rm-p .rm-mu{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rm-p i{width:9px;height:9px;border-radius:50%;border:1.5px solid;flex:none}.rm-st{font-size:11.5px;font-weight:700;color:#5f6670;background:#f2f3f5;padding:2px 6px;white-space:nowrap}
 .rm-btn{margin-top:12px;height:36px;border:1px solid #d9dce1;background:#fff;font:inherit;font-weight:700;font-size:13px;cursor:pointer}
+.rm-tools{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.rm-q{height:32px;width:260px;border:1px solid #d9dce1;padding:0 10px;font:inherit;font-size:13px}
+.rm-cv{border:1px solid #eef0f3;margin-right:18px;cursor:grab;user-select:none;overflow:hidden}
+.rm-cv:active{cursor:grabbing}
+.rm-n{cursor:pointer}
+.rm-p{cursor:pointer}.rm-p:hover{background:#f5fafe}
+.rm-sh{font-size:11.5px;font-weight:700;color:#8b929b;margin:14px 0 6px}
+.rm-path{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
+.rm-pc{font-size:12.5px;font-weight:600;border:1px solid #e5e7eb;padding:3px 8px;cursor:pointer}.rm-pc.on{background:#111418;color:#fff;border-color:#111418}.rm-ar{color:#a0a6af}
+.rm-btns{display:flex;gap:6px;margin-top:12px}.rm-btns .rm-btn{flex:1;margin-top:0}
 .rm-leg{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:#5f6670;padding:8px 4px}.rm-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:5px;vertical-align:-1px}
 .rm-cotop{display:flex;align-items:center;gap:12px;margin-bottom:10px}
 .rm-cg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
