@@ -17198,7 +17198,8 @@ v10Route = function (path, seg, q) {
   return _v27kbRoute.apply(this, arguments);
 };
 function v27kbNav() { document.querySelectorAll('.v9sub a[href="#/admin/transcribe"], .v10s a[href="#/admin/transcribe"]').forEach((a) => { if (a.textContent !== "자료실") a.textContent = "자료실"; });
-  document.querySelectorAll('.v9sub a[href="#/admin/deliverables"], .v10s a[href="#/admin/deliverables"]').forEach((a) => { if (a.style.display !== "none") a.style.display = "none"; }); }
+  document.querySelectorAll('.v9sub a[href="#/admin/deliverables"], .v10s a[href="#/admin/deliverables"], a[href="#/admin/insight-req"]').forEach((a) => { if (a.style.display !== "none") a.style.display = "none"; });
+  if (/^#\/admin\/insight-req/.test(location.hash)) location.replace("#/admin/insightx"); }
 new MutationObserver(v27kbNav).observe(document.body, { childList: true, subtree: true });
 
 </script>
