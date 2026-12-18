@@ -2692,6 +2692,314 @@ new MutationObserver(() => { if (w2mBusy) return; w2mBusy = 1; try { w2mRows(); 
   d.innerHTML = `<span class="v">V27.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V27 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xp27_/.test(k)&&k!=='xp27_clean1').forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
   const add = () => { if (!document.head.contains(st)) document.head.appendChild(st); if (!document.body.contains(d)) document.body.appendChild(d); };
   if (document.body) add(); addEventListener("DOMContentLoaded", add); addEventListener("load", add);
+  // 고객 페이지: 시연용 전환 '예시 데이터 · 처음 사용자' (통합본의 위쪽 버튼 → 화면 전환 바 바로 위)
+  if (cur === "client") {
+    const ms = document.createElement("style"); ms.textContent = `#xdmode{display:none!important}
+.x27md{position:fixed;right:20px;z-index:2147483000;display:flex;background:#fff;border:1px solid #d9dde2;box-shadow:0 6px 20px rgba(17,20,24,.12);font:600 13px/1 "Noto Sans KR",sans-serif}
+.x27md button{height:34px;padding:0 14px;border:0;background:#fff;color:#4e5968;font:inherit;cursor:pointer;white-space:nowrap}.x27md button+button{border-left:1px solid #eef0f3}
+.x27md button:hover{background:#f5f6f8}.x27md button.on{background:#111418;color:#fff}
+@media(max-width:760px){.x27md{right:8px}.x27md button{height:30px;padding:0 10px;font-size:12px}}`;
+    const m = document.createElement("div"); m.className = "x27md";
+    m.innerHTML = `<button data-f="0">예시 데이터</button><button data-f="1">처음 사용자</button>`;
+    const KEY = "xp27_v13_dx2", isF = () => { try { return !!(JSON.parse(localStorage.getItem(KEY) || "{}").fresh); } catch (e) { return false; } };
+    const draw = () => m.querySelectorAll("button").forEach((b) => b.classList.toggle("on", (b.dataset.f === "1") === isF()));
+    m.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const f = b.dataset.f === "1";
+      if (typeof window.xdModeSet === "function") window.xdModeSet(f); else { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); o.fresh = f; localStorage.setItem(KEY, JSON.stringify(o)); location.hash = "#/client"; location.reload(); }
+      setTimeout(draw, 50); setTimeout(draw, 400); };
+    const place = () => { const r = d.getBoundingClientRect(); if (r.height) m.style.bottom = Math.round(innerHeight - r.top + 8) + "px"; };
+    const addM = () => { if (!document.head.contains(ms)) document.head.appendChild(ms); if (!document.body.contains(m)) document.body.appendChild(m); draw(); place(); };
+    if (document.body) addM(); addEventListener("DOMContentLoaded", addM); addEventListener("load", addM); addEventListener("resize", place);
+    addEventListener("storage", (e) => { if (e.key === KEY) draw(); }); setInterval(place, 1000);
+  }
+})();
+
+</script>
+<script>
+// ═════ V27 전문가 페이지 · 모바일 (≤760px) — 위쪽 바(☰ · ‹ · 제목) · 메뉴 서랍 · 아래 탭 5개 · 화면별 줄맞춤 ═════
+// 데스크톱은 바꾸지 않는다: CSS는 모두 @media (max-width:760px) 안에 있고, 추가한 바는 데스크톱에서 숨는다.
+(() => {
+  if (window.__xm27e) return; window.__xm27e = 1;
+  const MQ = matchMedia("(max-width:760px)");
+  const css = `
+.xm-top,.xm-bot,.xm-ov{display:none}
+@media (max-width:760px){
+body{overflow-x:clip;max-width:100%}
+body{-webkit-text-size-adjust:100%}
+/* 레이아웃 */
+html body .wrap,html body.xdrail .wrap{display:block!important;grid-template-columns:none!important;padding-top:0!important;min-height:0}
+html body .main,html body.xdrail .main{width:auto!important;max-width:none!important;margin:0!important;padding:16px 14px 132px!important;min-width:0}
+/* 위쪽 바 */
+.xm-top{display:flex;position:sticky;top:0;z-index:1200;align-items:center;gap:6px;height:50px;background:#2A2E35;color:#fff;padding:0 8px;box-sizing:border-box}
+.xm-top button{display:flex;align-items:center;justify-content:center;width:38px;height:38px;flex:none;background:transparent;border:0;color:#fff;font:inherit;font-size:20px;line-height:1;padding:0;cursor:pointer}
+.xm-top .bk{font-size:26px;margin-right:-4px}
+.xm-top b{flex:1;min-width:0;font-size:15.5px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.xm-top .who{width:30px;height:30px;border-radius:50%;flex:none;object-fit:cover;margin-right:4px}
+/* 메뉴 서랍 */
+html body aside.side#side,html body.xdrail aside.side#side{position:fixed!important;top:0!important;left:0!important;bottom:0!important;height:100%!important;width:272px!important;min-width:0!important;max-width:84vw!important;z-index:2147483100!important;transform:translateX(-105%);overflow-y:auto!important;overflow-x:hidden!important;padding:16px 12px calc(16px + env(safe-area-inset-bottom))!important;box-shadow:none;border-right:0!important;box-sizing:border-box}
+body.xm-anim aside.side#side{transition:transform .22s ease}
+html body.xm-open aside.side#side{transform:none;box-shadow:0 0 24px rgba(0,0,0,.25)}
+.xm-ov{display:block;position:fixed;inset:0;background:rgba(17,20,24,.45);z-index:2147483090;opacity:0;pointer-events:none;transition:opacity .2s}
+body.xm-open .xm-ov{opacity:1;pointer-events:auto}
+body.xm-open{overflow:hidden}
+aside.side .v13rt{display:none!important}
+body.xdrail aside.side .lg{display:flex!important}
+body.xdrail aside.side .mn .nb{display:inline-flex!important}
+body.xdrail aside.side .me>div{display:block!important}
+body.xdrail aside.side .mn a{font-size:15px!important;justify-content:flex-start!important;padding:0 12px!important;gap:10px!important}
+body.xdrail aside.side .me{justify-content:flex-start!important;padding:10px 14px 0!important}
+aside.side .mn a{height:44px!important;font-size:15px!important}
+/* 아래 탭 */
+.xm-bot{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));position:fixed;left:0;right:0;bottom:0;z-index:1300;background:#fff;border-top:1px solid #E5E7EB;padding:2px 0 env(safe-area-inset-bottom);box-sizing:border-box}
+.xm-bot a{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;height:52px;min-width:0;color:#5F6670;font-size:11px;font-weight:500;text-decoration:none;position:relative;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.xm-bot a svg{width:21px;height:21px;flex:none}
+.xm-bot a.on{color:#1A7FCB;font-weight:700}
+.xm-bot a .n{position:absolute;top:4px;left:calc(50% + 6px);min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:#E5484D;color:#fff;font-size:10.5px;font-weight:700;line-height:16px;text-align:center;box-sizing:border-box}
+/* 데모 화면 전환 바: 한 줄 · 작게 */
+html body .x27sw{left:6px!important;right:6px!important;bottom:calc(60px + env(safe-area-inset-bottom))!important;z-index:1250!important;justify-content:stretch;box-shadow:0 2px 10px rgba(17,20,24,.12)}
+html body .x27sw a{height:30px!important;min-width:0!important;flex:1 1 0!important;padding:0 2px!important;font-size:11.5px!important;white-space:nowrap!important;overflow:hidden}
+html body .x27sw a.rs{flex:0 0 34px!important}
+body.xm-open .x27sw{display:none!important}
+#toast{bottom:calc(108px + env(safe-area-inset-bottom))!important;max-width:calc(100vw - 32px)}
+.xm-bot svg{fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+/* 홈 */
+html body .main .g2{grid-template-columns:minmax(0,1fr)!important}
+html body .main .strip{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+html body .main .strip a,html body .main .strip div.k{min-height:84px!important;padding:12px 8px!important}
+html body .main .strip .v{font-size:19px!important;line-height:28px!important}
+html body .main .w2m-ask{flex-wrap:wrap!important;gap:8px 10px!important}
+html body .main .w2m-ask>div:first-child{flex:1 1 100%!important;min-width:0!important}
+html body .main .w2m-ask>.sp{display:none!important}
+html body .main .w2m-ask>button{margin-left:auto}
+html body .main .next{flex-direction:column!important;align-items:stretch!important;gap:14px!important;padding:16px!important}
+html body .main .next>div{min-width:0}
+html body .main .next .btn{min-width:0!important;flex:1 1 0;height:44px!important;font-size:15px!important}
+html body .main .card{padding:16px!important}
+html body .main .todo a.r{grid-template-columns:minmax(0,1fr) auto!important;gap:6px 8px!important;align-items:center}
+html body .main .todo a.r>.bd{grid-column:1;justify-self:start}
+html body .main .todo a.r>span:nth-child(2){grid-column:1}
+/* 팝업 */
+html body .mdl{z-index:2147483200!important;padding:12px!important;box-sizing:border-box}
+html body .mdl .bx{width:100%!important;max-width:calc(100vw - 24px)!important;max-height:calc(100dvh - 24px)!important;overflow:auto!important;padding:20px 16px!important;box-sizing:border-box}
+html body .mdl .acts{flex-wrap:wrap!important;gap:8px!important}
+html body .mdl .acts>*{flex:1 1 auto!important;min-width:0!important;margin:0!important}
+/* 표 → 카드 (활동 · Insight · 추천 · 정산) */
+.main .tw:has(>table.xkm-tbl),.main .tw:has(>table.ins),.main .tw:has(>table.xet){overflow:visible!important}
+.main table.xkm-tbl,.main table.ins,.main table.mr-t,.main table.xet{display:block!important;width:100%!important;min-width:0!important;table-layout:auto!important}
+.main table.xkm-tbl>*,.main table.ins>*,.main table.mr-t>*,.main table.xet>*{display:block!important;width:100%!important}
+.main table.xkm-tbl thead,.main table.ins thead,.main table.mr-t thead,.main table.xet thead,.main table.xkm-tbl tr:has(>th),.main table.ins tr:has(>th),.main table.mr-t tr:has(>th),.main table.xet tr:has(>th){display:none!important}
+.main table.xkm-tbl tr,.main table.ins tr,.main table.mr-t tr,.main table.xet tr{display:flex!important;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:13px 14px!important;border-bottom:1px solid #E5E7EB;height:auto!important;box-sizing:border-box}
+.main table.xkm-tbl td,.main table.ins td,.main table.mr-t td,.main table.xet td{display:block!important;border:0!important;padding:0!important;width:auto!important;max-width:100%;height:auto!important;text-align:left!important;font-size:13px;color:#5F6670;white-space:normal!important;min-width:0}
+.main table.xkm-tbl .tt,.main table.ins .tt{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;font-size:15px;font-weight:600;color:#111418;max-width:none!important}
+.main table.xkm-tbl td:nth-child(1){order:0}
+.main table.xkm-tbl td:nth-child(5){order:1;margin-left:auto}
+.main table.xkm-tbl td.tc{order:2;flex:1 1 100%}
+.main table.xkm-tbl td.hx,.main table.xkm-tbl td.hy{display:block!important;order:3}
+.main table.xkm-tbl td:nth-child(4)::before,.main table.xkm-tbl td:nth-child(6)::before{content:"· ";color:#9AA1AA}
+.main table.ins td.tc{flex:1 1 100%}
+.main table.ins td:nth-child(4)::before{content:"조회 "}
+.main table.ins td.mc{margin-left:auto}
+.main table.ins td.mc .mbt{min-width:36px;min-height:32px}
+.main table.mr-t td:nth-child(1){flex:1 1 100%;font-size:15px;color:#111418}
+.main table.mr-t td:nth-child(1) .s13{font-size:13px}
+.main table.mr-t td:nth-child(4)::before{content:"자문 "}
+.main table.mr-t td:nth-child(6){margin-left:auto}
+.main table.xet td:nth-child(1){order:0}
+.main table.xet td:nth-child(6){order:1;margin-left:auto}
+.main table.xet td:nth-child(3){order:2;flex:1 1 100%;font-size:15px;font-weight:600;color:#111418}
+.main table.xet td:nth-child(2){order:3}
+.main table.xet td:nth-child(4){order:4}
+.main table.xet td:nth-child(4)::before{content:"· ";color:#9AA1AA}
+.main table.xet td:nth-child(5){order:5;margin-left:auto;font-size:15px;font-weight:700;color:#111418}
+/* 지급 내역 (5열) */
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(1){order:0;flex:1 1 calc(100% - 110px);font-size:15px;font-weight:600;color:#111418}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(5){order:1;margin-left:auto;font-size:13px;font-weight:400}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(2){order:2;flex:0 0 auto}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(2)::before{content:"활동 "}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(2)::after{content:"건"}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(3){order:3;flex:0 0 auto;font-size:13px;font-weight:400;color:#5F6670}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(3)::before{content:"· 세전 ";color:#9AA1AA}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(4){order:4;margin-left:auto;font-size:15px;color:#111418}
+.main table.xet tr:not(:has(>td:nth-child(6)))>td:nth-child(4)::before{content:""}
+/* Insight 글쓰기 하단 바 */
+html body .main .ebar{bottom:calc(96px + env(safe-area-inset-bottom))!important;margin:24px -16px 0!important;padding:10px 12px!important;flex-wrap:wrap!important;gap:6px!important}
+html body .main .ebar .r{flex:1 1 100%!important;gap:8px!important;min-width:0!important}
+html body .main .ebar .r .btn{min-width:0!important;flex:1 1 0!important;padding:0 6px!important}
+html body .main a.back{display:inline-flex!important;align-items:center;min-height:32px}
+html body .main a.lnk,html body .main .sm-list a,html body .main .pfbar a.k{display:inline-flex!important;align-items:center;min-height:32px}
+/* 화면 제목 줄 · 버튼 */
+html body .main>.hd{flex-wrap:wrap!important;gap:10px!important;height:auto!important;min-height:0!important}
+html body .main>.hd>h1{flex:1 1 auto;min-width:0;white-space:normal}
+html body .main>.hd .hbtn{flex:1 1 100%!important;width:100%!important;flex-wrap:nowrap!important;gap:8px!important;justify-content:stretch!important}
+html body .main>.hd .hbtn>*{flex:1 1 0!important;min-width:0!important;padding:0 6px!important;white-space:nowrap!important}
+html body .main .au{flex-wrap:wrap!important;gap:8px 12px!important}
+html body .main .au>div:not(.dt){flex:1 1 0;min-width:0}
+html body .main .au>.dt{flex:1 1 100%!important;text-align:left!important}
+/* 내 추천 */
+html body .main .mr-steps{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important}
+html body .main .mr-steps .mr-gs{white-space:nowrap!important;min-width:0!important;width:auto!important}
+html body .main .mr-w{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px 10px!important;align-items:center}
+html body .main .mr-w>.bd{grid-column:1;grid-row:1;justify-self:start}
+html body .main .mr-w>b{grid-column:1;grid-row:2;min-width:0}
+html body .main .mr-w>.btn{grid-column:2;grid-row:1/3}
+html body .main .mr-steps .mr-gs>*:last-child{font-size:11.5px!important}
+html body .main .card>div:has(+table.mr-t){padding:4px 14px 6px!important}
+.main table.xkm-tbl .bd,.main table.ins .bd,.main table.mr-t .bd,.main table.xet .bd{width:auto!important;min-width:0!important;padding-left:8px!important;padding-right:8px!important}
+/* 계약 · 정책 펼침 본문 (.bd 배지 클래스와 이름이 겹쳐 좁아지는 문제) */
+html body .main details>div.bd{display:block!important;width:auto!important;min-width:0!important;max-width:none!important;height:auto!important;white-space:normal!important;font-size:14px!important;text-align:left!important;line-height:1.6;font-weight:400!important}
+html body .main details>div.bd .xkdoc{width:auto!important;max-width:100%!important;margin:10px 0 0!important;overflow-wrap:anywhere}
+html body .main details>div.bd .mt{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+/* 설정 */
+html body .main .xdar{grid-template-columns:minmax(88px,max-content) minmax(0,1fr) auto!important;gap:4px 10px!important;padding-left:16px!important;padding-right:16px!important}
+html body .main .xdar>*{min-width:0!important;overflow-wrap:anywhere}
+html body .main .xdah{padding-left:16px!important;padding-right:16px!important}
+html body .main .todo a.r>.go{grid-column:2;grid-row:1/3}
+/* 프로필 편집 행 */
+html body .main .erow.ehd{display:none!important}
+html body .main .erow{flex-wrap:wrap!important;gap:8px!important}
+html body .main .erow:not(.ehd){padding:0 0 12px!important;margin-bottom:12px!important;border-bottom:1px solid #EEF0F3}
+html body .main .erow>.inp{flex:1 1 100%!important;min-width:0!important;width:auto!important}
+html body .main .erow>input.inp:last-of-type{flex:1 1 0!important}
+html body .main .erow>.ib{flex:none!important}
+html body .main .erow:has(>select)>select.inp{order:0;flex:1 1 0!important}
+html body .main .erow:has(>select)>.ib{order:1}
+html body .main .erow:has(>select)>input.inp{order:2;flex:1 1 100%!important}
+html body .main .pfbar{gap:10px!important;padding-left:16px!important;padding-right:16px!important}
+html body .main .pfbar>span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .main .pfbar .r,html body .main .pfbar .r a{white-space:nowrap!important;flex:none}
+/* 프로필 */
+html body .main .pf .top{grid-template-columns:96px minmax(0,1fr)!important;gap:14px 16px!important;padding:20px 16px!important}
+html body .main .pf .top .ph,html body .main .pf .top .ph img{width:96px!important;height:auto!important;max-width:96px}
+html body .main .pf .top .cd{grid-column:1/-1!important}
+html body .main .pb{padding:8px 16px 40px!important}
+html body .main .own{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+html body .main .own .sm-list{grid-area:auto!important;margin:4px 0 0!important}
+.main .ptabs,.main .tabs,.main .ftabs,.main .seg{max-width:100%;box-sizing:border-box;flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.main .ptabs::-webkit-scrollbar,.main .tabs::-webkit-scrollbar,.main .ftabs::-webkit-scrollbar{display:none}
+.main .ptabs>*,.main .tabs>*,.main .ftabs>*,.main .seg>*{flex:none!important;white-space:nowrap!important}
+html body .main .ptabs{padding:0 16px!important;gap:20px!important}
+}`;
+  const st = document.createElement("style"); st.id = "xm27e"; st.textContent = css;
+  // 화면 안 iframe(d.html · 자문 상세)에도 모바일 줄맞춤
+  const FCSS = `@media (max-width:760px){
+.pane,.pane.expane{padding:14px 12px!important}
+.entry{padding:14px!important}
+.en2{flex-wrap:wrap!important;gap:8px!important}
+.en2>*{min-width:0!important}
+.en2 .link2{flex:1 1 100%!important;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.en2 .btn,.en2 button{flex:1 1 100%!important;width:100%!important;height:40px;white-space:nowrap!important}
+.tabs{flex-wrap:nowrap!important;overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs>*{flex:none!important;white-space:nowrap!important}
+.tabs>.tab{min-width:0!important;padding-left:12px!important;padding-right:12px!important}
+.tbx{overflow-x:auto!important;max-width:100%}
+.tbx table.tb{width:max-content!important;min-width:100%;table-layout:auto!important}
+.tbx table.tb td,.tbx table.tb th{white-space:nowrap!important;min-width:44px}
+.tbar{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none}
+.tbar>*{flex:none!important}
+}`;
+  // 가능 시간 맞추기 창 (#w2mHost · shadow DOM)
+  const W2CSS = `@media (max-width:760px){
+.pn{padding:16px 14px calc(24px + env(safe-area-inset-bottom))!important}
+.top{flex-wrap:wrap!important;gap:12px!important;align-items:flex-start!important;position:relative!important;padding-right:48px!important}
+.top>div:first-child{flex:1 1 100%!important;min-width:0!important;width:auto!important}
+.top h1{font-size:21px!important;line-height:1.35!important}
+.top .seg{order:3;flex:1 1 100%!important;width:100%!important;height:auto!important;display:flex!important}
+.top .seg button{flex:1 1 0!important;width:auto!important;height:40px!important;white-space:nowrap!important;writing-mode:horizontal-tb!important;padding:0 8px!important}
+.top .x{flex:none!important;position:absolute!important;right:0!important;top:0!important;margin:0!important}
+.g2{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+.g2>.card{min-width:0!important;width:auto!important;overflow-x:auto!important;padding:16px 14px!important}
+.ch{flex-wrap:wrap!important;gap:6px 10px!important}
+.ch b,.ch .mu,.lg b{white-space:nowrap!important}
+.cal{min-width:540px!important}
+.cal .lr span{white-space:nowrap!important;font-size:11px!important}
+.rn{flex-wrap:wrap!important;gap:4px 8px!important}
+}`;
+  const fixShadow = () => {
+    document.querySelectorAll("#w2mHost").forEach((h) => {
+      const r = h.shadowRoot; if (!r || r.__xm) return;
+      try { const sh = new CSSStyleSheet(); sh.replaceSync(W2CSS); r.adoptedStyleSheets = [...r.adoptedStyleSheets, sh]; r.__xm = 1; } catch (e) {}
+    });
+  };
+  const fixFrames = () => {
+    document.querySelectorAll("#main iframe").forEach((f) => {
+      let d; try { d = f.contentDocument; } catch (e) { return; }
+      if (!d || !d.head) return;
+      if (!d.getElementById("xm27f")) {
+        const s = d.createElement("style"); s.id = "xm27f"; s.textContent = FCSS; d.head.appendChild(s);
+        let q = 0; new (f.contentWindow.MutationObserver)(() => { if (q) return; q = 1; setTimeout(() => { q = 0; if (MQ.matches) showOn(d); }, 60); }).observe(d.body, { childList: true, subtree: true });
+      }
+      if (MQ.matches) showOn(d);
+    });
+  };
+  const TABSEL = ".tabs,.ptabs,.ftabs,.seg,.xtabs";
+  const showOn = (d) => { d.querySelectorAll(TABSEL).forEach((t) => { if (t.scrollWidth <= t.clientWidth + 2 || t.dataset.xmS === location.hash) return; const on = t.querySelector(":scope>.on,:scope>.active,:scope>[aria-selected='true']"); t.dataset.xmS = location.hash; if (!on) return; const l = on.offsetLeft - t.offsetLeft; if (l + on.offsetWidth > t.scrollLeft + t.clientWidth || l < t.scrollLeft) t.scrollLeft = Math.max(0, l - 16); }); };
+  document.addEventListener("load", (e) => { if (e.target && e.target.tagName === "IFRAME") fixFrames(); }, true);
+
+  const HB = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>';
+  const TABS = [["home", "홈", "#/home"], ["activity", "자문 활동", "#/activity"], ["opps", "자문 기회", "#/opps"], ["earnings", "정산", "#/earnings"], ["menu", "전체 메뉴", ""]];
+  const NAMES = { home: "홈", profile: "내 프로필", grade: "나의 등급 및 혜택", activity: "나의 자문 활동", requests: "나의 자문 활동", opps: "자문 기회", insight: "나의 Insight", referrals: "내 추천", earnings: "정산", compliance: "계약 및 컴플라이언스", settings: "설정" };
+
+  let top, bot, ov;
+  const route = () => { const h = location.hash.slice(1) || "/home"; const [p, q] = h.split("?"); const seg = p.split("/").filter(Boolean); return { p, q: q || "", seg }; };
+  const sect = (seg) => { const s = seg[0] || "home"; return s === "requests" ? "activity" : s; };
+  // 하위 화면이면 돌아갈 곳, 메뉴 화면이면 null
+  const parentOf = () => {
+    const { p, q, seg } = route();
+    const qs = new URLSearchParams(q);
+    if (seg.length <= 1) {
+      if (seg[0] === "profile" && (qs.get("ed") || qs.get("pv"))) return "#/profile";
+      if (seg[0] === "earnings" && qs.get("act")) return "#/earnings";
+      return null;
+    }
+    // 화면 안에 이미 있는 '‹ …' 링크가 있으면 그 주소를 쓴다
+    const a = [...document.querySelectorAll("#main a[href^='#/']")].find((x) => /^\s*(‹|←|〈)/.test(x.textContent || ""));
+    if (a) return a.getAttribute("href");
+    if (seg[0] === "requests") return seg.length > 2 ? "#/" + seg.slice(0, 2).join("/") : "#/activity";
+    if (seg[0] === "compliance") return "#/compliance";
+    if (seg[0] === "insight" && seg[2] === "edit") return "#/insight";
+    return "#/" + seg.slice(0, -1).join("/");
+  };
+  const icon = (key) => {
+    if (key === "menu") return HB;
+    const a = document.querySelector(`aside.side .mn a[href="#/${key}"]`); const s = a && a.querySelector("svg");
+    return s ? s.outerHTML : HB;
+  };
+  const open = (on) => { document.body.classList.toggle("xm-open", on); };
+  window.xmMenu = () => open(!document.body.classList.contains("xm-open"));
+  window.xmBack = () => { try { if (document.querySelector("#mdl .mdl") && typeof modal === "function") modal(""); } catch (e) {} const t = parentOf(); if (t && t !== location.hash) location.hash = t; else history.back(); };
+
+  const build = () => {
+    if (!document.head.contains(st)) document.head.appendChild(st);
+    const wrap = document.querySelector(".wrap"); if (!wrap) return;
+    if (!top || !document.body.contains(top)) { top = document.createElement("div"); top.className = "xm-top"; wrap.parentNode.insertBefore(top, wrap); }
+    if (!ov || !document.body.contains(ov)) { ov = document.createElement("div"); ov.className = "xm-ov"; ov.onclick = () => open(false); document.body.appendChild(ov); }
+    if (!bot || !document.body.contains(bot)) { bot = document.createElement("nav"); bot.className = "xm-bot"; document.body.appendChild(bot); }
+    sync();
+  };
+  let lastTop = "", lastBot = "";
+  const sync = () => {
+    if (!top) return;
+    const { seg } = route(); const s = sect(seg); const back = parentOf();
+    const title = NAMES[s] || "홈";
+    const img = document.querySelector("aside.side .me img");
+    const tHtml = `${back ? '<button class="bk" aria-label="뒤로" onclick="xmBack()">‹</button>' : '<button aria-label="메뉴" onclick="xmMenu()">' + HB.replace("<svg", '<svg width="22" height="22"') + "</button>"}<b>${title}</b>${back ? '<button aria-label="메뉴" onclick="xmMenu()">' + HB.replace("<svg", '<svg width="22" height="22"') + "</button>" : ""}${img ? `<img class="who" src="${img.getAttribute("src")}" alt="">` : ""}`;
+    if (tHtml !== lastTop) { top.innerHTML = tHtml; lastTop = tHtml; }
+    const nb = document.querySelector('aside.side .mn a[href="#/activity"] .nb');
+    const bHtml = TABS.map(([k, l, h]) => `<a ${h ? `href="${h}"` : 'onclick="xmMenu()" role="button"'} class="${k === s || (k === "menu" && !TABS.some((t) => t[0] === s)) ? "on" : ""}">${icon(k)}${k === "activity" && nb && nb.textContent.trim() ? `<span class="n">${nb.textContent.trim()}</span>` : ""}<span>${l}</span></a>`).join("");
+    if (bHtml !== lastBot) { bot.innerHTML = bHtml; lastBot = bHtml; }
+    if (MQ.matches && document.body.classList.contains("xdrail")) document.body.classList.remove("xdrail");
+    fixFrames(); fixShadow(); if (MQ.matches) showOn(document);
+  };
+  // 메뉴에서 고르면 서랍을 닫는다
+  document.addEventListener("click", (e) => { if (e.target.closest && e.target.closest("aside.side a[href]")) open(false); }, true);
+  addEventListener("hashchange", () => { open(false); setTimeout(sync, 0); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") open(false); });
+  const onMQ = () => { if (!MQ.matches) { open(false); try { render(); } catch (e) {} } else sync(); };
+  MQ.addEventListener ? MQ.addEventListener("change", onMQ) : MQ.addListener(onMQ);
+  let qd = 0;
+  const mo = new MutationObserver(() => { if (qd) return; qd = 1; requestAnimationFrame(() => { qd = 0; if (!top || !document.body.contains(top) || !document.body.contains(bot)) build(); else sync(); }); });
+  const start = () => { build(); setTimeout(() => document.body.classList.add("xm-anim"), 500); mo.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ["class"] }); };
+  if (document.readyState === "loading") addEventListener("DOMContentLoaded", start); else start();
 })();
 
 </script>

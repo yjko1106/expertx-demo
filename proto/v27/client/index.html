@@ -9399,6 +9399,286 @@ new MutationObserver(() => { if (w2mBusy) return; w2mBusy = 1; try { w2mRows(); 
   d.innerHTML = `<span class="v">V27.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V27 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xp27_/.test(k)&&k!=='xp27_clean1').forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
   const add = () => { if (!document.head.contains(st)) document.head.appendChild(st); if (!document.body.contains(d)) document.body.appendChild(d); };
   if (document.body) add(); addEventListener("DOMContentLoaded", add); addEventListener("load", add);
+  // 고객 페이지: 시연용 전환 '예시 데이터 · 처음 사용자' (통합본의 위쪽 버튼 → 화면 전환 바 바로 위)
+  if (cur === "client") {
+    const ms = document.createElement("style"); ms.textContent = `#xdmode{display:none!important}
+.x27md{position:fixed;right:20px;z-index:2147483000;display:flex;background:#fff;border:1px solid #d9dde2;box-shadow:0 6px 20px rgba(17,20,24,.12);font:600 13px/1 "Noto Sans KR",sans-serif}
+.x27md button{height:34px;padding:0 14px;border:0;background:#fff;color:#4e5968;font:inherit;cursor:pointer;white-space:nowrap}.x27md button+button{border-left:1px solid #eef0f3}
+.x27md button:hover{background:#f5f6f8}.x27md button.on{background:#111418;color:#fff}
+@media(max-width:760px){.x27md{right:8px}.x27md button{height:30px;padding:0 10px;font-size:12px}}`;
+    const m = document.createElement("div"); m.className = "x27md";
+    m.innerHTML = `<button data-f="0">예시 데이터</button><button data-f="1">처음 사용자</button>`;
+    const KEY = "xp27_v13_dx2", isF = () => { try { return !!(JSON.parse(localStorage.getItem(KEY) || "{}").fresh); } catch (e) { return false; } };
+    const draw = () => m.querySelectorAll("button").forEach((b) => b.classList.toggle("on", (b.dataset.f === "1") === isF()));
+    m.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const f = b.dataset.f === "1";
+      if (typeof window.xdModeSet === "function") window.xdModeSet(f); else { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); o.fresh = f; localStorage.setItem(KEY, JSON.stringify(o)); location.hash = "#/client"; location.reload(); }
+      setTimeout(draw, 50); setTimeout(draw, 400); };
+    const place = () => { const r = d.getBoundingClientRect(); if (r.height) m.style.bottom = Math.round(innerHeight - r.top + 8) + "px"; };
+    const addM = () => { if (!document.head.contains(ms)) document.head.appendChild(ms); if (!document.body.contains(m)) document.body.appendChild(m); draw(); place(); };
+    if (document.body) addM(); addEventListener("DOMContentLoaded", addM); addEventListener("load", addM); addEventListener("resize", place);
+    addEventListener("storage", (e) => { if (e.key === KEY) draw(); }); setInterval(place, 1000);
+  }
+})();
+
+</script>
+<script>
+// ═════ V27 고객 페이지 모바일 보정 (max-width:760px 에서만 적용) — 부모 문서 + d.html iframe ═════
+(() => {
+  if (window.top !== window.self || window.__v27mobk) return;
+  window.__v27mobk = 1;
+  const MQ = matchMedia("(max-width: 760px)");
+
+  // ── 부모 문서 CSS ──
+  const PCSS = `
+/* 화면 전환 바: 하단 탭 바 바로 위 한 줄 */
+#roles{display:none!important}
+.x27sw{left:0!important;right:0!important;bottom:52px!important;height:32px;box-shadow:none!important;border-width:1px 0 0!important;justify-content:stretch!important}
+.x27sw a{height:32px!important;min-width:0!important;padding:0 2px!important;font-size:11.5px!important;white-space:nowrap!important;flex:1 1 0!important}
+.x27sw a.rs{flex:0 0 40px!important}
+main>.wrap{padding-bottom:112px!important}
+body:has(.modal-bg) .x27sw,body:has(#v7d>aside) .x27sw,body.v8nav .x27sw{display:none!important}
+/* 탭 크기 */
+.v8mtop>button[data-m]{min-width:36px;min-height:36px}
+main input[type=checkbox]{width:20px;height:20px}
+/* 상단 바 뒤로 */
+.v8mtop .mkbk{display:flex;align-items:center;justify-content:center;width:32px;height:32px;margin:0 2px 0 -6px;border:0;background:none;color:inherit;font-size:26px;line-height:1;cursor:pointer;padding:0}
+/* 탭 줄: 한 줄 가로 스크롤 */
+main .tabs{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%}
+main .tabs::-webkit-scrollbar{display:none}
+main .tabs>*{flex:0 0 auto!important;white-space:nowrap!important}
+/* 넓은 표: 가로 스크롤 */
+.xcbox{overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+.xcbox>table{width:max-content!important;min-width:100%!important}
+.xcbox>table th,.xcbox>table td{white-space:nowrap!important}
+.xctl>select{flex:1 1 30%!important;min-width:0!important;width:auto!important}
+.xcs .grid{grid-template-columns:minmax(0,1fr)!important}
+.xcs .grid>*{min-width:0!important}
+a.bk{display:inline-flex!important;align-items:center;min-height:32px;padding-right:12px}
+/* 직접 찾기: 카드 1열 */
+.v12grid,.xrgrid{grid-template-columns:minmax(0,1fr)!important}
+.v12xcard .v12id{flex:1 1 auto;min-width:0}
+/* 일정 */
+.w2m-ask{flex-wrap:wrap!important;gap:10px!important}
+.w2m-ask>div:first-child{flex:1 1 100%!important;min-width:0}
+.w2m-ask .sp{display:none}
+div:has(>.cal){overflow-x:auto!important;-webkit-overflow-scrolling:touch}
+.cal{min-width:640px!important}
+/* 설정 표 */
+.xdabx:has(>table){overflow-x:auto!important}
+.xdabx>table.xdat{width:max-content!important;min-width:100%!important}
+.xdabx>table.xdat th,.xdabx>table.xdat td{white-space:nowrap!important;padding-left:12px!important;padding-right:12px!important}
+/* 서랍 (알림 등): 아래 고정 바에 가리지 않게 */
+#v7d>aside{padding-bottom:56px!important}
+/* 설정 행 */
+.xdar{grid-template-columns:84px minmax(0,1fr) auto!important;padding:10px 14px!important;gap:8px;font-size:14px!important}
+/* 메시지 채널 */
+.v12chat{grid-template-rows:auto minmax(0,1fr)!important}
+.v12chat .ch{overflow-x:auto;scrollbar-width:none;align-items:center!important;height:auto!important;min-height:0!important;flex-wrap:nowrap!important}
+.v12chat .ch::-webkit-scrollbar{display:none}
+.v12chat .ch a{flex:0 0 auto!important;align-items:center!important;height:auto!important;white-space:nowrap}
+.v12chat .ch a span{height:auto!important}
+.v12chat .ch .badge-n{align-self:center!important;height:auto!important}
+/* 긴 제목 줄바꿈 */
+.between:has(>div>.h1){flex-wrap:wrap!important;gap:10px}
+.between>div:has(>.h1){min-width:0!important;flex:1 1 100%!important;width:100%}
+.between>div>.h1,.between>div>p{white-space:normal!important;overflow-wrap:anywhere}
+/* 하단 탭 바가 없는 화면 (Insight) */
+body.mknobot .x27sw{bottom:0!important}
+body.mknobot #app{padding-bottom:34px}
+/* Insight */
+.v13hero{padding-left:24px!important;padding-right:24px!important}
+.v13hero .st{gap:12px!important}
+.v13hero .st>div{flex:1 1 0!important;min-width:0!important}
+.v13hero .st b{white-space:nowrap!important;font-size:26px!important}
+.v13cards{grid-template-columns:minmax(0,1fr)!important}
+.v13card .v13who>span:not(.xs){flex:1 1 auto!important;min-width:0!important}
+`;
+
+  // ── iframe (d.html) CSS ──
+  const FCSS = `
+/* 홈 KPI 2x2 */
+.hst3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+.hst3>*{padding:12px!important}
+.hst3 .l,.hst3 .m{word-break:keep-all}
+/* 다음 인터뷰 배너 */
+.next{height:auto!important;flex-wrap:wrap!important;gap:12px;padding:16px!important;align-items:stretch!important}
+.next>div:first-child{flex:1 1 100%!important;min-width:0;width:auto!important}
+.next>div:first-child .v{font-size:17px!important;word-break:keep-all}
+.next>div:not(:first-child){display:flex;gap:8px;flex:1 1 100%!important;width:100%}
+.next>div:not(:first-child)>.btn,.next>.btn{flex:1 1 0;width:auto!important;min-width:0;height:44px!important;font-size:14px!important;padding:0 8px!important}
+.qhd .lnk{min-height:32px}
+/* 할 일 */
+.tdr{grid-template-columns:minmax(0,1fr) 16px!important;gap:6px 10px!important;padding:12px 14px!important}
+.tdr>.k{grid-column:1;grid-row:1}
+.tdr>span:not(.k):not(.go){grid-column:1;grid-row:2;min-width:0}
+.tdr>.go{grid-column:2;grid-row:1/3;align-self:center}
+.tdr .btn{grid-column:1/-1}
+/* 프로젝트 검색 */
+.srch{flex-wrap:wrap!important;gap:8px!important;height:auto!important}
+.srch>select{flex:1 1 100%!important;width:100%!important;height:44px!important}
+.srch>input{flex:1 1 0!important;min-width:0!important;width:auto!important;height:44px!important}
+.srch>.btn{flex:0 0 72px!important;width:72px!important;height:44px!important}
+.qk{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}
+.qk::-webkit-scrollbar{display:none}
+.qk>*{flex:0 0 auto!important;white-space:nowrap!important}
+.qk{align-items:center}
+/* 진행 중 카드 2열 */
+.grid3{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+.grid3>.card{height:auto!important;min-height:0!important}
+/* 종료 프로젝트 표: 종료일은 이름 아래, 열기 버튼 유지 */
+.main>.row{grid-template-columns:minmax(0,1fr) 34px 34px 34px 56px!important;gap:2px 6px!important;padding:8px 10px!important;height:auto!important;min-height:52px}
+.main>.row>:nth-child(1){grid-column:1;grid-row:1}
+.main>.row>:nth-child(2){grid-column:2;grid-row:1/3;align-self:center}
+.main>.row>:nth-child(3){grid-column:3;grid-row:1/3;align-self:center}
+.main>.row>:nth-child(4){grid-column:4;grid-row:1/3;align-self:center}
+.main>.row>:nth-child(5){grid-column:1;grid-row:2;font-size:12.5px!important;color:var(--sub)}
+.main>.row>:nth-child(6){grid-column:5;grid-row:1/3;align-self:center;width:56px!important;height:36px!important;padding:0!important;font-size:13px!important}
+.main>.row[style*="height:44px"]>:nth-child(5){display:none}
+.main>.row[style*="height:44px"]>*{font-size:11.5px!important;line-height:1.25;align-self:end!important;word-break:keep-all}
+.main>.row[style*="height:44px"]{min-height:0!important;padding-bottom:6px!important}
+.main>.row[style*="height:44px"]>*{grid-row:1!important}
+/* 프로젝트 룸: 1열 */
+.room{grid-template-columns:minmax(0,1fr)!important}
+.room>.pane{min-width:0}
+.room>.pane,.room .entry{padding-left:14px!important;padding-right:14px!important}
+.tabs{flex-wrap:nowrap!important;overflow-x:auto!important;scrollbar-width:none;max-width:100%!important}
+.tabs::-webkit-scrollbar{display:none}
+.tabs>*{flex:0 0 auto!important;white-space:nowrap!important}
+.room .pane .tabs>.tab{width:auto!important;min-width:0!important;padding:0 14px!important}
+.dh.dhx{flex-wrap:wrap!important;gap:10px!important}
+.dh.dhx>*{min-width:0}
+.dh span{width:64px!important}
+.dh.dhx>.dha{flex:1 1 100%!important}
+/* 프로젝트 룸: 전문가 요청 표 */
+.xrq .r{grid-template-columns:minmax(0,1fr) 48px 48px 48px!important;gap:6px!important;padding-left:10px!important;padding-right:10px!important}
+.xrq .r>*{min-width:0}
+.xrq .r.h>*{font-size:11.5px!important;line-height:1.25;word-break:keep-all;white-space:normal!important}
+.xrq .r .t{white-space:normal!important;overflow:visible!important}
+/* 요약문 표 (구분 · No · 질문 · 답변) */
+.doc .nh{display:none!important}
+.doc .nr{grid-template-columns:28px minmax(0,1fr)!important;gap:4px 8px!important}
+.doc .nr>:nth-child(1){grid-column:1/-1;grid-row:1}
+.doc .nr>:nth-child(2){grid-column:1;grid-row:2}
+.doc .nr>:nth-child(3){grid-column:2;grid-row:2;font-weight:600}
+.doc .nr>:nth-child(4){grid-column:2;grid-row:3;min-width:0}
+/* 인터뷰 룸 (미팅) */
+.meet{flex-direction:column!important;height:auto!important;min-height:0!important;overflow:visible!important}
+.meet>.stage,.meet>.qs{width:auto!important;max-width:none!important;flex:none!important;min-width:0!important;height:auto!important}
+.meet .ctrl{flex-wrap:wrap!important;gap:8px!important;height:auto!important}
+.meet .ctrl>.cb{flex:1 1 calc(50% - 8px)!important;width:auto!important;min-width:0!important}
+.meet .mtop{flex-wrap:wrap;gap:4px}
+/* 질문지 만들기 */
+.bld{display:block!important}
+.bld>.bl,.bld>.br{width:auto!important;max-width:none!important;min-width:0!important;position:static!important;height:auto!important;max-height:none!important}
+.bld .m3{grid-template-columns:minmax(0,1fr)!important}
+.bld .brh{flex-wrap:wrap!important;gap:8px!important}
+.bld .brh>.btn{white-space:nowrap!important;width:auto!important;flex:1 1 0!important;min-width:0!important;padding:0 8px!important}
+.bld .brh>span{display:none!important}
+.bld .brh>.seg2{flex:1 1 100%!important}
+.bld .brh>.btn{height:40px!important}
+.bld .bir{flex-wrap:wrap!important;gap:6px!important}
+.bld .bir>.g1,.bld .bir>.g2{flex:1 1 calc(50% - 20px)!important;width:auto!important;min-width:0!important}
+.bld .bir>.g2{flex-basis:100%!important}
+.bld .bir>.rs{flex:1 1 0!important;width:auto!important;min-width:0!important}
+/* 라이브러리 */
+.libbar{flex-wrap:wrap!important;gap:8px!important;height:auto!important}
+.libbar>.libseg{flex:1 1 100%!important;width:100%!important;max-width:100%;overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap!important}
+.libbar>.libseg::-webkit-scrollbar{display:none}
+.libbar>.libseg>*{flex:0 0 auto!important;white-space:nowrap!important}
+.libbar>.libsel{flex:0 0 42%!important;width:auto!important;min-width:0!important;margin:0!important}
+.libbar>.libq{flex:1 1 0!important;width:auto!important;min-width:0!important;margin:0!important}
+.libr.libh{display:none!important}
+.libr{grid-template-columns:minmax(0,1fr) auto!important;gap:6px 10px!important;padding:12px 14px!important;min-height:0!important}
+.libr>span:nth-child(1){grid-column:1;grid-row:1;text-align:left!important}
+.libr>span:nth-child(4){grid-column:2;grid-row:1;font-size:13px;color:var(--sub)}
+.libr>span:nth-child(2){grid-column:1/-1;grid-row:2}
+.libr>span:nth-child(3){grid-column:1;grid-row:3}
+.libr>span:nth-child(5){grid-column:2;grid-row:3}
+.libr .tp{white-space:normal!important}
+`;
+
+  // 기존 규칙보다 우선하도록 선택자 앞에 html:not(#mkx) 를 붙이고 모바일 미디어 쿼리로 감싼다
+  const wrap = (css) => "@media (max-width:760px){" + css.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|})\s*([^{}@]+)\{/g, (m, a, sel) => a + sel.split(",").map((x) => "html:not(#mkx) " + x.trim()).join(",") + "{") + "}";
+  const addStyle = (doc, css) => {
+    if (!doc || !doc.head || doc.getElementById("v27mobk")) return;
+    const s = doc.createElement("style"); s.id = "v27mobk"; s.textContent = wrap(css); doc.head.appendChild(s);
+  };
+
+  // ── 상단 바 뒤로 버튼 (상세 화면) ──
+  const BACK = [
+    [/^#\/client\/find\/[^?]+/, "#/client/find"],
+    [/^#\/client\/billing\/[^?]+/, "#/client/billing"],
+    [/^#\/client\/contracts\/[^?]+/, "#/client/contracts"],
+    [/^#\/client\/notes\/[^?]+/, "#/client/notes"],
+    [/^#\/client\/(report|briefs|transcribe)(\?|$)/, "#/client/projects"],
+    [/^#\/client\/(room|sheets|research|experts|messages)(\?|\/|$)/, ""],
+  ];
+  const fixBack = () => {
+    const bar = document.querySelector(".v8mtop"); if (!bar) return;
+    const h = location.hash;
+    const hit = BACK.find(([re]) => re.test(h));
+    let b = bar.querySelector(".mkbk");
+    if (!hit) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement("button"); b.className = "mkbk"; b.type = "button"; b.setAttribute("aria-label", "뒤로"); b.textContent = "‹";
+      b.onclick = () => { const t = b.dataset.to; if (t) location.hash = t; else if (history.length > 1) history.back(); else location.hash = "#/client"; };
+      const title = bar.querySelector("b"); bar.insertBefore(b, title || bar.children[1] || null);
+    }
+    b.dataset.to = hit[1];
+  };
+
+  // ── iframe ──
+  // 가로 스크롤 탭 줄: 선택된 탭이 보이도록
+  const showOn = (doc) => {
+    doc.querySelectorAll(".tabs, .libseg, .v12chat .ch, .qk").forEach((t) => {
+      const on = t.querySelector(":scope>.on"); if (!on || t.__mkon === on) return;
+      t.__mkon = on;
+      if (t.scrollWidth <= t.clientWidth) return;
+      const d = on.getBoundingClientRect().left - t.getBoundingClientRect().left;
+      if (d < 0 || d + on.offsetWidth > t.clientWidth) t.scrollLeft += d - 16;
+    });
+  };
+  const fixFrame = (f) => {
+    let d; try { d = f.contentDocument; } catch (e) { return; }
+    if (!d || !d.head || !d.body) return;
+    addStyle(d, FCSS);
+    if (!d.__mkc) {
+      d.__mkc = 1;
+      let fq = 0;
+      new MutationObserver(() => { if (!fq) fq = requestAnimationFrame(() => { fq = 0; if (MQ.matches) showOn(d); }); }).observe(d.body, { childList: true, subtree: true });
+      // 프로젝트 룸: 왼쪽 목록에서 인터뷰를 누르면 아래 상세로 이동
+      d.addEventListener("click", (e) => {
+        if (!MQ.matches || !e.target.closest(".room .list .li:not(.fx)")) return;
+        setTimeout(() => {
+          const p = d.querySelector(".room>.pane"); if (!p) return;
+          const y = f.getBoundingClientRect().top + p.getBoundingClientRect().top + scrollY - 60;
+          scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+        }, 120);
+      }, true);
+    }
+  };
+  const hookFrames = () => {
+    document.querySelectorAll("iframe").forEach((f) => {
+      if (!f.__mk) { f.__mk = 1; f.addEventListener("load", () => fixFrame(f)); }
+      fixFrame(f);
+    });
+  };
+
+  let q = 0;
+  const run = () => {
+    q = 0; addStyle(document, PCSS); hookFrames();
+    const bot = document.querySelector(".v8mbot");
+    document.body.classList.toggle("mknobot", !(bot && bot.getBoundingClientRect().height));
+    if (MQ.matches) { fixBack(); showOn(document); } else { const b = document.querySelector(".v8mtop .mkbk"); if (b) b.remove(); }
+  };
+  const sched = () => { if (!q) q = requestAnimationFrame(run); };
+  const start = () => {
+    run();
+    new MutationObserver(sched).observe(document.body, { childList: true, subtree: true });
+    addEventListener("hashchange", sched);
+    MQ.addEventListener ? MQ.addEventListener("change", sched) : MQ.addListener(sched);
+  };
+  if (document.body) start(); else addEventListener("DOMContentLoaded", start);
 })();
 
 </script>

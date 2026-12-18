@@ -17228,6 +17228,214 @@ new MutationObserver(v27kbNav).observe(document.body, { childList: true, subtree
   d.innerHTML = `<span class="v">V27.0</span>${L.map(([k, l, h]) => `<a href="${h}" class="${k === cur ? "on" : ""}">${l}</a>`).join("")}<a class="rs" title="데모 초기화" onclick="if(confirm('이 브라우저에 저장된 V27 데모 변경을 모두 지울까요?')){Object.keys(localStorage).filter(k=>/^xp27_/.test(k)&&k!=='xp27_clean1').forEach(k=>localStorage.removeItem(k));location.reload()}">↺</a>`;
   const add = () => { if (!document.head.contains(st)) document.head.appendChild(st); if (!document.body.contains(d)) document.body.appendChild(d); };
   if (document.body) add(); addEventListener("DOMContentLoaded", add); addEventListener("load", add);
+  // 고객 페이지: 시연용 전환 '예시 데이터 · 처음 사용자' (통합본의 위쪽 버튼 → 화면 전환 바 바로 위)
+  if (cur === "client") {
+    const ms = document.createElement("style"); ms.textContent = `#xdmode{display:none!important}
+.x27md{position:fixed;right:20px;z-index:2147483000;display:flex;background:#fff;border:1px solid #d9dde2;box-shadow:0 6px 20px rgba(17,20,24,.12);font:600 13px/1 "Noto Sans KR",sans-serif}
+.x27md button{height:34px;padding:0 14px;border:0;background:#fff;color:#4e5968;font:inherit;cursor:pointer;white-space:nowrap}.x27md button+button{border-left:1px solid #eef0f3}
+.x27md button:hover{background:#f5f6f8}.x27md button.on{background:#111418;color:#fff}
+@media(max-width:760px){.x27md{right:8px}.x27md button{height:30px;padding:0 10px;font-size:12px}}`;
+    const m = document.createElement("div"); m.className = "x27md";
+    m.innerHTML = `<button data-f="0">예시 데이터</button><button data-f="1">처음 사용자</button>`;
+    const KEY = "xp27_v13_dx2", isF = () => { try { return !!(JSON.parse(localStorage.getItem(KEY) || "{}").fresh); } catch (e) { return false; } };
+    const draw = () => m.querySelectorAll("button").forEach((b) => b.classList.toggle("on", (b.dataset.f === "1") === isF()));
+    m.onclick = (e) => { const b = e.target.closest("button"); if (!b) return; const f = b.dataset.f === "1";
+      if (typeof window.xdModeSet === "function") window.xdModeSet(f); else { const o = JSON.parse(localStorage.getItem(KEY) || "{}"); o.fresh = f; localStorage.setItem(KEY, JSON.stringify(o)); location.hash = "#/client"; location.reload(); }
+      setTimeout(draw, 50); setTimeout(draw, 400); };
+    const place = () => { const r = d.getBoundingClientRect(); if (r.height) m.style.bottom = Math.round(innerHeight - r.top + 8) + "px"; };
+    const addM = () => { if (!document.head.contains(ms)) document.head.appendChild(ms); if (!document.body.contains(m)) document.body.appendChild(m); draw(); place(); };
+    if (document.body) addM(); addEventListener("DOMContentLoaded", addM); addEventListener("load", addM); addEventListener("resize", place);
+    addEventListener("storage", (e) => { if (e.key === KEY) draw(); }); setInterval(place, 1000);
+  }
+})();
+
+</script>
+<script>
+// ═════ V27 관리자 · 모바일 화면 다듬기 (390px 기준, 데스크톱 영향 없음: 모든 CSS는 @media (max-width:760px)) ═════
+(() => {
+  if (window.__x27mobA) { try { window.__x27mobA(); } catch (e) {} }
+  const MQ = "(max-width: 760px)";
+  const css = `
+@media (max-width: 760px) {
+  /* 스크롤 컨테이너 정리 → 위쪽 바 고정(sticky) 동작 */
+  html, body { overflow-x: clip !important; }
+  body { overflow-y: visible !important; }
+  .v8mtop { position: sticky !important; top: 0 !important; z-index: 50 !important; padding-right: 52px !important; }
+  .v8mtop b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  /* 뒤로 */
+  .v8mtop .x27bk { flex: none; width: 34px; height: 34px; margin: 0 2px 0 -4px; padding: 0; border: 0; border-radius: 0; background: transparent; color: #fff; font: 400 28px/30px sans-serif; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+  /* 알림 버튼 → 위쪽 바 오른쪽 (아이콘만) */
+  .xdatb, .xdatb.v27moved { position: fixed !important; top: 9px !important; right: 8px !important; left: auto !important; bottom: auto !important; z-index: 51 !important; margin: 0 !important; transform: none !important; }
+  .xdatb > button { position: relative; width: 36px !important; height: 36px !important; min-width: 0 !important; padding: 0 !important; font-size: 0 !important; background: transparent !important; border: 0 !important; border-radius: 0 !important; box-shadow: none !important; color: #fff !important; display: flex !important; align-items: center; justify-content: center; }
+  .xdatb > button .v12mi, .xdatb > button svg { margin: 0 !important; color: #fff !important; stroke: #fff; }
+  .xdatb > button svg { width: 20px; height: 20px; }
+  .xdatb > button .badge-n { position: absolute; top: 1px; right: 0; font-size: 10px !important; line-height: 15px; min-width: 15px; height: 15px; padding: 0 3px; }
+  /* 데모 전환 바: 작게 · 줄바꿈 없음 */
+  .x27sw { left: auto !important; right: 6px !important; bottom: 58px !important; z-index: 55 !important; box-shadow: 0 2px 8px rgba(17,20,24,.12) !important; }
+  .x27sw a { flex: none !important; min-width: 0 !important; height: 26px !important; padding: 0 7px !important; font-size: 11px !important; white-space: nowrap; }
+  .x27sw a.rs { padding: 0 8px !important; font-size: 13px !important; }
+  body.v8nav .x27sw, body.x27modal .x27sw { display: none !important; }
+  .adm .wrap { padding-bottom: 130px !important; }
+
+  /* 탭 줄: 한 줄 · 가로 스크롤 (스크롤바 숨김) */
+  .v27ut, .tabs.v27seg, .tabs.v27tab1, .xk2seg, .v27tab1 { flex-wrap: nowrap !important; overflow-x: auto !important; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; max-width: 100%; }
+  .v27ut::-webkit-scrollbar, .tabs.v27seg::-webkit-scrollbar, .v27tab1::-webkit-scrollbar, .xk2seg::-webkit-scrollbar { display: none; }
+  .v27ut > a, .tabs.v27seg > *, .v27tab1 > *, .xk2seg > * { flex: none !important; white-space: nowrap !important; }
+
+  /* 페이지 머리 (제목 · 검색 · 버튼) */
+  .wrap > .top, .wrap .top:has(> h1) { flex-wrap: wrap !important; row-gap: 8px !important; }
+  .top > h1 { min-width: 0; white-space: nowrap; }
+  .top > .srch, .top > input[type=search], .top > input.srch { order: 9; flex: 1 1 100% !important; width: 100% !important; min-width: 0 !important; max-width: none !important; }
+  /* 프로젝트 목록 행 */
+  .row:has(> .c1) { flex-wrap: wrap !important; row-gap: 8px; }
+  .row:has(> .c1) > .c1 { flex: 1 1 calc(100% - 24px) !important; min-width: 0; }
+  .row:has(> .c1) > .ar { order: 1; }
+  .row:has(> .c1) > .dd { order: 2; flex: 1 1 auto; display: flex; gap: 8px; align-items: baseline; text-align: left !important; }
+  .row:has(> .c1) > .bt { order: 3; }
+  .v14sec { flex-wrap: wrap !important; row-gap: 2px; }
+  .v14sec > b { white-space: nowrap; }
+  .v14sec > span.xs, .v14sec > .muted { flex: 1 1 100%; margin-left: 0 !important; }
+  .xkmr { grid-template-columns: 1fr 1fr !important; row-gap: 10px !important; }
+  .xkmr > .go { grid-column: 1 / -1; }
+  /* 자료실 (Transcript): 폴더 트리 위 · 파일 목록 아래 */
+  .box:has(> .tree):has(> .pane) { grid-template-columns: minmax(0, 1fr) !important; height: auto !important; }
+  .box:has(> .tree):has(> .pane) > .tree { height: auto !important; max-height: 260px; overflow-y: auto; border-right: 0 !important; border-bottom: 1px solid #e5e8eb; }
+  .box:has(> .tree):has(> .pane) > .pane { min-width: 0; height: auto !important; }
+  .pane > .bk { flex-wrap: wrap !important; row-gap: 6px; }
+  .pane > .bk > a, .pane > .bk > b, .pane > .bk > span:not(.sp) { white-space: nowrap; }
+  .kg { grid-template-columns: minmax(0, 1fr) !important; }
+  .kg .kc .h > b { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kg .kc .h > button { flex: none; white-space: nowrap; }
+  .kg .kc .fl > span:first-child { flex: 1 1 auto; min-width: 0; }
+  /* Insight X 목록 카드 */
+  .v23ix tr.v23row { display: flex !important; flex-wrap: wrap; align-items: center; gap: 6px 8px; padding: 12px 14px !important; }
+  .v23ix tr.v23row > td { flex: 0 0 auto; padding: 0 !important; border: 0 !important; }
+  .v23ix tr.v23row > td:first-child, .v23ix tr.v23row > td:last-child { flex: 1 1 100%; }
+  .v23ix tr.v23row > td.n:not(:last-child) { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+  .v23ix tr.v23row > td.s { font-size: 12px; }
+  /* 정산 (고객 청구) KPI */
+  .v27st .k3 { grid-template-columns: minmax(0, 1fr) !important; }
+  .v27st .k3 > * { min-width: 0; }
+  /* 정산 상세 서랍: 전체 폭 */
+  #xqd > aside { width: 100% !important; max-width: 100% !important; left: 0 !important; right: 0 !important; }
+  /* 청구서 만들기: 목록 위 · 합계 아래 */
+  .v27st > div:has(> .sum) { grid-template-columns: minmax(0, 1fr) !important; }
+  .v27st > div:has(> .sum) > .sum { position: static !important; width: auto !important; }
+  /* 카드로 바뀐 표 행: 고정 높이 풀기 (계약 관리 등) */
+  .v10tbl tbody tr { height: auto !important; }
+  .v10tbl tbody tr > td { overflow: visible !important; }
+  .v10tbl tbody tr > td .v9btn.sm { min-height: 32px; }
+  .v10tbl tbody tr > td:last-child:has(> .v10sw) { grid-column: auto !important; display: block !important; text-align: left !important; }
+  .v10tbl tbody tr > td:last-child:has(> .v10sw)::before { display: block !important; }
+  td > input[type=checkbox] { width: auto !important; flex: none !important; }
+  .v15h { flex-wrap: wrap !important; white-space: nowrap; }
+  .v15h > small { flex: 1 1 100%; white-space: normal; margin: 4px 0 0 !important; }
+  .bh:has(> i) { flex-wrap: wrap !important; row-gap: 4px; }
+  .bh:has(> i) > b { white-space: nowrap; flex: 1 1 auto; }
+  .bh:has(> i) > small { order: 3; flex: 1 1 100%; margin-left: 0 !important; }
+  .bh:has(> i) > a.r { white-space: nowrap; }
+  /* 추천 네트워크: 지도 도구 · 지도/상세 위아래 · 출신 회사 1열 · 커버리지 칸 */
+  .rm-tools { flex-wrap: wrap !important; gap: 6px !important; height: auto !important; }
+  .rm-tools > .rm-q { flex: 1 1 100% !important; width: 100% !important; }
+  .rm-g { grid-template-columns: minmax(0, 1fr) !important; height: auto !important; }
+  .rm-g > .rm-cv { height: 420px !important; min-height: 420px; }
+  .rm-g > .rm-side { width: auto !important; max-height: none !important; }
+  .rm-cg { grid-template-columns: minmax(0, 1fr) !important; }
+  .rm-cg .rm-chips { flex: 1 1 auto; min-width: 0; }
+  .rm-cg .rm-er { align-items: flex-start; }
+  .v27cv td { padding: 6px 8px !important; }
+  .v27cv td::before { color: inherit !important; opacity: .8; }
+  /* 미팅 화면 (room.html 프레임): 영상 위 · 질문지 아래 */
+  iframe[src*="room.html"] { height: 1060px !important; }
+  /* 성과 분석: 도넛 + 범례 위아래, 2열 카드 1열 */
+  .card.col > .row:has(> svg[width="160"]) { flex-wrap: wrap !important; justify-content: center; }
+  .card.col > .row:has(> svg[width="160"]) > div { flex: 1 1 100% !important; min-width: 0; }
+  .grid:has(> .card.col)[style*="grid-template-columns"] { grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* 홈 */
+  .xdah > .nm { grid-template-columns: 1fr 1fr !important; }
+  .xdnx { flex-direction: column !important; align-items: stretch !important; gap: 12px; }
+  .xdnx .xdnb { display: flex; gap: 8px; }
+  .xdnx .xdnb button { flex: 1; }
+  .xdg { grid-template-columns: minmax(0, 1fr) !important; }
+
+  /* 프로젝트 상세 머리: 보류 · 종료 위, 탭 한 줄 아래 */
+  .v25tr { flex-wrap: wrap !important; row-gap: 8px; }
+  .v25tr > .v27pw { flex: 1 1 100% !important; order: 3; width: 100%; }
+  .v25tr > .sp { order: 1; flex: 1 1 auto; }
+  .v25tr > .v25sa { order: 2; }
+  .v27now { flex-wrap: wrap !important; gap: 4px 10px !important; }
+  .v27now em { flex: 1 1 100%; white-space: nowrap; }
+  .v27now b { flex: 1 1 auto; min-width: 0; }
+  .v27now span { flex: 1 1 100%; order: 3; }
+
+  /* 고객사 목록: 행을 카드로 */
+  .v27cl .clA .hd { display: none !important; }
+  .v27cl .clA .rw { grid-template-columns: minmax(0, 1fr) auto !important; row-gap: 8px !important; padding: 14px 16px !important; align-items: center; }
+  .v27cl .clA .rw > .nm { grid-column: 1; grid-row: 1; }
+  .v27cl .clA .rw > .ar { grid-column: 2; grid-row: 1; align-self: center; }
+  .v27cl .clA .rw > .cr { grid-column: 1 / -1; min-width: 0; }
+  .v27cl .clA .rw > :nth-child(3) { grid-column: 1; grid-row: 3; display: flex; gap: 8px; align-items: baseline; font-size: 12px; }
+  .v27cl .clA .rw > :nth-child(4) { grid-column: 2; grid-row: 3; justify-self: end; }
+}`;
+  const st = document.createElement("style"); st.id = "x27mobA"; st.textContent = css;
+
+  // ── 뒤로 버튼: 상세 화면 → 부모 목록 ──
+  const parentOf = (h) => {
+    const [p, qs] = h.replace(/^#/, "").split("?"); const q = new URLSearchParams(qs || "");
+    let m;
+    if ((m = p.match(/^\/admin\/projects\/[^/]+/))) return "/admin/projects";
+    if (p.match(/^\/admin\/clients\/[^/]+/)) return "/admin/clients";
+    if (p.match(/^\/admin\/x\/[^/]+/)) return "/admin/experts";
+    if ((m = p.match(/^\/admin\/(insightx|interviews|experts|notes|requests|surveys|research)\/[^/]+/))) return m[1] === "notes" || m[1] === "interviews" ? "back" : "/admin/" + m[1];
+    if (p.match(/^\/admin\/rooms?$/)) return "back";
+    if (p === "/admin/settle" && q.get("new")) return "/admin/settle?tab=" + (q.get("tab") || "ar");
+    if (p === "/admin/messages" && (q.get("c") || q.get("t") || q.get("id") || q.get("th"))) return "/admin/messages" + (q.get("f") ? "?f=" + q.get("f") : "");
+    if (p === "/admin/econtracts" && (q.get("doc") || q.get("d") || q.get("id"))) return "/admin/econtracts" + (q.get("tab") ? "?tab=" + q.get("tab") : "");
+    if (p === "/admin/transcribe" && (q.get("f") || q.get("folder") || q.get("p"))) return "/admin/transcribe";
+    return null;
+  };
+  const roomCss = `@media (max-width: 760px) {
+  html, body, .frame, .app { height: auto !important; min-height: 0 !important; overflow: visible !important; }
+  .meet { flex-direction: column !important; height: auto !important; }
+  .meet > .stage { flex: none !important; height: auto !important; min-height: 0; width: auto !important; }
+  .meet > .stage > .vids { flex: none !important; height: auto !important; grid-auto-rows: 120px; }
+  .meet > .qs { flex: none !important; height: 560px !important; width: auto !important; max-width: none !important; border-left: 0 !important; }
+  .meet .vids { grid-template-columns: 1fr 1fr !important; }
+}`;
+  const fixFrames = () => {
+    document.querySelectorAll("iframe").forEach((f) => {
+      if (!/room\.html/.test(f.getAttribute("src") || "")) return;
+      const inj = () => { try { const d = f.contentDocument; if (d && d.head) { let s = d.getElementById("x27mobR"); if (!s) { s = d.createElement("style"); s.id = "x27mobR"; d.head.appendChild(s); } if (s.textContent !== roomCss) s.textContent = roomCss; } } catch (e) {} };
+      if (!f.dataset.x27m) { f.dataset.x27m = "1"; f.addEventListener("load", inj); }
+      inj();
+    });
+  };
+  const sync = () => {
+    if (!document.head.contains(st)) document.head.appendChild(st);
+    fixFrames();
+    // 탭 줄: 선택된 탭이 보이게 (한 번만)
+    document.querySelectorAll(".v27ut, .tabs.v27seg, .v27tab1, .xk2seg").forEach((s) => {
+      const on = s.querySelector(".on, .v27on, [aria-selected=true]"); if (!on || s.dataset.x27sc === on.textContent) return;
+      s.dataset.x27sc = on.textContent; if (s.scrollWidth > s.clientWidth) s.scrollLeft = Math.max(0, on.getBoundingClientRect().left - s.getBoundingClientRect().left + s.scrollLeft - 24);
+    });
+    const top = document.querySelector(".v8mtop"); if (!top) return;
+    const par = matchMedia(MQ).matches ? parentOf(location.hash) : null;
+    let bk = top.querySelector(".x27bk");
+    if (!par) { if (bk) bk.remove(); return; }
+    if (!bk) {
+      bk = document.createElement("button"); bk.className = "x27bk"; bk.type = "button"; bk.setAttribute("aria-label", "뒤로"); bk.textContent = "‹";
+      bk.onclick = (e) => { e.stopPropagation(); const to = bk.dataset.to; if (to === "back" || !to) history.back(); else location.hash = "#" + to; };
+      const b = top.querySelector("b"); top.insertBefore(bk, b || null);
+    }
+    bk.dataset.to = par;
+  };
+  let t = 0; const later = () => { if (!t) t = requestAnimationFrame(() => { t = 0; sync(); }); };
+  const mo = new MutationObserver(later);
+  const start = () => { sync(); mo.observe(document.body, { childList: true, subtree: true }); };
+  if (document.body) start(); else addEventListener("DOMContentLoaded", start);
+  addEventListener("hashchange", later); matchMedia(MQ).addEventListener && matchMedia(MQ).addEventListener("change", later);
+  window.__x27mobA = () => { mo.disconnect(); removeEventListener("hashchange", later); st.remove(); document.querySelectorAll(".x27bk").forEach((e) => e.remove()); };
 })();
 
 </script>
